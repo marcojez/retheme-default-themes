@@ -179,7 +179,8 @@ _FALLBACK = {
     "hover": "button_hovered",
 }
 
-IOSEVKA = "IosevkaTerm Nerd Font"
+#: Iosevka Term, cut down to 450 kB a file; ``extras.py`` packs it
+IOSEVKA = "Retheme Iosevka"
 _W95 = "Retheme W95FA"
 _VGA = Font("Retheme VGA", pixels=16)
 _VGA_COLOURS = (
