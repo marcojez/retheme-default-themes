@@ -171,6 +171,10 @@ OUTLINE_FONTS = (
     Outlines("Retheme-Sans.ttf", "Retheme Sans", "Selawik.ttf"),
     Outlines("Retheme-VT323.ttf", "Retheme VT323", "VT323-Regular.ttf"),
 )
+#: In a folder of its own: every theme has the licences of the fonts above, so a new one
+#: there would make new versions of them all.
+IOSEVKA = tuple(Outlines(f"RethemeIosevka-{style}.ttf", "Retheme Iosevka", f"IosevkaTerm-{style}.ttf", weight)
+                for style, weight in (("Light", 300), ("Regular", 400), ("Bold", 700)))  # fmt: skip
 
 
 def names(family: str, bold: bool = False, weight: int = 400) -> dict[int, str]:
@@ -385,6 +389,14 @@ def main() -> None:
     for o in OUTLINE_FONTS:
         fonts[o.out] = font = TTFont(SOURCES / o.source)
         rename(font, o)
+    beside = OUT.parent / "iosevka"
+    beside.mkdir(exist_ok=True)
+    for o in IOSEVKA:
+        fonts[f"../iosevka/{o.out}"] = font = TTFont(SOURCES / o.source)
+        rename(font, o)
+        # as in OS/2, so that lines are equally high however a program looks it up
+        font["hhea"].ascent, font["hhea"].descent, font["hhea"].lineGap = 965, -285, 0
+    shutil.copyfile(SOURCES / "LICENSE-Iosevka.txt", beside / "LICENSE.txt")
     for name, font in fonts.items():
         font["head"].created = font["head"].modified = 3_800_000_000  # the same file every time
         font.recalcTimestamp = False

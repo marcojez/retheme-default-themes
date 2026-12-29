@@ -2,6 +2,12 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.29.2
+
+- `grid`, `digital_rain`, `lcars`, `winvista` and `win7` bring their own font, cut down from Iosevka. It
+  looks the same, and nothing has to be installed by hand any more.
+- `win31`, `win95`, `winxp`, `winvista` and `win7` have new preview pictures, with the icons in the pack.
+
 ## 2026.12.29
 
 The first release: the 29 themes as they were in retheme 0.2, one pack each. New are the icons, the pointer

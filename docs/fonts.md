@@ -11,6 +11,10 @@ as they were, for title bars and terminals, and at half the width, for menus. Th
 small letters, so in its font they look like capitals; its theme's terminal therefore uses
 PR Number 3.
 
+Iosevka is in [a folder of its own](../src/default_themes/data/iosevka/README.md), because all themes carry
+the licences of the fonts above: another one there makes a new version of each. The same goes for fonts
+that are packed unchanged (DejaVu, IBM 3270); `extras.py` downloads those.
+
 ## Adding or changing one
 
 - **One licence per file.** OFL and CC BY-SA both want the whole font for themselves, so fonts

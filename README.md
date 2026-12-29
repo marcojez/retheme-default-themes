@@ -19,9 +19,7 @@ retheme undo                 # and back
 ```
 
 Each brings all it needs: colours, widgets, title bars, panels, wallpaper, icons and fonts, and matching
-colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come from your
-system's packages, and the *IosevkaTerm* [Nerd Font](https://www.nerdfonts.com/font-downloads) for `grid`,
-`digital_rain`, `lcars`, `win7` and `winvista`.
+colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come from your system's packages.
 
 > [!IMPORTANT]
 > **The themes are tributes, not replicas.** They borrow colours, lettering and mood from old systems and
@@ -73,6 +71,7 @@ licences:
 | What | In | Licence | Share | Change | Sell |
 |---|---|---|:---:|:---:|:---:|
 | Fonts W95FA, Topaz, C64, ZX81, Antonio, VT323, Sans | most themes | [OFL 1.1](src/default_themes/data/fonts/LICENSE-OFL-1.1.txt) | ✅ | ✅ under the same licence | only together with software |
+| Font Iosevka | `grid` `digital_rain` `lcars` `win7` `winvista` | [OFL 1.1](src/default_themes/data/iosevka/LICENSE.txt) | ✅ | ✅ under the same licence | only together with software |
 | Font VGA | Windows and DOS themes | [CC BY-SA 4.0](src/default_themes/data/fonts/LICENSE-CC-BY-SA-4.0.txt) | ✅ | ✅ under the same licence | ✅ |
 | Fonts Atari, Go | `atari_st`, CDE | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
 | Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |

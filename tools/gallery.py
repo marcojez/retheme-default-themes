@@ -30,6 +30,8 @@ def prepare(theme_id: str, home: Path) -> None:
     fonts.mkdir(parents=True)
     for f in t.recipe.fonts:
         shutil.copy(ROOT / "src/default_themes/data/fonts" / f, fonts)
+    for f in (ROOT / "src/default_themes/data/iosevka").glob("*.ttf"):
+        shutil.copy(f, fonts)
     conf = home / ".config/fontconfig"
     conf.mkdir(parents=True)
     from default_themes.draw.fontconfig import rule

@@ -14,6 +14,7 @@ import subprocess
 import urllib.request
 import zipfile
 from collections.abc import Callable
+from importlib import resources
 from pathlib import Path
 
 from default_themes.theme import IOSEVKA, Theme
@@ -123,6 +124,12 @@ def _ibm3270(out: Path) -> None:
             (out / name).write_bytes(z.read(name))
 
 
+def _iosevka(out: Path) -> None:
+    """Ours: it is cut down and renamed (``tools/build_fonts.py``)."""
+    with resources.as_file(resources.files("default_themes").joinpath("data/iosevka")) as folder:
+        shutil.copytree(folder, out)
+
+
 #: what a theme names -> where it goes, and what puts it together there
 KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     "We10X": (f"{ICONS}/We10X", _we10x),
@@ -131,12 +138,16 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     "DejaVu Sans Mono": (f"{FONTS}/DejaVuSansMono", _dejavu("DejaVuSansMono")),
     "DejaVu Sans Condensed": (f"{FONTS}/DejaVuSansCondensed", _dejavu("DejaVuSansCondensed")),
     "IBM 3270": (f"{FONTS}/IBM3270", _ibm3270),
+    IOSEVKA: (f"{FONTS}/RethemeIosevka", _iosevka),
 }
+#: what comes with Plasma
+PLASMA = {"breeze", "breeze-dark", "breeze_cursors", "Breeze_Light"}
+
 
 def names(t: Theme) -> list[str]:
     """What it names that is neither its own nor Plasma's."""
     r = t.recipe
-    return [n for n in dict.fromkeys((r.icons, r.cursors, *r.needs)) if n in KINDS]
+    return [n for n in dict.fromkeys((r.icons, r.cursors, *r.needs)) if n and n not in PLASMA]
 
 
 def contents(t: Theme) -> dict[str, Path]:
@@ -153,5 +164,4 @@ def contents(t: Theme) -> dict[str, Path]:
 
 
 def elsewhere(t: Theme) -> list[str]:
-    font = ["the font IosevkaTerm from Nerd Fonts"] if IOSEVKA in t.recipe.needs else []
-    return ["the widget style Kvantum for Qt 6 (Debian, Ubuntu: qt6-style-kvantum)", *font]
+    return ["the widget style Kvantum for Qt 6 (Debian, Ubuntu: qt6-style-kvantum)"]
