@@ -1,0 +1,157 @@
+"""What the themes need besides their own files: icon sets, pointers and complete fonts by others.
+
+They go into the packs unchanged, each with its licence, and are not part of a theme's version. Each
+source is pinned: by its commit, which git checks, or by a checksum. They are fetched once and kept
+in ``.cache``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import shutil
+import subprocess
+import urllib.request
+import zipfile
+from collections.abc import Callable
+from pathlib import Path
+
+from default_themes.theme import IOSEVKA, Theme
+
+CACHE = Path(__file__).resolve().parents[2] / ".cache"
+
+ICONS = "data/icons"
+FONTS = "data/fonts"
+WE10X = ("https://github.com/yeyushengfan258/We10X-icon-theme", "0f52ff2dce554146f8f76ab2c7a5968fd773400d")
+OXYGEN = ("https://github.com/KDE/oxygen", "953a891ff8b14efcd26d6fe5b30563459134cca9")
+DEJAVU = ("https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/"
+          "dejavu-fonts-ttf-2.37.zip", "7576310b219e04159d35ff61dd4a4ec4cdba4f35c00e002a136f00e96a908b0a")  # fmt: skip
+IBM3270 = ("https://github.com/rbanffy/3270font/releases/download/v3.0.1/3270_fonts_d916271.zip",
+           "623fb815b16d6c4940b5014a21c5474ef6cddb02c325d03f153341b676b4cffa")  # fmt: skip
+
+
+def _checkout(source: tuple[str, str], *folders: str) -> Path:
+    """These folders of a repository at a commit."""
+    address, commit = source
+    target = CACHE / commit
+    if not target.is_dir():
+        work = CACHE / f"{commit}.part"
+        shutil.rmtree(work, ignore_errors=True)
+        work.mkdir(parents=True)
+
+        def git(*args: str) -> None:
+            env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
+            subprocess.run(["git", "-C", str(work), *args], check=True, env=env)
+
+        git("init", "-q")
+        git("remote", "add", "origin", address)
+        git("sparse-checkout", "set", "--no-cone", *folders)
+        git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit)
+        git("-c", "advice.detachedHead=false", "checkout", "-q", commit)
+        work.rename(target)
+    return target
+
+
+def _archive(source: tuple[str, str]) -> zipfile.ZipFile:
+    address, checksum = source
+    target = CACHE / f"{checksum}.zip"
+    if not target.is_file():
+        CACHE.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(address, timeout=60) as answer:
+            content = answer.read()
+        if hashlib.sha256(content).hexdigest() != checksum:
+            raise SystemExit(f"{address} is not the file it was")
+        target.write_bytes(content)
+    return zipfile.ZipFile(target)
+
+
+# ------------------------------------------------------------------ what there is
+
+
+def _we10x(out: Path) -> None:
+    """Its default variant, as its install.sh puts it together."""
+    top = _checkout(WE10X, "/src/", "/links/", "/COPYING", "/AUTHORS")
+    kinds = ("actions", "animations", "apps", "categories", "devices", "emotes", "emblems", "mimes",
+             "places", "preferences")  # fmt: skip
+    out.mkdir(parents=True)
+    for file in (top / "COPYING", top / "AUTHORS", top / "src/index.theme"):
+        shutil.copy(file, out)
+    for kind in kinds:
+        shutil.copytree(top / "src" / kind, out / kind, symlinks=True)
+    for size in ("16", "22", "24", "32", "symbolic"):
+        shutil.copytree(top / "src/status" / size, out / "status" / size, symlinks=True)
+    for name in ("user-trash-dark.svg", "user-trash-full-dark.svg"):
+        (out / "places/scalable" / name).unlink(missing_ok=True)
+    for kind in (*(k for k in kinds if k != "animations"), "status"):
+        for link in sorted((top / "links" / kind).rglob("*")):
+            target = out / kind / link.relative_to(top / "links" / kind)
+            if link.is_symlink() or link.is_file():  # some replace a file, as cp does
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.unlink(missing_ok=True)
+                shutil.copy(link, target, follow_symlinks=False)
+    if not (out / "preferences/22").exists():
+        (out / "preferences/22").symlink_to("32")
+    for kind in (*kinds, "status"):
+        (out / f"{kind}@2x").symlink_to(kind)
+    for path in sorted(out.rglob("*")):  # a few lead nowhere in the original, too
+        if path.is_symlink() and not path.exists():
+            path.unlink()
+
+
+def _kde_classic(out: Path) -> None:
+    top = _checkout(OXYGEN, "/cursors/KDE_Classic/", "/cursors/LICENSE")
+    shutil.copytree(top / "cursors/KDE_Classic", out, symlinks=True)
+    shutil.copy(top / "cursors/LICENSE", out / "LICENSE")
+
+
+def _dejavu(family: str) -> Callable[[Path], None]:
+    def make(out: Path) -> None:
+        out.mkdir(parents=True)
+        with _archive(DEJAVU) as z:
+            top = z.namelist()[0].partition("/")[0]
+            (out / "LICENSE").write_bytes(z.read(f"{top}/LICENSE"))
+            for style in ("", "-Bold", "-Oblique", "-BoldOblique"):
+                (out / f"{family}{style}.ttf").write_bytes(z.read(f"{top}/ttf/{family}{style}.ttf"))
+
+    return make
+
+
+def _ibm3270(out: Path) -> None:
+    out.mkdir(parents=True)
+    with _archive(IBM3270) as z:
+        for name in ("LICENSE.txt", "3270-Regular.ttf"):
+            (out / name).write_bytes(z.read(name))
+
+
+#: what a theme names -> where it goes, and what puts it together there
+KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
+    "We10X": (f"{ICONS}/We10X", _we10x),
+    "KDE_Classic": (f"{ICONS}/KDE_Classic", _kde_classic),
+    "DejaVu Sans": (f"{FONTS}/DejaVuSans", _dejavu("DejaVuSans")),
+    "DejaVu Sans Mono": (f"{FONTS}/DejaVuSansMono", _dejavu("DejaVuSansMono")),
+    "DejaVu Sans Condensed": (f"{FONTS}/DejaVuSansCondensed", _dejavu("DejaVuSansCondensed")),
+    "IBM 3270": (f"{FONTS}/IBM3270", _ibm3270),
+}
+
+def names(t: Theme) -> list[str]:
+    """What it names that is neither its own nor Plasma's."""
+    r = t.recipe
+    return [n for n in dict.fromkeys((r.icons, r.cursors, *r.needs)) if n in KINDS]
+
+
+def contents(t: Theme) -> dict[str, Path]:
+    """Portable names, and the folders with what goes there."""
+    out = {}
+    for name in names(t):
+        place, make = KINDS[name]
+        folder = CACHE / "made" / Path(place).name
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.parent.mkdir(parents=True, exist_ok=True)
+        make(folder)
+        out[place] = folder
+    return out
+
+
+def elsewhere(t: Theme) -> list[str]:
+    font = ["the font IosevkaTerm from Nerd Fonts"] if IOSEVKA in t.recipe.needs else []
+    return ["the widget style Kvantum for Qt 6 (Debian, Ubuntu: qt6-style-kvantum)", *font]

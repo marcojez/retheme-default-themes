@@ -1,0 +1,239 @@
+"""The picture on the application menu's button, as an SVG as high as the panel has room for."""
+
+from __future__ import annotations
+
+import functools
+from collections.abc import Callable
+
+from default_themes.draw.skins import Skin, skin_for
+from default_themes.colour import WHITE, legible
+from default_themes.svg import Canvas, Sheet, draw_box
+from default_themes.theme import Font, Theme, shell_theme
+
+FILE = "retheme/start.svg"
+
+#: a picture's width, and what draws it
+Picture = tuple[float, Callable[[Canvas], None]]
+
+
+@functools.cache
+def pixels(text: str, file: str, size: int) -> tuple[str, ...]:
+    """Text in a pixel font, one string for each row."""
+    from PIL import Image, ImageDraw
+
+    from default_themes.draw.wallpaper import _font
+
+    face = _font(file, size)
+    width = int(face.getlength(text)) + 4
+    image = Image.new("1", (width, size * 2))
+    pen = ImageDraw.Draw(image)
+    pen.fontmode = "1"
+    pen.text((0, 0), text, 1, font=face)
+    box = image.getbbox() or (0, 0, 1, 1)
+    image = image.crop(box)
+    return tuple("".join("#" if image.getpixel((x, y)) else "." for x in range(image.width))
+                 for y in range(image.height))  # fmt: skip
+
+
+def _file(font: Font) -> str:
+    """The bundled font's file."""
+    name = font.family.removeprefix("Retheme ").replace(" ", "-")
+    if name == "PR-Number-3":
+        return "PRNumber3.ttf"
+    bold = "-Bold" if font.weight >= 700 and name == "W95FA" else ""
+    return f"Retheme-{name}{bold}.ttf"
+
+
+def _size(font: Font) -> int:
+    return font.pixels or round(font.points * 96 / 72)
+
+
+def _plain(text: str, pad: int = 6) -> Callable[[Theme, Skin, int], Picture]:
+    """Text in the panel's own colour, like the title of a menu."""
+
+    def make(t: Theme, skin: Skin, height: int) -> Picture:
+        rows = pixels(text, _file(t.recipe.title), _size(t.recipe.title))
+        ink = legible(shell_theme(t).text, skin.panel["panel"].fill, 4.5)
+        return len(rows[0]) + 2 * pad, lambda c: c.bitmap(
+            rows, pad, (height - len(rows)) // 2, ink)  # fmt: skip
+
+    return make
+
+
+def _glyph(rows: tuple[str, ...], pad: int = 7) -> Callable[[Theme, Skin, int], Picture]:
+    def make(t: Theme, skin: Skin, height: int) -> Picture:
+        ink = legible(shell_theme(t).text, skin.panel["panel"].fill, 4.5)
+        return len(rows[0]) + 2 * pad, lambda c: c.bitmap(
+            rows, pad, (height - len(rows)) // 2, ink)  # fmt: skip
+
+    return make
+
+
+#: a small computer
+_COMPUTER = (
+    ".###########.",
+    "#...........#",
+    "#.#########.#",
+    "#.#.......#.#",
+    "#.#.#...#.#.#",
+    "#.#.......#.#",
+    "#.#.#...#.#.#",
+    "#.#..###..#.#",
+    "#.#########.#",
+    "#...........#",
+    "#......####.#",
+    "#...........#",
+    "#############",
+    ".#.........#.",
+    ".###########.",
+)
+_LINES = (
+    "##############", "##############", "..............", "..............",
+    "##############", "##############", "..............", "..............",
+    "##############", "##############",
+)  # fmt: skip
+_PROMPT = (
+    "##..........", ".##.........", "..##........", "...##.......", "..##........",
+    ".##.........", "##...#######",
+)  # fmt: skip
+_CELL = (
+    "....######....", "...##....##...", "..##......##..", ".##........##.", "##....##....##",
+    "##...####...##", "##...####...##", "##....##....##", ".##........##.", "..##......##..",
+    "...##....##...", "....######....",
+)  # fmt: skip
+
+
+def _window(c: Canvas, x: float, y: float, frame: str, title: str) -> None:
+    """A little window, 15 by 12."""
+    c.rect(x, y, 15, 12, frame)
+    c.rect(x + 1, y + 1, 13, 10, WHITE)
+    c.rect(x + 1, y + 1, 13, 3, title)
+
+
+def _win95(t: Theme, skin: Skin, height: int) -> Picture:
+    word = pixels("Start", "Retheme-W95FA-Bold.ttf", 16)
+    width = len(word[0]) + 34
+
+    def draw(c: Canvas) -> None:
+        draw_box(c, 1, 0, width - 2, height, skin.boxes["button"]["normal"])
+        _window(c, 6, (height - 12) // 2, "#000000", t.title)
+        c.bitmap(word, 25, (height - len(word)) // 2, t.text)
+
+    return width, draw
+
+
+def _win31(t: Theme, skin: Skin, height: int) -> Picture:
+    """The window with all the programs in it, as an icon."""
+
+    def draw(c: Canvas) -> None:
+        x, y = 4, (height - 26) // 2
+        c.rect(x, y, 32, 26, "#000000")
+        c.rect(x + 1, y + 1, 30, 24, WHITE)
+        c.rect(x + 1, y + 1, 30, 5, t.title)
+        for i in range(6):
+            left, top = x + 5 + 9 * (i % 3), y + 9 + 8 * (i // 3)
+            c.rect(left, top, 5, 5, "#000000")
+            c.rect(left + 1, top + 1, 3, 3, ("#808080", t.title)[i % 2])
+
+    return 40, draw
+
+
+def _luna(t: Theme, skin: Skin, height: int) -> Picture:
+    width = 80
+
+    def draw(c: Canvas) -> None:
+        green = c.linear(0, 0, 0, height, [(0, "#79b957", 1), (0.12, "#4c9a3a", 1),
+                                           (0.5, "#3c8a2e", 1), (0.9, "#357a28", 1),
+                                           (1, "#245a1c", 1)])  # fmt: skip
+        end, r = width - 6, height / 2
+        c.path([("M", 0, 0), ("L", end - r, 0), ("A", r, 1, end - r, height), ("L", 0, height),
+                ("Z",)], green)  # fmt: skip
+        _window(c, 7, (height - 12) // 2, "#1c4a14", t.title)
+        c.text(27, height / 2 + 5, "start", 15, "DejaVu Sans Condensed", WHITE, bold=True, italic=True)
+
+    return width, draw
+
+
+def _aero(t: Theme, skin: Skin, height: int) -> Picture:
+    def draw(c: Canvas) -> None:
+        middle, r = height / 2, height / 2
+        c.circle(middle + 2, middle, r, "#0b1a2a", 0.6)
+        ball = c.radial(middle + 2, middle + r * 0.5, r * 1.3, [
+            (0, "#7fd0f5", 1), (0.5, "#2f7fc0", 1), (1, "#123a66", 1)])  # fmt: skip
+        c.circle(middle + 2, middle, r - 1, ball)
+        w, h = r * 1.05, r * 0.85
+        c.rounded(middle + 2 - w / 2, middle - h / 2, w, h, 1.5, WHITE)
+        c.rect(middle + 3 - w / 2, middle + 1.2 - h / 2 + h * 0.2, w - 2, h * 0.8 - 2.2, "#2f7fc0")
+        shine = c.linear(0, middle - r, 0, middle, [(0, WHITE, 0.65), (1, WHITE, 0.08)])
+        c.path([("M", middle + 2 - r * 0.86, middle - r * 0.1), ("A", r * 0.9, 1, middle + 2 + r * 0.86,
+                middle - r * 0.1), ("Z",)], shine)  # fmt: skip
+
+    return height + 4, draw
+
+
+def _lcars(t: Theme, skin: Skin, height: int) -> Picture:
+    """In a bar at the side ``height`` is its width."""
+
+    def draw(c: Canvas) -> None:
+        c.rounded(4, 4, height - 8, 32, 16, t.accent)
+        c.text(height / 2, 27, "MENU", 18, "Retheme Antonio", legible("#000000", t.accent, 4.5),
+               middle=True)  # fmt: skip
+
+    return 40, draw
+
+
+def _beos(t: Theme, skin: Skin, height: int) -> Picture:
+    def draw(c: Canvas) -> None:
+        c.text(32, 18, "Menu", 17, "DejaVu Sans", t.text, bold=True, middle=True)
+        c.rect(6, 23, 52, 3, t.title)
+
+    return 28, draw
+
+
+def _spectrum(t: Theme, skin: Skin, height: int) -> Picture:
+    def draw(c: Canvas) -> None:
+        for i, colour in enumerate(("#d70000", "#d7d700", "#00d700", "#00d7d7")):
+            x = 14 + 7 * i
+            c.polygon([(x, 4), (x + 7, 4), (x - 3, height - 4), (x - 10, height - 4)], colour)
+
+    return 48, draw
+
+
+def _cursor(letter: str) -> Callable[[Theme, Skin, int], Picture]:
+    """A letter in a block, as where the next key press would appear."""
+
+    def make(t: Theme, skin: Skin, height: int) -> Picture:
+        rows = pixels(letter, _file(t.recipe.title), _size(t.recipe.title))
+        back = skin.panel["panel"].fill
+        ink = legible(shell_theme(t).text, back, 4.5)
+
+        def draw(c: Canvas) -> None:
+            c.rect(7, (height - 16) // 2, 16, 16, ink)
+            c.bitmap(rows, 7 + (16 - len(rows[0])) // 2, (height - len(rows)) // 2, back)
+
+        return 30, draw
+
+    return make
+
+
+#: by the theme's own name, or by the recipe's relief; the others use an icon
+DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
+    "win95": _win95, "win31": _win31, "luna": _luna, "aero": _aero, "lcars": _lcars, "beos": _beos,
+    "mac": _glyph(_COMPUTER), "workbench": _plain("Workbench"), "gem": _plain("Desk"),
+    "dos": _glyph(_LINES), "spectrum": _spectrum, "zx81": _cursor("K"),
+    "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
+    "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
+    "grid": _glyph(_CELL),
+}  # fmt: skip
+
+
+def draw(t: Theme, height: int) -> str | None:
+    """The picture for a bar of this height (width, for one at the side)."""
+    make = DRAWN.get(t.id) or DRAWN.get(t.recipe.relief)
+    if not make:
+        return None
+    upright = t.recipe.relief in ("lcars", "beos")
+    height = min(height, 64) if upright else height  # Plasma makes it no wider than that
+    long, paint = make(t, skin_for(t), height)
+    size = (height, long) if upright else (long, height)
+    return Sheet().single(*size, paint)

@@ -1,0 +1,655 @@
+"""Title bars and window frames, one function per relief family.
+
+Each returns the sizes, a function that draws a whole window frame, and one for a button.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from itertools import pairwise
+
+from default_themes.colour import BLACK, WHITE, legible, mix
+from default_themes.svg import Box, Canvas, draw_box
+from default_themes.theme import Theme
+
+GLYPHS: dict[str, tuple[str, ...]] = {
+    "close": ("##....##", ".##..##.", "..####..", "...##...", "..####..", ".##..##.", "##....##"),
+    "minimize": ("######", "######"),
+    "maximize": ("#########", "#########", *("#.......#",) * 6, "#########"),
+    "restore": ("..######", "..######", "..#....#", "######.#", "######.#", "#....###", "#....#..",
+                "#....#..", "######.."),
+    "alldesktops": ("..##..", ".####.", "######", "######", ".####.", "..##.."),
+    "keepabove": ("...#...", "..###..", ".#####.", "#######"),
+    "keepbelow": ("#######", ".#####.", "..###..", "...#..."),
+    "shade": ("#######", ".......", "...#...", "..###..", ".#####."),
+    "help": (".####.", "##..##", "....##", "...##.", "..##..", "......", "..##.."),
+    "appmenu": ("#######", ".......", "#######", ".......", "#######"),
+}  # fmt: skip
+#: glyphs that sit on the button's lower edge rather than in its middle
+LOW = {"minimize": 1}
+
+
+@dataclass(frozen=True)
+class Lines:
+    """A pattern across the title bar that stops short of the title. Aurorae cannot do that: it
+    has one picture for the whole bar and writes on it. ``decoration`` can. The frame itself
+    has pale lines instead, which text stays readable on."""
+
+    #: the title area's rows from top to bottom, active and inactive: pixels as in ``GLYPHS``,
+    #: repeated from left to right
+    rows: tuple[tuple[str, ...], tuple[str, ...]]
+    ink: tuple[str, str]  # active, inactive
+    inset: int  # from the window's edge
+
+
+@dataclass(frozen=True)
+class Frame:
+    """An Aurorae frame's sizes; ``pad`` is the room around it for a glow or shadow."""
+
+    top: int
+    side: int
+    bottom: int
+    title: int  # text height
+    edge: tuple[int, int]  # above and below the text
+    button: tuple[int, int]
+    gap: int = 0
+    button_top: int = 0
+    align: str = "Left"
+    pad: int = 0
+    title_side: int = 4  # between the frame and the buttons
+    text_gap: int = 4
+    close_width: int = 0  # of the close button, if not like the others
+    #: the title area's rows from top to bottom, active and inactive, for maximised windows
+    rows: tuple[tuple[str, ...], tuple[str, ...]] | None = None
+    lines: Lines | None = None
+
+
+Draw = Callable[[Canvas, int, int, bool], None]
+
+
+def _win95(t: Theme) -> tuple[Frame, Draw, Callable]:
+    face = t.button
+    soft, shadow = mix(face, WHITE, 0.5), mix(face, BLACK, 1 / 3)
+    f = Frame(top=23, side=4, bottom=4, title=18, edge=(4, 1), button=(16, 14), button_top=2,
+              title_side=2)  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, face)
+        for i, (tl, br) in enumerate(((soft, BLACK), (WHITE, shadow))):
+            c.rect(i, i, w - 2 * i, 1, tl)
+            c.rect(i, i, 1, h - 2 * i, tl)
+            c.rect(i, h - 1 - i, w - 2 * i, 1, br)
+            c.rect(w - 1 - i, i, 1, h - 2 * i, br)
+        c.rect(4, 4, w - 8, 18, t.title if active else t.caption)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        w, h = f.button
+        down = state.startswith("pressed")
+        rings = ((BLACK, WHITE), (shadow, soft)) if down else ((WHITE, BLACK), (soft, shadow))
+        c.rect(0, 0, w, h, face)
+        for i, (tl, br) in enumerate(rings):
+            c.rect(i, i, w - 2 * i, 1, tl)
+            c.rect(i, i, 1, h - 2 * i, tl)
+            c.rect(i, h - 1 - i, w - 2 * i, 1, br)
+            c.rect(w - 1 - i, i, 1, h - 2 * i, br)
+        ink = shadow if state.startswith("deactivated") else BLACK
+        rows = GLYPHS[name]
+        x, y = (w - max(map(len, rows))) // 2, (h - len(rows)) // 2
+        if name in LOW:
+            x, y = 4, h - len(rows) - 3
+        c.bitmap(rows, x + down, y + down, ink)
+
+    return f, draw, button
+
+
+def _outline(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """A one-pixel line in the theme's border colour, and a glow of it outside."""
+    pad = 12
+    f = Frame(top=28, side=1, bottom=1, title=20, edge=(4, 4), button=(20, 20), gap=2,
+              button_top=0, align="Center", pad=pad, title_side=6)  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        line = t.accent if active else mix(t.border, t.bg, 0.6)
+        strength = 0.55 if active else 0.12
+        # the glow: rings of falling opacity around the frame
+        for i in range(pad):
+            a = strength * ((i + 1) / pad) ** 2.6
+            c.rect(i, i, w - 2 * i, 1, line, a)
+            c.rect(i, h - 1 - i, w - 2 * i, 1, line, a)
+            c.rect(i, i + 1, 1, h - 2 * i - 2, line, a)
+            c.rect(w - 1 - i, i + 1, 1, h - 2 * i - 2, line, a)
+        x, y, fw, fh = pad, pad, w - 2 * pad, h - 2 * pad
+        c.rect(x, y, fw, fh, line)
+        c.rect(x + 1, y + 1, fw - 2, f.top - 2, t.title if active else t.caption)
+        c.rect(x + 1, y + f.top, fw - 2, fh - f.top - 1, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        w, h = f.button
+        ink = t.title_text if "inactive" not in state else t.caption_text
+        if state.startswith(("hover", "pressed")):
+            fill = t.accent if state.startswith("pressed") else mix(t.title, t.accent, 0.3)
+            if name == "close":
+                fill = t.accent2 if state.startswith("pressed") else mix(t.title, t.accent2, 0.45)
+            c.rounded(1, 1, w - 2, h - 2, t.rounding, fill)
+            ink = BLACK if state.startswith("pressed") else mix(ink, WHITE, 0.4)
+        elif state.startswith("deactivated"):
+            ink = t.dim
+        rows = GLYPHS[name]
+        c.bitmap(rows, (w - max(map(len, rows))) // 2, (h - len(rows)) // 2, ink)
+
+    return f, draw, button
+
+
+def _lcars(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """An LCARS elbow: a bar across the top turning into one down the left side."""
+    f = Frame(top=32, side=14, bottom=8, title=26, edge=(2, 4), button=(30, 20), gap=4,
+              button_top=3, align="Left", title_side=6, text_gap=10)  # fmt: skip
+    outer = 14
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        bar = t.title if active else t.caption
+        rail = t.caption if active else mix(t.caption, BLACK, 0.45)
+        foot = t.highlight if active else mix(t.highlight, BLACK, 0.45)
+        height = f.top - 2
+        c.rect(outer, 0, w - 2 * outer, height, bar)
+        c.rect(0, outer, outer, height - outer, bar)
+        c.rect(w - outer, outer, outer, height - outer, bar)
+        c.path([("M", 0, outer), ("A", outer, 1, outer, 0), ("L", outer, outer), ("Z",)], bar)
+        c.path([("M", w - outer, 0), ("A", outer, 1, w, outer), ("L", w - outer, outer),
+                ("Z",)], bar)  # fmt: skip
+        c.rect(0, height, w, 2, BLACK)
+        c.rect(0, f.top, w, h - f.top - f.bottom, BLACK)
+        c.rect(0, f.top, 8, h - f.top - f.bottom, rail)
+        low = h - f.bottom
+        c.rect(8, low, w - 8, f.bottom, BLACK)
+        c.rect(8, low + 2, w - 8 - 6, f.bottom - 2, foot)
+        c.rect(0, low, 8, 2, rail)
+        c.path([("M", 0, low), ("L", 8, low), ("L", 8, h), ("A", 8, 1, 0, h - 8), ("Z",)], rail)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        w, h = f.button
+        fill, ink = BLACK, t.title if "inactive" not in state else t.caption
+        if state.startswith("hover"):
+            fill, ink = t.heading, BLACK
+        elif state.startswith("pressed"):
+            fill, ink = t.highlight, BLACK
+        elif state.startswith("deactivated"):
+            ink = t.button
+        if name == "close" and state.startswith("hover"):
+            fill = t.border
+        c.rounded(0, 0, w, h, h / 2, fill)
+        rows = GLYPHS[name]
+        c.bitmap(rows, (w - max(map(len, rows))) // 2, (h - len(rows)) // 2, ink)
+
+    return f, draw, button
+
+
+def _centred(c: Canvas, rows: tuple[str, ...], w: int, h: int, ink: str, dx: int = 0,
+             dy: int = 0) -> None:  # fmt: skip
+    c.bitmap(rows, (w - max(map(len, rows))) // 2 + dx, (h - len(rows)) // 2 + dy, ink)
+
+
+def _rings(c: Canvas, x: int, y: int, w: int, h: int, rings: tuple[tuple[str, str], ...]) -> None:
+    for i, (tl, br) in enumerate(rings):
+        c.rect(x + i, y + i, w - 2 * i, 1, tl)
+        c.rect(x + i, y + i, 1, h - 2 * i, tl)
+        c.rect(x + i, y + h - 1 - i, w - 2 * i, 1, br)
+        c.rect(x + w - 1 - i, y + i, 1, h - 2 * i, br)
+
+
+def _rows(c: Canvas, x: int, y: int, w: int, colours: tuple[str, ...], radius: int = 0) -> None:
+    """Rows of colour, the upper corners rounded: rectangles only, so that any piece of the
+    frame can be cut from them."""
+    for j, colour in enumerate(colours):
+        cut = radius - math.sqrt(radius**2 - (radius - j - 0.5) ** 2) if j < radius else 0.0
+        whole = math.ceil(cut)
+        c.rect(x + whole, y + j, w - 2 * whole, 1, colour)
+        if whole - cut > 0.05:
+            for at in (x + whole - 1, x + w - whole):
+                c.rect(at, y + j, 1, 1, colour, whole - cut)
+
+
+def _blend(n: int, *stops: tuple[float, str]) -> tuple[str, ...]:
+    """``n`` rows running through (position, colour) stops."""
+    out = []
+    for i in range(n):
+        at = i / max(n - 1, 1)
+        (p, a), (q, b) = next(
+            (lo, hi) for lo, hi in pairwise(stops) if at <= hi[0] or hi is stops[-1]
+        )
+        out.append(mix(a, b, (at - p) / (q - p) if q > p else 1))
+    return tuple(out)
+
+
+_DOWN = ("#######", ".#####.", "..###..", "...#...")
+_UP = _DOWN[::-1]
+
+
+def _win31(t: Theme) -> tuple[Frame, Draw, Callable]:
+    face = t.button
+    shadow = mix(face, BLACK, 1 / 3)
+    f = Frame(top=24, side=4, bottom=4, title=19, edge=(4, 1), button=(19, 19), align="Center",
+              title_side=0)  # fmt: skip
+    marks = {"minimize": _DOWN, "maximize": _UP, "restore": (*_UP, ".......", *_DOWN)}
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, BLACK)
+        c.rect(1, 1, w - 2, h - 2, face)
+        c.rect(3, 3, w - 6, h - 6, BLACK)
+        c.rect(4, 4, w - 8, 19, t.title if active else t.caption)
+        c.rect(4, 24, w - 8, h - 28, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        w, h = f.button
+        down = state.startswith("pressed")
+        c.rect(0, 0, w, h, BLACK)
+        c.rect(1, 0, w - 1, h, face)
+        if down:
+            c.rect(1, 0, w - 1, 1, shadow)
+            c.rect(1, 0, 1, h, shadow)
+        else:
+            _rings(c, 1, 0, w - 1, h, ((WHITE, shadow), (face, shadow)))
+        ink = shadow if state.startswith("deactivated") else BLACK
+        _centred(c, marks.get(name, GLYPHS[name]), w + 1, h, ink, down, down)
+
+    return f, draw, button
+
+
+def _motif(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """mwm's frame: all of it in the title's colour, every part raised."""
+    from default_themes.draw.skins_bevel import edges
+
+    f = Frame(top=28, side=6, bottom=6, title=21, edge=(6, 1), button=(21, 21), align="Center",
+              title_side=0)  # fmt: skip
+
+    def colour(active: bool) -> str:
+        return t.title if active else t.caption
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        fill = colour(active)
+        light, dark = edges(fill)
+        c.rect(0, 0, w, h, fill)
+        _rings(c, 0, 0, w, h, ((light, dark), (light, dark)))
+        _rings(c, 5, 27, w - 10, h - 32, ((dark, light),))
+        c.rect(6, 6, w - 12, 1, light)  # no upright lines: this piece is repeated
+        c.rect(6, 26, w - 12, 1, dark)
+        c.rect(6, 28, w - 12, h - 34, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        fill = colour("inactive" not in state)
+        light, dark = edges(fill)
+        down = state.startswith("pressed")
+        if state.startswith("hover"):
+            fill = mix(fill, WHITE, 0.15)
+        c.rect(0, 0, 21, 21, fill)
+        _rings(c, 0, 0, 21, 21, ((dark, light) if down else (light, dark),))
+        up, sunk = ((light, dark),), ((dark, light),)
+        if name == "minimize":
+            _rings(c, 8, 8, 5, 5, up)
+        elif name in ("maximize", "restore"):
+            _rings(c, 5, 5, 11, 11, up if name == "maximize" else sunk)
+        else:
+            ink = t.title_text if "inactive" not in state else t.caption_text
+            _centred(c, GLYPHS[name], 21, 21, dark if state.startswith("deact") else ink, down, down)
+
+    return f, draw, button
+
+
+def _beos(t: Theme) -> tuple[Frame, Draw, Callable]:
+    f = Frame(top=25, side=5, bottom=5, title=19, edge=(3, 3), button=(15, 15), gap=4,
+              button_top=2, title_side=2, text_gap=6)  # fmt: skip
+    face = t.bg
+    line, grey = mix(t.border, BLACK, 0.25), mix(face, BLACK, 0.18)
+
+    def tab(active: bool) -> str:
+        return t.title if active else t.caption
+
+    def rows(active: bool) -> tuple[str, ...]:
+        fill = tab(active)
+        return _blend(20, (0, mix(fill, WHITE, 0.45)), (1, fill))
+
+    f = replace(f, rows=(rows(True), rows(False)))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        fill = tab(active)
+        c.rect(0, 0, w, h, line)
+        _rows(c, 1, 1, w - 2, rows(active))
+        _rings(c, 1, 1, w - 2, 20, ((mix(fill, WHITE, 0.6), mix(fill, BLACK, 0.2)),))
+        c.rect(1, 21, w - 2, h - 22, face)
+        _rings(c, 1, 21, w - 2, h - 22, ((WHITE, grey),))
+        _rings(c, 4, 24, w - 8, h - 28, ((line, line),))
+        c.rect(5, 25, w - 10, h - 30, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        fill = tab("inactive" not in state)
+        down = state.startswith("pressed")
+        light, dark = mix(fill, WHITE, 0.65), mix(fill, BLACK, 0.35)
+        shade = (fill, light) if down else (light, fill)
+
+        def gem(x: int, y: int, size: int) -> None:
+            draw_box(c, x, y, size, size, Box(fill, ((dark, dark), (light, mix(fill, BLACK, 0.12))),
+                                              shade=((0, shade[0]), (1, shade[1]))))  # fmt: skip
+
+        if state.startswith("deactivated"):
+            dark = mix(fill, BLACK, 0.15)
+        if name == "close":
+            gem(1, 1, 13)
+        elif name in ("maximize", "restore"):  # a small and a large square
+            gem(5, 5, 10)
+            gem(1, 1, 7)
+        elif name == "minimize":
+            gem(4, 6, 8)
+        else:
+            _centred(c, GLYPHS[name], 15, 15, legible(dark, fill, 3))
+        if state.startswith("hover") and name in ("close", "minimize"):
+            _centred(c, GLYPHS[name], 15, 15, t.title_text, 0, 0 if name == "close" else 2)
+
+    return f, draw, button
+
+
+def _pattern(height: int, rows: dict[int, str]) -> tuple[str, ...]:
+    return tuple(rows.get(y, ".") for y in range(height))
+
+
+def _paper(t: Theme, *, line: int, stripes: str) -> tuple[Frame, Draw, Callable]:
+    """One-bit screens: a white bar with lines (Macintosh) or dots (GEM) on both sides of the
+    title, black where it matters. Inactive bars are plain."""
+    ink, size = t.text, 24  # the buttons are as high as the bar
+    f = Frame(top=size + 2 * line, side=line, bottom=line, title=size, edge=(line, line),
+              button=(size, size), align="Center",
+              title_side=-line if stripes == "dots" else 3)  # fmt: skip
+    grey = mix(t.title, ink, 0.3)
+    lined = {"lines": range(4, 21, 2), "dots": range(4, 20, 3), "": ()}[stripes]
+
+    def rows(active: bool) -> tuple[str, ...]:
+        fill = t.title if active else t.caption
+        return tuple(grey if active and y in lined else fill for y in range(size))
+
+    f = replace(f, rows=(rows(True), rows(False)))
+    if stripes:
+        marks = {y: "#" for y in lined} if stripes == "lines" else {
+            y: "##.." for y in range(3, 21) if (y - 3) % 4 < 2}  # fmt: skip
+        f = replace(f, lines=Lines((_pattern(size, marks), _pattern(size, {})), (ink, ink), line))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, ink)
+        _rows(c, line, line, w - 2 * line, rows(active))
+        c.rect(line, f.top, w - 2 * line, h - f.top - line, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        active = "inactive" not in state
+        paper = t.title if active else t.caption
+        colour = ink if active and not state.startswith("deact") else t.dim
+        down = state.startswith("pressed")
+        lit = down or state.startswith("hover")
+        if stripes == "lines":  # a Macintosh box, clear of the lines
+            c.rect(3, 3, 18, 18, paper)
+            _rings(c, 5, 5, 14, 14, ((colour, colour),))
+            if down:
+                c.rect(6, 6, 12, 12, colour)
+            elif name in ("maximize", "restore"):
+                _rings(c, 5, 5, 9, 9, ((colour, colour),))
+            elif name == "minimize":
+                c.rect(6, 10, 12, 1, colour)
+                c.rect(6, 13, 12, 1, colour)
+            elif name != "close":
+                _centred(c, GLYPHS[name], size, size, colour)
+            if lit and not down and name == "close":
+                _centred(c, GLYPHS[name], size, size, colour)
+            return
+        c.rect(0, 0, size, size, colour if down else paper)
+        c.rect(0, 0, line, size, colour)
+        c.rect(size - line, 0, line, size, colour)
+        mark = {"maximize": _GEM_FULL, "restore": _GEM_FULL, "close": _GEM_CLOSE}.get(
+            name, GLYPHS[name])  # fmt: skip
+        _centred(c, mark, size, size, paper if down else colour)
+        if lit and not down:
+            _rings(c, line, 0, size - 2 * line, size, ((colour, colour),))
+
+    return f, draw, button
+
+
+_GEM_CLOSE = ("##........##", "###......###", ".###....###.", "..###..###..", "...######...",
+              "....####....", "....####....", "...######...", "..###..###..", ".###....###.",
+              "###......###", "##........##")  # fmt: skip
+_GEM_FULL = (".....##.....", "....####....", "...######...", "..########..", "............",
+             "##........##", "##........##", "............", "..########..", "...######...",
+             "....####....", ".....##.....")  # fmt: skip
+
+
+def _mac(t: Theme) -> tuple[Frame, Draw, Callable]:
+    return _paper(t, line=1, stripes="lines")
+
+
+def _gem(t: Theme) -> tuple[Frame, Draw, Callable]:
+    return _paper(t, line=1, stripes="dots")
+
+
+def _zx81(t: Theme) -> tuple[Frame, Draw, Callable]:
+    return _paper(t, line=2, stripes="")
+
+
+_DOS_MARKS = {
+    "close": ("######",) * 6,
+    "minimize": ("......", "......", "......", "######", ".####.", "..##.."),
+    "maximize": ("..##..", ".####.", "######", "..##..", "..##..", "..##.."),
+    "restore": ("..##..", ".####.", "######", "######", ".####.", "..##.."),
+}
+
+
+def _dos(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """A double line around the window; the buttons in brackets, "[■]"."""
+    f = Frame(top=26, side=6, bottom=6, title=22, edge=(2, 2), button=(24, 22), align="Center",
+              gap=0, title_side=2)  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        line = t.border if active else mix(t.border, t.bg, 0.45)
+        c.rect(0, 0, w, h, t.bg)
+        for i in (1, 3) if active else (2,):
+            _rings(c, i, i, w - 2 * i, h - 2 * i, ((line, line),))
+        c.rect(0, 0, w, 24, t.title if active else t.caption)
+        _rings(c, 0, 0, w, h, ((line, line),))  # the title may have the desktop's colour
+        c.rect(6, 24, w - 12, h - 30, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        active = "inactive" not in state
+        back = t.title if active else t.caption
+        ink = t.title_text if active else t.caption_text
+        down = state.startswith("pressed")
+        if down or state.startswith("hover"):
+            fill = t.highlight if t.highlight != back else ink
+            back, ink = fill, legible(t.highlight_text, fill)
+            c.rect(0, 2, 24, 18, back)
+        for x, way in ((2, 1), (20, -1)):
+            c.rect(x, 5, 2, 12, ink)
+            c.rect(min(x, x + 2 * way), 5, 4, 2, ink)
+            c.rect(min(x, x + 2 * way), 15, 4, 2, ink)
+        mark = ink
+        if name == "close" and active and not down:
+            mark = legible(mix("#55ff55", ink, 0), back, 2.5)
+        _centred(c, _DOS_MARKS.get(name, GLYPHS[name]), 24, 22, mark)
+
+    return f, draw, button
+
+
+def _workbench(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Amiga: a white bar with two blue lines, and gadgets of blue, white and orange. Workbench
+    left out every fourth pixel of an inactive window's bar, which makes its lines wavy."""
+    f = Frame(top=28, side=4, bottom=4, title=24, edge=(2, 2), button=(24, 24), align="Left",
+              title_side=-2, text_gap=8)  # fmt: skip
+    lined = (5, 6, 7, 8, 15, 16, 17, 18)
+
+    def rows(active: bool) -> tuple[str, ...]:
+        fill = t.title if active else t.caption
+        faint = mix(fill, t.bg if active else t.text, 0.28)
+        return tuple(faint if y in lined else fill for y in range(24))
+
+    wavy = {y: ".###" if y in (5, 6, 15, 16) else "##.#" for y in lined}
+    f = replace(f, rows=(rows(True), rows(False)), lines=Lines(
+        (_pattern(24, dict.fromkeys(lined, "#")), _pattern(24, wavy)),
+        (t.bg, mix(t.caption, t.caption_text, 0.7)), 2))  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, t.text)
+        _rows(c, 2, 2, w - 4, rows(active))
+        c.rect(2, 26, w - 4, 2, t.text if active else mix(t.text, t.bg, 0.4))
+        c.rect(2, 28, w - 4, h - 30, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        active = "inactive" not in state
+        paper, blue = (t.text, t.bg) if active else (t.bg, t.text)
+        hot = t.highlight if state.startswith(("hover", "pressed")) else blue
+        if state.startswith("pressed"):
+            paper, blue = blue, paper
+        c.rect(0, 0, 24, 24, paper)
+        c.rect(0, 0, 2, 24, blue)
+        c.rect(22, 0, 2, 24, blue)
+        if name == "close":
+            c.rect(6, 6, 12, 12, blue)
+            c.rect(8, 8, 8, 8, paper)
+            c.rect(10, 10, 4, 4, hot if hot != blue else BLACK)
+        elif name in ("maximize", "restore", "minimize"):  # the two depth gadgets
+            front, back = ((9, 10), (5, 6)) if name != "minimize" else ((5, 6), (9, 10))
+            for (x, y), fill in ((back, blue), (front, hot if hot != blue else BLACK)):
+                c.rect(x, y, 10, 8, blue)
+                c.rect(x + 2, y + 2, 6, 4, fill if (x, y) == front else paper)
+        else:
+            _centred(c, GLYPHS[name], 24, 24, blue)
+
+    return f, draw, button
+
+
+def _spectrum(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """A black bar over the Spectrum's four stripes."""
+    f = Frame(top=28, side=2, bottom=2, title=20, edge=(2, 6), button=(20, 20), gap=0,
+              title_side=2)  # fmt: skip
+    stripes = ("#d70000", "#d7d700", "#00d700", "#00d7d7")
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        bar = t.title if active else t.caption
+        c.rect(0, 0, w, h, bar)
+        for i, colour in enumerate(stripes):
+            c.rect(2, 22 + i, w - 4, 1, colour if active else mix(colour, bar, 0.6))
+        c.rect(2, 26, w - 4, 2, bar)
+        c.rect(2, 28, w - 4, h - 30, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        active = "inactive" not in state
+        ink = t.title_text if active else t.caption_text
+        if state.startswith(("hover", "pressed")):
+            fill = stripes[0] if name == "close" else stripes[3]
+            c.rect(1, 1, 18, 18, mix(fill, WHITE, 0.25) if state.startswith("pressed") else fill)
+            ink = WHITE if name == "close" else BLACK
+        elif state.startswith("deactivated"):
+            ink = mix(ink, t.title if active else t.caption, 0.5)
+        _centred(c, GLYPHS[name], 20, 20, ink)
+
+    return f, draw, button
+
+
+def _luna(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Windows XP: a glossy blue bar with round corners and a red close button."""
+    f = Frame(top=29, side=4, bottom=4, title=22, edge=(4, 3), button=(21, 21), gap=2,
+              button_top=1, title_side=2)  # fmt: skip
+
+    def rows(active: bool) -> tuple[str, ...]:
+        c = t.title if active else t.caption
+        deep = 0.22 if active else 0.1
+        return _blend(29, (0, mix(c, BLACK, 0.12)), (0.05, mix(c, WHITE, 0.42)),
+                      (0.14, mix(c, WHITE, 0.12)), (0.3, mix(c, BLACK, 0.06)), (0.75, c),
+                      (0.9, mix(c, WHITE, 0.06)), (1, mix(c, BLACK, deep)))  # fmt: skip
+
+    f = replace(f, rows=(rows(True), rows(False)))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        side = t.title if active else t.caption
+        edge, light = mix(side, BLACK, 0.4), mix(side, WHITE, 0.2)
+        _rows(c, 0, 0, w, rows(active), 6)  # no wider than the frame
+        c.rect(0, 29, w, h - 29, edge)
+        c.rect(1, 29, w - 2, h - 30, side)
+        c.rect(1, 29, 1, h - 31, light)
+        c.rect(4, 29, w - 8, h - 33, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        fill = mix(t.title, WHITE, 0.12) if name != "close" else mix(t.states["bad"], "#d02010", 0.4)
+        if "inactive" in state:
+            fill = mix(fill, t.caption, 0.55)
+        if state.startswith("hover"):
+            fill = mix(fill, WHITE, 0.22)
+        elif state.startswith("pressed"):
+            fill = mix(fill, BLACK, 0.25)
+        rim = WHITE if "inactive" not in state else mix(WHITE, t.caption, 0.35)
+        draw_box(c, 0, 0, 21, 21, Box(fill, ((rim, rim),), 3, 3, shade=(
+            (0, mix(fill, WHITE, 0.45)), (0.35, fill), (0.8, fill), (1, mix(fill, WHITE, 0.25)))))
+        marks = {"minimize": ("........", *("........",) * 5, "#######.", "#######."),
+                 "maximize": ("##########",) * 3 + ("#........#",) * 6 + ("##########",)}
+        ink = WHITE if not state.startswith("deact") else mix(WHITE, fill, 0.5)
+        _centred(c, marks.get(name, GLYPHS[name]), 21, 21, ink)
+
+    return f, draw, button
+
+
+def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Glass: a shine over the bar, a bright line inside a dark one."""
+    f = Frame(top=30, side=7, bottom=7, title=21, edge=(1, 8), button=(27, 19), align="Left",
+              title_side=0, text_gap=6, close_width=44)  # fmt: skip
+    dark = t.caption_text == WHITE
+
+    def glass(active: bool) -> str:
+        return t.title if active else t.caption
+
+    def rows(active: bool) -> tuple[str, ...]:
+        c = glass(active)
+        k = 0.5 if dark else 1.0
+        return (mix(c, BLACK, 0.55), mix(c, WHITE, 0.7 if dark else 0.85), *_blend(
+            28, (0, mix(c, WHITE, 0.55 * k)), (0.42, mix(c, WHITE, 0.25 * k)),
+            (0.45, mix(c, BLACK, 0.12 if dark else 0.02)), (1, mix(c, WHITE, 0.2 * k)),
+        ))  # fmt: skip
+
+    f = replace(f, rows=(rows(True)[2:], rows(False)[2:]))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        body = glass(active)
+        edge, light = mix(body, BLACK, 0.55), mix(body, WHITE, 0.6 if dark else 0.75)
+        _rows(c, 0, 0, w, (edge,) * 30, 6)
+        _rows(c, 1, 1, w - 2, rows(active)[1:2] * 29, 5)
+        _rows(c, 2, 2, w - 4, rows(active)[2:], 4)
+        c.rect(0, 30, w, h - 30, edge)
+        c.rect(1, 30, w - 2, h - 31, light)
+        c.rect(2, 30, w - 4, h - 32, mix(body, WHITE, 0.1 if dark else 0.2))
+        _rings(c, 5, 28, w - 10, h - 33, ((light, light), (edge, edge)))
+        c.rect(7, 30, w - 14, h - 37, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        active = "inactive" not in state
+        w, h = (f.close_width if name == "close" else f.button[0]), f.button[1]
+        fill = mix(glass(active), WHITE, 0.15 if dark else 0.3)
+        red = mix(t.states["bad"], BLACK, 0.12)
+        if name == "close" and (active or state.startswith("hover")):
+            fill = red
+        if state.startswith("hover"):
+            fill = mix(red, WHITE, 0.2) if name == "close" else mix(t.accent, WHITE, 0.35)
+        elif state.startswith("pressed"):
+            fill = mix(fill, BLACK, 0.3)
+        rim = mix(glass(active), BLACK, 0.55)
+        shine = ((0, mix(fill, WHITE, 0.55)), (0.46, mix(fill, WHITE, 0.3)),
+                 (0.5, mix(fill, BLACK, 0.12)), (1, mix(fill, WHITE, 0.25)))  # fmt: skip
+        inner = mix(fill, WHITE, 0.5)
+        draw_box(c, 0, 0, w, h, Box(fill, ((rim, rim), (inner, inner)), 3, 3, shade=shine))
+        halo = mix(fill, BLACK, 0.6)
+        rows_ = GLYPHS[name]
+        ink = WHITE if not state.startswith("deact") else mix(WHITE, fill, 0.5)
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            _centred(c, rows_, w, h, halo, dx, dy)
+        _centred(c, rows_, w, h, ink)
+
+    return f, draw, button
+
+
+FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
+    "win95": _win95, "win31": _win31, "motif": _motif, "beos": _beos, "mac": _mac, "gem": _gem,
+    "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
+    "aero": _aero, "outline": _outline, "lcars": _lcars,
+}  # fmt: skip

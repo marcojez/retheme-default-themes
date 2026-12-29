@@ -1,0 +1,25 @@
+# Fonts
+
+`tools/build_fonts.py` makes the bundled fonts from those in `tools/fonts`. Who
+made them and their licences are in the [list next to the files](../src/default_themes/data/fonts/README.md).
+All but one are changed, and renamed "Retheme …" so that they never stand in for a complete font
+of the same name: pixel fonts get missing characters from a second font, and their rows of
+rectangles become outlines that hinting leaves alone.
+
+The fonts of the home computers with 8x8 characters (Commodore 64, ZX Spectrum, ZX81) come twice:
+as they were, for title bars and terminals, and at half the width, for menus. The ZX81 had no
+small letters, so in its font they look like capitals; its theme's terminal therefore uses
+PR Number 3.
+
+## Adding or changing one
+
+- **One licence per file.** OFL and CC BY-SA both want the whole font for themselves, so fonts
+  under these two can never be mixed. Fill gaps from public domain fonts only: Unscii, or the ZX
+  Spectrum's.
+- **Reserved names.** Some OFL fonts reserve their name for unchanged copies; ours may then not
+  contain it. That is why the font made from Selawik is called "Retheme Sans".
+- **Credits.** Give the font a `Notice` in `build_fonts.py`, and add it to the list above and, if
+  it is under the OFL, to the top of `LICENSE-OFL-1.1.txt`. The tests check all three.
+- **PR Number 3** (Apple II, the ZX81's terminal) is an exact copy, because its licence forbids
+  changing or renaming it, also in private. Do not run it through the tool.
+- FontStruct's own licence forbids passing a font on: check which one a font there has.

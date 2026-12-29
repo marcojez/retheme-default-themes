@@ -1,0 +1,594 @@
+"""Skins without relief: lines, blocks and pills."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from default_themes.draw.skins import Skin, states, text_colours
+from default_themes.colour import BLACK, WHITE, legible, mix
+from default_themes.svg import Box, Canvas, draw_box
+from default_themes.theme import Theme, tooltip_colours
+
+
+# ------------------------------------------------------------------ outlines (terminals, Grid)
+
+
+def outline(t: Theme) -> Skin:
+    r = round(t.rounding)
+    line = mix(t.border, t.bg, 0.45)
+    size = max(r + 1, 3)
+    hot = t.accent
+
+    def box(fill: str, edge: str, halo: float = 0.0, n: int = size) -> Box:
+        rings = ((edge, edge),)
+        if halo:  # a second, faint ring: the line glows inwards
+            rings += ((mix(fill, edge, halo),) * 2,)
+        return Box(fill, rings, n, r)
+
+    tip, tip_text = tooltip_colours(t)
+    lit = mix(t.button, hot, 0.22)
+    boxes = {
+        "button": states(
+            box(t.button, line), box(lit, hot, 0.35), box(hot, hot),
+            box(mix(t.button, hot, 0.4), hot, 0.35),
+        ),
+        "tool": states(
+            box(t.button, line), box(lit, hot, 0.35), box(hot, hot),
+            box(mix(t.button, hot, 0.4), hot),
+        ),
+        "field": states(box(t.frame, line), box(t.frame, hot, 0.35)),
+        "common": states(box(t.bg, line, n=max(size, 2))),
+        "group": states(box(t.bg, line, n=4)),
+        "tab": states(
+            box(mix(t.bar, t.bg, 0.5), line, n=4), box(lit, hot, n=4),
+            box(lit, hot, n=4), box(mix(t.bg, hot, 0.25), hot, 0.35, n=4),
+        ),
+        "tabframe": states(box(t.bg, line)),
+        "item": states(
+            Box(t.view, (), max(r, 1), r), box(mix(t.view, hot, 0.12), mix(t.view, hot, 0.45), n=2),
+            Box(t.highlight, (), max(r, 1), r),
+            Box(mix(t.highlight, t.bg, 0.6), (), max(r, 1), r),
+        ),
+        "menu": states(box(t.popup, t.border, 0.25, n=4)),
+        "menuitem": states(Box(t.highlight, (), max(r, 1), r)),
+        "menubar": states(Box(t.bar)),
+        "menubaritem": states(Box(t.highlight, (), max(r, 1), r)),
+        "header": states(
+            Box(t.heading, ((t.heading, line),), 2), Box(lit, ((lit, hot),), 2),
+            Box(hot, ((hot, hot),), 2),
+        ),
+        "tooltip": states(box(tip, t.border, n=4)),
+        "toolbar": states(Box(t.bar)),
+        "dock": states(Box(t.bg)),
+        "titlebar": states(Box(t.caption), Box(t.title)),
+        "thumb": states(
+            box(mix(t.bg, hot, 0.3), mix(t.bg, hot, 0.6)), box(mix(t.bg, hot, 0.55), hot),
+            box(hot, hot),
+        ),
+        "groove": states(Box(mix(t.bg, t.bar, 0.6))),
+        "slider": states(box(t.frame, line, n=2), None, None, box(hot, hot, n=2)),
+        "progress": states(box(t.frame, line)),
+        "bar": states(Box(mix(hot, t.bg, 0.15), (), max(r, 1), r)),
+        "splitter": states(Box(t.bg)),
+    }  # fmt: skip
+    on_hot = legible(t.highlight_text, hot)
+    bright = mix(t.text, WHITE, 0.4) if t.dark else t.text
+    marks = {"normal": t.text, "focused": hot, "pressed": on_hot, "disabled": t.dim}
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        edge = {"focused": hot, "disabled": mix(line, t.bg, 0.4)}.get(state, t.border)
+        c.rounded(0, 0, 14, 14, r, edge)
+        c.rounded(1, 1, 12, 12, max(r - 1, 0), t.frame)
+        ink = t.dim if state == "disabled" else hot
+        if mark == "checked":
+            c.rounded(3, 3, 8, 8, max(r - 1, 0), ink)
+        elif mark == "tristate":
+            c.rect(3, 6, 8, 2, ink)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        edge = {"focused": hot, "disabled": mix(line, t.bg, 0.4)}.get(state, t.border)
+        c.circle(7, 7, 7, edge)
+        c.circle(7, 7, 6, t.frame)
+        if on:
+            c.circle(7, 7, 3.5, t.dim if state == "disabled" else hot)
+
+    def handle(c: Canvas, state: str) -> None:
+        fill = {"disabled": mix(line, t.bg, 0.4), "normal": mix(hot, t.bg, 0.25)}.get(state, hot)
+        c.rounded(2, 0, 8, 18, r, hot if state != "disabled" else fill)
+        c.rounded(3, 1, 6, 16, max(r - 1, 0), mix(fill, t.bg, 0.35))
+
+    return Skin(
+        boxes,
+        text={
+            "PanelButtonCommand": text_colours(t.text, bright, on_hot, t.text),
+            "Tab": text_colours(t.dim if t.mono else t.text, t.text, t.text, bright),
+            "ItemView": text_colours(t.text, t.text, t.highlight_text,
+                                     legible(t.text, boxes["item"]["toggled"].fill, 3)),
+            "MenuItem": text_colours(t.text, t.highlight_text),
+            "MenuBarItem": text_colours(t.text, t.highlight_text),
+            "HeaderSection": text_colours(t.heading_text, t.heading_text, on_hot),
+            "ToolTip": text_colours(tip_text),
+            "TitleBar": text_colours(t.caption_text, t.title_text),
+        },
+        general={"tree_branch_line": True, "layout_spacing": 6,
+                 "combo_as_lineedit": True},
+        check=check,
+        radio=radio,
+        handle=handle,
+        handle_size=(12, 18),
+        scroll_width=12,
+        header_line=line,
+        arrow=marks,
+        flat_arrow=marks | {"pressed": hot},
+        radius=r,
+        panel=line_panel(t, r),
+    )  # fmt: skip
+
+
+def line_panel(t: Theme, r: int) -> dict[str, Box]:
+    """Panel, popups and task buttons drawn with thin lines."""
+    line, faint = t.border, mix(t.bg, t.border, 0.4)
+    tip, _ = tooltip_colours(t)
+
+    def lit(amount: float, edge: str) -> Box:
+        return Box(mix(t.bar, t.accent, amount), ((edge, edge),), max(3, r + 1), r)
+
+    return {
+        "panel": Box(t.bar, ((line, line), (mix(t.bar, line, 0.3),) * 2), max(2, r + 1), r),
+        "popup": Box(t.popup, ((line, line), (mix(t.popup, line, 0.3),) * 2), 4, r),
+        "tooltip": Box(tip, ((line, line),), 3, r),
+        "normal": lit(0.06, faint), "hover": lit(0.2, t.accent), "focus": lit(0.28, t.accent),
+        "minimized": lit(0.0, mix(t.bar, line, 0.2)), "attention": lit(0.5, t.accent2),
+        "progress": lit(0.4, t.accent),
+    }  # fmt: skip
+
+
+# ------------------------------------------------------------------ LCARS
+
+
+def lcars(t: Theme) -> Skin:
+    """Solid pills with black text on black panels; no lines anywhere."""
+    pill = 4  # nominal; Kvantum expands these corners to half the widget's height
+    lilac, orange, violet, peach = t.caption, t.title, t.highlight, t.heading
+    dull = t.button
+    ink = t.title_text  # black, on every pill
+
+    def p(fill: str, n: int = pill) -> Box:
+        return Box(fill, (), n, n)
+
+    tip, tip_text = tooltip_colours(t)
+    boxes = {
+        "button": states(p(lilac), p(peach), p(orange), p(violet)),
+        "tool": states(p(dull), p(peach), p(orange), p(violet)),
+        "field": states(
+            Box(t.frame, ((dull, dull),), 6, 6), Box(t.frame, ((orange, orange),) * 2, 6, 6)
+        ),
+        "common": states(Box(t.bg, ((dull, dull),), 4, 4)),
+        "group": states(Box(t.bg, ((dull, dull),) * 2, 8, 8)),
+        "tab": states(p(dull, 6), p(peach, 6), p(peach, 6), p(orange, 6)),
+        "tabframe": states(Box(t.bg, ((orange, orange),) * 2, 4)),
+        "item": states(
+            p(t.view, 3), p(mix(t.view, violet, 0.3), 3), p(violet, 3),
+            p(mix(violet, t.view, 0.25), 3),
+        ),
+        "menu": states(Box(t.popup, ((lilac, lilac),) * 2, 6)),
+        "menuitem": states(p(violet, 3)),
+        "menubar": states(Box(t.bar)),
+        "menubaritem": states(p(violet, 3)),
+        "header": states(
+            Box(peach, ((peach, BLACK),) * 2, 2), Box(orange, ((orange, BLACK),) * 2, 2),
+            Box(violet, ((violet, BLACK),) * 2, 2),
+        ),
+        "tooltip": states(Box(tip, ((orange, orange),) * 2, 6, 6)),
+        "toolbar": states(Box(t.bar)),
+        "dock": states(Box(t.bg)),
+        "titlebar": states(Box(lilac), Box(orange)),
+        "thumb": states(p(orange, 6), p(peach, 6), p(violet, 6)),
+        "groove": states(Box(t.frame, (), 6, 6)),
+        "slider": states(Box(dull, (), 3, 3), None, None, Box(violet, (), 3, 3)),
+        "progress": states(Box(t.frame, (), 7, 7)),
+        "bar": states(Box(orange, (), 7, 7)),
+        "splitter": states(Box(t.bg)),
+    }  # fmt: skip
+    marks = {"normal": ink, "focused": ink, "pressed": ink, "disabled": mix(ink, dull, 0.4)}
+    flat = {"normal": peach, "focused": ink, "pressed": ink, "disabled": dull}
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        edge = {"focused": peach, "disabled": dull}.get(state, lilac)
+        c.rounded(0, 0, 14, 14, 5, edge)
+        if mark == "checked":
+            c.rounded(0, 0, 14, 14, 5, dull if state == "disabled" else orange)
+            c.rounded(4, 4, 6, 6, 2, BLACK)
+        else:
+            c.rounded(2, 2, 10, 10, 3, t.bg)
+            if mark == "tristate":
+                c.rect(4, 6, 6, 2, orange)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        edge = {"focused": peach, "disabled": dull}.get(state, lilac)
+        c.circle(7, 7, 7, edge)
+        c.circle(7, 7, 5, t.bg)
+        if on:
+            c.circle(7, 7, 3.5, dull if state == "disabled" else orange)
+
+    def handle(c: Canvas, state: str) -> None:
+        fill = {"disabled": dull, "focused": peach, "pressed": violet}.get(state, orange)
+        c.rounded(0, 0, 14, 18, 6, fill)
+
+    return Skin(
+        boxes,
+        text={
+            "PanelButtonCommand": text_colours(ink),
+            "PanelButtonTool": text_colours(peach, ink),
+            "ToolbarButton": text_colours(peach, ink),
+            "Tab": text_colours(peach, ink),
+            "ItemView": text_colours(t.text, t.text, t.highlight_text, ink),
+            "MenuItem": text_colours(t.text, t.highlight_text),
+            "MenuBarItem": text_colours(t.text, t.highlight_text),
+            "HeaderSection": text_colours(t.heading_text),
+            "ToolTip": text_colours(tip_text),
+            "TitleBar": text_colours(ink),
+            "GroupBox": text_colours(orange),
+        },
+        general={"layout_spacing": 6, "scroll_min_extent": 40,
+                 "menu_separator_height": 8, "combo_as_lineedit": False},
+        sections={
+            **{
+                name: {"frame.expansion": 60}
+                for name in ("PanelButtonCommand", "PanelButtonTool", "ToolbarButton", "ItemView",
+                             "MenuItem", "MenuBarItem", "Progressbar", "ProgressbarContents",
+                             "ScrollbarSlider", "ScrollbarGroove")
+            },
+        },
+        check=check,
+        radio=radio,
+        handle=handle,
+        handle_size=(14, 18),
+        scroll_width=12,
+        arrow=marks,
+        flat_arrow=flat,
+        header_line=BLACK,
+        disabled=mix(t.dim, t.bg, 0.4),
+        radius=8,
+        panel={
+            "panel": Box(t.bg, ((orange, orange),) * 3, 4),
+            "popup": Box(t.bg, ((lilac, lilac),) * 3, 10, 10),
+            "tooltip": Box(tip, ((orange, orange),) * 2, 6, 6),
+            "normal": Box(dull, (), 8, 8), "hover": Box(peach, (), 8, 8),
+            "focus": Box(violet, (), 8, 8), "minimized": Box(mix(dull, BLACK, 0.45), (), 8, 8),
+            "attention": Box(t.border, (), 8, 8), "progress": Box(orange, (), 8, 8),
+        },
+    )  # fmt: skip
+
+
+
+# ------------------------------------------------------------------ one-bit screens (Macintosh,
+#                                                                    Atari ST, ZX81)
+
+_X = ("#........#", ".#......#.", "..#....#..", "...#..#...", "....##....", "....##....",
+      "...#..#...", "..#....#..", ".#......#.", "#........#")  # fmt: skip
+
+
+def one_bit(t: Theme, *, width: int = 1, radius: int = 0, thick_focus: int = 0) -> Skin:
+    """Black lines on white, and what is chosen inverted. The only grey is behind scroll bars,
+    where these computers alternated black and white pixels."""
+    ink, paper = t.text, t.bg
+    line = ((ink, ink),) * width
+    grey, pale = mix(paper, ink, 0.3), mix(paper, ink, 0.1)
+    size = max(width, 2)
+    r = radius
+
+    def box(fill: str, n: int = size, q: int = 0) -> Box:
+        return Box(fill, line, max(n, q), q)
+
+    button = box(t.button, 3, r)
+    lit = Box(t.button, ((ink, ink),) * (width + thick_focus), max(3, r), r)
+    inverse, select = box(ink, 3, r), Box(t.highlight)
+    tip, tip_text = tooltip_colours(t)
+    boxes = {
+        "button": states(button, lit, inverse, box(pale if r else grey, 3, r)),
+        "tool": states(box(t.button, 3), Box(pale, line, 3), box(ink, 3), box(grey, 3)),
+        "field": states(box(t.frame), Box(t.frame, ((ink, ink),) * (width + 1), 3)),
+        "common": states(box(t.bg)),
+        "group": states(box(t.bg, 4)),
+        "tab": states(box(pale, 4), box(t.button, 4), None, box(t.bg, 4)),
+        "tabframe": states(box(t.bg, 3)),
+        "item": states(Box(t.view, (), 1), Box(pale, (), 1), Box(t.highlight, (), 1),
+                       Box(grey, (), 1)),
+        "menu": states(box(t.popup, 3)),
+        "menuitem": states(select),
+        "menubar": states(Box(t.bar, (), 0)),
+        "menubaritem": states(select),
+        "header": states(Box(t.heading, ((t.heading, ink),), 2), Box(pale, ((pale, ink),), 2),
+                         select),
+        "tooltip": states(box(tip, 3)),
+        "toolbar": states(Box(t.bar, (), 0)),
+        "dock": states(Box(t.bg)),
+        "titlebar": states(Box(t.caption), Box(t.title)),
+        "thumb": states(box(t.button, 3), None, box(grey, 3)),
+        "groove": states(Box(grey, line, width)),
+        "slider": states(box(t.frame, 2)),
+        "progress": states(box(t.frame, 2)),
+        "bar": states(Box(ink)),
+        "splitter": states(Box(t.bg)),
+    }  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        colour = t.dim if state == "disabled" else ink
+        k = width + (state == "pressed")
+        c.rect(0, 0, 14, 14, colour)
+        c.rect(k, k, 14 - 2 * k, 14 - 2 * k, t.frame)
+        if mark == "checked":
+            c.bitmap(_X, 2, 2, colour)
+        elif mark == "tristate":
+            c.rect(4, 6, 6, 2, colour)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        colour = t.dim if state == "disabled" else ink
+        c.circle(7, 7, 7, colour)
+        c.circle(7, 7, 7 - width - (state == "pressed"), t.frame)
+        if on:
+            c.circle(7, 7, 3.5, colour)
+
+    def handle(c: Canvas, state: str) -> None:
+        draw_box(c, 0, 0, 12, 18, box(grey if state == "pressed" else t.button, 3, min(r, 3)))
+
+    def arrow(c: Canvas, way: str, state: str) -> None:
+        """A hollow arrow in a box."""
+        c.rect(0, 0, 16, 16, ink)
+        c.rect(1, 1, 14, 14, t.button)
+        fill = ink if state == "pressed" else t.button
+        colour = t.dim if state == "disabled" else ink
+        shape = [(8, 3), (13, 8), (10, 8), (10, 13), (6, 13), (6, 8), (3, 8)]
+        small = [(8, 4.4), (10.6, 7), (9, 7), (9, 12), (7, 12), (7, 7), (5.4, 7)]
+        turn = {
+            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 16 - y),
+            "left": lambda x, y: (y, x), "right": lambda x, y: (16 - y, x),
+        }[way]  # fmt: skip
+        c.polygon([turn(*q) for q in shape], colour)
+        c.polygon([turn(*q) for q in small], fill)
+
+    inks = {"normal": ink, "focused": ink, "pressed": paper, "disabled": t.dim}
+    chosen = text_colours(ink, t.highlight_text)
+    on_ink = text_colours(ink, ink, paper, ink)
+    return Skin(
+        boxes,
+        text={
+            "PanelButtonCommand": on_ink, "ItemView": text_colours(ink, ink, t.highlight_text, ink),
+            "MenuItem": chosen, "MenuBarItem": chosen, "ToolTip": text_colours(tip_text),
+            "HeaderSection": text_colours(t.heading_text, t.heading_text, t.highlight_text),
+            "TitleBar": text_colours(t.caption_text, t.title_text),
+        },
+        general={"scroll_arrows": True, "layout_spacing": 7,
+                 "menu_separator_height": 6},
+        check=check, radio=radio, handle=handle, handle_size=(12, 18), scroll_width=16,
+        scroll_draw=arrow, arrow=inks, flat_arrow=inks | {"pressed": ink}, header_line=ink,
+        radius=min(r, 3),
+        panel={
+            "panel": box(t.bar, 3), "popup": box(t.popup, 4), "tooltip": box(tip, 2),
+            "normal": Box(t.bar, ((ink, ink),), 3), "hover": Box(pale, ((ink, ink),), 3),
+            "focus": Box(grey, ((ink, ink),) * 2, 3),
+            "minimized": Box(t.bar, ((grey, grey),), 3),
+            "attention": Box(pale, ((ink, ink),) * 3, 3), "progress": Box(grey, (), 3),
+        },
+    )  # fmt: skip
+
+
+def mac(t: Theme) -> Skin:
+    return one_bit(t, radius=5, thick_focus=1)
+
+
+def gem(t: Theme) -> Skin:
+    return one_bit(t, thick_focus=1)
+
+
+def zx81(t: Theme) -> Skin:
+    return one_bit(t, width=2)
+
+
+# ------------------------------------------------------------------ text screens (DOS programs)
+
+
+def dos(t: Theme) -> Skin:
+    """Blocks of colour, double lines and buttons that throw a hard shadow."""
+    text, line = t.text, (t.border, t.border)
+    dark = mix(t.bg, BLACK, 0.55)
+    depth = 3
+    hot, on_hot = t.highlight, t.highlight_text
+    face = t.button
+    face_text = legible(text, face)
+    lit = mix(face, WHITE, 0.18)
+    double = lambda fill: (line, (fill, fill), line)
+
+    def button(fill: str, pushed: bool = False) -> Box:
+        return Box(fill, (), 5, shadow=(dark, depth), pushed=pushed)
+
+    edge = mix(t.border, t.frame, 0.35)
+    field = Box(t.frame, ((edge, edge),), 2)
+    menu = Box(t.popup, ((t.popup, t.popup), line), 4)
+    tip, tip_text = tooltip_colours(t)
+    head = t.heading if t.heading != t.bg else mix(t.bg, text, 0.12)
+    boxes = {
+        "button": states(button(face), button(lit), button(hot, True), button(hot)),
+        "tool": states(Box(face, (), 3), Box(lit, (), 3), Box(hot, (), 3), Box(hot, (), 3)),
+        "field": states(field, Box(t.frame, (line,), 2)),
+        "common": states(Box(t.bg, ((edge, edge),), 1)),
+        "group": states(Box(t.bg, double(t.bg), 5)),
+        "tab": states(Box(mix(t.bg, face, 0.5), (), 4), Box(lit, (), 4), None, Box(hot, (), 4)),
+        "tabframe": states(Box(t.bg, (line,), 3)),
+        "item": states(Box(t.view, (), 1), Box(mix(t.view, hot, 0.3), (), 1), Box(hot, (), 1),
+                       Box(mix(t.view, hot, 0.5), (), 1)),
+        "menu": states(menu),
+        "menuitem": states(Box(hot)),
+        "menubar": states(Box(t.bar)),
+        "menubaritem": states(Box(hot)),
+        "header": states(Box(head, ((head, edge),), 2), *[Box(hot, ((hot, edge),), 2)] * 3),
+        "tooltip": states(Box(tip, (line,), 3)),
+        "toolbar": states(Box(t.bar)),
+        "dock": states(Box(t.bg)),
+        "titlebar": states(Box(t.caption), Box(t.title)),
+        "thumb": states(Box(mix(t.accent, t.border, 0.35)), Box(t.border)),
+        "groove": states(Box(mix(t.bg, t.border, 0.22))),
+        "slider": states(Box(mix(t.bg, t.border, 0.3), (), 2)),
+        "progress": states(Box(mix(t.bg, t.border, 0.22))),
+        "bar": states(Box(hot if hot != t.bg else t.accent)),
+        "splitter": states(Box(t.bg)),
+    }  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        # "[x]", as far as a square allows
+        ink = t.dim if state == "disabled" else text
+        for x in (0, 12):
+            c.rect(x, 1, 2, 12, ink)
+            c.rect(min(x, 10), 1, 4, 1, ink)
+            c.rect(min(x, 10), 12, 4, 1, ink)
+        if mark == "checked":
+            c.bitmap(("##..##", "##..##", ".####.", "..##..", ".####.", "##..##", "##..##"), 4, 4, ink)
+        elif mark == "tristate":
+            c.rect(4, 6, 6, 2, ink)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        # "(\u2022)"
+        ink = t.dim if state == "disabled" else text
+        for x, side in ((0, 1), (12, -1)):
+            c.rect(x, 4, 2, 6, ink)
+            c.rect(x + side, 2, 2, 2, ink)
+            c.rect(x + side, 10, 2, 2, ink)
+            c.rect(x + 2 * side, 1, 2, 1, ink)
+            c.rect(x + 2 * side, 12, 2, 1, ink)
+        if on:
+            c.rect(5, 6, 4, 2, ink)
+            c.rect(6, 5, 2, 4, ink)
+
+    def handle(c: Canvas, state: str) -> None:
+        fill = t.dim if state == "disabled" else mix(t.accent, t.border, 0.5)
+        c.rect(0, 0, 9, 16, t.border if state in ("focused", "pressed") else fill)
+
+    def arrow(c: Canvas, way: str, state: str) -> None:
+        from default_themes.draw.kvantum import ARROWS
+
+        fill = t.border if state == "pressed" else t.accent
+        c.rect(0, 0, 16, 16, fill)
+        rows = ARROWS[way]
+        ink = legible(BLACK if not t.dark else t.bg, fill)
+        c.bitmap(rows, (16 - max(map(len, rows))) // 2, (16 - len(rows)) // 2, ink)
+
+    inks = {"normal": face_text, "focused": legible(face_text, lit), "pressed": on_hot,
+            "disabled": t.dim}  # fmt: skip
+    flat = {"normal": text, "focused": text, "pressed": text, "disabled": t.dim}
+    chosen = text_colours(text, on_hot)
+    row = mix(t.view, hot, 0.5)
+    panel = {
+        "panel": Box(t.bar, (line,), 3), "popup": Box(t.popup, ((t.popup, t.popup), line), 5),
+        "tooltip": Box(tip, (line,), 3), "normal": Box(mix(t.bar, t.border, 0.14), (), 3),
+        "hover": Box(mix(t.bar, t.border, 0.3), (), 3),
+        "focus": Box(mix(t.bar, hot, 0.6), (line,), 3),
+        "minimized": Box(t.bar, (), 3), "attention": Box(mix(t.bar, t.accent2, 0.6), (line,), 3),
+        "progress": Box(mix(t.bar, t.accent, 0.5), (), 3),
+    }  # fmt: skip
+    return Skin(
+        boxes,
+        text={
+            "PanelButtonCommand": text_colours(face_text, legible(face_text, lit), on_hot),
+            "Tab": text_colours(legible(text, mix(t.bg, face, 0.5)), legible(text, lit), None, on_hot),
+            "ItemView": text_colours(text, legible(text, mix(t.view, hot, 0.3), 3), on_hot,
+                                     legible(text, row, 3)),
+            "MenuItem": chosen, "MenuBarItem": chosen, "ToolTip": text_colours(tip_text),
+            "HeaderSection": text_colours(legible(t.heading_text, head), on_hot),
+            "TitleBar": text_colours(t.caption_text, t.title_text),
+        },
+        general={"scroll_arrows": True, "layout_spacing": 6,
+                 "button_contents_shift": False, "menu_separator_height": 7},
+        check=check, radio=radio, handle=handle, handle_size=(9, 16), scroll_width=16,
+        scroll_draw=arrow, arrow=inks, flat_arrow=flat, header_line=edge, panel=panel,
+    )  # fmt: skip
+
+
+# ------------------------------------------------------------------ Amiga Workbench 1.3
+
+
+def workbench(t: Theme) -> Skin:
+    """Four colours and lines two pixels high: these screens had twice as many columns as
+    square pixels would need."""
+    text, hot, on_hot = t.text, t.highlight, t.highlight_text
+    line, black = (text, text), (t.border, t.border)
+    outline_ = lambda fill, n=3: Box(fill, (line, line), n)
+    hover = mix(t.button, WHITE, 0.16)
+    tip, tip_text = tooltip_colours(t)
+    boxes = {
+        "button": states(outline_(t.button), outline_(hover), Box(hot, (line, line), 3)),
+        "tool": states(Box(t.button, (line,), 3), Box(hover, (line,), 3), Box(hot, (line,), 3)),
+        "field": states(Box(t.frame, (black, black), 3), Box(t.frame, ((hot, hot),) * 2, 3)),
+        "common": states(Box(t.bg, (line,), 2)),
+        "group": states(Box(t.bg, (line, line), 4)),
+        "tab": states(Box(t.bar, (line,), 4), Box(hover, (line,), 4), None, Box(hot, (line,), 4)),
+        "tabframe": states(Box(t.bg, (line,), 3)),
+        "item": states(Box(t.view, (), 1), Box(mix(t.view, WHITE, 0.16), (), 1), Box(hot, (), 1),
+                       Box(mix(hot, t.view, 0.45), (), 1)),
+        "menu": states(Box(t.popup, (line, line), 3)),
+        "menuitem": states(Box(hot)),
+        "menubar": states(Box(t.bar)),
+        "menubaritem": states(Box(hot)),
+        "header": states(Box(t.heading, ((t.heading, text),), 2), Box(hover, ((hover, text),), 2),
+                         Box(hot, ((hot, text),), 2)),
+        "tooltip": states(Box(tip, (line,), 3)),
+        "toolbar": states(Box(t.bar)),
+        "dock": states(Box(t.bg)),
+        "titlebar": states(Box(t.caption), Box(t.title)),
+        "thumb": states(Box(text, ((t.bg, t.bg),) * 2, 3), None, Box(hot, ((t.bg, t.bg),) * 2, 3)),
+        "groove": states(Box(t.bg, (line,), 1)),
+        "slider": states(Box(t.frame, (line,), 2)),
+        "progress": states(Box(t.frame, (line, line), 2)),
+        "bar": states(Box(hot)),
+        "splitter": states(Box(t.bg)),
+    }  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        ink = t.dim if state == "disabled" else text
+        c.rect(0, 0, 14, 14, hot if state == "focused" else ink)
+        c.rect(2, 2, 10, 10, t.frame)
+        if mark == "checked":
+            c.rect(4, 4, 6, 6, t.dim if state == "disabled" else hot)
+        elif mark == "tristate":
+            c.rect(4, 6, 6, 2, hot)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        ink = t.dim if state == "disabled" else text
+        c.circle(7, 7, 7, hot if state == "focused" else ink)
+        c.circle(7, 7, 5, t.frame)
+        if on:
+            c.circle(7, 7, 3, t.dim if state == "disabled" else hot)
+
+    def handle(c: Canvas, state: str) -> None:
+        c.rect(0, 0, 10, 18, t.dim if state == "disabled" else hot if state != "normal" else text)
+
+    marks = {"normal": text, "focused": text, "pressed": on_hot, "disabled": t.dim}
+    chosen = text_colours(text, on_hot)
+    quiet = mix(hot, t.view, 0.45)
+    return Skin(
+        boxes,
+        text={
+            "PanelButtonCommand": text_colours(text, text, on_hot),
+            "Tab": text_colours(text, text, None, on_hot),
+            "ItemView": text_colours(text, text, on_hot, legible(text, quiet, 3)),
+            "MenuItem": chosen, "MenuBarItem": chosen, "ToolTip": text_colours(tip_text),
+            "HeaderSection": text_colours(t.heading_text, text, on_hot),
+            "TitleBar": text_colours(t.caption_text, t.title_text),
+        },
+        general={"layout_spacing": 7, "menu_separator_height": 7},
+        check=check, radio=radio, handle=handle, handle_size=(10, 18), scroll_width=16,
+        arrow=marks, flat_arrow=marks | {"pressed": hot}, header_line=text,
+        panel={
+            "panel": Box(t.bar, (line, line), 3), "popup": Box(t.popup, (line, line), 4),
+            "tooltip": Box(tip, (line,), 3), "normal": Box(t.button, (line,), 3),
+            "hover": Box(hover, (line,), 3), "focus": Box(mix(t.bar, hot, 0.55), (line,), 3),
+            "minimized": Box(t.bar, ((t.dim, t.dim),), 3), "attention": Box(hot, (line,), 3),
+            "progress": Box(mix(t.bar, hot, 0.4), (), 3),
+        },
+    )  # fmt: skip
+
+
+FAMILIES: dict[str, Callable[[Theme], Skin]] = {
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos,
+    "workbench": workbench, "spectrum": outline,
+}  # fmt: skip

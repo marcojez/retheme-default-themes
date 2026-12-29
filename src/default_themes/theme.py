@@ -1,0 +1,434 @@
+"""The themes: the palettes in ``data/themes.json`` plus what KDE needs on top (``Recipe``)."""
+
+from __future__ import annotations
+
+import functools
+import json
+from dataclasses import dataclass, field, replace
+from importlib import resources
+
+from default_themes.colour import BLACK, WHITE, contrast, is_dark, legible, luminance, mix
+from retheme.paths import VERSION
+
+
+@dataclass(frozen=True)
+class Font:
+    """A font as KDE stores it. ``pixels`` (at 96 DPI) for pixel fonts, else ``points``."""
+
+    family: str
+    points: float = 11
+    weight: int = 400
+    pixels: int | None = None
+
+    def kde(self) -> str:
+        """``QFont::toString()`` of Qt 6. Pixel fonts carry QFont::NoSubpixelAntialias, no
+        smoothing in colour; the rest is up to the rules in ``build.fontconfig``."""
+        size = self.pixels * 72 / 96 if self.pixels else self.points
+        strategy = 1 | (0x800 if self.pixels else 0)
+        return f"{self.family},{size:g},-1,5,{self.weight},0,0,0,0,0,0,0,0,0,0,{strategy}"
+
+
+@dataclass(frozen=True)
+class Recipe:
+    """What a palette does not say: relief, fonts, terminal, icons.
+
+    Attributes:
+        name: Shown in System Settings. "-inspired" after other people's trademarks.
+        relief: The widget family (``build.skins.FAMILIES``).
+        ui, title, mono: Interface, title bar and terminal fonts.
+        icons, cursors: Icon and cursor themes, both already installed.
+        terminal: Terminal (background, text); from the palette if unset.
+        ansi: The eight normal and eight bright terminal colours; derived if unset.
+        tooltip: Tooltip (background, text).
+        fonts: Font files to install, from ``data/fonts``.
+        needs: Font families that ``extras.py`` puts into the pack.
+        refer: Palette entries the palette leaves out, by the name of the one to use.
+        shell: Palette entries for Plasma's own background and text, where panels had a colour
+            of their own; unset: the palette's.
+        buttons: Title bar buttons left and right (M menu, I minimize, A maximize, X close).
+    """
+
+    name: str
+    relief: str
+    ui: Font
+    title: Font
+    mono: Font
+    icons: str = "breeze"
+    cursors: str = "breeze_cursors"
+    terminal: tuple[str, str] | None = None
+    ansi: tuple[str, ...] | None = None
+    tooltip: tuple[str, str] | None = None
+    fonts: tuple[str, ...] = ()
+    needs: tuple[str, ...] = ()
+    refer: dict[str, str] = field(default_factory=dict)
+    shell: tuple[str, str] | None = None
+    buttons: tuple[str, str] = ("M", "IAX")
+
+
+@dataclass(frozen=True)
+class Theme:
+    id: str
+    group: str
+    recipe: Recipe
+    palette: dict[str, str]
+    colours: dict[str, str]  # shades derived from the palette, by ImGui name
+    roles: dict[str, str]
+    states: dict[str, str]
+    mono: bool
+    rounding: float
+    window_border: float
+    source_title: str = ""
+    extra: dict = field(default_factory=dict)
+
+    @property
+    def name(self) -> str:
+        return self.recipe.name
+
+    @property
+    def asset(self) -> str:
+        """Name of the theme's Kvantum, Aurorae, Plasma and wallpaper parts. ``VERSION`` is
+        replaced once the version is known, which is made from all of them."""
+        return f"{self.terminal}-{VERSION}"
+
+    @property
+    def terminal(self) -> str:
+        """Name of its Konsole profile: the same in every version, as open windows only know
+        the profiles that were there when they started."""
+        return f"Retheme-{self.id}"
+
+    @property
+    def dolphin(self) -> str:
+        """Name of the Kvantum theme's variant for Dolphin."""
+        return f"{self.asset}-dolphin"
+
+    @property
+    def scheme(self) -> str:
+        return f"{self.plain_scheme}-{VERSION}"
+
+    @property
+    def plain_scheme(self) -> str:
+        return "Retheme" + "".join(w.capitalize() for w in self.id.split("_"))
+
+    @property
+    def package(self) -> str:
+        """The Global Theme's package name."""
+        return f"org.retheme.{self.id}-{VERSION}"
+
+    @property
+    def dark(self) -> bool:
+        return is_dark(self.bg)
+
+    def __getattr__(self, key: str) -> str:
+        # palette entries by name, and the derived colour where the palette leaves one out
+        if key.startswith("_") or key not in _FALLBACK:
+            raise AttributeError(key)
+        if key in self.palette:
+            return self.palette[key]
+        return self.colours[_FALLBACK[key]][:7]
+
+    # text and background pairs KDE separates
+    @property
+    def view(self) -> str:
+        """Lists, trees and documents."""
+        return self.palette.get("lists") or self.bg
+
+    @property
+    def title_text(self) -> str:
+        p = self.palette
+        return p.get("title_text") or p.get("caption_text") or self.text
+
+    @property
+    def caption_text(self) -> str:
+        p = self.palette
+        return p.get("caption_text") or legible(mix(self.text, self.caption, 0.35), self.caption, 3)
+
+    @property
+    def section(self) -> str:
+        """Tool bars and group headings, where they have a colour of their own."""
+        return self.palette.get("section") or self.bar
+
+    @property
+    def highlight(self) -> str:
+        return self.roles["highlight"]
+
+    @property
+    def highlight_text(self) -> str:
+        return self.roles["highlight_text"]
+
+    @property
+    def heading_text(self) -> str:
+        return self.roles["heading_text"]
+
+
+#: Palette entries, and the derived colour to use when a palette omits them.
+_FALLBACK = {
+    "bg": "window_bg",
+    "bar": "menu_bar_bg",
+    "frame": "frame_bg",
+    "text": "text",
+    "dim": "text_disabled",
+    "accent": "tab_selected_overline",
+    "accent2": "drag_drop_target",
+    "border": "border",
+    "button": "button",
+    "popup": "popup_bg",
+    "desktop": "docking_empty_bg",
+    "title": "title_bg_active",
+    "caption": "title_bg",
+    "heading": "table_header_bg",
+    "hover": "button_hovered",
+}
+
+IOSEVKA = "IosevkaTerm Nerd Font"
+_W95 = "Retheme W95FA"
+_VGA = Font("Retheme VGA", pixels=16)
+_VGA_COLOURS = (
+    "#000000", "#aa0000", "#00aa00", "#aa5500", "#0000aa", "#aa00aa", "#00aaaa", "#aaaaaa",
+    "#555555", "#ff5555", "#55ff55", "#ffff55", "#5555ff", "#ff55ff", "#55ffff", "#ffffff",
+)  # fmt: skip
+
+def _pixel(name: str, size: int = 16, weight: int = 400) -> Font:
+    return Font(f"Retheme {name}", pixels=size, weight=weight)
+
+
+#: Not changed or renamed in any way: its licence does not allow it
+_APPLE_II = Font("PR Number 3", pixels=16)
+
+
+def _files(*names: str) -> tuple[str, ...]:
+    return tuple(f"Retheme-{n}.ttf" for n in names)
+
+
+_CONSOLE = Font(IOSEVKA, 12)
+_TYPEWRITER = Font("DejaVu Sans Mono", 11)
+#: The Commodore's colours in a terminal's order, lightened where its blue would hide them
+_C64_COLOURS = tuple(legible(c, "#40318d", 4.5) if i % 8 else c for i, c in enumerate((
+    "#352879", "#c46c71", "#a9ff9f", "#edf171", "#7869c4", "#c879d4", "#75cec8", "#b2b2b2",
+    "#8a8a8a", "#e08a8f", "#c6ffbe", "#fbffa6", "#a79bee", "#e6a4ee", "#a4f0ea", "#ffffff",
+)))  # fmt: skip
+#: The Spectrum's, with its two blues lightened: they cannot be read on black
+_ZX_COLOURS = (
+    "#000000", "#d70000", "#00d700", "#d7d700", legible("#0000d7", BLACK, 3), "#d700d7",
+    "#00d7d7", "#d7d7d7", "#4a4a4a", "#ff0000", "#00ff00", "#ffff00",
+    legible("#0000ff", BLACK, 4), "#ff00ff", "#00ffff", "#ffffff",
+)  # fmt: skip
+
+
+def _crt(name: str, ui: Font, mono: Font, **more) -> Recipe:
+    """A terminal with one colour of phosphor."""
+    return Recipe(name, relief="outline", ui=ui, title=ui, mono=mono, icons="breeze-dark", **more)
+
+
+def _text_mode(name: str, **more) -> Recipe:
+    """A DOS program in text mode."""
+    return Recipe(name, relief="dos", ui=_VGA, title=_VGA, mono=_VGA, ansi=_VGA_COLOURS,
+                  terminal=("#000000", "#aaaaaa"), fonts=_files("VGA"), **more)  # fmt: skip
+
+
+def _cde(name: str) -> Recipe:
+    font = Font("Retheme Go", 11)
+    return Recipe(name, relief="motif", ui=font, title=font, mono=_TYPEWRITER,
+                  tooltip=("#ffffe1", "#000000"), fonts=_files("Go"),
+                  terminal=("#ffffff", "#000000"), needs=("DejaVu Sans Mono",))  # fmt: skip
+
+
+def _aero(name: str) -> Recipe:
+    font = Font("Retheme Sans", 10.5)
+    return Recipe(name, relief="aero", ui=font, title=font, mono=_CONSOLE, icons="We10X",
+                  cursors="KDE_Classic", terminal=("#0c0c0c", "#cccccc"), fonts=_files("Sans"),
+                  tooltip=("#ffffff", "#575757"), needs=(IOSEVKA,),
+                  shell=("title", "caption_text"))  # fmt: skip
+
+
+RECIPES: dict[str, Recipe] = {
+    "grid": Recipe(
+        "Grid",
+        relief="outline",
+        ui=Font(IOSEVKA, 11.5, 300),
+        title=Font(IOSEVKA, 11.5, 400),
+        mono=Font(IOSEVKA, 12, 300),
+        icons="breeze-dark",
+        needs=(IOSEVKA,),
+    ),
+    "lcars": Recipe(
+        "Starship console",
+        relief="lcars",
+        ui=Font("Retheme Antonio", 12, 500),
+        title=Font("Retheme Antonio", 13, 500),
+        mono=Font(IOSEVKA, 12, 400),
+        icons="breeze-dark",
+        # the console's own pastels, in the terminal's order
+        ansi=(
+            "#1c1426", "#dd6666", "#99cc99", "#ffcc66", "#8899ff", "#cc99cc", "#99ccff", "#ffcc99",
+            "#7a6a80", "#ff8866", "#bbeebb", "#ffdd99", "#aabbff", "#eebbee", "#bbddff", "#ffeedd",
+        ),  # fmt: skip
+        fonts=("Retheme-Antonio.ttf",),
+        needs=(IOSEVKA,),
+    ),
+    "win95": Recipe(
+        "Windows 95-inspired",
+        relief="win95",
+        ui=Font(_W95, pixels=16),
+        title=Font(_W95, pixels=16, weight=700),
+        mono=_VGA,
+        icons="We10X",  # yellow folders
+        cursors="KDE_Classic",
+        terminal=("#000000", "#c0c0c0"),
+        ansi=_VGA_COLOURS,
+        tooltip=("#ffffe1", "#000000"),
+        fonts=("Retheme-W95FA.ttf", "Retheme-W95FA-Bold.ttf", "Retheme-VGA.ttf"),
+    ),
+    # ---- film
+    "digital_rain": _crt("Digital rain", Font(IOSEVKA, 11.5), _CONSOLE, needs=(IOSEVKA,)),
+    # ---- terminals
+    "amber": _crt("Amber terminal", Font("Retheme VT323", 15), Font("Retheme VT323", 15),
+                  fonts=_files("VT323")),
+    "ibm3270": _crt("Green screen", Font("IBM 3270", 13), Font("IBM 3270", 13),
+                    needs=("IBM 3270",)),
+    "apple2": _crt("Apple II-inspired", _APPLE_II, _APPLE_II, fonts=("PRNumber3.ttf",)),
+    "apple2_amber": _crt("Apple II-inspired, amber", _APPLE_II, _APPLE_II,
+                         fonts=("PRNumber3.ttf",)),
+    # ---- home computers
+    "c64": Recipe(
+        "Commodore 64-inspired", relief="outline", ui=_pixel("C64 Narrow"), title=_pixel("C64"),
+        mono=_pixel("C64"), icons="breeze-dark", ansi=_C64_COLOURS,
+        fonts=_files("C64", "C64-Narrow"),
+    ),
+    "zx81": Recipe(
+        "ZX81-inspired", relief="zx81", ui=_pixel("ZX81 Narrow"), title=_pixel("ZX81"),
+        mono=_APPLE_II, fonts=(*_files("ZX81", "ZX81-Narrow"), "PRNumber3.ttf"),
+    ),
+    "zx_spectrum": Recipe(
+        "ZX Spectrum-inspired", relief="spectrum", ui=_pixel("Spectrum Narrow"),
+        title=_pixel("Spectrum"), mono=_pixel("Spectrum"), ansi=_ZX_COLOURS,
+        terminal=("#000000", "#d7d7d7"), refer={"title_text": "caption_text"}, fonts=_files("Spectrum", "Spectrum-Narrow"),
+    ),
+    "amiga": Recipe(
+        "Workbench 1.3-inspired", relief="workbench", ui=_pixel("Topaz"), title=_pixel("Topaz"),
+        mono=_pixel("Topaz"), icons="breeze-dark", fonts=_files("Topaz"),
+        # a white bar with blue text, as on the original; the palette has no title colour
+        refer={"title": "text", "title_text": "bg", "caption": "bg", "caption_text": "text"},
+        buttons=("X", "IA"),
+    ),
+    "atari_st": Recipe(
+        "GEM-inspired", relief="gem", ui=_pixel("Atari"), title=_pixel("Atari"), mono=_pixel("Atari"),
+        fonts=_files("Atari"), buttons=("X", "IA"),
+    ),
+    "macintosh": Recipe(
+        "System 7-inspired", relief="mac", ui=_pixel("Chicago", 14), title=_pixel("Chicago", 14),
+        mono=_VGA, tooltip=("#ffffff", "#000000"), fonts=_files("Chicago", "VGA"),
+        buttons=("X", "IA"),
+    ),
+    # ---- DOS programs
+    "dosshell": _text_mode("DOS Shell-inspired"),
+    "norton": _text_mode("Norton Commander-inspired", icons="breeze-dark"),
+    "turbo_pascal": _text_mode("Turbo Pascal-inspired", icons="breeze-dark"),
+    "symantec": _text_mode("Norton Utilities-inspired", icons="breeze-dark"),
+    # ---- desktops
+    "beos": Recipe(
+        "BeOS-inspired", relief="beos", ui=Font("DejaVu Sans", 10),
+        title=Font("DejaVu Sans", 10, 700), mono=_TYPEWRITER, terminal=("#ffffff", "#000000"), tooltip=("#ffffe1", "#000000"),
+        needs=("DejaVu Sans", "DejaVu Sans Mono"), refer={"lists": "frame"},
+        buttons=("X", "IA"),
+    ),
+    "win31": Recipe(
+        "Windows 3.1-inspired", relief="win31", ui=_pixel("W95FA", weight=700),
+        title=_pixel("W95FA", weight=700), mono=_VGA, icons="We10X", cursors="KDE_Classic",
+        terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS, tooltip=("#ffffe1", "#000000"),
+        fonts=_files("W95FA", "W95FA-Bold", "VGA"),
+    ),
+    "winxp": Recipe(
+        "Windows XP-inspired", relief="luna", ui=Font("DejaVu Sans Condensed", 10),
+        title=Font("DejaVu Sans Condensed", 11, 700), mono=_VGA, icons="We10X",
+        cursors="KDE_Classic", terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS,
+        tooltip=("#ffffe1", "#000000"), fonts=_files("VGA"), needs=("DejaVu Sans Condensed",),
+        shell=("desktop", "caption_text"),
+    ),
+    "winvista": _aero("Windows Vista-inspired"),
+    "win7": _aero("Windows 7-inspired"),
+    "cde_solaris": _cde("CDE Solaris-inspired"),
+    "cde_broica": _cde("CDE Broica-inspired"),
+    "cde_savannah": _cde("CDE Savannah-inspired"),
+    "cde_desert": _cde("CDE Desert-inspired"),
+    "cde_orchid": _cde("CDE Orchid-inspired"),
+    "cde_grass": _cde("CDE Grass-inspired"),
+}  # fmt: skip
+
+
+@functools.cache
+def themes() -> dict[str, Theme]:
+    """The themes with a recipe, by id, in the order of ``themes.json``."""
+    text = resources.files("default_themes").joinpath("data/themes.json").read_text()
+    out = {}
+    for t in json.loads(text):
+        recipe = RECIPES.get(t["id"])
+        if recipe:
+            out[t["id"]] = Theme(
+                id=t["id"],
+                group=t["group"],
+                recipe=recipe,
+                palette=t["palette"] | {k: _entry(t, v) for k, v in recipe.refer.items()},
+                colours=t["colours"],
+                roles=t["roles"],
+                states=t["states"],
+                mono=t["mono"],
+                rounding=t["rounding"],
+                window_border=t["window_border"],
+                source_title=t["title"],
+            )
+    return out
+
+
+def _entry(t: dict, name: str) -> str:
+    return t["palette"].get(name) or t["colours"][_FALLBACK[name]][:7]
+
+
+def shell_theme(t: Theme) -> Theme:
+    """The theme as Plasma's panels and popups see it."""
+    if not t.recipe.shell:
+        return t
+    back, text = (_entry({"palette": t.palette, "colours": t.colours}, n) for n in t.recipe.shell)
+    deep = mix(back, BLACK if text == WHITE else WHITE, 0.3)
+    chosen = mix(back, text, 0.3)
+    palette = {
+        **t.palette, "bg": back, "bar": back, "popup": back, "text": text,
+        "dim": mix(text, back, 0.3), "frame": deep, "lists": deep, "border": mix(back, text, 0.45),
+        "button": mix(back, WHITE, 0.15), "heading": back, "hover": mix(back, text, 0.2),
+        "title_text": text, "caption_text": text,
+    }  # fmt: skip
+    roles = {**t.roles, "highlight": chosen, "highlight_text": text, "heading_text": text}
+    return replace(t, palette=palette, roles=roles)
+
+
+def ansi_colours(t: Theme) -> tuple[str, ...]:
+    """Sixteen terminal colours: the recipe's, or the usual hues pulled towards the accent
+    (well towards it in one-colour themes) and made legible on the terminal's background."""
+    if t.recipe.ansi:
+        return t.recipe.ansi
+    back, text = terminal_colours(t)
+    pull = 0.45 if t.mono else 0.15
+    hues = ("#e0483e", "#4cb85c", "#e8b030", "#4a8cf0", "#c060d0", "#30b8c0")
+    normal = [legible(mix(h, t.accent, pull), back, 4.5) for h in hues]
+    # red and yellow stay apart from the accent: errors and warnings must stand out
+    normal[0], normal[2] = legible(t.states["bad"], back), legible(mix(hues[2], text, 0.2), back)
+    bright = [legible(mix(c, WHITE, 0.35), back, 6) for c in normal]
+    grey = legible(mix(back, text, 0.45), back, 3)
+    if not is_dark(back):  # black stays black, and "white" text can still be read
+        return (mix(text, back, 0.08), *normal, mix(back, text, 0.25), grey, *bright, text)
+    first = mix(back, text, 0.12)
+    return (first, *normal, mix(text, back, 0.12), grey, *bright, mix(text, WHITE, 0.5))
+
+
+def terminal_colours(t: Theme) -> tuple[str, str]:
+    return t.recipe.terminal or (t.bg, t.text)
+
+
+def tooltip_colours(t: Theme) -> tuple[str, str]:
+    return t.recipe.tooltip or (t.popup, t.text)
+
+
+__all__ = [
+    "BLACK", "WHITE", "Font", "Recipe", "Theme", "ansi_colours", "contrast", "luminance",
+    "shell_theme",
+    "terminal_colours", "themes", "tooltip_colours",
+]  # fmt: skip

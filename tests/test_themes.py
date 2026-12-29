@@ -1,0 +1,220 @@
+"""Every theme: readable colours, and no reference to a shape that is not drawn."""
+
+import json
+import re
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from default_themes import make
+from default_themes.draw import (
+    aurorae, colorscheme, decoration, konsole, kvantum, package, plasmastyle,
+)  # fmt: skip
+from default_themes.draw.skins import for_dolphin, skin_for
+from default_themes.draw.titlebars import FAMILIES
+from default_themes.colour import contrast
+from default_themes.svg import EDGE
+from default_themes.theme import (
+    _VGA_COLOURS, _ZX_COLOURS, ansi_colours, terminal_colours, themes,
+)  # fmt: skip
+
+THEMES = list(themes().values())
+each = pytest.mark.parametrize("t", THEMES, ids=lambda t: t.id)
+
+
+def hexed(triple: str) -> str:
+    return "#" + "".join(f"{int(v):02x}" for v in triple.split(","))
+
+
+def ids(svg: str) -> set[str]:
+    return {e.get("id") for e in ET.fromstring(svg).iter() if e.get("id")}
+
+
+@each
+def test_colour_scheme_is_readable(t):
+    for name, group in colorscheme.groups(t).items():
+        if not name.startswith("Colors:"):
+            continue
+        back = hexed(group["BackgroundNormal"])
+        for key, value in group.items():
+            if key.startswith("Foreground"):
+                need = 3.5 if key == "ForegroundInactive" else 4.5
+                assert contrast(hexed(value), back) >= need, (name, key)
+    wm = colorscheme.groups(t)["WM"]
+    for state in ("active", "inactive"):
+        pair = hexed(wm[f"{state}Foreground"]), hexed(wm[f"{state}Background"])
+        assert contrast(*pair) >= 3, state
+
+
+@each
+def test_widget_text_is_readable(t):
+    skin = skin_for(t)
+    where = {"PanelButtonCommand": "button", "ItemView": "item", "MenuItem": "menuitem",
+             "Tab": "tab", "HeaderSection": "header", "ToolTip": "tooltip"}  # fmt: skip
+    state = {"normal": "normal", "focus": "focused", "press": "pressed", "toggle": "toggled"}
+    for section, box in where.items():
+        for key, ink in skin.text.get(section, {}).items():
+            if section == "MenuItem" and key == "normal":
+                back = skin.boxes["menu"]["normal"].fill  # an item is drawn only when active
+            else:
+                back = skin.boxes[box][state[key]].fill
+            assert contrast(ink, back) >= 3, (section, key, ink, back)
+
+
+@each
+def test_terminal_is_readable(t):
+    back, text = terminal_colours(t)
+    assert contrast(text, back) >= (7 if t.recipe.terminal else 4.5)
+    colours = ansi_colours(t)
+    assert len(colours) == 16
+    if t.recipe.ansi not in (_VGA_COLOURS, _ZX_COLOURS):  # the machines' own, dark blue included
+        for c in colours[1:7] + colours[9:]:
+            assert contrast(c, back) >= 4.5, c
+    assert konsole.scheme(t).count("Color=") == 30
+
+
+@each
+def test_kvantum_elements_exist(t):
+    files = kvantum.build(t)
+    drawn = ids(files[f"{t.asset}.svg"])
+    config = files[f"{t.asset}.kvconfig"]
+    for key, name in re.findall(r"^(\w+)\.element=(\S+)$", config, re.M):
+        if name in ("none", "mdi", "tab", "toolbar", "resize-grip"):
+            continue
+        found = {i for i in drawn if i == name or i.startswith(f"{name}-")}
+        assert found, (key, name)
+        if key == "frame" and name != "focus":
+            size = re.search(rf"frame\.element={name}\n(?:.*\n)*?frame\.top=(\d+)", config)
+            if size and int(size[1]):
+                assert f"{name}-normal-topleft" in drawn, name
+
+
+@each
+def test_selected_files_are_readable_in_dolphin(t):
+    """It writes their names in the usual text colour, and folders have the highlight's."""
+    skin = for_dolphin(t, skin_for(t))
+    item = skin.boxes["item"]
+    for state in ("pressed", "toggled"):
+        back = item[state].fill
+        assert contrast(t.text, back) >= 4.5, state
+        assert contrast(skin.text["ItemView"][{"pressed": "press"}.get(state, "toggle")],
+                        back) >= 3, state  # fmt: skip
+        if t.recipe.icons.startswith("breeze"):
+            assert contrast(t.highlight, back) >= 1.5, state
+        assert contrast(t.view, back) >= 1.15 or item[state].rings, state
+    config = kvantum.build_dolphin(t)[f"{t.dolphin}.kvconfig"]
+    assert f"text.press.color={skin.text['ItemView']['press']}" in config
+
+
+@each
+def test_title_bar_pieces_match_their_sizes(t):
+    files = aurorae.build(t)
+    drawn = ids(files["decoration.svg"])
+    for prefix in ("decoration", "decoration-inactive"):
+        for piece in ("top", "bottom", "left", "right", "center", "topleft", "topright",
+                      "bottomleft", "bottomright"):  # fmt: skip
+            assert f"{prefix}-{piece}" in drawn
+    for button in ("close", "minimize", "maximize", "restore"):
+        assert {"active-center", "inactive-center", "hover-center", "pressed-center"} <= ids(
+            files[f"{button}.svg"]
+        )
+
+
+@each
+def test_repeated_pieces_of_the_frame_have_no_seams(t):
+    """Aurorae repeats or stretches them: whatever is drawn has to go all the way through."""
+    svg = aurorae.build(t)["decoration.svg"]
+    for prefix in ("decoration", "decoration-inactive"):
+        for piece, axis in (("top", 0), ("bottom", 0), ("left", 1), ("right", 1)):
+            for shape in pixels(svg, f"{prefix}-{piece}"):
+                assert (shape[axis], shape[axis + 2]) == (0, EDGE), (prefix, piece)
+
+
+@each
+def test_titles_do_not_lie_on_lines(t):
+    """Where the bar has a pattern, the decoration that stops it at the title is used."""
+    files, chosen = decoration.build(t), package.settings(t)["kwinrc"]["org.kde.kdecoration2"]
+    lines = FAMILIES[t.recipe.relief](t)[0].lines
+    assert bool(files) == bool(lines)
+    if not lines:
+        assert chosen["theme"] == f"__aurorae__svg__{t.asset}"
+        return
+    assert (chosen["library"], chosen["theme"]) == ("org.kde.kwin.aurorae", t.asset)
+    assert json.loads(files["metadata.json"])["KPlugin"]["Id"] == t.asset
+    look = dict(re.findall(r"property var (\w+): (.+)", files["contents/ui/Look.qml"]))
+    code = "".join(files[f"contents/ui/{name}"] for name in decoration.CODE)
+    assert set(re.findall(r"theme\.(\w+)", code)) == set(look)
+    names = [n for line in re.findall(r" picture: (.+)", code) for n in re.findall(r'"(\w+)"', line)]
+    assert {"close", "minimize", "maximize", "restore"} < set(names)
+    for name in names:
+        assert f"contents/pictures/{name}.svg" in files
+    for paper, text in zip(json.loads(look["paper"]), json.loads(look["text"]), strict=True):
+        assert contrast(paper, text) >= 4.5
+    for rows in lines.rows:
+        assert len(rows) == int(look["title"])
+        assert all(EDGE % len(row) == 0 for row in rows)  # or the repeated pieces do not match
+    assert "#" in "".join(lines.rows[0])
+
+
+@each
+def test_title_bars_leave_room_around_the_text(t):
+    """The pixel fonts are 14 to 16 pixels high; bars copied from the originals are exempt."""
+    f = FAMILIES[t.recipe.relief](t)[0]
+    assert f.top >= (23 if t.recipe.relief in ("win95", "win31", "beos") else 26)
+
+
+@each
+def test_plasma_style(t):
+    files = plasmastyle.build(t)
+    for name, text in files.items():
+        if name.endswith(".svg"):
+            drawn = ids(text)
+            assert any(i == "center" or i.endswith("-center") for i in drawn), name
+
+
+def pixels(svg: str, name: str) -> list[tuple[float, float, float, float]]:
+    """The visible rectangles of an element, relative to its corner."""
+    element = next(e for e in ET.fromstring(svg).iter() if e.get("id") == name)
+    boxes = [[float(r.get(k)) for k in ("x", "y", "width", "height")] for r in element
+             if r.tag.endswith("rect")]  # fmt: skip
+    (x0, y0, *_), *shapes = boxes
+    return [(x - x0, y - y0, w, h) for x, y, w, h in shapes]
+
+
+@each
+def test_task_buttons_stay_off_the_panels_border(t):
+    files = plasmastyle.build(t)
+    border = len(skin_for(t).panel["panel"].rings)
+    for state in plasmastyle.TASKS:
+        for side, axis in (("top", 1), ("left", 0)):
+            drawn = pixels(files["widgets/tasks.svg"], f"{state}-{side}")
+            assert drawn and min(r[axis] for r in drawn) > border, (state, side)
+
+
+@each
+def test_global_theme_and_settings_agree(t):
+    settings = package.settings(t)
+    for file, groups in package.defaults(t).items():
+        assert settings[f"kdedefaults/{file}"] == groups
+        for group, keys in groups.items():
+            for key, value in keys.items():
+                assert settings[file][group][key] == value
+
+
+@each
+def test_pixel_fonts_are_not_smoothed_in_colour(t):
+    """Whatever fontconfig says: System Settings' own rules do that to every font."""
+    for font in (t.recipe.ui, t.recipe.title, t.recipe.mono):
+        strategy = int(font.kde().rsplit(",", 1)[1])
+        assert bool(strategy & 0x800) == bool(font.pixels), font.family
+    if t.recipe.mono.pixels:
+        assert "AntiAliasFonts=false" in konsole.profile(t)
+
+
+def test_all_themes_have_the_same_parts():
+    """So nothing of one theme is left when another is loaded."""
+    first = make.manifest(THEMES[0]).parts
+    assert not {"look.pointer.size", "look.gtk", "desktop", "widgets", "launchers.taskbar"} & set(first)
+    assert {"panels", "menubar", "look.lockscreen", "look.switcher"} <= set(first)
+    for t in THEMES[1:]:
+        assert list(make.manifest(t).parts) == list(first), t.id

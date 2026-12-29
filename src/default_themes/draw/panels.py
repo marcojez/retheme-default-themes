@@ -1,0 +1,142 @@
+"""The panels of the built-in themes: where the originals had their menus, tasks and clocks.
+
+A layout is a list of bars, and a bar a list of widgets by the short names below. Themes of one
+kind share a layout. What belongs to the user (pinned programs, the weather's place) is put in
+when a theme is loaded, see ``retheme.layers``; what is on the desktop is left alone.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from retheme import layout, paths
+from default_themes.draw import start
+from retheme.parts import APPLETS
+from retheme.personal import Layout
+from default_themes.theme import Theme
+
+MARGIN = 4  # what Plasma leaves free around widgets: the hints in the style's panel background
+FIRST = 701  # number of the first panel: high enough not to be taken by a desktop
+EDGES = {"top": ("3", "2"), "bottom": ("4", "2"), "left": ("5", "3"), "right": ("6", "3")}
+ALIGN = {"start": "1", "end": "2", "centre": "132"}  # Qt::Alignment
+
+_GENERAL, _LOOKS = "Configuration][General", "Configuration][Appearance"
+#: name -> (plugin, its settings)
+WIDGETS: dict[str, tuple[str, dict[str, dict[str, str]]]] = {
+    # (without the first of these it would add its own favourites to the user's)
+    "start": ("org.kde.plasma.kicker", {_GENERAL: {"favoritesPortedToKAstats": "true"}}),
+    "menus": (layout.MENUS, {}),
+    "tasks": ("org.kde.plasma.taskmanager", {_GENERAL: {"groupingStrategy": "0"}}),
+    "icons": ("org.kde.plasma.icontasks", {}),
+    "minimized": ("org.kde.plasma.icontasks", {_GENERAL: {"showOnlyMinimized": "true"}}),
+    "windows": ("org.kde.plasma.windowlist", {}),
+    "pager": ("org.kde.plasma.pager", {}),
+    "gap": ("org.kde.plasma.panelspacer", {}),
+    "tray": ("org.kde.plasma.systemtray", {}),
+    "clock": ("org.kde.plasma.digitalclock", {_LOOKS: {"showDate": "false"}}),
+    "date": ("org.kde.plasma.digitalclock", {_LOOKS: {"dateDisplayFormat": "BelowTime"}}),
+    "dial": ("org.kde.plasma.analogclock", {}),
+    "lock": ("org.kde.plasma.lock_logout", {}),
+    "bin": ("org.kde.plasma.trash", {}),
+    "peek": ("org.kde.plasma.showdesktop", {}),
+}
+
+
+@dataclass(frozen=True)
+class Bar:
+    edge: str
+    size: int
+    widgets: str
+    align: str = ""  # a side: only as long as what is in it; else all along the edge
+    clear: bool = False  # lets the desktop shine through
+
+
+_TASKBAR = (Bar("bottom", 40, "start tasks tray clock"),)
+#: the menus at the top of the screen, as where one program had it for itself
+_MENU_AND_STATUS = (Bar("top", 24, "start menus gap clock"), Bar("bottom", 34, "tasks tray"))
+_STATUS = (Bar("bottom", 36, "start tasks tray clock"),)
+
+#: by the recipe's relief, or by the theme's own name
+LAYOUTS: dict[str, tuple[Bar, ...]] = {
+    "win95": _TASKBAR,
+    "win31": (Bar("bottom", 44, "start windows minimized gap tray clock"),),
+    "luna": _TASKBAR,
+    "winvista": (Bar("bottom", 44, "start tasks tray clock", clear=True),),
+    "win7": (Bar("bottom", 52, "start icons tray date peek", clear=True),),
+    "mac": (Bar("top", 26, "start menus gap clock tray windows"),),
+    "workbench": (Bar("top", 26, "start menus gap tray clock windows"),),
+    "gem": (Bar("top", 26, "start menus gap tray clock windows"),),
+    "beos": (Bar("right", 150, "start tray clock tasks", align="start"),),
+    "motif": (Bar("bottom", 64, "dial icons pager lock tray start bin", align="centre"),),
+    "lcars": (Bar("left", 72, "start icons gap tray clock"),),
+    "dos": _MENU_AND_STATUS,
+    "outline": _STATUS, "zx81": _STATUS, "spectrum": _STATUS,
+    "grid": (Bar("bottom", 50, "start gap icons gap tray clock"),),
+}  # fmt: skip
+
+
+def bars(t: Theme) -> tuple[Bar, ...]:
+    return LAYOUTS.get(t.id) or LAYOUTS[t.recipe.relief]
+
+
+def menus(t: Theme) -> str:
+    """Where programs show their menus."""
+    found = any("menus" in b.widgets.split() for b in bars(t))
+    return layout.GLOBAL if found else layout.WINDOW
+
+
+def settings(t: Theme) -> dict[str, Layout]:
+    """The layout, by file and group."""
+    groups: Layout = {}
+    views: Layout = {}
+    number = FIRST
+    for bar in bars(t):
+        panel, number = number, number + 1
+        top = f"Containments][{panel}"
+        edge, form = EDGES[bar.edge]
+        groups[top] = {"activityId": "", "formfactor": form, "immutability": "1",
+                       "lastScreen": "0", "location": edge, "plugin": layout.PANEL,
+                       "wallpaperplugin": "org.kde.image"}  # fmt: skip
+        order = []
+        for name in bar.widgets.split():
+            plugin, own = WIDGETS[name]
+            place = f"{top}][Applets][{number}"
+            groups[place] = {"immutability": "1", "plugin": plugin}
+            for group, keys in own.items():
+                groups[f"{place}][{group}"] = dict(keys)
+            if name in ("clock", "date") and form == "2":
+                groups[f"{place}][{_LOOKS}"] |= _clock(t)
+            if name == "start":
+                groups[f"{place}][{_GENERAL}"] |= _button(t)
+            order.append(str(number))
+            number += 1
+        groups[f"{top}][General"] = {"AppletOrder": ";".join(order)}
+        view = f"{layout.VIEW}][Panel {panel}"
+        views[view] = {"floating": "0", "panelOpacity": "2" if bar.clear else "1",
+                       "panelLengthMode": "1" if bar.align else "0",
+                       "alignment": ALIGN[bar.align or "centre"]}  # fmt: skip
+        views[f"{view}][Defaults"] = {"thickness": str(bar.size)}
+    return {APPLETS: groups, layout.VIEWS: views}
+
+
+def _clock(t: Theme) -> dict[str, str]:
+    """Letters as large as elsewhere, in the desktop's font: by itself, the clock fills the bar."""
+    size = t.recipe.ui.pixels * 72 / 96 if t.recipe.ui.pixels else t.recipe.ui.points
+    return {"autoFontAndSize": "false", "fontSize": f"{size:.0f}",
+            "fontWeight": str(t.recipe.ui.weight)}  # fmt: skip
+
+
+def _button(t: Theme) -> dict[str, str]:
+    """The settings for the picture on the menu's button."""
+    if t.recipe.relief not in start.DRAWN and t.id not in start.DRAWN:
+        return {"icon": "start-here-kde-symbolic"}
+    folder = paths.data() / "plasma/desktoptheme" / t.asset
+    # only a plain path may be wider than it is high
+    return {"useCustomButtonImage": "true", "customButtonImage": str(folder / start.FILE)}
+
+
+def build(t: Theme) -> dict[str, str]:
+    """Files next to those of the Plasma style."""
+    bar = next(b for b in bars(t) if "start" in b.widgets.split())
+    picture = start.draw(t, bar.size - 2 * MARGIN)
+    return {start.FILE: picture} if picture else {}

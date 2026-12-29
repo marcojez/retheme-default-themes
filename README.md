@@ -1,0 +1,95 @@
+<h1 align="center">Themes for retheme</h1>
+
+<p align="center">
+  <b>29 looks for KDE Plasma 6, inspired by old systems and films.</b>
+</p>
+
+<p align="center">
+  <img alt="One desktop cut into eight slices, each in a different theme" src="docs/images/banner.png">
+</p>
+
+These are the default themes of [retheme](https://github.com/marcojez/retheme), which installs and switches
+them:
+
+```sh
+retheme install              # all of them, 60 MB
+retheme install macintosh    # or just one
+retheme macintosh            # switch to it
+retheme undo                 # and back
+```
+
+Each brings all it needs: colours, widgets, title bars, panels, wallpaper, icons and fonts, and matching
+colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come from your
+system's packages, and the *IosevkaTerm* [Nerd Font](https://www.nerdfonts.com/font-downloads) for `grid`,
+`digital_rain`, `lcars`, `win7` and `winvista`.
+
+> [!IMPORTANT]
+> **The themes are tributes, not replicas.** They borrow colours, lettering and mood from old systems and
+> films. An AI wrote the code that draws them, from a human's wishes and complaints. They come as they are,
+> without any promises.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img alt="Starship console" src="src/default_themes/data/previews/lcars.png"><br><code>lcars</code></td>
+    <td align="center" width="33%"><img alt="Workbench 1.3-inspired" src="src/default_themes/data/previews/amiga.png"><br><code>amiga</code></td>
+    <td align="center" width="33%"><img alt="Windows XP-inspired" src="src/default_themes/data/previews/winxp.png"><br><code>winxp</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img alt="Grid" src="src/default_themes/data/previews/grid.png"><br><code>grid</code></td>
+    <td align="center" width="33%"><img alt="System 7-inspired" src="src/default_themes/data/previews/macintosh.png"><br><code>macintosh</code></td>
+    <td align="center" width="33%"><img alt="Commodore 64-inspired" src="src/default_themes/data/previews/c64.png"><br><code>c64</code></td>
+  </tr>
+</table>
+
+**[See all 29 in the gallery →](docs/gallery.md)**
+
+| Inspired by | Themes |
+|---|---|
+| Films and series | `grid` `digital_rain` `lcars` |
+| Home computers | `amiga` `apple2` `apple2_amber` `atari_st` `c64` `macintosh` `zx81` `zx_spectrum` |
+| Windows and BeOS | `win31` `win95` `winxp` `winvista` `win7` `beos` |
+| DOS programs | `dosshell` `norton` `symantec` `turbo_pascal` |
+| Terminals | `amber` `ibm3270` |
+| Unix workstations (CDE) | `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
+
+## What is here
+
+- **The themes, ready to install**, are the files of each
+  [release](https://github.com/marcojez/retheme-default-themes/releases). `index.json` lists them with their
+  versions and checksums. [How packs work](https://github.com/marcojez/retheme/blob/main/docs/packs.md)
+- **The programs that draw them**: every picture, colour and setting is made from a palette and a short
+  recipe. [How they are drawn](docs/drawing.md), [adding a theme](docs/themes.md), [the fonts](docs/fonts.md)
+- **How changes and releases are made**: [CONTRIBUTING.md](CONTRIBUTING.md); what changed:
+  [CHANGELOG.md](CHANGELOG.md)
+
+GitHub makes the packs from this repository, and the same sources always make the same files.
+
+## Licences and sharing
+
+**The themes, their wallpapers and the code are [MIT](LICENSE):** use, change, share or sell them, as long as
+you keep the licence notice. **Fonts, icons and pointers belong to their authors** and keep their own
+licences:
+
+| What | In | Licence | Share | Change | Sell |
+|---|---|---|:---:|:---:|:---:|
+| Fonts W95FA, Topaz, C64, ZX81, Antonio, VT323, Sans | most themes | [OFL 1.1](src/default_themes/data/fonts/LICENSE-OFL-1.1.txt) | ✅ | ✅ under the same licence | only together with software |
+| Font VGA | Windows and DOS themes | [CC BY-SA 4.0](src/default_themes/data/fonts/LICENSE-CC-BY-SA-4.0.txt) | ✅ | ✅ under the same licence | ✅ |
+| Fonts Atari, Go | `atari_st`, CDE | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
+| Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |
+| **Font PR Number 3** | `apple2` `apple2_amber` `zx81` | [Kreative Free Use](src/default_themes/data/fonts/LICENSE-Kreative-FreeUse.txt) | ✅ free of charge | ❌ | ❌ |
+| Font [IBM 3270](https://github.com/rbanffy/3270font) | `ibm3270` | BSD 3-clause and others, in the pack | ✅ | ✅ | ✅ |
+| Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
+| Icons [We10X](https://github.com/yeyushengfan258/We10X-icon-theme) | Windows themes | GPL 3 | ✅ | ✅ under the same licence | ✅ |
+| Pointer [KDE Classic](https://github.com/KDE/oxygen/tree/master/cursors) | Windows themes | LGPL 3 | ✅ | ✅ under the same licence | ✅ |
+
+In practice:
+
+- **Passing a pack on for free?** Go ahead. Just leave the licence and credit files in it.
+- **Taking a single font?** Take its licence and [credits](src/default_themes/data/fonts/README.md) along.
+- **Selling something made from this?** Take out `PRNumber3.ttf` first.
+
+This is a summary; the licence texts are what counts.
+
+**Not affiliated.** This project has no connection with, or endorsement from, the companies, films or
+series that inspired the themes. Their names are trademarks of their owners and are only used to say
+what a theme is a nod to.

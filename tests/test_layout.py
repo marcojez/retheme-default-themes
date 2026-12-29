@@ -1,0 +1,51 @@
+"""The themes' panels."""
+
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from default_themes.draw import panels, start
+from default_themes.theme import themes
+from retheme import layout
+from retheme.parts import APPLETS
+
+THEMES = list(themes().values())
+each = pytest.mark.parametrize("t", THEMES, ids=lambda t: t.id)
+
+
+def plugins(where, top):
+    order = where[f"{top}][General"]["AppletOrder"].split(";")
+    return [where[f"{top}][Applets][{n}"]["plugin"].rpartition(".")[2] for n in order]
+
+
+@each
+def test_built_in_panels(t):
+    settings = panels.settings(t)
+    have, views = settings[APPLETS], settings[layout.VIEWS]
+    tops = layout.panels(have)
+    assert tops and layout.menus(have) == panels.menus(t)
+    numbers = [n for g in have for n in layout._NUMBER.findall(g)[-1:] if "plugin" in have[g]]
+    assert len(set(numbers)) == len(numbers)
+    kinds = [p for top in tops for p in plugins(have, top)]
+    assert kinds.count("kicker") == kinds.count("systemtray") == 1
+    assert {"digitalclock", "analogclock"} & set(kinds)
+    assert {"taskmanager", "icontasks", "windowlist"} & set(kinds), "a way to every window"
+    for top in tops:
+        assert f"{layout.VIEW}][Panel {top.rpartition('[')[2]}" in views
+    picture = panels.build(t)
+    general = next(k for k in have.values() if "favoritesPortedToKAstats" in k)
+    assert bool(picture) == ("customButtonImage" in general) != ("icon" in general)
+    for name, text in picture.items():
+        assert general["customButtonImage"].endswith(f"/{t.asset}/{name}")
+        root = ET.fromstring(text)
+        w, h = (int(root.get(k)) / 4 for k in ("width", "height"))
+        assert root.get("viewBox") == f"0 0 {w:g} {h:g}" and max(w, h) <= 100
+        for e in root.iter():  # nothing sticks out
+            if e.tag.endswith("rect"):
+                x, y, *size = (float(e.get(k)) for k in ("x", "y", "width", "height"))
+                assert min(x, y) >= 0 and x + size[0] <= w and y + size[1] <= h, e.attrib
+
+
+def test_text_in_pixels():
+    assert start.pixels("]", "PRNumber3.ttf", 16) and all(
+        set(row) <= {"#", "."} for row in start.pixels("Start", "Retheme-W95FA-Bold.ttf", 16))  # fmt: skip

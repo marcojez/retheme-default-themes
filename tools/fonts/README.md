@@ -1,0 +1,26 @@
+# Sources of the fonts
+
+`tools/build_fonts.py` makes the bundled fonts from these; nothing else is needed.
+
+| File | Original | What was done to it | Licence |
+|---|---|---|---|
+| `W95FA-Pixel.ttf` | [W95FA](https://fontsarena.com/w95fa-by-alina-sava/) by Alina Sava | redrawn | [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `W95FA-Bold-Pixel.ttf` | the same | redrawn, made bold | [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `Workbench-Pixel.ttf` | [Workbench](https://github.com/jenskutilek/homecomputer-fonts) by Jens Kutilek | redrawn | [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `Sixtyfour-Pixel.ttf` | [Sixtyfour](https://github.com/jenskutilek/homecomputer-fonts) by Jens Kutilek | redrawn | [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `Zeddy.ttf` | [Zeddy](https://github.com/KILOZED/zeddy-font) by Code Surfer LLC, commit `ca379c4` | nothing | [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `Antonio-Medium.ttf` | [Antonio](https://github.com/googlefonts/antonioFont) by Vernon Adams | subset | [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `VT323-Regular.ttf` | [VT323](https://github.com/google/fonts/tree/main/ofl/vt323) by Peter Hull | subset | [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `Selawik.ttf` | [Selawik 1.01](https://github.com/microsoft/Selawik) by Microsoft | nothing: a changed copy may not use its name | [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `PxPlus_IBM_VGA_9x16.ttf` | [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) 2.2 by VileR | redrawn | [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt) |
+| `Atarist-Pixel.ttf` | [Atarist](https://github.com/ntwk/atarist-font), copyright 2015 ntwk | redrawn | [BSD 3-clause](LICENSE-Atarist.txt) |
+| `Go-Regular.ttf` | [Go](https://go.dev/blog/go-fonts) by Bigelow & Holmes | subset | [BSD 3-clause](LICENSE-Go-fonts.txt) |
+| `ChicagoFLF-Pixel.ttf` | [ChicagoFLF](https://fontlibrary.org/en/font/chicagoflf) by Robin Casady | redrawn | [public domain](LICENSE-ChicagoFLF.txt) |
+| `ZXSpectrum.ttf` | [ZX Spectrum](https://github.com/jfsebastian/zx-spectrum-unicode-font) by Jorge Ferrer, commit `67e9c4d` | nothing | [public domain](LICENSE-Unlicense.txt) |
+| `unscii-8.hex`, `unscii-16.hex` | [Unscii](https://github.com/viznut/unscii) by viznut, commit `257b4df` | nothing | [public domain](README-Unscii.md) |
+| `PRNumber3.ttf` | PR Number 3 by Rebecca Bettencourt, Kreative Software | nothing: it may not be changed | [Kreative Free Use 1.2f](LICENSE-Kreative-FreeUse.txt) |
+
+*Redrawn*: every pixel became a square of its own, for the same characters as in a *subset*:
+Latin, Greek, punctuation, arrows, maths and boxes. Subsets also lost their hinting.
+
+Do not take Unscii's `unscii-16-full`: that one contains parts of Unifont, which is under the GPL.

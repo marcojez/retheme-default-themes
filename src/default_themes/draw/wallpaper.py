@@ -1,0 +1,338 @@
+"""Wallpapers, drawn at 3840x2160 and scaled down for smaller screens."""
+
+from __future__ import annotations
+
+import io
+import json
+import math
+import random
+from typing import TYPE_CHECKING
+
+from default_themes import LICENCE
+from default_themes.colour import BLACK, mix, rgb
+from default_themes.theme import Theme
+
+if TYPE_CHECKING:
+    from PIL import Image
+
+W, H = 3840, 2160
+
+
+def _plain(t: Theme) -> Image.Image:
+    from PIL import Image
+
+    return Image.new("RGB", (W, H), rgb(t.desktop))
+
+
+def _grid(t: Theme) -> Image.Image:
+    """A lit floor running to the horizon."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+    horizon = round(H * 0.56)
+    lines = Image.new("RGB", (W, H), BLACK)
+    d = ImageDraw.Draw(lines)
+    glow = rgb(mix(t.accent, BLACK, 0.25))
+    cx, below = W / 2, H - horizon
+    for i in range(-60, 61):  # towards the viewer
+        d.line([(cx + i * 26, horizon), (cx + i * 420, H)], fill=glow, width=4)
+    z = 1.0
+    while z < 60:  # across
+        y = horizon + below / z
+        d.line([(0, y), (W, y)], fill=glow, width=max(2, round(7 / z)))
+        z *= 1.16
+    # lines fade towards the horizon
+    fade = Image.linear_gradient("L").resize((W, below))
+    mask = Image.new("L", (W, H), 0)
+    mask.paste(fade.point([round(255 * (v / 255) ** 0.7) for v in range(256)]), (0, horizon))
+    floor = Image.composite(lines, Image.new("RGB", (W, H), BLACK), mask)
+    # the horizon's glow, row by row (a blurred line would show its few grey levels as bands)
+    accent = rgb(t.accent)
+    column = Image.new("RGB", (1, H))
+    for y in range(H):
+        d = abs(y - horizon)
+        near = 1.0 if d <= 3 else 0.0
+        v = near + 0.55 * math.exp(-d / 16) + 0.3 * math.exp(-d / 90) + 0.16 * math.exp(-d / 330)
+        column.putpixel((0, y), tuple(min(255, round(c * min(v, 1.0))) for c in accent))
+    sky = column.resize((W, H))
+    lit = ImageChops.screen(floor, floor.filter(ImageFilter.GaussianBlur(9)))
+    return ImageChops.screen(sky, lit)
+
+
+def _lcars(t: Theme) -> Image.Image:
+    """The console's frame: two elbows and their bars, the middle left empty."""
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (W, H), BLACK)
+    d = ImageDraw.Draw(im)
+    lilac, orange, violet, peach, red = (
+        rgb(c) for c in (t.caption, t.title, t.highlight, t.heading, t.border)
+    )
+    rail, bar, gap, x0 = 300, 60, 12, 80
+    mid = 700
+
+    def elbow(y_bar: int, y_end: int, colour, down: bool) -> None:
+        """A bar at ``y_bar`` turning into the rail, which runs to ``y_end``."""
+        r, q = 200, 100
+        if down:
+            d.rounded_rectangle([x0, y_bar, x0 + rail + 400, y_bar + 2 * r], r, fill=colour)
+            d.rectangle([x0 + r, y_bar, x0 + rail + 700, y_bar + bar], fill=colour)
+            d.rectangle([x0, y_bar + r, x0 + rail, y_end], fill=colour)
+            d.rectangle([x0 + rail, y_bar + bar, x0 + rail + 700, y_end], fill=BLACK)
+            d.rectangle([x0 + rail, y_bar + bar, x0 + rail + q, y_bar + bar + q], fill=colour)
+            d.ellipse([x0 + rail, y_bar + bar, x0 + rail + 2 * q, y_bar + bar + 2 * q], fill=BLACK)
+        else:
+            top = y_bar + bar
+            d.rounded_rectangle([x0, top - 2 * r, x0 + rail + 400, top], r, fill=colour)
+            d.rectangle([x0 + r, y_bar, x0 + rail + 700, top], fill=colour)
+            d.rectangle([x0, y_end, x0 + rail, top - r], fill=colour)
+            d.rectangle([x0 + rail, top - 2 * r, x0 + rail + 700, y_bar], fill=BLACK)
+            d.rectangle([x0, top - 2 * r, x0 + rail, y_end], fill=BLACK)
+            d.rectangle([x0 + rail, y_bar - q, x0 + rail + q, y_bar], fill=colour)
+            d.ellipse([x0 + rail, y_bar - 2 * q, x0 + rail + 2 * q, y_bar], fill=BLACK)
+
+    elbow(mid - gap - bar, 330, lilac, down=False)
+    elbow(mid + gap, mid + 420, orange, down=True)
+    for y in (mid - gap - bar, mid + gap):
+        x = x0 + rail + 700 + gap
+        for width, colour in ((900, violet), (160, peach), (1100, lilac), (90, red), (500, orange)):
+            end = min(x + width, W - 80)
+            if x < end:
+                d.rectangle([x, y, end, y + bar], fill=colour)
+            x = end + gap
+    d.rectangle([x0, 80, x0 + rail, 330 - gap], fill=peach)
+    y = mid + 420 + gap
+    for height, colour in ((260, violet), (150, red), (330, peach), (H, lilac)):
+        end = min(y + height, H - 80)
+        d.rectangle([x0, y, x0 + rail, end], fill=colour)
+        y = end + gap
+        if y > H - 100:
+            break
+    return im
+
+
+def _font(name: str, size: int):
+    from importlib import resources
+
+    from PIL import ImageFont
+
+    data = resources.files("default_themes").joinpath(f"data/fonts/{name}").read_bytes()
+    return ImageFont.truetype(io.BytesIO(data), size)
+
+
+def _glow(colours: tuple[str, str], centre: tuple[float, float], reach: float) -> Image.Image:
+    """Light around a point. Drawn small and scaled up: it has no detail to lose."""
+    from PIL import Image
+
+    w, h = 480, 270
+    im = Image.new("RGB", (w, h))
+    (r0, g0, b0), (r1, g1, b1) = (rgb(c) for c in colours)
+    cx, cy = centre[0] * w, centre[1] * h
+    for y in range(h):
+        for x in range(w):
+            v = math.exp(-(((x - cx) / w) ** 2 + ((y - cy) / w) ** 2) / reach**2)
+            im.putpixel((x, y), (round(r1 + (r0 - r1) * v), round(g1 + (g0 - g1) * v),
+                                 round(b1 + (b0 - b1) * v)))  # fmt: skip
+    return im.resize((W, H), Image.Resampling.BICUBIC)
+
+
+def _tube(t: Theme) -> Image.Image:
+    """An empty screen's faint glow."""
+    return _glow((mix(t.bg, t.accent, 0.2), BLACK), (0.5, 0.5), 0.36)
+
+
+def _rain(t: Theme) -> Image.Image:
+    """Columns of falling characters, brightest at their heads."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+    rand = random.Random(1999)
+    im = Image.new("RGB", (W, H), BLACK)
+    d = ImageDraw.Draw(im)
+    size = 48
+    font = _font("Retheme-VGA.ttf", size)
+    signs = "0123456789:.=*+-<>|\u00a6\u2524\u2561\u2562\u2556\u03a6\u0398\u03a9\u03b4\u03c6\u2229\u2261\u00b1\u2265\u2264\u2320\u2321Z\u00e7\u00ec"
+    for x in range(8, W, 30):
+        y = -rand.randrange(0, H)
+        while y < H:
+            length = rand.randrange(8, 34)
+            strength = rand.choice((0.25, 0.4, 0.6, 0.9))
+            for i in range(length):
+                at = y + i * size
+                if -size < at < H:
+                    v = strength * ((i + 1) / length) ** 1.6
+                    head = i == length - 1 and strength > 0.5
+                    colour = mix(t.text, "#ffffff", 0.6) if head else mix(BLACK, t.accent, v)
+                    d.text((x, at), rand.choice(signs), font=font, fill=rgb(colour))
+            y += (length + rand.randrange(6, 30)) * size
+    return ImageChops.screen(im, im.filter(ImageFilter.GaussianBlur(14)).point(lambda v: v * 0.8))
+
+
+def _tiles(rows: tuple[str, ...], amount: float, towards: str = BLACK, cell: int = 8):
+    """A small pattern in two shades of the desktop's colour."""
+
+    def draw(t: Theme) -> Image.Image:
+        from PIL import Image
+
+        tile = Image.new("RGB", (len(rows[0]), len(rows)), rgb(t.desktop))
+        ink = rgb(mix(t.desktop, towards, amount))
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch == "#":
+                    tile.putpixel((x, y), ink)
+        tile = tile.resize((tile.width * cell, tile.height * cell), Image.Resampling.NEAREST)
+        im = Image.new("RGB", (W, H))
+        for x in range(0, W, tile.width):
+            for y in range(0, H, tile.height):
+                im.paste(tile, (x, y))
+        return im
+
+    return draw
+
+
+def _ready(t: Theme) -> Image.Image:
+    """The screen of a home computer that was just switched on, border included."""
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (W, H), rgb(t.desktop))
+    d = ImageDraw.Draw(im)
+    d.fontmode = "1"
+    x, y, cell = 320, 240, 64
+    d.rectangle([x, y, W - x - 1, H - y - 1], fill=rgb(t.bg))
+    d.text((x + cell, y + cell), "READY.", font=_font("Retheme-C64.ttf", cell), fill=rgb(t.text))
+    d.rectangle([x + cell, y + 2 * cell + 8, x + 2 * cell - 1, y + 3 * cell + 7], fill=rgb(t.text))
+    return im
+
+
+def _keyword(t: Theme) -> Image.Image:
+    """An empty screen with the inverse K that waits for a command."""
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (W, H), rgb(t.desktop))
+    d = ImageDraw.Draw(im)
+    d.fontmode = "1"
+    x, y, cell = 128, H - 420, 96
+    d.rectangle([x, y, x + cell - 1, y + cell - 1], fill=rgb(t.text))
+    d.text((x, y), "K", font=_font("Retheme-ZX81.ttf", cell), fill=rgb(t.desktop))
+    return im
+
+
+def _stripes(t: Theme) -> Image.Image:
+    """The Spectrum's four stripes across a corner."""
+    from PIL import Image, ImageDraw
+
+    big = Image.new("RGB", (W, H), rgb(t.desktop))
+    d = ImageDraw.Draw(big)
+    width, lean = 150, 900
+    x = W - 1100
+    for i, colour in enumerate(("#d70000", "#d7d700", "#00d700", "#00d7d7")):
+        a = x + i * width
+        d.polygon([(a + lean, H - 1600), (a + lean + width, H - 1600),
+                   (a + width - 700, H), (a - 700, H)], fill=rgb(colour))  # fmt: skip
+    return big
+
+
+def _hills(t: Theme) -> Image.Image:
+    """Green hills under a summer sky."""
+    from PIL import Image, ImageDraw, ImageFilter
+
+    rand = random.Random(2001)
+    sky = Image.new("RGB", (1, H))
+    for y in range(H):
+        sky.putpixel((0, y), rgb(mix("#2f6fd6", "#cfe4fb", min(1, (y / (H * 0.68)) ** 1.25))))
+    im = sky.resize((W, H))
+    clouds = Image.new("L", (W // 4, H // 4), 0)
+    d = ImageDraw.Draw(clouds)
+    for _ in range(9):
+        cx, cy, spread = rand.randrange(W // 4), rand.randrange(30, 300), rand.randrange(50, 130)
+        for _ in range(26):
+            x, y = cx + rand.gauss(0, spread), cy + rand.gauss(0, spread / 7)
+            r = rand.uniform(6, spread / 3.2)
+            d.ellipse([x - r * 1.6, y - r * 0.5, x + r * 1.6, y + r * 0.5], fill=rand.randrange(120, 215))
+    clouds = clouds.filter(ImageFilter.GaussianBlur(9)).resize((W, H), Image.Resampling.BICUBIC)
+    im.paste(Image.new("RGB", (W, H), "#ffffff"), (0, 0), clouds)
+
+    def hill(top: float, height: float, phase: float, length: float, light: str, dark: str) -> None:
+        line = [(x, H * top - height * math.sin(x / W * length + phase)
+                 - height * 0.25 * math.sin(x / W * length * 2.3 + phase)) for x in range(0, W + 20, 20)]  # fmt: skip
+        mask = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(mask).polygon([*line, (W, H), (0, H)], fill=255)
+        column = Image.new("RGB", (1, H))
+        first = min(y for _, y in line)
+        for y in range(H):
+            column.putpixel((0, y), rgb(mix(light, dark, min(1, max(0, (y - first) / (H - first))))))
+        im.paste(column.resize((W, H)), (0, 0), mask.filter(ImageFilter.GaussianBlur(1.5)))
+
+    hill(0.70, 130, 2.4, 4.2, "#7fb04a", "#4f8a2c")
+    hill(0.74, 230, 0.3, 3.3, "#96c94b", "#3f7d1f")
+    return im
+
+
+def _aurora(t: Theme) -> Image.Image:
+    """Bands of light over a glow, in the desktop's colour."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+    im = _glow((mix(t.desktop, "#8fe0ff", 0.55), mix(t.desktop, BLACK, 0.45)), (0.5, 0.55), 0.42)
+    bands = Image.new("L", (W // 4, H // 4), 0)
+    d = ImageDraw.Draw(bands)
+    w, h = bands.size
+    for i, (lift, bend, width, light) in enumerate(
+        ((0.72, 0.42, 26, 70), (0.80, 0.55, 12, 110), (0.62, 0.30, 44, 40), (0.88, 0.62, 8, 90))
+    ):
+        line = [(x, h * (lift - bend * max(x / w, 0) ** (1.4 + 0.25 * i))) for x in range(-20, w + 21, 8)]
+        d.line(line, fill=light, width=width, joint="curve")
+    bands = bands.filter(ImageFilter.GaussianBlur(7)).resize((W, H), Image.Resampling.BICUBIC)
+    tint = Image.merge("RGB", [bands.point(lambda v, k=k: v * k // 255) for k in rgb(
+        mix(t.accent, "#ffffff", 0.6))])  # fmt: skip
+    return ImageChops.screen(im, tint)
+
+
+# backdrops: weave, bricks, diamonds, dunes, petals, blades, shading of text screens
+_WEAVE = ("####....", "#..#....", "#..#....", "####....", "....####", "....#..#", "....#..#",
+          "....####")  # fmt: skip
+_BRICKS = ("################", "........#.......", "........#.......", "........#.......",
+           "################", "#...............", "#...............", "#...............")  # fmt: skip
+_DIAMONDS = ("...##...", "..#..#..", ".#....#.", "#..##..#", "#..##..#", ".#....#.", "..#..#..",
+             "...##...")  # fmt: skip
+_DUNES = ("................", "....####........", "..##....##......", "##........######",
+          "................", "................")  # fmt: skip
+_PETALS = ("...##.......", "..####......", "##.##.##....", "####.###....", "##.##.##....",
+           "..####......", "...##.......", "............", ".........#..", "........###.",
+           ".........#..", "............")  # fmt: skip
+_BLADES = ("#.......", "#...#...", ".#..#..#", ".#...#.#", "..#..#..", "..#...#.", "...#..#.",
+           "...#....")  # fmt: skip
+_SHADE = ("#...", "..#.")
+_CHECK = ("##..", "##..", "..##", "..##")
+
+DRAWN = {
+    "grid": _grid, "lcars": _lcars, "digital_rain": _rain, "amber": _tube, "ibm3270": _tube,
+    "apple2": _tube, "apple2_amber": _tube, "c64": _ready, "zx81": _keyword,
+    "zx_spectrum": _stripes, "winxp": _hills, "winvista": _aurora, "win7": _aurora,
+    "macintosh": _tiles(_CHECK, 0.07, cell=4), "cde_solaris": _tiles(_WEAVE, 0.1),
+    "cde_broica": _tiles(_BRICKS, 0.09), "cde_savannah": _tiles(_DIAMONDS, 0.08),
+    "cde_desert": _tiles(_DUNES, 0.09), "cde_orchid": _tiles(_PETALS, 0.08, "#ffffff"),
+    "cde_grass": _tiles(_BLADES, 0.1), "norton": _plain, "turbo_pascal": _tiles(_SHADE, 0.22,
+    "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
+}  # fmt: skip
+#: pictures without hard edges, much smaller as JPEG
+SOFT = (_tube, _rain, _hills, _aurora)
+
+
+def build(t: Theme) -> dict[str, bytes]:
+    from PIL import Image
+
+    draw = DRAWN.get(t.id, _plain)
+    big = draw(t)
+    kind, ending = ({"format": "JPEG", "quality": 92}, "jpg") if draw in SOFT else (
+        {"format": "PNG", "optimize": False}, "png")  # fmt: skip
+    small = big.resize((1920, 1080), Image.Resampling.LANCZOS)
+    files = {}
+    for im in (big, small):
+        out = io.BytesIO()
+        im.save(out, **kind)
+        files[f"contents/images/{im.width}x{im.height}.{ending}"] = out.getvalue()
+    shot = io.BytesIO()
+    big.resize((500, 281), Image.Resampling.LANCZOS).save(shot, "PNG")
+    files["contents/screenshot.png"] = shot.getvalue()
+    about = {"Id": t.asset, "Name": t.name, "Authors": [{"Name": "retheme"}],
+             "License": LICENCE}  # fmt: skip
+    files["metadata.json"] = (json.dumps({"KPlugin": about}, indent=4) + "\n").encode()
+    return files

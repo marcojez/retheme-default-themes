@@ -1,0 +1,95 @@
+"""Widget skins: what each relief family looks like, as data for the Kvantum builder.
+
+A skin maps widgets to a :class:`~retheme.svg.Box` per state. Kvantum's states: "normal",
+"focused" (under the mouse), "pressed" (also: selected rows), "toggled" (checked buttons,
+the current tab, selected rows of an inactive window).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
+
+from default_themes.colour import BLACK, WHITE, contrast, mix
+from default_themes.svg import Box, Canvas
+from default_themes.theme import Theme
+
+States = dict[str, Box]
+Text = dict[str, str]
+
+
+@dataclass
+class Skin:
+    boxes: dict[str, States]
+    text: dict[str, Text]  # by kvconfig section: normal, focus, press, toggle
+    general: dict[str, object] = field(default_factory=dict)
+    sections: dict[str, dict[str, object]] = field(default_factory=dict)
+    check: Callable[[Canvas, str, str], None] | None = None  # (canvas, mark, state)
+    radio: Callable[[Canvas, bool, str], None] | None = None
+    check_size: int = 14
+    handle: Callable[[Canvas, str], None] | None = None  # slider handle
+    handle_size: tuple[int, int] = (11, 19)  # length along the groove, width across it
+    scroll_width: int = 14
+    scroll_button: Box | None = None  # scroll bar arrow buttons
+    arrow: dict[str, str] = field(default_factory=dict)  # by state
+    flat_arrow: dict[str, str] = field(default_factory=dict)  # on the window itself
+    tab_lift: int = 0  # how much lower the tabs behind sit
+    progress_block: tuple[int, int] | None = None  # block and gap, for segmented bars
+    header_line: str | None = None  # between columns; None: the header's own frame does it
+    boxed_tree: bool = False  # [+] and [-] boxes in trees
+    disabled: str | None = None  # text of disabled widgets; None: the palette's dim colour
+    bevelled: bool = False  # separators and grips with a light and a dark side
+    radius: int = 0  # of selections in the panel's popups
+    scroll_draw: Callable[[Canvas, str, str], None] | None = None  # (canvas, way, state)
+    #: Plasma's own surfaces: panel, popup, tooltip, and task buttons by state (normal, hover,
+    #: focus, minimized, attention, progress)
+    panel: dict[str, Box] = field(default_factory=dict)
+
+
+def states(normal: Box, focused: Box | None = None, pressed: Box | None = None,
+           toggled: Box | None = None) -> States:  # fmt: skip
+    return {
+        "normal": normal,
+        "focused": focused or normal,
+        "pressed": pressed or focused or normal,
+        "toggled": toggled or pressed or normal,
+    }
+
+
+def text_colours(normal: str, focus: str | None = None, press: str | None = None,
+          toggle: str | None = None) -> Text:  # fmt: skip
+    focus = focus or normal
+    press = press or focus
+    return {"normal": normal, "focus": focus, "press": press, "toggle": toggle or press}
+
+
+def skin_for(t: Theme) -> Skin:
+    from default_themes.draw import skins_bevel, skins_flat, skins_glossy
+
+    families = skins_bevel.FAMILIES | skins_flat.FAMILIES | skins_glossy.FAMILIES
+    return families[t.recipe.relief](t)
+
+
+def for_dolphin(t: Theme, skin: Skin) -> Skin:
+    """The skin with selected rows that suit Dolphin, which writes selected names in the usual
+    text colour. Breeze's folders, in the highlight colour, must not vanish there either."""
+    folders = t.highlight if t.recipe.icons.startswith("breeze") else None
+
+    def suits(back: str) -> bool:
+        return contrast(t.text, back) >= 4.5 and (not folders or contrast(folders, back) >= 1.5)
+
+    item = skin.boxes["item"]
+    if suits(item["pressed"].fill) and suits(item["toggled"].fill):
+        return skin
+    # as close to the highlight as possible, else a lighter or darker view
+    tints = [mix(t.view, t.highlight, step / 20) for step in range(19, 1, -1)]
+    tints += [mix(t.view, c, step / 20) for step in range(3, 15) for c in (BLACK, WHITE)]
+    tint = next(c for c in tints if suits(c) and contrast(c, t.view) >= 1.25)
+    row = replace(item["pressed"], fill=tint, shade=(), rings=())
+    changed = {
+        "pressed": replace(row, rings=((t.highlight, t.highlight),)),
+        "toggled": item["toggled"] if suits(item["toggled"].fill) else row,
+    }
+    text = {**skin.text.get("ItemView", text_colours(t.text)), "press": t.text, "toggle": t.text}
+    return replace(skin, boxes={**skin.boxes, "item": {**item, **changed}},
+                   text={**skin.text, "ItemView": text})  # fmt: skip

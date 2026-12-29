@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retheme-default-themes"
+version = "0"  # releases are named by date; see CONTRIBUTING.md
+description = "Themes for retheme, inspired by old systems and films"
+readme = "README.md"
+requires-python = ">=3.11"
+# the code and themes are MIT; the rest is the fonts' (src/default_themes/data/fonts/README.md)
+license = "MIT AND OFL-1.1 AND BSD-3-Clause AND CC-BY-SA-4.0 AND Unlicense AND LicenseRef-Kreative-Free-Use"
+license-files = ["LICENSE", "src/default_themes/data/fonts/LICENSE-*.txt", "src/default_themes/data/fonts/README.md"]
+dependencies = ["pillow", "retheme"]
+
+[project.optional-dependencies]
+dev = ["pytest", "fonttools", "PyQt6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

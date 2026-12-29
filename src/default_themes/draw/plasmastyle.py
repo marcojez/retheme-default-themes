@@ -1,0 +1,112 @@
+"""Plasma style: the panel, its popups and tooltips, and the task buttons.
+
+Everything not drawn here falls back to Breeze's shapes in the theme's colours.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import replace
+
+from default_themes import LICENCE
+from default_themes.draw import colorscheme
+from default_themes.draw.panels import MARGIN
+from default_themes.draw.skins import Skin, skin_for
+from default_themes.colour import BLACK, WHITE, contrast, is_dark, mix, rgb
+from default_themes.svg import EDGE, Box, Sheet
+from default_themes.theme import Theme, shell_theme
+
+TASKS = ("normal", "hover", "focus", "minimized", "attention", "progress")
+
+
+def _hints(sheet: Sheet, margin: int, prefix: str = "") -> None:
+    p = f"{prefix}-" if prefix else ""
+    for side, w, h in (("top", EDGE, margin), ("bottom", EDGE, margin), ("left", margin, EDGE),
+                       ("right", margin, EDGE)):  # fmt: skip
+        sheet.add(f"{p}hint-{side}-margin", w, h, lambda c: None)
+
+
+def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = None) -> str:
+    """A window-like background: frame, blur mask and margins; no shadow of its own."""
+    sheet = Sheet()
+    sheet.frame("", box, centre="center")
+    if masked:
+        solid = Box(BLACK, (), box.thickness, box.radius)
+        sheet.frame("mask", solid, centre="mask-center")
+    _hints(sheet, margin)
+    if thick is not None:
+        _hints(sheet, thick, "thick")
+        sheet.add("thick-center", EDGE, EDGE, lambda c: None)
+    return sheet.text()
+
+
+def _states(boxes: dict[str, Box], margin: int) -> str:
+    sheet = Sheet()
+    for state, box in boxes.items():
+        sheet.frame(state, box, centre=f"{state}-center")
+        _hints(sheet, margin, state)
+    return sheet.text()
+
+
+def _clear(box: Box) -> Box:
+    """The box's lines alone, for states Plasma draws over the normal one."""
+    return replace(box, opacity=0.0)
+
+
+def _controls(t: Theme, skin: Skin) -> dict[str, dict[str, Box]]:
+    """Search fields, buttons and selected items in the panel's popups."""
+    r = skin.radius
+    # text on these stays in the normal colour, so the selection is a tint, not solid
+    depth = 0.45
+    while depth > 0.05 and contrast(t.text, mix(t.bg, t.highlight, depth)) < 5:
+        depth -= 0.05
+    tint, edge = t.highlight, t.highlight
+    seen = sum(abs(a - b) for a, b in zip(rgb(t.bg), rgb(mix(t.bg, tint, depth)), strict=True))
+    if depth < 0.25 or seen < 40:  # too faint: go the other way, where the text gains
+        tint, depth = WHITE if is_dark(t.text) else BLACK, 0.35
+    chosen, light = mix(t.bg, tint, depth), mix(t.bg, tint, depth / 2)
+    line = ((edge, edge),)
+    none = Box(t.bg, (), 3, r, 0.0)
+    b = skin.boxes
+    field, tool = b["field"], b["tool"]
+    lit = Box(t.bg, ((t.accent, t.accent),), 3, r, 0.0)
+    return {
+        "viewitem": {
+            "normal": none, "hover": Box(light, (), 3, r),
+            "selected": Box(chosen, line, 3, r), "selected+hover": Box(chosen, line, 3, r),
+        },
+        "lineedit": {
+            "base": field["normal"], "hover": _clear(field["focused"]),
+            "focus": _clear(field["focused"]), "focusframe": none,
+        },
+        "button": {
+            "normal": b["button"]["normal"], "hover": _clear(b["button"]["focused"]),
+            "focus": lit, "pressed": b["button"]["pressed"], "shadow": none,
+            "toolbutton-hover": Box(light, tool["focused"].rings, 3, r),
+            "toolbutton-focus": lit,
+            "toolbutton-pressed": Box(chosen, tool["pressed"].rings, 3, r),
+        },
+    }  # fmt: skip
+
+
+def build(t: Theme) -> dict[str, str]:
+    shell = shell_theme(t)
+    looks = skin_for(t).panel
+    # Plasma gives task buttons the panel's whole height: they must stay off its border
+    inset = len(looks["panel"].rings) + 1
+    tasks = {k: replace(looks[k], inset=inset) for k in TASKS}
+    about = {"Id": t.asset, "Name": t.name, "Description": f"{t.name}, by retheme", "Category": "",
+             "Authors": [{"Name": "retheme"}], "License": LICENCE, "Version": "1.0",
+             "EnabledByDefault": True}  # fmt: skip
+    return {
+        "metadata.json": json.dumps({"KPlugin": about, "X-Plasma-API": "5.0"}, indent=4) + "\n",
+        "plasmarc": "[AdaptiveTransparency]\nenabled=false\n\n[ContrastEffect]\nenabled=false\n",
+        "colors": colorscheme.text(shell),
+        "widgets/panel-background.svg": _surface(looks["panel"], MARGIN, thick=6),
+        "dialogs/background.svg": _surface(looks["popup"], 6),
+        "widgets/tooltip.svg": _surface(looks["tooltip"], 5),
+        "widgets/background.svg": _surface(looks["popup"], 8),
+        "widgets/tasks.svg": _states(tasks, inset + 2),
+        **{f"widgets/{name}.svg": _states(boxes, 6)
+           for name, boxes in _controls(shell, skin_for(shell)).items()},
+    }
