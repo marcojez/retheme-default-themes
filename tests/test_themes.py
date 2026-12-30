@@ -1,10 +1,13 @@
 """Every theme: readable colours, and no reference to a shape that is not drawn."""
 
+import io
 import json
 import re
 import xml.etree.ElementTree as ET
+from importlib import resources
 
 import pytest
+from PIL import ImageFont
 
 from default_themes import make
 from default_themes.draw import (
@@ -276,6 +279,40 @@ def test_nextstep_has_files_on_grey_and_documents_on_white():
     assert t.view == t.bg == "#aaaaaa" and t.paper == t.frame == "#ffffff"
     item = skin_for(t).boxes["item"]
     assert item["normal"].fill == t.view and item["pressed"].fill == "#ffffff"
+
+
+#: How much of a font's size a capital has, for those that are not in this repository
+CAPITALS = {"DejaVu Sans": 0.729, "DejaVu Sans Condensed": 0.729, "DejaVu Sans Mono": 0.729, "IBM Plex Sans": 0.698, "Go Mono": 0.723,
+            "Atkinson Hyperlegible Next": 0.668, "Atkinson Hyperlegible Mono": 0.668, "IBM 3270": 0.594}  # fmt: skip
+
+
+def capital(font) -> float:
+    """The height of an H in pixels."""
+    size = font.pixels or font.points * 96 / 72
+    if font.family in CAPITALS:
+        return CAPITALS[font.family] * size
+    data = resources.files("default_themes") / "data"
+    for file in (f for folder in data.iterdir() if folder.is_dir() for f in folder.iterdir() if f.name.endswith(".ttf")):
+        found = ImageFont.truetype(io.BytesIO(file.read_bytes()), 1000)
+        if found.getname()[0] == font.family:
+            return -found.getbbox("H", anchor="ls")[1] * size / 1000
+    raise LookupError(font.family)
+
+
+def test_terminal_letters_are_as_high_as_the_others():
+    for t in themes().values():
+        # zx81 and teletext: the characters of the original, at the size of its grid; lcars: only the narrow capitals are high
+        if t.id not in ("zx81", "teletext", "lcars"):
+            ratio = capital(t.recipe.mono) / capital(t.recipe.ui)
+            assert 0.95 <= ratio <= 1.125, (t.id, ratio)
+
+
+def test_windows_vista_and_7_have_the_size_of_segoe():
+    """A sentence as wide as in screenshots, where it has 224 pixels."""
+    font = ImageFont.truetype(io.BytesIO((resources.files("default_themes") / "data/fonts/Retheme-Sans.ttf").read_bytes()), 1000)
+    wide = font.getlength("Make text and other items larger or smaller") / 1000
+    for name in ("winvista", "win7"):
+        assert abs(wide * themes()[name].recipe.ui.points * 96 / 72 - 224) < 8
 
 
 def test_irix_has_the_colours_of_its_screenshots():

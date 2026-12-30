@@ -12,6 +12,7 @@
 | `Antonio-Medium.ttf` | [Antonio](https://github.com/googlefonts/antonioFont) by Vernon Adams | subset | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `VT323-Regular.ttf` | [VT323](https://github.com/google/fonts/tree/main/ofl/vt323) by Peter Hull | subset | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `Selawik.ttf` | [Selawik 1.01](https://github.com/microsoft/Selawik) by Microsoft | nothing: a changed copy may not use its name | [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `Selawik-Bold.ttf` | the same, `selawkb.ttf` | the same | the same |
 | `PxPlus_IBM_VGA_9x16.ttf` | [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) 2.2 by VileR | redrawn | [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt) |
 | `Atarist-Pixel.ttf` | [Atarist](https://github.com/ntwk/atarist-font), copyright 2015 ntwk | redrawn | [BSD 3-clause](LICENSE-Atarist.txt) |
 | `Go-Regular.ttf` | [Go](https://go.dev/blog/go-fonts) by Bigelow & Holmes | subset | [BSD 3-clause](LICENSE-Go-fonts.txt) |

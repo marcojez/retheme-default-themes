@@ -1,7 +1,7 @@
 Fonts in this folder under the SIL Open Font License 1.1, and their copyright:
 
 Antonio-Medium.ttf: Copyright 2013 The Antonio Project Authors (https://github.com/googlefonts/antonioFont)
-Selawik.ttf: © 2015 Microsoft Corporation (www.microsoft.com), with Reserved Font Name Selawik. Selawik is a trademark of Microsoft Corporation in the United States and/or other countries.
+Selawik.ttf, Selawik-Bold.ttf: © 2015 Microsoft Corporation (www.microsoft.com), with Reserved Font Name Selawik. Selawik is a trademark of Microsoft Corporation in the United States and/or other countries.
 Sixtyfour-Pixel.ttf: Copyright 2021 The Sixtyfour Project Authors (https://github.com/jenskutilek/homecomputer-fonts)
 VT323-Regular.ttf: Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
 W95FA-Pixel.ttf: W95FA by Alina Sava (FontsArena.com)

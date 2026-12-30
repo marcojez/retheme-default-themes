@@ -71,7 +71,7 @@ licences:
 
 | What | In | Licence | Share | Change | Sell |
 |---|---|---|:---:|:---:|:---:|
-| Fonts W95FA, Topaz, C64, ZX81, Antonio, VT323, Sans | most themes | [OFL 1.1](src/default_themes/data/fonts/LICENSE-OFL-1.1.txt) | ✅ | ✅ under the same licence | only together with software |
+| Fonts W95FA, Topaz, C64, ZX81, Antonio, VT323, Sans | most themes | OFL 1.1 ([1](src/default_themes/data/fonts/LICENSE-OFL-1.1.txt), [2](src/default_themes/data/sans/LICENSE.txt)) | ✅ | ✅ under the same licence | only together with software |
 | Font Iosevka | `grid` `digital_rain` `lcars` `win7` `winvista` `gruvbox` `gruvbox_light` | [OFL 1.1](src/default_themes/data/iosevka/LICENSE.txt) | ✅ | ✅ under the same licence | only together with software |
 | Font VGA | Windows and DOS themes | [CC BY-SA 4.0](src/default_themes/data/fonts/LICENSE-CC-BY-SA-4.0.txt) | ✅ | ✅ under the same licence | ✅ |
 | Fonts Atari, Go | `atari_st`, CDE and `plan9` | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
