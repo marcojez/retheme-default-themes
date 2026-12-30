@@ -301,6 +301,61 @@ def _motif(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+def _indigo(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """IRIX's 4Dwm: a frame of eight pixels with a cut near each corner, and in it the title, all in one colour."""
+    from default_themes.draw.skins_bevel import bevel
+
+    side, size, cut = 8, 23, 24
+    f = Frame(top=side + size + 1, side=side, bottom=side, title=size - 2, edge=(side + 1, 2), button=(24, size - 2),
+              title_side=0, text_gap=10, corner=cut)  # fmt: skip
+
+    def colour(active: bool) -> str:
+        return t.title if active else t.caption
+
+    def row(fill: str) -> tuple[str, ...]:
+        (light, dark), (pale, dim) = bevel(fill)
+        return (light, pale, *(fill,) * (size - 4), dim, dark, BLACK)
+
+    f = replace(f, rows=(row(t.title), row(t.caption)))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        fill = colour(active)
+        rings = bevel(fill)
+        c.rect(0, 0, w, h, fill)
+        _rings(c, 0, 0, w, h, ((BLACK, BLACK), *rings))
+        _rings(c, side - 2, side - 2, w - 2 * side + 4, h - 2 * side + 4, (rings[1][::-1], (BLACK, rings[0][1])))
+        at = side + cut - 4  # the cuts
+        for x in (at, w - at - 2):
+            for y in (1, h - side + 1):
+                c.rect(x, y, 1, side - 2, rings[0][1])
+                c.rect(x + 1, y, 1, side - 2, rings[0][0])
+        _rows(c, side, side, w - 2 * side, f.rows[not active])
+        c.rect(side, f.top, w - 2 * side, h - f.top - side, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        fill = colour("inactive" not in state)
+        if state.startswith("hover"):
+            fill = mix(fill, WHITE, 0.2)
+        ink = mix(fill, BLACK, 0.4) if state.startswith("deact") else BLACK
+        wide, high = f.button
+        c.rect(0, 0, wide, high, fill)
+        _rings(c, 0, 0, wide, high, bevel(fill, down=state.startswith("pressed")))
+        # (4Dwm had a bar for the window's menu where the cross is; it closed the window with two clicks, not with one)
+        if name == "minimize":
+            _rings(c, 9, 8, 5, 5, ((ink, ink),))
+            c.rect(10, 13, 5, 1, ink)
+            c.rect(14, 9, 1, 5, ink)
+        elif name in ("maximize", "restore"):
+            less = 0 if name == "maximize" else 3
+            _rings(c, 5 + less, 2 + less, 13 - 2 * less, 15 - 2 * less, ((ink, ink),))
+            c.rect(6 + less, 17 - less, 13 - 2 * less, 1, ink)
+            c.rect(18 - less, 3 + less, 1, 15 - 2 * less, ink)
+        else:
+            _centred(c, GLYPHS[name], wide, high, ink)
+
+    return f, draw, button
+
+
 def _beos(t: Theme) -> tuple[Frame, Draw, Callable]:
     f = Frame(top=25, side=5, bottom=5, title=19, edge=(3, 3), button=(15, 15), gap=4,
               button_top=2, title_side=2, text_gap=6)  # fmt: skip
@@ -961,7 +1016,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
-    "win95": _win95, "win31": _win31, "motif": _motif, "beos": _beos, "mac": _mac, "gem": _gem,
+    "win95": _win95, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
     "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "acme": _acme, "teletext": _teletext, "flat": _flat, "contrast": _contrast,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,

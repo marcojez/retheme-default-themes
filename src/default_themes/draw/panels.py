@@ -15,6 +15,7 @@ from retheme.parts import APPLETS
 from retheme.personal import Layout
 from default_themes.theme import Theme
 
+WIDE = 100  # a bar at the side in which there is room for words
 MARGIN = 4  # what Plasma leaves free around widgets: the hints in the style's panel background
 FIRST = 701  # number of the first panel: high enough not to be taken by a desktop
 EDGES = {"top": ("3", "2"), "bottom": ("4", "2"), "left": ("5", "3"), "right": ("6", "3")}
@@ -73,6 +74,8 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "workbench": (Bar("top", 26, "start menus gap tray clock windows"),),
     "gem": (Bar("top", 26, "start menus gap tray clock windows"),),
     "beos": (Bar("right", 150, "start tray clock tasks", align="start"),),
+    # the Toolchest at the top left, with what runs below
+    "indigo": (Bar("left", 160, "start tasks tray clock", align="start"),),
     "motif": (Bar("bottom", 64, "dial icons pager lock tray start bin", align="centre"),),
     # the Dock: tiles of 64 by 64 down the right side
     "next": (Bar("right", 64, "start clock icons tray bin", align="start"),),
@@ -116,7 +119,7 @@ def settings(t: Theme) -> dict[str, Layout]:
             groups[place] = {"immutability": "1", "plugin": plugin}
             for group, keys in own.items():
                 groups[f"{place}][{group}"] = dict(keys)
-            if name in ("clock", "date") and form == "2":
+            if name in ("clock", "date") and (form == "2" or bar.size >= WIDE):
                 groups[f"{place}][{_LOOKS}"] |= _clock(t)
             if name == "start":
                 groups[f"{place}][{_GENERAL}"] |= _button(t)

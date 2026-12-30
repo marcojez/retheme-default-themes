@@ -1,11 +1,12 @@
 # Corrections
 
-What people had to complain about, newest first, so that the next theme does not have it as well. Read this before
+What was wrong in the themes, newest first, so that the next theme does not have it as well. Read this before
 you draw one, and **add to it with every correction**, in the same commit: what was seen, why it was so, the rule for
 other themes, and what checks it now. Best is a test for all themes; next comes a picture that shows it.
 
 | Release | What was wrong | Why | Rule | Checked by |
 |---|---|---|---|---|
+| 2026.12.30.16 | `beos`: Menu and the clock were twice as large as all other letters in the panel | In a bar at the side Plasma makes the clock, and the picture on the menu's button, as wide as the bar. The picture was drawn 64 pixels wide, the clock was only set for bars that lie | Draw the button's picture as wide as the bar is inside, and give the clock a size in every bar with room for words (`WIDE` in `panels.py`) | `test_bars_at_the_side_have_letters_of_the_usual_size` |
 | 2026.12.30.14 | Names of files with a dot or in several lines were loose in Dolphin: lines 19 to 22 pixels high for letters of 16 | Dolphin puts invisible characters into names (U+200B, U+2060). Most of our fonts lacked them, and all lines became as high as in the font they were taken from | A font has these two as well; `build_fonts.py` adds them. Bedstead and PR Number 3 stay as they are, so `teletext` and the Apple II and ZX81 terminals still show it | `test_fonts_have_what_dolphin_puts_into_names` |
 | 2026.12.30.13 | `nextstep`: files were shown too small, and on white | Taken over from the other old systems, and not compared with a screenshot: NeXTSTEP had pictures of 48 pixels, on the grey of its windows. Only documents and what is chosen are white | Put the preview next to a real screenshot, and compare sizes and the colour of each area: files, lists, documents, text fields, what is chosen | `test_nextstep_has_files_on_grey_and_documents_on_white`, `test_nextstep_has_large_pictures_for_all_names` |
 | 2026.12.30.11 | `teletext`: tooltips in the start menu were black on black; in other themes they had the wrong shape | Plasma takes those inside of popups from `solid/widgets/tooltip`. Without it one gets Breeze's shape in the colour of windows, with the text of tooltips | A Plasma style has everything that Plasma's QML asks for, also in `solid/`, and an empty `shadow` where it wants one | `test_tooltips_in_popups` |

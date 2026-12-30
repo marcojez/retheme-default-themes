@@ -14,7 +14,7 @@ SPLASH = "org.kde.breeze.desktop"
 #: how Alt+Tab shows the windows, by relief or by name: a row of icons, a list, ...
 SWITCHERS = {
     "win95": "big_icons", "win31": "big_icons", "luna": "big_icons", "winvista": "flipswitch",
-    "win7": "thumbnail_grid", "beos": "big_icons", "motif": "big_icons", "next": "big_icons", "lcars": "sidebar",
+    "win7": "thumbnail_grid", "beos": "big_icons", "motif": "big_icons", "next": "big_icons", "indigo": "big_icons", "lcars": "sidebar",
     "grid": "coverswitch", "flat": "thumbnail_grid", "contrast": "big_icons",
 }  # fmt: skip
 
@@ -22,14 +22,14 @@ SWITCHERS = {
 #: How large Dolphin shows folders and files, by relief or by name: 32 pixels unless it is here. The old
 #: systems had 32, with capitals of 9 or 10 pixels as here; but NeXTSTEP had 48 and the Star 64, and Workbench's drawers
 #: were as wide as five of its high letters. Pictures made of pixels have to be 32 or 64, or have a drawing of their own.
-FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "flat": 48, "contrast": 48, "next": 48,
+FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "flat": 48, "contrast": 48, "next": 48, "indigo": 48,
            "workbench": 64, "star": 64}
 
 
 def dolphin(t: Theme) -> dict[str, dict[str, str]]:
     """The size of its icons: in each of its views, with and without previews, and in the list of places."""
     size = FOLDERS.get(t.id) or FOLDERS.get(t.recipe.relief, 32)
-    row = 22 if size == 48 and t.recipe.relief != "next" else 16  # in lists, where the old systems had 16
+    row = 22 if size == 48 and t.recipe.relief not in ("next", "indigo") else 16  # in lists, where the old systems had 16
     sizes = {"IconsMode": size, "CompactMode": row, "DetailsMode": row}
     places = "16" if t.id == "win95" else "22"  # sets of pixels have the picture of 16 there, too
     return {**{view: {"IconSize": str(n), "PreviewSize": str(n)} for view, n in sizes.items()},
@@ -72,7 +72,7 @@ def settings(t: Theme) -> dict[str, dict[str, dict[str, str | None]]]:
                 "ColorSchemeHash": hashlib.sha1(scheme.encode()).hexdigest(),
                 # an accent taken from the wallpaper would recolour the theme
                 "accentColorFromWallpaper": "false", "AccentColor": None,
-                "font": ui, "menuFont": ui, "toolBarFont": ui, "fixed": fixed,
+                "font": ui, "menuFont": t.recipe.menu.kde() if t.recipe.menu else ui, "toolBarFont": ui, "fixed": fixed,
                 "smallestReadableFont": ui if t.recipe.ui.pixels else smaller(t),
             },
             "KDE": {"LookAndFeelPackage": t.package, "widgetStyle": "kvantum", "contrast": "4"},

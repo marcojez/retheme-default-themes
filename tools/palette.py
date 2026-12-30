@@ -69,6 +69,18 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#2e6e37", "warn": "#7a5a12", "bad": "#b03930", "info": "#3355aa"},
     },
+    "irix": {
+        "title": "IRIX-inspired", "group": "Retro", "after": "nextstep", "rounding": 0.0,
+        # measured in screenshots of IRIX 6.5
+        "palette": {
+            "bg": "#c1c1c1", "bar": "#c1c1c1", "frame": "#b98e8e", "text": "#000000", "dim": "#404040",
+            "accent": "#4c719e", "border": "#5f5f5f", "button": "#c1c1c1", "popup": "#c1c1c1", "desktop": "#4c719e",
+            "title": "#a59f80", "select": 0.4, "caption": "#999999", "caption_text": "#303030",
+            "highlight": "#ffffbf", "highlight_text": "#000000", "lists": "#729c9c", "section": "#c1c1c1",
+            "hover": "#d6d6d6", "title_text": "#000000",
+        },
+        "states": {"good": "#1f5f2f", "warn": "#6b4a00", "bad": "#9c1c1c", "info": "#1f3f78"},
+    },
     "plan9": {
         "title": "Plan 9-inspired", "group": "Retro", "after": "xerox_star", "rounding": 0.0,
         # from its source: draw.h, and what acme, rio and libdraw's menus make of those colours

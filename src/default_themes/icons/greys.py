@@ -95,6 +95,6 @@ def picture(name: str) -> Picture | None:
     return next((p for end in listed.split() if (p := _oxygen(end, SIZE))), None)
 
 
-def painted(name: str, look: Look) -> Grid | None:
-    found = picture(name)
+def painted(name: str, look: Look, size: int) -> Grid | None:
+    found = picture(name) if size == SIZE else None
     return pixels.painted(found, look) if found else None

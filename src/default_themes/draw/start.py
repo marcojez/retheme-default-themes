@@ -6,9 +6,10 @@ import functools
 from collections.abc import Callable
 
 from default_themes.draw.skins import Skin, skin_for
+from default_themes.draw.skins_bevel import bevel
 from default_themes.colour import WHITE, legible, mix
-from default_themes.svg import Canvas, Sheet, draw_box
-from default_themes.theme import SWISS, Font, Theme, shell_theme
+from default_themes.svg import Box, Canvas, Sheet, draw_box
+from default_themes.theme import SLANTED, SWISS, Font, Theme, shell_theme
 
 FILE = "retheme/start.svg"
 
@@ -40,8 +41,9 @@ BEDSTEAD_FILE = "../bedstead/bedstead.otf"
 
 def _file(font: Font) -> str:
     """The bundled font's file."""
-    if font.family == SWISS:
-        return f"../swiss/RethemeSwiss-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
+    if font.family in (SWISS, SLANTED):
+        kind = ("swiss/RethemeSwiss", "slanted/RethemeSwissSlanted")[font.family == SLANTED]
+        return f"../{kind}-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
     name = font.family.removeprefix("Retheme ").replace(" ", "-")
     if name == "PR-Number-3":
         return "PRNumber3.ttf"
@@ -214,10 +216,20 @@ def _lcars(t: Theme, skin: Skin, height: int) -> Picture:
 
 def _beos(t: Theme, skin: Skin, height: int) -> Picture:
     def draw(c: Canvas) -> None:
-        c.text(32, 18, "Menu", 17, "DejaVu Sans", t.text, bold=True, middle=True)
-        c.rect(6, 23, 52, 3, t.title)
+        c.text(height / 2, 16, "Menu", 13, "DejaVu Sans", t.text, bold=True, middle=True)
+        c.rect(6, 22, height - 12, 3, t.title)
 
     return 28, draw
+
+
+def _toolchest(t: Theme, skin: Skin, height: int) -> Picture:
+    rows = pixels("Toolchest", _file(t.recipe.title), _size(t.recipe.title))
+
+    def draw(c: Canvas) -> None:
+        draw_box(c, 0, 0, height, 24, Box(t.title, bevel(t.title), 2))
+        c.bitmap(rows, (height - len(rows[0])) // 2, 7, t.title_text)
+
+    return 24, draw
 
 
 def _spectrum(t: Theme, skin: Skin, height: int) -> Picture:
@@ -295,7 +307,7 @@ def _cube(t: Theme, skin: Skin, height: int) -> Picture:
 
 #: by the theme's own name, or by the recipe's relief; the others use an icon
 DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
-    "win95": _win95, "win31": _win31, "luna": _luna, "aero": _aero, "lcars": _lcars, "beos": _beos,
+    "win95": _win95, "win31": _win31, "luna": _luna, "aero": _aero, "lcars": _lcars, "beos": _beos, "indigo": _toolchest,
     "mac": _glyph(_COMPUTER), "platinum": _rainbow, "workbench": _plain("Workbench"), "gem": _plain("Desk"),
     "dos": _glyph(_LINES), "spectrum": _spectrum, "zx81": _cursor("K"),
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
@@ -310,8 +322,9 @@ def draw(t: Theme, height: int) -> str | None:
     make = DRAWN.get(t.id) or DRAWN.get(t.recipe.relief)
     if not make:
         return None
-    upright = t.recipe.relief in ("lcars", "beos", "next")
-    height = min(height, 64) if upright else height  # Plasma makes it no wider than that
+    upright = t.recipe.relief in ("lcars", "beos", "next", "indigo")
+    # at the side it gets as wide as the bar, and its letters with it: draw it in that width
+    height = min(height, 64) if t.recipe.relief in ("lcars", "next") else height
     long, paint = make(t, skin_for(t), height)
     size = (height, long) if upright else (long, height)
     return Sheet().single(*size, paint)

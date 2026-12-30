@@ -34,7 +34,7 @@ fonts of the same nominal size differ too much.
 | | In the originals | Here |
 |---|---|---|
 | Capitals | 9 or 10 pixels | the same; pixel fonts only at the size of their grid |
-| Files and folders | 32 pixels, 3.2 to 3.6 times the capitals (Workbench: 4.8; NeXTSTEP: 48 pixels, 5.3) | 32, the default; 48 from about 2001 on, with smoothed letters (`FOLDERS` in `package.py`) |
+| Files and folders | 32 pixels, 3.2 to 3.6 times the capitals (Workbench: 4.8; NeXTSTEP and IRIX: 48 pixels, 5.3) | 32, the default; 48 from about 2001 on, with smoothed letters (`FOLDERS` in `package.py`) |
 | Titles | as large as other text, at times bold | the same font and size, up to a tenth more |
 | Lists | 16 pixels | 16, or 22 where folders have 48 |
 | Title bars | two to three times the capitals: 18 to 23 pixels, 30 in Windows XP and Vista | the original's height, frame included |
@@ -46,7 +46,7 @@ fonts of the same nominal size differ too much.
 - **Look at screenshots of the original before you draw, and put the theme's preview next to them at the end.** Compare
   the size of files' pictures and the colour of each area: what is behind files, lists, documents, text fields and
   chosen things need not be white. winworldpc.com has many at their original size (one page at a time), digibarn.com
-  those of Xerox. guidebookgallery.org does not want programs like Claude: a person has to look there.
+  those of Xerox. guidebookgallery.org asks some automatic programs to stay away: look there in a browser, not with a script.
 - Measure in screenshots at their original size. Many on the web are scaled down: there, only proportions count.
   Projects that rebuild a system often have the exact numbers in their source (GNUstep and Window Maker for NeXTSTEP),
   and some systems were published themselves (Smalltalk-80: its image and sources are on wolczko.com).
@@ -68,7 +68,8 @@ Things that looked right at first and were not. `tools/looks.sh` shows most of t
 - the window's icon on a coloured title bar: small signs in the text's colour vanish there. Give the bar no icon then;
 - text that is disabled, in System Settings;
 - Kate, if documents have another colour than lists (`paper` and `view`): it looks for a theme with the desktop's colours
-  and quietly takes Breeze's if there is none, as in `nextstep`.
+  and quietly takes Breeze's if there is none, as in `nextstep` and `irix`;
+- in a panel at the side, the clock and the menu's button: both grow with the panel unless told not to.
 
 ## For good reading
 

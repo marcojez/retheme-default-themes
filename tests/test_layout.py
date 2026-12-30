@@ -42,7 +42,7 @@ def test_built_in_panels(t):
         assert general["customButtonImage"].endswith(f"/{t.asset}/{name}")
         root = ET.fromstring(text)
         w, h = (int(root.get(k)) / 4 for k in ("width", "height"))
-        assert root.get("viewBox") == f"0 0 {w:g} {h:g}" and max(w, h) <= 100
+        assert root.get("viewBox") == f"0 0 {w:g} {h:g}" and h <= 100 and w <= max(100, panels.bars(t)[0].size)
         for e in root.iter():  # nothing sticks out
             if e.tag.endswith("rect"):
                 x, y, *size = (float(e.get(k)) for k in ("x", "y", "width", "height"))

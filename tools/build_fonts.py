@@ -163,6 +163,12 @@ SWISS = tuple(
            skip=_BLOCKS)
     for style, file in (("Regular", "helvR12.bdf"), ("Bold", "helvB12.bdf")))  # fmt: skip
 
+#: The slanted ones have a name of their own: retheme leaves a folder of fonts alone that is there already
+SLANTED = tuple(
+    Pixels(f"RethemeSwissSlanted-{style}.ttf", "Retheme Swiss Slanted", _SWISS_NOTICE, Source(file), 13, 3, (_FILL,),
+           bold=style == "Bold", skip=_BLOCKS)
+    for style, file in (("Regular", "helvO12.bdf"), ("Bold", "helvBO12.bdf")))  # fmt: skip
+
 _OPERATOR_NOTICE = Notice(
     "Pixel Operator by Jayvee Enaguas (HarvettFox96), dedicated to the public domain. Changed for retheme: more "
     "characters, outlines drawn anew, another name." + _UNSCII, "CC0 1.0 Universal (public domain)",
@@ -461,6 +467,10 @@ def main() -> None:
     beside = OUT.parent / "swiss"
     beside.mkdir(exist_ok=True)
     fonts |= {f"../swiss/{b.out}": build(b) for b in SWISS}
+    shutil.copyfile(SOURCES / "LICENSE-Adobe-screen-fonts.txt", beside / "LICENSE.txt")
+    beside = OUT.parent / "slanted"
+    beside.mkdir(exist_ok=True)
+    fonts |= {f"../slanted/{b.out}": build(b) for b in SLANTED}
     shutil.copyfile(SOURCES / "LICENSE-Adobe-screen-fonts.txt", beside / "LICENSE.txt")
     beside = OUT.parent / "operator"
     beside.mkdir(exist_ok=True)
