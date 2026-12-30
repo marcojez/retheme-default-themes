@@ -816,6 +816,40 @@ terminal 32
 ................................
 ................................
 
+studio 32
+................................
+................................
+................................
+................................
+.##############################.
+.#o####ooooooooooooooooooooooo#.
+.#o#oo#o#####################o##
+.#o#oo#ooooooooooooooooooooooo##
+.#o####ooooooooooooooooooooooo##
+.###############################
+.#oooooooooooooooooooooooooooo##
+.#oooooooooooooooooooooooooooo##
+.#oooooooooooooooooooooooooooo##
+.#oooooooooooooooooooooooooooo##
+.#ooooooo##oooooo##o##oooooooo##
+.#oooooo##oooooo##ooo##ooooooo##
+.#ooooo##ooooooo##oooo##oooooo##
+.#oooo##ooooooo##oooooo##ooooo##
+.#ooo##oooooooo##ooooooo##oooo##
+.#oooo##oooooo##ooooooo##ooooo##
+.#ooooo##ooooo##oooooo##oooooo##
+.#oooooo##ooo##oooooo##ooooooo##
+.#ooooooo##oo##ooooo##oooooooo##
+.#oooooooooooooooooooooooooooo##
+.#oooooooooooooooooooooooooooo##
+.#oooooooooooooooooooooooooooo##
+.#oooooooooooooooooooooooooooo##
+.###############################
+...#############################
+................................
+................................
+................................
+
 computer 16
 ....########....
 ...#oooooooo#...
@@ -901,6 +935,24 @@ terminal 16
 .#ooo#oooooooo#.
 .#oo#ooooooooo#.
 .#o#ooo####ooo#.
+.#oooooooooooo#.
+.##############.
+................
+................
+
+studio 16
+................
+................
+.##############.
+.#oooooooooooo#.
+.#oooooooooooo#.
+.##############.
+.#oooooooooooo#.
+.#ooo#oo#o#ooo#.
+.#oo#ooo#oo#oo#.
+.#o#ooo#oooo#o#.
+.#oo#oo#ooo#oo#.
+.#ooo#o#oo#ooo#.
 .#oooooooooooo#.
 .##############.
 ................

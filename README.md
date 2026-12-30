@@ -12,7 +12,7 @@ These are the default themes of [retheme](https://github.com/marcojez/retheme), 
 them:
 
 ```sh
-retheme install --all        # all of them, 105 MB
+retheme install --all        # all of them, 113 MB
 retheme install macintosh    # or just one
 retheme macintosh            # switch to it
 retheme undo                 # and back

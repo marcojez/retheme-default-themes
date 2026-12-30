@@ -33,7 +33,7 @@ _SAME = {
     "calendar": "DtCM", "files": "Dthome", "settings": "Fpstyle Dtstyle", "terminal": "Fpterm Dtterm",
     "editor": "Fppenpd Dtpenpd", "calculator": "Dtcalc", "viewer": "Dtimage", "reader": "Dtmanvw", "browser": "SDtwebbr",
     "software": "Dtapps", "monitor": "Dtload", "help": "Fphelp Dthelp", "clock": "Dtclock", "music": "Dtaudio",
-    "player": "Dtmpeg", "find": "Dtsrchnext", "paint": "Dtpaint", "lock": "Dtkey",
+    "player": "Dtmpeg", "find": "Dtsrchnext", "paint": "Dtpaint", "lock": "Dtkey", "studio": "DtBldr",
 }  # fmt: skip
 #: names that have their own
 _NAMED = {

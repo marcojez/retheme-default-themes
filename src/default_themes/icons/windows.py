@@ -43,7 +43,7 @@ _SAME = {
     "music": "apps/juk", "player": "apps/kmplayer apps/kaffeine", "screenshot": "apps/ksnapshot", "usage": "apps/kdf",
     "find": "apps/kfind actions/edit-find", "paint": "apps/kolourpaint", "chat": "apps/kopete", "lock": "status/object-locked status/dialog-password",
     "user": "places/user-identity", "error": "status/dialog-error", "warning": "status/dialog-warning",
-    "information": "status/dialog-information",
+    "information": "status/dialog-information", "studio": "categories/applications-development",
 }  # fmt: skip
 
 #: the two looks of a folder: back, front from top to bottom, and edges

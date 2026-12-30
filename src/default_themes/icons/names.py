@@ -100,7 +100,8 @@ RULES: dict[str, tuple[tuple[str, str], ...]] = {
     ),
 }  # fmt: skip
 
-#: programs of KDE and things that every desktop has; those of others keep their own faces
+#: programs of KDE and things that every desktop has. Those of others keep their own faces, but for two that stand
+#: out on many taskbars: these get a picture of what they are for, not one that looks like their logo
 APPS: dict[str, str] = {
     "files": "system-file-manager org.kde.dolphin dolphin file-manager",
     "settings": "preferences-system systemsettings org.kde.systemsettings breeze-settings",
@@ -110,8 +111,11 @@ APPS: dict[str, str] = {
     "viewer": "gwenview org.kde.gwenview graphics-viewer koko org.kde.koko photos",
     "reader": "okular org.kde.okular graphics-viewer-document",
     "archive": "ark org.kde.ark utilities-file-archiver",
-    "browser": "internet-web-browser konqueror org.kde.konqueror web-browser",
-    "software": "plasmadiscover org.kde.discover muondiscover system-software-install system-software-update",
+    "browser": "internet-web-browser konqueror org.kde.konqueror web-browser microsoft-edge com.microsoft.Edge",
+    "studio": "vscode code visual-studio-code com.visualstudio.code com.visualstudio.code-oss code-oss vscodium codium "
+              "com.vscodium.codium",
+    "software": "plasmadiscover org.kde.discover muondiscover kubuntu-manage-software system-software-install "
+                "system-software-update",
     "monitor": "utilities-system-monitor org.kde.plasma-systemmonitor ksysguardd utilities-energy-monitor",
     "help": "help-browser system-help khelpcenter org.kde.khelpcenter",
     "clock": "kalarm org.kde.kalarm ktimer kclock org.kde.kclock org.kde.ktimetracker ktimetracker kteatime org.kde.kteatime",

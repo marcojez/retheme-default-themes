@@ -24,7 +24,11 @@ others; `extras.py` fetches those.
 | Windows XP, Windows 7 | `winxp`; `winvista` `win7` | KDE's Oxygen, without the logos, and our own folders, drives and bin (`windows.py`) |
 
 All pixel sets have Breeze's line icons, made into pixels, for toolbars, menus and the system tray where there is nothing
-better, and fall back to Breeze itself for the rest. Other programs keep their own icons.
+better, and fall back to Breeze itself for the rest.
+
+Other programs keep their own icons, but for two that stand out on many taskbars: Edge has the set's picture for a
+browser, and VS Code a window with the brackets of code (`studio`). These are signs for what they do, drawn like the
+rest of the set. Never draw or copy a logo.
 
 ## How they work
 

@@ -320,8 +320,8 @@ RECIPES: dict[str, Recipe] = {
     "apple2_amber": _crt("Apple II-inspired, amber", _APPLE_II, _APPLE_II, "Apple II",
                          fonts=("PRNumber3.ttf",)),
     "teletext": Recipe(
-        # at 20 pixels each of its dots is a whole number of them
-        "Teletext-inspired", relief="teletext", ui=Font(BEDSTEAD, 10.5), title=Font(BEDSTEAD, 15), mono=Font(BEDSTEAD, 15),
+        # in the terminal it is 20 pixels high, which makes each of its dots a whole number of them
+        "Teletext-inspired", relief="teletext", ui=Font(BEDSTEAD, 10.5), title=Font(BEDSTEAD, 10.5), mono=Font(BEDSTEAD, 15),
         icons="Teletext", terminal=("#000000", "#ffffff"), tooltip=("#ffffff", "#000000"), needs=(BEDSTEAD,),
         ansi=("#000000", "#ff0000", "#00ff00", "#ffff00", "#6e6eff", "#ff00ff", "#00ffff", "#ffffff",
               "#9a9a9a", "#ff0000", "#00ff00", "#ffff00", "#6e6eff", "#ff00ff", "#00ffff", "#ffffff"),

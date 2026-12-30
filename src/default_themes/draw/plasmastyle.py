@@ -26,8 +26,11 @@ def _hints(sheet: Sheet, margin: int, prefix: str = "") -> None:
         sheet.add(f"{p}hint-{side}-margin", w, h, lambda c: None)
 
 
-def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = None) -> str:
-    """A window-like background: frame, blur mask and margins; no shadow of its own."""
+def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = None, shadow: bool = False) -> str:
+    """A window-like background: frame, blur mask and margins; no shadow of its own.
+
+    ``shadow``: say that it is empty, for places where the frame would be drawn once more instead.
+    """
     sheet = Sheet()
     sheet.frame("", box, centre="center")
     if masked:
@@ -37,6 +40,8 @@ def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = 
     if thick is not None:
         _hints(sheet, thick, "thick")
         sheet.add("thick-center", EDGE, EDGE, lambda c: None)
+    if shadow:
+        sheet.add("shadow-center", EDGE, EDGE, lambda c: None)
     return sheet.text()
 
 
@@ -105,6 +110,9 @@ def build(t: Theme) -> dict[str, str]:
         "widgets/panel-background.svg": _surface(looks["panel"], MARGIN, thick=6),
         "dialogs/background.svg": _surface(looks["popup"], 6),
         "widgets/tooltip.svg": _surface(looks["tooltip"], 5),
+        # those inside of popups are taken from here, and would be Breeze's shape in the colour of windows
+        "solid/widgets/tooltip.svg": _surface(looks["tooltip"], 5, shadow=True),
+        "solid/widgets/panel-background.svg": _surface(looks["panel"], MARGIN, thick=6),
         "widgets/background.svg": _surface(looks["popup"], 8),
         "widgets/tasks.svg": _states(tasks, inset + 2),
         **{f"widgets/{name}.svg": _states(boxes, 6)

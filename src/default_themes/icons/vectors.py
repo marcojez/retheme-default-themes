@@ -105,7 +105,7 @@ _KINDS = {
     "red": "video error calendar player pad game trash-full", "orange": "archive package book reader software key",
     "yellow": "lock find warning contact user files", "green": "sheet calculator monitor battery usage",
     "aqua": "code script settings disk removable usb optical floppy card database", "purple": "sound music image viewer paint",
-    "blue": "desktop network computer laptop display browser web mail help information question chat wireless editor",
+    "blue": "desktop network computer laptop display browser web mail help information question chat wireless editor studio",
 }  # fmt: skip
 _COLOUR_OF = {name: colour for colour, names in _KINDS.items() for name in names.split()}
 
