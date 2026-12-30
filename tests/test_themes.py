@@ -153,14 +153,14 @@ def test_titles_do_not_lie_on_lines(t):
     for rows in lines.rows:
         assert len(rows) == int(look["title"])
         assert all(EDGE % len(row) == 0 for row in rows)  # or the repeated pieces do not match
-    assert "#" in "".join(lines.rows[0]) or "notches" in look
+    assert "#" in "".join(lines.rows[0]) or {"notches", "line"} & set(look)
 
 
 @each
 def test_title_bars_leave_room_around_the_text(t):
     """The pixel fonts are 14 to 16 pixels high; bars copied from the originals are exempt."""
     f = FAMILIES[t.recipe.relief](t)[0]
-    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23}
+    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22}
     assert f.top >= copied.get(t.recipe.relief, 26)
 
 

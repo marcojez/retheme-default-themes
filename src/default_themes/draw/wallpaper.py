@@ -324,6 +324,7 @@ _BLADES = ("#.......", "#...#...", ".#..#..#", ".#...#.#", "..#..#..", "..#...#.
            "...#....")  # fmt: skip
 _SHADE = ("#...", "..#.")
 _CHECK = ("##..", "##..", "..##", "..##")
+_HALF = ("#.", ".#")  # every other pixel, as greys were made of black and white
 
 DRAWN = {
     "grid": _grid, "lcars": _lcars, "digital_rain": _rain, "amber": _tube, "ibm3270": _tube,
@@ -334,6 +335,7 @@ DRAWN = {
     "cde_desert": _tiles(_DUNES, 0.09), "cde_orchid": _tiles(_PETALS, 0.08, "#ffffff"),
     "cde_grass": _tiles(_BLADES, 0.1), "norton": _plain, "turbo_pascal": _tiles(_SHADE, 0.22,
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
+    "smalltalk": _tiles(_HALF, 0.42),
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG
 SOFT = (_tube, _rain, _hills, _aurora)

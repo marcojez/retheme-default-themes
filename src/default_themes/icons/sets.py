@@ -90,6 +90,8 @@ def _dos(*, dark: bool) -> Files:
 SETS: dict[str, Callable[[], Files]] = {
     "Macintosh": lambda: pixel(
         "Macintosh (retheme)", "One-bit icons in the manner of System 7", pixels.INK, "macintosh.txt"),
+    "Smalltalk": lambda: pixel(
+        "Smalltalk (retheme)", "One-bit icons for a system that had none", pixels.INK, "smalltalk.txt"),
     "Mac OS 9": lambda: pixel(
         "Mac OS 9 (retheme)", "Soft colours and edges, in the manner of Mac OS 9", platinum.painted, "macos9.txt",
         signed=platinum.signed),

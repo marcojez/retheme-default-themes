@@ -374,6 +374,12 @@ RECIPES: dict[str, Recipe] = {
         mono=_TYPEWRITER, icons="NeXTSTEP", terminal=("#ffffff", "#000000"), tooltip=("#ffffff", "#000000"),
         needs=(SWISS, "DejaVu Sans Mono"), buttons=("I", "AX"),
     ),
+    # its first text style was a Helvetica, too, with capitals a pixel lower
+    "smalltalk": Recipe(
+        "Smalltalk-80-inspired", relief="tab", ui=Font(SWISS, pixels=16), title=Font(SWISS, pixels=16),
+        mono=_TYPEWRITER, icons="Smalltalk", terminal=("#ffffff", "#000000"), tooltip=("#ffffff", "#000000"),
+        needs=(SWISS, "DejaVu Sans Mono"), buttons=("X", "IA"),
+    ),
 }  # fmt: skip
 
 

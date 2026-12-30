@@ -6,6 +6,7 @@ others; `extras.py` fetches those.
 | Set | For | Made of |
 |---|---|---|
 | Macintosh | `macintosh` | our pictures in one colour, some of them only for it |
+| Smalltalk | `smalltalk` | our pictures in one colour, with its upright screen; the system itself had no icons |
 | Mac OS 9 | `macos9` | our pictures in soft colours, with edges and shadows (`platinum.py`), and its own folders (`macos9.txt`) |
 | NeXTSTEP | `nextstep` | our pictures in four greys, with its own folders, Recycler and monitor (`nextstep.txt`) |
 | Windows 3.1 | `win31` | our pictures in 16 colours, and the small ones of Microsoft's own File Manager |
