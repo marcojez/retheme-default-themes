@@ -243,7 +243,7 @@ def _cde(name: str) -> Recipe:
 
 def _aero(name: str) -> Recipe:
     font = Font("Retheme Sans", 10.5)
-    return Recipe(name, relief="aero", ui=font, title=font, mono=_CONSOLE, icons="We10X",
+    return Recipe(name, relief="aero", ui=font, title=font, mono=_CONSOLE, icons="Windows 7",
                   cursors="KDE_Classic", terminal=("#0c0c0c", "#cccccc"), fonts=_files("Sans"),
                   tooltip=("#ffffff", "#575757"), needs=(IOSEVKA,),
                   shell=("title", "caption_text"))  # fmt: skip
@@ -256,7 +256,7 @@ RECIPES: dict[str, Recipe] = {
         ui=Font(IOSEVKA, 11.5, 300),
         title=Font(IOSEVKA, 11.5, 400),
         mono=Font(IOSEVKA, 12, 300),
-        icons="breeze-dark",
+        icons="Grid",
         needs=(IOSEVKA,),
     ),
     "lcars": Recipe(
@@ -265,7 +265,7 @@ RECIPES: dict[str, Recipe] = {
         ui=Font("Retheme Antonio", 12, 500),
         title=Font("Retheme Antonio", 13, 500),
         mono=Font(IOSEVKA, 12, 400),
-        icons="breeze-dark",
+        icons="Starship",
         # the console's own pastels, in the terminal's order
         ansi=(
             "#1c1426", "#dd6666", "#99cc99", "#ffcc66", "#8899ff", "#cc99cc", "#99ccff", "#ffcc99",
@@ -348,7 +348,7 @@ RECIPES: dict[str, Recipe] = {
     ),
     "winxp": Recipe(
         "Windows XP-inspired", relief="luna", ui=Font("DejaVu Sans Condensed", 10),
-        title=Font("DejaVu Sans Condensed", 11, 700), mono=_VGA, icons="We10X",
+        title=Font("DejaVu Sans Condensed", 11, 700), mono=_VGA, icons="Windows XP",
         cursors="KDE_Classic", terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS,
         tooltip=("#ffffe1", "#000000"), fonts=_files("VGA"), needs=("DejaVu Sans Condensed",),
         shell=("desktop", "caption_text"),

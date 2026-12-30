@@ -1,4 +1,4 @@
-"""What the themes need besides their own files: icon sets, pointers and complete fonts, most by others.
+"""What the themes need besides their own files: icons, pointers and complete fonts, most by others.
 
 They go into the packs, each with its licence, and are not part of a theme's version. Our own icon sets
 and those that we change are made by ``icons``, from sources that are listed here too. Each source is
@@ -26,8 +26,8 @@ CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
 ICONS = "data/icons"
 FONTS = "data/fonts"
-WE10X = ("https://github.com/yeyushengfan258/We10X-icon-theme", "0f52ff2dce554146f8f76ab2c7a5968fd773400d")
 OXYGEN = ("https://github.com/KDE/oxygen", "953a891ff8b14efcd26d6fe5b30563459134cca9")
+OXYGEN_ICONS = ("https://github.com/KDE/oxygen-icons", "afb80e6930b130116ea379c9f1867fac8ebb9665")
 BREEZE = ("https://github.com/KDE/breeze-icons", "a806a2dbc75b9d7d089c2d0053bc5db46a31340a")
 CHICAGO95 = ("https://github.com/grassmunk/Chicago95", "5da19b8b1e2a886ebf6628403023d5fac3acc3ee")
 WINFILE = ("https://github.com/microsoft/winfile", "b25c3426d88858b7612cc25fedfbe63d4649e305")
@@ -79,36 +79,6 @@ def _archive(source: tuple[str, str]) -> zipfile.ZipFile:
 # ------------------------------------------------------------------ what there is
 
 
-def _we10x(out: Path) -> None:
-    """Its default variant, as its install.sh puts it together."""
-    top = _checkout(WE10X, "/src/", "/links/", "/COPYING", "/AUTHORS")
-    kinds = ("actions", "animations", "apps", "categories", "devices", "emotes", "emblems", "mimes",
-             "places", "preferences")  # fmt: skip
-    out.mkdir(parents=True)
-    for file in (top / "COPYING", top / "AUTHORS", top / "src/index.theme"):
-        shutil.copy(file, out)
-    for kind in kinds:
-        shutil.copytree(top / "src" / kind, out / kind, symlinks=True)
-    for size in ("16", "22", "24", "32", "symbolic"):
-        shutil.copytree(top / "src/status" / size, out / "status" / size, symlinks=True)
-    for name in ("user-trash-dark.svg", "user-trash-full-dark.svg"):
-        (out / "places/scalable" / name).unlink(missing_ok=True)
-    for kind in (*(k for k in kinds if k != "animations"), "status"):
-        for link in sorted((top / "links" / kind).rglob("*")):
-            target = out / kind / link.relative_to(top / "links" / kind)
-            if link.is_symlink() or link.is_file():  # some replace a file, as cp does
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.unlink(missing_ok=True)
-                shutil.copy(link, target, follow_symlinks=False)
-    if not (out / "preferences/22").exists():
-        (out / "preferences/22").symlink_to("32")
-    for kind in (*kinds, "status"):
-        (out / f"{kind}@2x").symlink_to(kind)
-    for path in sorted(out.rglob("*")):  # a few lead nowhere in the original, too
-        if path.is_symlink() and not path.exists():
-            path.unlink()
-
-
 def breeze() -> Path:
     """Plasma's own icons, of which ``tools/build_icons.py`` makes pixels."""
     folders = (f"/icons/{kind}/{size}/" for kind in ("actions", "status", "devices", "places", "apps",
@@ -134,6 +104,12 @@ def emutos() -> Path:
 def haiku() -> Path:
     """Haiku's icons as SVG."""
     return _checkout(HAIKU, "/svg/", "/LICENSE")
+
+
+def oxygen_icons() -> Path:
+    """The icons of KDE 4, of the same years as Windows Vista and 7."""
+    folders = (f"/{size}x{size}/" for size in (16, 22, 32, 48, 64, 128))
+    return _checkout(OXYGEN_ICONS, *folders, "/AUTHORS", "/COPYING", "/COPYING.LIB")
 
 
 def cde() -> Path:
@@ -180,7 +156,6 @@ def _iosevka(out: Path) -> None:
 
 #: what a theme names -> where it goes, and what puts it together there
 KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
-    "We10X": (f"{ICONS}/We10X", _we10x),
     "KDE_Classic": (f"{ICONS}/KDE_Classic", _kde_classic),
     "DejaVu Sans": (f"{FONTS}/DejaVuSans", _dejavu("DejaVuSans")),
     "DejaVu Sans Mono": (f"{FONTS}/DejaVuSansMono", _dejavu("DejaVuSansMono")),

@@ -1,0 +1,115 @@
+# Pictures made of lines, as SVG paths on 32 by 32. At odd numbers they are sharp at 16, 32 and 64 pixels.
+# @name: all of that one. A sign goes on a folder or a page.
+
+@folder M3 27v-20h10l2 4h14v16z
+@page M7 3h12l6 6v20h-18zM19 3v6h6
+@circle M11 19a6 6 0 1 0 12 0a6 6 0 1 0-12 0
+@home M11 19l6-6 6 6M13 19v6h8v-6
+@note M13 23v-10h8v8M13 23h-2v2h2zM21 21h-2v2h2z
+@picture M11 13h12v10h-12zM11 21l4-4 4 4 2-2 2 2
+@film M11 13h12v10h-12zM15 15v6l5-3z
+@down M17 13v10M13 19l4 4 4-4
+@text M11 15h10M11 19h10M11 23h6
+@people M15 13h4v4h-4zM11 25v-4h12v4
+@dashes M11 13h3M17 13h3M23 13v3M23 19v3M23 25h-3M17 25h-3M11 25v-3M11 19v-3
+@globe @circle M11 19h12M17 13v12
+@star M17 12l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z
+@padlock M11 19h12v6h-12zM13 19v-4h8v4
+@clock @circle M17 15v4h4
+@code M13 15l-4 4 4 4M21 15l4 4-4 4
+@pad M9 15h16v8h-16zM11 19h4M13 17v4M21 19h2
+@letter M11 13h12v10h-12zM11 13l6 6 6-6
+@glass M11 17a4 4 0 1 0 8 0a4 4 0 1 0-8 0M19 21l4 4
+@screen M11 13h12v8h-12zM17 21v4M13 25h8
+
+folder @folder
+folder-open M3 27v-20h10l2 4h10v4M3 27l4-12h22l-4 12z
+folder-home @folder @home
+folder-music @folder @note
+folder-pictures @folder @picture
+folder-videos @folder @film
+folder-downloads @folder @down
+folder-documents @folder @text
+folder-public @folder @people
+folder-templates @folder @dashes
+folder-remote @folder @globe
+folder-favorites @folder @star
+folder-locked @folder @padlock
+folder-recent @folder @clock
+folder-development @folder @code
+folder-games @folder @pad
+folder-mail @folder @letter
+folder-search @folder @glass
+folder-desktop @folder @screen
+desktop M3 5h26v18h-26zM11 27h10M7 9h6v4h-6zM7 17h6M17 9h8v10h-8z
+trash M7 9h18M9 9l2 20h10l2-20M13 9v-4h6v4M15 13v12M19 13v12
+trash-full M7 9h18M9 9l2 20h10l2-20M9 5l4-2 2 6M17 9l2-6 4 2M15 13v12M19 13v12
+network M3 5h12v8h-12zM17 19h12v8h-12zM9 13v10h8M7 17h4M21 15v4
+computer M5 5h22v14h-22zM9 9h8M9 13h4M3 23h26v6h-26zM21 26h4
+laptop M7 7h18v14h-18zM3 25h26l-4-4h-18z
+display M3 5h26v18h-26zM11 27h10M15 23v4
+disk M3 13h26v10h-26zM7 13l2-4h14l2 4M7 19h10M23 19h2
+removable M3 11h26v12h-26zM7 15h18M21 19h4
+usb M11 13h10v16h-10zM13 13v-8h6v8M15 9h2M15 25h2
+optical M3 17a13 13 0 1 0 26 0a13 13 0 1 0-26 0M13 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M9 11a10 10 0 0 1 6-4
+floppy M5 5h18l4 4v18h-22zM11 5v6h10v-6M9 27v-10h14v10M17 7v2
+card M9 3h12l4 4v22h-16zM13 7v4M17 7v4M21 9v2
+phone M9 3h14v26h-14zM9 7h14M9 23h14M15 26h2
+scanner M3 17h26v10h-26zM3 17l22-10M7 23h14M25 23h1
+printer M9 13v-10h14v10M3 13h26v10h-26zM9 19h14v10h-14zM25 17h1
+keyboard M1 9h30v14h-30zM5 13h2M11 13h2M17 13h2M23 13h4M5 17h2M11 17h2M17 17h2M23 17h4M9 20h14
+mouse M9 13a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0zM9 15h14M16 6v9M16 6c0-4 6-2 6-5
+game M7 9h18l4 14h-4l-4-4h-10l-4 4h-4zM9 13v4M7 15h4M21 13h1M23 16h1
+speaker M5 13h6l8-8v22l-8-8h-6zM23 13a5 5 0 0 1 0 6M25 9a11 11 0 0 1 0 14
+headphones M5 21v-4a11 11 0 0 1 22 0v4M5 19h4v8h-4zM23 19h4v8h-4z
+microphone M13 7a3 3 0 0 1 6 0v10a3 3 0 0 1-6 0zM9 15v2a7 7 0 0 0 14 0v-2M16 24v5M11 29h10
+camera M3 9h6l2-4h10l2 4h6v18h-26zM11 17a5 5 0 1 0 10 0a5 5 0 1 0-10 0M25 13h1
+battery M3 11h22v12h-22zM25 15h4v4h-4M7 15v4M11 15v4M15 15v4
+wireless M16 17v12M11 29h10M12 13a5 5 0 0 1 8 0M8 9a11 11 0 0 1 16 0M15 17h2
+document @page
+text @page @text
+letter @page M11 13h6M11 17h10M11 21h10M11 25h6
+image @page @picture
+sound @page @note
+video @page @film
+code @page M13 15l-3 4 3 4M19 15l3 4-3 4
+script @page M11 15l4 4-4 4M17 23h4
+web @page M10 19a6 6 0 1 0 12 0a6 6 0 1 0-12 0M10 19h12M16 13v12
+book M5 5h20v22h-20zM9 5v22M13 11h8M13 15h8
+archive @page M13 3v14M11 7h4M11 11h4M11 17h4v6h-4z
+package M3 11l13-6 13 6v14l-13 4-13-4zM3 11l13 4 13-4M16 15v14
+sheet @page M11 13h10v12h-10zM11 17h10M11 21h10M15 13v12
+slides @page M11 25v-6M15 25v-10M19 25v-4M11 27h10
+database M5 7a11 4 0 1 0 22 0a11 4 0 1 0-22 0v18a11 4 0 0 0 22 0v-18M5 13a11 4 0 0 0 22 0M5 19a11 4 0 0 0 22 0
+font @page M11 25l5-12 5 12M13 21h6
+program M3 5h26v22h-26zM3 11h26M7 8h1M11 8h1
+key M5 11a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l12 12M23 23l3-3M19 19l3-3
+unknown @page M13 17v-2h6v4h-3v2M16 24v1
+mail M3 7h26v18h-26zM3 7l13 10 13-10
+calendar M3 7h26v20h-26zM3 13h26M9 3v6M23 3v6M9 17h2M15 17h2M21 17h2M9 22h2M15 22h2
+contact M3 7h26v18h-26zM9 11h4v4h-4zM7 21v-2h8v2M19 13h6M19 17h6M19 21h4
+files M5 3h22v26h-22zM5 11h22M5 19h22M13 7h6M13 15h6M13 23h6
+settings M3 9h14M23 9h6M17 6h6v6h-6zM3 23h6M15 23h14M9 20h6v6h-6z
+terminal M3 5h26v22h-26zM7 11l4 4-4 4M13 21h8
+editor M7 3h14v8M7 3v26h18v-6M11 9h6M11 13h4M27 9l-10 12-2 4 4-2 10-12z
+calculator M7 3h18v26h-18zM11 7h10v4h-10zM11 17h2M15 17h2M19 17h2M11 21h2M15 21h2M19 21h2M11 25h2M15 25h6
+viewer M3 5h22v12M3 5v16h12M3 17l6-6 6 6M17 21a4 4 0 1 0 8 0a4 4 0 1 0-8 0M25 25l4 4
+reader M7 29v-26h12l6 6v4M7 29h8M11 11h6M17 19a4 4 0 1 0 8 0a4 4 0 1 0-8 0M25 23l4 4
+browser M3 16a13 13 0 1 0 26 0a13 13 0 1 0-26 0M3 16h26M16 3v26M16 3c-10 6-10 20 0 26c10-6 10-20 0-26
+software M5 11h22v16h-22zM11 11v-2a5 5 0 0 1 10 0v2M16 15v8M12 19l4 4 4-4
+monitor M3 5h26v18h-26zM11 27h10M7 15h4l2-6 4 10 2-4h6
+help M3 16a13 13 0 1 0 26 0a13 13 0 1 0-26 0M12 13a4 4 0 1 1 5 4l-1 1v2M16 23v1
+clock M3 16a13 13 0 1 0 26 0a13 13 0 1 0-26 0M16 7v9h7
+music M11 25v-18h14v14M11 25a3 3 0 1 0-6 0a3 3 0 1 0 6 0M25 21a3 3 0 1 0-6 0a3 3 0 1 0 6 0M11 11h14
+player M3 5h26v22h-26zM13 11v10l8-5z
+screenshot M3 9v-6h6M23 3h6v6M29 23v6h-6M9 29h-6v-6M9 11h14v10h-14zM14 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0
+usage M15 5a12 12 0 1 0 12 12h-12zM19 3v10h10a10 10 0 0 0-10-10
+find M3 13a10 10 0 1 0 20 0a10 10 0 1 0-20 0M21 21l8 8
+paint M5 27c0-6 4-8 8-6s2 8-8 6M13 21l12-16 4 4-12 14
+chat M3 5h18v12h-10l-4 4v-4h-4zM25 11h4v12h-4v4l-4-4h-8
+lock M5 15h22v14h-22zM9 15v-6a7 7 0 0 1 14 0v6M16 21v4
+user M11 9a5 5 0 1 0 10 0a5 5 0 1 0-10 0M5 29v-4a8 8 0 0 1 8-6h6a8 8 0 0 1 8 6v4z
+error M11 3h10l8 8v10l-8 8h-10l-8-8v-10zM11 11l10 10M21 11l-10 10
+warning M16 3l13 24h-26zM16 11v8M16 23v1
+information M3 16a13 13 0 1 0 26 0a13 13 0 1 0-26 0M16 15v8M16 9v1
+question M3 16a13 13 0 1 0 26 0a13 13 0 1 0-26 0M12 13a4 4 0 1 1 5 4l-1 1v2M16 23v1

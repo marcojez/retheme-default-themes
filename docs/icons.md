@@ -1,7 +1,7 @@
 # Icons
 
-Each theme names an icon set in its `Recipe`. Our own sets, and those of others that we change, are made by
-`src/default_themes/icons`; sets that are packed as they are come from `extras.py`.
+Each theme names an icon set in its `Recipe`. `src/default_themes/icons` makes them, some from the pictures of
+others; `extras.py` fetches those.
 
 | Set | For | Made of |
 |---|---|---|
@@ -15,8 +15,10 @@ Each theme names an icon set in its `Recipe`. Our own sets, and those of others 
 | DOS, DOS Shell | `norton` `turbo_pascal` `symantec`; `dosshell` | our pictures in 16 colours, on dark or light |
 | Commodore 64, Apple II, ZX81, Terminal | `c64`; `apple2` `apple2_amber`; `zx81`; `amber` `ibm3270` `digital_rain` | our pictures in one colour, some with their own computers and drives |
 | ZX Spectrum | `zx_spectrum` | our pictures, with two colours for each block of 8 by 8 (`spectrum.py`) |
+| Grid, Starship | `grid`; `lcars` | our pictures made of lines (`lines.txt`, `vectors.py`): glowing, or on blocks |
+| Windows XP, Windows 7 | `winxp`; `winvista` `win7` | KDE's Oxygen, without the logos, and our own folders, drives and bin (`windows.py`) |
 
-All but BeOS have Breeze's line icons, made into pixels, for toolbars, menus and the system tray where there is nothing
+All pixel sets have Breeze's line icons, made into pixels, for toolbars, menus and the system tray where there is nothing
 better, and fall back to Breeze itself for the rest. Other programs keep their own icons.
 
 ## How they work
@@ -24,6 +26,7 @@ better, and fall back to Breeze itself for the rest. Other programs keep their o
 - **Pictures** are text, in `data/icons/*.txt`: `.` is nothing, `#` black, `o` white, and letters are the
   other colours of VGA. `pixels.txt` has the usual ones at 16 and 32 pixels; a set can have a file with its own
   versions of some. Change these by hand.
+- **Lines** are SVG paths, in `lines.txt`. At odd coordinates they are sharp at 16, 32 and 64 pixels.
 - **Looks** say what the letters are painted with. `VGA` has the colours; `INK` has only the text's colour and
   what is behind it, which KDE's programs take from the colour scheme, also in selected rows.
 - **Names** programs ask for are matched with pictures by the rules in `names.py`.

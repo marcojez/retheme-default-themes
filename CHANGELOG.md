@@ -2,6 +2,14 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.3
+
+- The last five themes have icons of their own, too:
+  - `grid`: glowing lines.
+  - `lcars`: dark signs on the console's pastel blocks.
+  - `winxp`, `winvista` and `win7`: KDE's Oxygen icons, which are of the same years, and folders, drives and a
+    bin drawn for them. They replace We10X, which looks like Windows 10.
+
 ## 2026.12.30.2
 
 - Icons of their own for fifteen more themes:

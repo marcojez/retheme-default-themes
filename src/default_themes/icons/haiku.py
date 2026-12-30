@@ -81,7 +81,7 @@ def build() -> Files:
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" '
                 f'color-interpolation="linearRGB">{whole}</svg>\n').encode()  # fmt: skip
 
-    shelf = Shelf()
+    shelf = Shelf(scalable=True)
     known = {kind: {n for group in shown.values() for n in group} for kind, shown in names.shown().items()}
     for kind, wanted in known.items():
         for name in sorted(wanted & set(_NAMED)):

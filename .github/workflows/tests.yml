@@ -25,4 +25,4 @@ jobs:
           pip install -r requirements.txt pytest fonttools PyQt6
       - run: python -m pytest -rs
       - name: Pack some themes with icons that are downloaded, as a release does
-        run: python tools/build.py win95 cde_grass winxp
+        run: python tools/build.py win95 cde_grass beos winxp
