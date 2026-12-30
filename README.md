@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>38 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
+  <b>39 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 38 in the gallery →](docs/gallery.md)**
+**[See all 39 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
@@ -49,7 +49,7 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
 | Windows and BeOS | `win31` `win95` `winxp` `winvista` `win7` `beos` |
 | DOS programs | `dosshell` `norton` `symantec` `turbo_pascal` |
 | Terminals and television | `amber` `ibm3270` `teletext` |
-| Workstations | `xerox_star` `smalltalk` `nextstep`, CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
+| Workstations | `xerox_star` `smalltalk` `nextstep` `plan9`, CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
 
 ## What is here
 
@@ -74,11 +74,12 @@ licences:
 | Fonts W95FA, Topaz, C64, ZX81, Antonio, VT323, Sans | most themes | [OFL 1.1](src/default_themes/data/fonts/LICENSE-OFL-1.1.txt) | ✅ | ✅ under the same licence | only together with software |
 | Font Iosevka | `grid` `digital_rain` `lcars` `win7` `winvista` `gruvbox` `gruvbox_light` | [OFL 1.1](src/default_themes/data/iosevka/LICENSE.txt) | ✅ | ✅ under the same licence | only together with software |
 | Font VGA | Windows and DOS themes | [CC BY-SA 4.0](src/default_themes/data/fonts/LICENSE-CC-BY-SA-4.0.txt) | ✅ | ✅ under the same licence | ✅ |
-| Fonts Atari, Go | `atari_st`, CDE | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
+| Fonts Atari, Go | `atari_st`, CDE and `plan9` | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
 | Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` `macos9` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |
 | **Font PR Number 3** | `apple2` `apple2_amber` `zx81` | [Kreative Free Use](src/default_themes/data/fonts/LICENSE-Kreative-FreeUse.txt) | ✅ free of charge | ❌ | ❌ |
 | Font [IBM 3270](https://github.com/rbanffy/3270font) | `ibm3270` | BSD 3-clause and others, in the pack | ✅ | ✅ | ✅ |
 | Font [Bedstead](https://bjh21.me.uk/bedstead/) | `teletext` | [public domain (CC0)](src/default_themes/data/bedstead/LICENSE.txt) | ✅ | ✅ | ✅ |
+| Font [Go Mono](https://go.dev/blog/go-fonts) | `plan9` | BSD 3-clause, in the pack | ✅ | ✅ | ✅ |
 | Font [IBM Plex Sans](https://github.com/IBM/plex) | `gruvbox` `gruvbox_light` | OFL 1.1, in the pack | ✅ | ✅ under another name | only together with software |
 | Fonts [Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible-next) Next and Mono | `high_contrast` `high_contrast_light` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
 | Font Operator, from [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) | `xerox_star` | [public domain (CC0)](src/default_themes/data/operator/LICENSE.txt) | ✅ | ✅ | ✅ |

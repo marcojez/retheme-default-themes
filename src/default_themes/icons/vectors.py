@@ -173,23 +173,27 @@ _STAR_PAGE, _STAR_FOLD = "M4 1h16.500l7.500 7.500v22h-24z", "M20.500 1.500v7h7"
 _STAR_TILE = "M3 1h26q2 0 2 2v26q0 2-2 2h-26q-2 0-2-2v-26q0-2 2-2z"
 
 
-def _star(name: str) -> str:
-    """Thick black lines around white, and thin ones in it."""
+def _outlined(name: str, folder: tuple[str, str] = ("#fff", "#000"), page: tuple[str, str] = ("#fff", "#000"),
+              other: tuple[str, str] = ("#fff", "#000"), ink: str = "#000", width: float = 1.5) -> str:  # fmt: skip
+    """Thick lines around plain areas, and thin ones in them. ``folder``, ``page``, ``other``: area and line."""
     text = _lines()[name]
+    fill, edge = folder if "folder" in name else page if text.startswith("@page") else other
 
-    def line(what: str, width: float, fill: str = "none", more: str = "") -> str:
-        return (f'<path d="{what}" fill="{fill}" stroke="#000" stroke-width="{width:g}" stroke-linejoin="round" '
+    def line(what: str, width: float, fill: str = "none", more: str = "", edge: str = edge) -> str:
+        return (f'<path d="{what}" fill="{fill}" stroke="{edge}" stroke-width="{width:g}" stroke-linejoin="round" '
                 f'stroke-linecap="round"{more}/>') if what else ""  # fmt: skip
 
     if name == "folder-open":
-        return line(_STAR_FOLDER, 1.5, "#fff") + line("M1 30.500l4-14h26l-3 14z", 1.5, "#fff")
+        return line(_STAR_FOLDER, width, fill) + line("M1 30.500l4-14h26l-3 14z", width, fill)
     if text.startswith("@folder"):
-        return line(_STAR_FOLDER, 1.5, "#fff") + line(_STAR_FRONT, 1) + line(path(name, "@folder"), 1, more=' transform="translate(-1 1.500)"')
+        return line(_STAR_FOLDER, width, fill) + line(_STAR_FRONT, 1) + line(
+            path(name, "@folder"), 1, more=' transform="translate(-1 1.500)"', edge=ink)  # fmt: skip
     if text.startswith("@page"):
-        return line(_STAR_PAGE, 1.5, "#fff") + line(_STAR_FOLD, 1) + line(path(name, "@page"), 1, more=' transform="translate(-1 1)"')
+        return line(_STAR_PAGE, width, fill) + line(_STAR_FOLD, 1) + line(
+            path(name, "@page"), 1, more=' transform="translate(-1 1)"', edge=ink)  # fmt: skip
     if name in _DEVICES:
-        return line(path(name), 1.5, "#fff")
-    return line(_STAR_TILE, 1.5, "#fff") + line(path(name), 1.4, more=' transform="translate(4.500 4.500) scale(.72)"')
+        return line(path(name), width, fill)
+    return line(_STAR_TILE, width, fill) + line(path(name), 1.4, more=' transform="translate(4.500 4.500) scale(.72)"', edge=ink)
 
 
 def star(title: str, comment: str) -> Files:
@@ -200,10 +204,23 @@ def star(title: str, comment: str) -> Files:
         if size < 32:
             return pixels.svg(pixels.painted(small[name, 16], pixels.INK), _SIZES[size] or 0)
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 32 32">'
-                f'{_star(name)}</svg>\n').encode()  # fmt: skip
+                f'{_outlined(name)}</svg>\n').encode()  # fmt: skip
 
     shelf = Shelf()
     shelf.fill(draw, _SIZES)
     shelf.lines()
     shelf.same(64, 96, 128, 256)
     return shelf.finish(title, comment, (OURS, LINES), LICENCES)
+
+
+def pale(title: str, comment: str, **paint: tuple[str, str]) -> Files:
+    """Areas in pale colours with a line in a darker shade; small ones are lines in the colour of the text."""
+
+    def draw(name: str, size: int) -> str:
+        if size < 32:
+            return (f'<style type="text/css" id="current-color-scheme">.ColorScheme-Text{{color:#000}}</style><path '
+                    f'class="ColorScheme-Text" d="{path(name)}" fill="none" stroke="currentColor" stroke-width="2" '
+                    'stroke-linejoin="round"/>')  # fmt: skip
+        return _outlined(name, width=2, **paint)
+
+    return _set(draw, title, comment, dark=False)

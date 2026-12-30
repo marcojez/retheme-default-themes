@@ -69,6 +69,18 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#2e6e37", "warn": "#7a5a12", "bad": "#b03930", "info": "#3355aa"},
     },
+    "plan9": {
+        "title": "Plan 9-inspired", "group": "Retro", "after": "xerox_star", "rounding": 0.0,
+        # from its source: draw.h, and what acme, rio and libdraw's menus make of those colours
+        "palette": {
+            "bg": "#ffffff", "bar": "#eaffff", "frame": "#ffffea", "text": "#000000", "dim": "#666666",
+            "accent": "#55aaaa", "border": "#8888cc", "button": "#eaffff", "popup": "#eaffea", "desktop": "#777777",
+            "title": "#eaffff", "select": 0.3, "caption": "#eaffff", "caption_text": "#666666",
+            "highlight": "#eeee9e", "highlight_text": "#000000", "lists": "#ffffea", "section": "#9eeeee",
+            "hover": "#c4f6f6", "title_text": "#000000",
+        },
+        "states": {"good": "#006600", "warn": "#7a5a00", "bad": "#aa0000", "info": "#000099"},
+    },
     "gruvbox": {
         "title": "Gruvbox dark", "group": "Modern", "after": "smalltalk", "rounding": 4.0,
         "palette": {

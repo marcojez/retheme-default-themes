@@ -422,6 +422,65 @@ def star(t: Theme) -> Skin:
                           "attention": Box(t.hover, line * 2, 3, 3)})  # fmt: skip
 
 
+#: what draw.h calls DYellowgreen (around text), DMedgreen and DDarkgreen (around menus, and what is chosen there)
+_OLIVE, _LEAF, _FOREST = "#99994c", "#88cc88", "#448844"
+
+
+def acme(t: Theme) -> Skin:
+    """Plan 9: text on pale yellow, lines with commands on pale blue, menus on pale green, and a line around each."""
+    skin, line, hot = outline(t), t.border, t.accent
+
+    def box(fill: str, edge: str = "", width: int = 1) -> Box:
+        return Box(fill, ((edge, edge),) * width if edge else (), 2)
+
+    faint = mix(t.view, t.highlight, 0.4)
+    boxes = {
+        **skin.boxes, "button": states(box(t.button, line), box(t.hover, line), box(hot, hot), box(t.section, line)),
+        "tool": states(box(t.bar), box(t.hover), box(hot), box(t.section, line)),
+        "field": states(box(t.frame, _OLIVE), box(t.frame, hot, 2)), "common": states(box(t.bg, line)),
+        "group": states(box(t.bg, line)), "tabframe": states(box(t.bg, line)),
+        "tab": states(box(t.bar, line), box(t.hover, line), None, box(t.section, line)),
+        "item": states(box(t.view), box(faint), box(t.highlight), box(t.highlight)),
+        "menu": states(box(t.popup, _LEAF, 2)), "menuitem": states(box(_FOREST)), "menubaritem": states(box(_FOREST)),
+        "tooltip": states(box(t.popup, _LEAF)), "header": states(Box(t.bar, ((t.bar, line),), 2), Box(t.hover, ((t.hover, line),), 2)),
+        "groove": states(box(_OLIVE)), "thumb": states(box(t.view, _OLIVE), box(t.highlight, _OLIVE), box(WHITE, _OLIVE)),
+        "slider": states(box(_OLIVE)), "progress": states(box(t.frame, _OLIVE)), "bar": states(box(hot)),
+    }  # fmt: skip
+    plain, chosen = text_colours(t.text), text_colours(t.text, t.popup)
+    text = {**skin.text, "PanelButtonCommand": plain, "PanelButtonTool": plain, "ToolbarButton": plain, "Tab": plain,
+            "ItemView": plain, "HeaderSection": plain, "MenuItem": chosen, "MenuBarItem": chosen}  # fmt: skip
+
+    def shade(state: str, colour: str) -> str:
+        return mix(colour, t.bg, 0.6) if state == "disabled" else colour
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        c.rect(0, 0, 14, 14, shade(state, hot if state == "focused" else _OLIVE))
+        c.rect(1, 1, 12, 12, t.frame)
+        if mark == "checked":
+            c.rect(3, 3, 8, 8, shade(state, t.text))
+        elif mark == "tristate":
+            c.rect(3, 6, 8, 2, shade(state, t.text))
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        c.circle(7, 7, 7, shade(state, hot if state == "focused" else _OLIVE))
+        c.circle(7, 7, 6, t.frame)
+        if on:
+            c.circle(7, 7, 3.5, shade(state, t.text))
+
+    def handle(c: Canvas, state: str) -> None:
+        c.rect(1, 1, 10, 16, shade(state, _OLIVE))
+        c.rect(2, 2, 8, 14, t.highlight if state in ("focused", "pressed") else t.frame)
+
+    marks = {"normal": t.text, "focused": t.text, "pressed": t.text, "disabled": mix(t.dim, t.bg, 0.5)}
+    panel = {
+        "panel": Box(t.bar, ((t.bar, line),), 1), "popup": box(t.popup, _LEAF, 2), "tooltip": box(t.popup, _LEAF, 1),
+        "normal": box(t.bar), "hover": box(t.hover), "focus": box(t.section), "minimized": box(t.bar),
+        "attention": box("#ffaaaa"), "progress": box(mix(t.bar, hot, 0.5)),
+    }  # fmt: skip
+    return replace(skin, boxes=boxes, text=text, check=check, radio=radio, handle=handle, arrow=marks, flat_arrow=marks,
+                   header_line=line, panel=panel, general={**skin.general, "combo_as_lineedit": False})  # fmt: skip
+
+
 # ------------------------------------------------------------------ text screens (DOS programs)
 
 
@@ -787,6 +846,6 @@ def clear(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "star": star, "teletext": teletext, "flat": flat, "contrast": clear,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "contrast": clear,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip

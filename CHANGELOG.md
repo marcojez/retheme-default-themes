@@ -2,6 +2,13 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.15
+
+- New theme `plan9`, inspired by Plan 9 from Bell Labs, with the colours in its published source: text on pale yellow,
+  commands on pale blue, menus on pale green, and borders of four pixels that say which window is active. The original
+  had no title bars; here they are like the lines above the texts in its editor, acme, with words to click on: Hide,
+  Full, Del. The menu button says New. The letters are the Go fonts, by the designers of Plan 9's own.
+
 ## 2026.12.30.14
 
 - New theme `xerox_star`, inspired by the Xerox Star of 1981, the first computer sold with a desktop of icons: black on

@@ -17,7 +17,7 @@ Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep` and 
 [folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry
 the licences of the fonts above: another one there makes a new version of each. For the same reason the rule for how a
 new pixel font is drawn goes into `LATER` in `draw/fontconfig.py`, not into `PIXEL_FONTS`. The same goes for fonts
-that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegible); `extras.py` downloads those.
+that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegible, Go Mono); `extras.py` downloads those.
 
 ## Adding or changing one
 
@@ -34,6 +34,8 @@ that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegibl
   changing or renaming it, also in private. Do not run it through the tool.
 - **Charcoal**, the system font of Mac OS 9, is Apple's, and Virtue, the usual stand-in, may be used but nobody says that
   it may be passed on. `macos9` therefore has Chicago, which was a choice in that system, too.
+- **Plan 9's fonts** (Pelm, Lucida) are Bigelow & Holmes's, although its source is under the MIT licence. `plan9` has the Go
+  fonts, which the same two made for everybody.
 - **X.org's bitmap fonts** (Adobe, Bitstream, DEC, public domain ones) may be changed and passed on with their notice.
   They are sharp at one size and look like the workstations of about 1990. `build_fonts.py` reads their `.bdf` files.
 - FontStruct's own licence forbids passing a font on: check which one a font there has.
