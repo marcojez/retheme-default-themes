@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write down which versions of the themes there have been (data/versions.json).
+"""Write down which versions of the themes there have been (data/versions.json), and how our icon sets are
+now (data/icons/versions.json).
 
     tools/record_versions.py                       add the themes as they are drawn now, as "next"
     tools/record_versions.py --release 2026.12.30  "next" becomes this release
@@ -17,10 +18,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from default_themes import make  # noqa: E402
+from default_themes import icons, make  # noqa: E402
+from default_themes.icons.sets import SETS  # noqa: E402
 from default_themes.theme import themes  # noqa: E402
 
 FILE = ROOT / "src/default_themes/data/versions.json"
+ICONS = ROOT / "src/default_themes/data/icons/versions.json"
 NEXT = "next"
 
 
@@ -29,10 +32,20 @@ def drawn(name: str) -> str:
     return make.version(t, make.files(t)).digest()
 
 
+def _icons(name: str) -> str:
+    return icons.digest(SETS[name]())
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
     p.add_argument("--release", metavar="NAME")
     args = p.parse_args()
+    with ProcessPoolExecutor() as pool:
+        now = dict(zip(SETS, pool.map(_icons, SETS), strict=True))
+    changed = [name for name, digest in now.items() if icons.recorded().get(name) != digest]
+    ICONS.write_text(json.dumps(now, indent=1) + "\n", encoding="utf-8")
+    icons.recorded.cache_clear()  # themes name their icons by it
+    print("icons:", ", ".join(changed) or "no changes")
     with ProcessPoolExecutor() as pool:
         now = dict(zip(themes(), pool.map(drawn, themes()), strict=True))
     record, new = make.record(), 0

@@ -7,6 +7,7 @@ import json
 from dataclasses import dataclass, field, replace
 from importlib import resources
 
+from default_themes import icons
 from default_themes.colour import BLACK, WHITE, contrast, is_dark, legible, luminance, mix
 from retheme.paths import VERSION
 
@@ -36,7 +37,8 @@ class Recipe:
         name: Shown in System Settings. "-inspired" after other people's trademarks.
         relief: The widget family (``build.skins.FAMILIES``).
         ui, title, mono: Interface, title bar and terminal fonts.
-        icons, cursors: Icon and cursor themes, both already installed.
+        icons: One of our icon sets (``icons.sets``), or the icon theme of others with that name.
+        cursors: The theme of the pointer.
         terminal: Terminal (background, text); from the palette if unset.
         ansi: The eight normal and eight bright terminal colours; derived if unset.
         tooltip: Tooltip (background, text).
@@ -95,6 +97,11 @@ class Theme:
         """Name of its Konsole profile: the same in every version, as open windows only know
         the profiles that were there when they started."""
         return f"Retheme-{self.id}"
+
+    @property
+    def icons(self) -> str:
+        """The folder of its icon theme."""
+        return icons.folder(self.recipe.icons)
 
     @property
     def dolphin(self) -> str:
@@ -229,6 +236,7 @@ def _text_mode(name: str, **more) -> Recipe:
 def _cde(name: str) -> Recipe:
     font = Font("Retheme Go", 11)
     return Recipe(name, relief="motif", ui=font, title=font, mono=_TYPEWRITER,
+                  icons=name.removesuffix("-inspired"),
                   tooltip=("#ffffe1", "#000000"), fonts=_files("Go"),
                   terminal=("#ffffff", "#000000"), needs=("DejaVu Sans Mono",))  # fmt: skip
 
@@ -272,7 +280,7 @@ RECIPES: dict[str, Recipe] = {
         ui=Font(_W95, pixels=16),
         title=Font(_W95, pixels=16, weight=700),
         mono=_VGA,
-        icons="We10X",  # yellow folders
+        icons="Windows 95",
         cursors="KDE_Classic",
         terminal=("#000000", "#c0c0c0"),
         ansi=_VGA_COLOURS,
@@ -317,7 +325,7 @@ RECIPES: dict[str, Recipe] = {
     ),
     "macintosh": Recipe(
         "System 7-inspired", relief="mac", ui=_pixel("Chicago", 14), title=_pixel("Chicago", 14),
-        mono=_VGA, tooltip=("#ffffff", "#000000"), fonts=_files("Chicago", "VGA"),
+        mono=_VGA, icons="Macintosh", tooltip=("#ffffff", "#000000"), fonts=_files("Chicago", "VGA"),
         buttons=("X", "IA"),
     ),
     # ---- DOS programs
@@ -334,7 +342,7 @@ RECIPES: dict[str, Recipe] = {
     ),
     "win31": Recipe(
         "Windows 3.1-inspired", relief="win31", ui=_pixel("W95FA", weight=700),
-        title=_pixel("W95FA", weight=700), mono=_VGA, icons="We10X", cursors="KDE_Classic",
+        title=_pixel("W95FA", weight=700), mono=_VGA, icons="Windows 3.1", cursors="KDE_Classic",
         terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS, tooltip=("#ffffe1", "#000000"),
         fonts=_files("W95FA", "W95FA-Bold", "VGA"),
     ),

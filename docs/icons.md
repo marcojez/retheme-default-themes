@@ -1,0 +1,39 @@
+# Icons
+
+Each theme names an icon set in its `Recipe`. Our own sets, and those of others that we change, are made by
+`src/default_themes/icons`; sets that are packed as they are come from `extras.py`.
+
+| Set | For | Made of |
+|---|---|---|
+| Macintosh | `macintosh` | our pictures in one colour, some of them only for it |
+| Windows 3.1 | `win31` | our pictures in 16 colours, and the small ones of Microsoft's own File Manager |
+| Windows 95 | `win95` | [Chicago95](https://github.com/grassmunk/Chicago95), without the logos |
+| CDE … | the six CDE themes | the original icons of CDE in each palette's colours, and NsCDE's for newer things |
+
+All have Breeze's line icons, made into pixels, for toolbars, menus and the system tray where there is nothing
+better, and fall back to Breeze itself for the rest. Other programs keep their own icons.
+
+## How they work
+
+- **Pictures** are text, in `data/icons/*.txt`: `.` is nothing, `#` black, `o` white, and letters are the
+  other colours of VGA. `pixels.txt` has the usual ones at 16 and 32 pixels; a set can have a file with its own
+  versions of some. Change these by hand.
+- **Looks** say what the letters are painted with. `VGA` has the colours; `INK` has only the text's colour and
+  what is behind it, which KDE's programs take from the colour scheme, also in selected rows.
+- **Names** programs ask for are matched with pictures by the rules in `names.py`.
+- **Sizes**: 22, 24 and 48 pixels are the next smaller picture with space around it, and larger ones are whole
+  multiples. Nothing is ever scaled unevenly. Dolphin's usual 64 pixels are exactly twice 32.
+- **Versions**: retheme never replaces an icon theme that is there. So a set's folder has a hash of its content in
+  its name, from `data/icons/versions.json`, and a changed set is a new version of its themes.
+  `tools/record_versions.py` notes both.
+
+`tools/build_icons.py` makes `breeze.txt`, `names.txt` and `windows31.txt`. Breeze's icons are drawn on whole pixels
+at 16 and 22, so little is lost; what is faint in them gets every other pixel.
+
+## Adding a set
+
+1. If others drew it: pin it in `extras.py`, check that its licence allows changing it and passing it on, and give
+   it credits.
+2. Add a function that returns its files to `SETS` in `sets.py`. `Shelf` puts icons from several sources
+   together: the first one to bring an icon wins.
+3. Name it in the recipes, run `tools/record_versions.py`, and look at it with `tools/previews.sh`.

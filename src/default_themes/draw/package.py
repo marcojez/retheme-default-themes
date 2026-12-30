@@ -26,7 +26,7 @@ def defaults(t: Theme) -> dict[str, dict[str, dict[str, str]]]:
         "kcminputrc": {"Mouse": {"cursorTheme": t.recipe.cursors}},
         "kdeglobals": {
             "General": {"ColorScheme": t.scheme},
-            "Icons": {"Theme": t.recipe.icons},
+            "Icons": {"Theme": t.icons},
             "KDE": {"widgetStyle": "kvantum"},
         },
         "ksplashrc": {"KSplash": {"Engine": "KSplashQML", "Theme": SPLASH}},
@@ -57,7 +57,7 @@ def settings(t: Theme) -> dict[str, dict[str, dict[str, str | None]]]:
                 "smallestReadableFont": ui if t.recipe.ui.pixels else smaller(t),
             },
             "KDE": {"LookAndFeelPackage": t.package, "widgetStyle": "kvantum", "contrast": "4"},
-            "Icons": {"Theme": t.recipe.icons},
+            "Icons": {"Theme": t.icons},
             "WM": {**wm, "activeFont": title},
         },
         "kcminputrc": {"Mouse": {"cursorTheme": t.recipe.cursors}},

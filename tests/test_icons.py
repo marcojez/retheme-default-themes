@@ -1,0 +1,103 @@
+"""The icon sets: complete, without loose ends, and the ones that are recorded."""
+
+import posixpath
+import re
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from default_themes import extras, icons
+from default_themes.icons import Link, names, pixels
+from default_themes.icons.sets import SETS
+from default_themes.icons.shelf import SIZES
+from default_themes.theme import themes
+
+#: what these are made of is downloaded; without that they are only checked when they are packed
+_NEEDS = {"Windows 95": (extras.CHICAGO95,), "CDE": (extras.CDE, extras.NSCDE)}
+OWN = [name for name in SETS if not any(name.startswith(n) for n in _NEEDS)]
+
+
+def _here(name: str) -> bool:
+    needs = next((v for k, v in _NEEDS.items() if name.startswith(k)), ())
+    return all((extras.CACHE / commit).is_dir() for _, commit in needs)
+
+
+@pytest.fixture(scope="module", params=list(SETS))
+def built(request):
+    if not _here(request.param):
+        pytest.skip("its sources are not downloaded")
+    return request.param, SETS[request.param]()
+
+
+def test_sets_are_recorded_as_they_are_now(built):
+    """Otherwise run tools/record_versions.py."""
+    name, files = built
+    assert icons.recorded()[name] == icons.digest(files)
+
+
+def test_links_lead_somewhere(built):
+    _, files = built
+    for path, content in files.items():
+        if isinstance(content, Link):
+            end = posixpath.normpath(posixpath.join(posixpath.dirname(path), content))
+            assert not end.startswith(("/", "..")), path
+            assert end in files or ("/" not in end and any(f.startswith(f"{end}/") for f in files)), path
+
+
+def test_the_index_has_every_folder(built):
+    _, files = built
+    listed = re.search("^Directories=(.*)$", files["index.theme"].decode(), re.M)[1].split(",")
+    assert {posixpath.dirname(f) for f in files if f.count("/") == 2} <= set(listed)
+    linked = {f: str(c) for f, c in files.items() if isinstance(c, Link) and "/" not in f}
+    for folder in listed:
+        size, kind = folder.split("/")
+        assert any(f.startswith(f"{linked.get(size, size)}/{kind}/") for f in files), folder
+
+
+def test_programs_find_what_they_ask_for(built):
+    _, files = built
+    have = {f.rpartition(".")[0] for f in files}
+    for size in SIZES:
+        for kind, shown in names.shown().items():
+            for wanted in shown.values():
+                assert all(f"{size}/{kind}/{n}" in have for n in wanted), (size, kind)
+        if size < 32:
+            assert {f"{size}/actions/{n}" for n in ("edit-copy", "go-previous", "document-save")} <= have
+
+
+def test_whose_they_are(built):
+    _, files = built
+    credits = files["CREDITS.txt"].decode()
+    for licence in ("LICENSE", "COPYING-ICONS", "COPYING.LIB"):
+        assert licence in credits and files[licence]
+    assert ("COPYING)" in credits) == ("COPYING" in files)
+
+
+@pytest.mark.parametrize("name", OWN)
+def test_drawings_are_svg(name):
+    for path, content in SETS[name]().items():
+        if path.endswith(".svg") and not isinstance(content, Link):
+            assert ET.fromstring(content).tag.endswith("svg"), path
+
+
+def test_there_is_a_picture_for_every_name():
+    known = pixels.pictures("pixels.txt")
+    for kind, shown in names.shown().items():
+        for picture in shown:
+            assert {(picture, 16), (picture, 32)} <= set(known), (kind, picture)
+
+
+@pytest.mark.parametrize("file", ["pixels.txt", "macintosh.txt", "windows31.txt"])
+def test_pictures_have_known_colours(file):
+    for name, picture in pixels.pictures(file).items():
+        assert set("".join(picture)) <= {".", *pixels.VGA}, name
+
+
+def test_themes_name_sets_that_exist():
+    for t in themes().values():
+        if t.recipe.icons in SETS:
+            assert re.fullmatch(r"Retheme-[\w.-]+-[0-9a-f]{7}", t.icons), t.id
+            assert t.icons.endswith(icons.recorded()[t.recipe.icons])
+        else:
+            assert t.icons == t.recipe.icons
+    assert set(icons.recorded()) == set(SETS)

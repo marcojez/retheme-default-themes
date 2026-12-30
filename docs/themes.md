@@ -11,8 +11,8 @@
 4. For a font that is not bundled yet, add it to `tools/build_fonts.py`, run that, and read
    [fonts.md](fonts.md) first, for what licences allow. Pixel fonts also go into `PIXEL_FONTS`
    in `draw/fontconfig.py`.
-5. Icons, pointers and complete fonts by others go into `extras.py`: where to get them, pinned by commit
-   or checksum, and their licence. Check that it allows passing them on.
+5. For its icons see [icons.md](icons.md). Pointers and complete fonts by others go into `extras.py`: where to
+   get them, pinned by commit or checksum, and their licence. Check that it allows passing them on.
 6. Look at it:
 
    ```sh
