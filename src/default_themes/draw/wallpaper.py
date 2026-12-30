@@ -308,6 +308,22 @@ def _embossed(t: Theme) -> Image.Image:
     return im
 
 
+def _groove(t: Theme) -> Image.Image:
+    """Stripes that come from the left and turn upwards, as on many a wall about 1970."""
+    from PIL import Image, ImageDraw
+
+    colours = ("#cc241d", "#d65d0e", "#d79921", "#98971a", "#689d6a", "#458588")
+    im = Image.new("RGB", (2 * W, 2 * H), rgb(t.desktop))
+    d, x, y, wide = ImageDraw.Draw(im), round(1.16 * W), round(0.36 * H), 150
+    for i, colour in enumerate((*colours, t.desktop)):  # each covers the inside of the one before
+        r = round(1.22 * H) - i * wide
+        fill = rgb(mix(colour, t.desktop, 0.08))
+        d.rectangle((0, 0, x, y + r), fill=fill)
+        d.rectangle((x, 0, x + r, y), fill=fill)
+        d.pieslice((x - r, y - r, x + r, y + r), 0, 90, fill=fill)
+    return im.resize((W, H), Image.Resampling.BOX)
+
+
 #: letters as teletext pages built them, of cells that hold two by three blocks each
 _BLOCKS = {
     "R": ("####.", "#...#", "#...#", "####.", "#..#.", "#...#"), "E": ("#####", "#....", "####.", "#....", "#....", "#####"),
@@ -389,7 +405,7 @@ DRAWN = {
     "cde_desert": _tiles(_DUNES, 0.09), "cde_orchid": _tiles(_PETALS, 0.08, "#ffffff"),
     "cde_grass": _tiles(_BLADES, 0.1), "norton": _plain, "turbo_pascal": _tiles(_SHADE, 0.22,
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
-    "smalltalk": _tiles(_HALF, 0.42), "teletext": _index,
+    "smalltalk": _tiles(_HALF, 0.42), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG
 SOFT = (_tube, _rain, _hills, _aurora)

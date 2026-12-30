@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "retheme-default-themes"
 version = "0"  # releases are named by date; see CONTRIBUTING.md
-description = "Themes for retheme, inspired by old systems and films"
+description = "Themes for retheme, inspired by old systems and films, and modern ones"
 readme = "README.md"
 requires-python = ">=3.11"
 # the code and themes are MIT; the rest is the fonts' (src/default_themes/data/fonts/README.md) and that of

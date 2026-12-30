@@ -239,6 +239,16 @@ def _cursor(letter: str) -> Callable[[Theme, Skin, int], Picture]:
     return make
 
 
+def _stripes(t: Theme, skin: Skin, height: int) -> Picture:
+    """Three lines, as for any menu, in three colours."""
+
+    def draw(c: Canvas) -> None:
+        for i, colour in enumerate((t.states["bad"], t.highlight, t.states["info"])):
+            c.rounded(9, height // 2 - 7 + i * 5, 16, 3, 1.5, colour)
+
+    return 34, draw
+
+
 def _keys(t: Theme, skin: Skin, height: int) -> Picture:
     """The four coloured keys of a remote control."""
     size = 9
@@ -272,6 +282,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
     "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "teletext": _keys,
+    "flat": _stripes,
 }  # fmt: skip
 
 

@@ -42,6 +42,18 @@ def _teletext(picture: Picture) -> Grid:
     return pixels.painted(picture, {**_TELETEXT, "#": "#00ffff"} if lines else _TELETEXT)
 
 
+def _gruvbox(*, dark: bool) -> Files:
+    names = ("red", "orange", "yellow", "green", "aqua", "purple", "blue", "grey")
+    neutral = ("#cc241d", "#d65d0e", "#d79921", "#98971a", "#689d6a", "#b16286", "#458588", "#7c6f64")
+    bright = ("#fb4934", "#fe8019", "#fabd2f", "#b8bb26", "#8ec07c", "#d3869b", "#83a598", "#a89984")
+    faded = ("#9d0006", "#af3a03", "#b57614", "#79740e", "#427b58", "#8f3f71", "#076678", "#7c6f64")
+    return vectors.tiles(
+        f"Gruvbox {'dark' if dark else 'light'} (retheme)", "Plain colours of the Gruvbox palette",
+        dict(zip(names, neutral, strict=True)), dict(zip(names, bright if dark else faded, strict=True)),
+        folder=("#b57614", "#d79921"), page=("#ebdbb2", "#a89984") if dark else ("#d5c4a1", "#a89984"),
+        ink="#3c3836", light="#fbf1c7", dark=dark)  # fmt: skip
+
+
 def pixel(
     title: str, comment: str, look: Look | Callable[[Picture], Grid], *own: str, credits: tuple[str, ...] = (OURS, LINES),
     folders: str = "", down: Mapping[int, int] | None = None, signed: Callable[[Picture, str, int], Picture] | None = None,
@@ -129,6 +141,8 @@ SETS: dict[str, Callable[[], Files]] = {
     "Apple II": lambda: pixel(
         "Apple II (retheme)", "One colour on black", pixels.INK, "floppies.txt", "apple2.txt", dark=True),
     "Terminal": lambda: pixel("Terminal (retheme)", "One colour on black", pixels.INK, "floppies.txt", dark=True),
+    "Gruvbox dark": lambda: _gruvbox(dark=True),
+    "Gruvbox light": lambda: _gruvbox(dark=False),
     "Teletext": lambda: pixel(
         "Teletext (retheme)", "The eight colours of teletext", _teletext, folders="y", dark=True),
     "Grid": lambda: vectors.glowing("#00d8ff", "#ff8a1c"),

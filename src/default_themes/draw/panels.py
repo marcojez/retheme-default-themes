@@ -78,6 +78,7 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "next": (Bar("right", 64, "start clock icons tray bin", align="start"),),
     "lcars": (Bar("left", 72, "start icons gap tray clock"),),
     "dos": _MENU_AND_STATUS, "tab": _taskbar(30), "teletext": _taskbar(34),
+    "flat": (Bar("top", 30, "start pager tasks tray clock"),),
     "outline": _STATUS, "zx81": _STATUS, "spectrum": _STATUS,
     "grid": (Bar("bottom", 50, "start gap icons gap tray clock"),),
 }  # fmt: skip
