@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import io
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
+from pathlib import Path
 
 from default_themes.icons import Files, Link, data, names, pixels
 
 #: sizes, and what they are made of: a picture of 16 or 32 pixels, with space around it
 SIZES = {16: (16, 0), 22: (16, 3), 24: (16, 4), 32: (32, 0), 48: (32, 8)}
+#: the folder for drawings that do for every size
+ANY = 64
 CONTEXTS = {"actions": "Actions", "apps": "Applications", "categories": "Categories", "devices": "Devices",
             "emblems": "Emblems", "mimetypes": "MimeTypes", "places": "Places", "preferences": "Categories",
             "status": "Status"}  # fmt: skip
@@ -24,6 +27,11 @@ LINES = """Line icons of one colour (actions, status, emblems and others at 16, 
 icons, made into pixels: Copyright (C) 2014 Uri Herrera <uri_herrera@nitrux.in> and others, under the GNU Lesser
 General Public License, version 3 or later (COPYING-ICONS, COPYING.LIB).
 https://invent.kde.org/frameworks/breeze-icons"""
+BREEZE = """Some icons for toolbars and the system tray are those of KDE's Breeze: Copyright (C) 2014 Uri Herrera
+<uri_herrera@nitrux.in> and others, under the GNU Lesser General Public License, version 3 or later (COPYING-ICONS,
+COPYING.LIB). https://invent.kde.org/frameworks/breeze-icons"""
+#: the texts of these
+LICENCES = ("LICENSE", "COPYING-ICONS", "COPYING.LIB")
 
 
 class Shelf:
@@ -46,9 +54,9 @@ class Shelf:
             self.at[size, kind, name] = name + end
             self.files[f"{size}/{kind}/{name}{end}"] = Link(file if kind == other else f"../{other}/{file}")
 
-    def fill(self, draw: Callable[[str, int], bytes | None]) -> None:
+    def fill(self, draw: Callable[[str, int], bytes | None], sizes: Iterable[int] = tuple(SIZES)) -> None:
         """What programs ask for and is not here yet. ``draw``: by the picture's name and the size."""
-        for size in SIZES:
+        for size in sizes:
             for kind, shown in names.shown().items():
                 for picture, wanted in shown.items():
                     missing = [n for n in wanted if (size, kind, n) not in self.at]
@@ -73,6 +81,29 @@ class Shelf:
                 if own == theirs == str(base):
                     self.link(size, kind, file, other, target)
 
+    def exact(self, breeze: Path) -> None:
+        """Breeze's own icons, for names that KDE would otherwise shorten to those of something else here."""
+        before = -1
+        while before != len(self.at):  # what is added may be taken for other things in turn
+            before = len(self.at)
+            have: dict[str, set[str]] = {}
+            for _, kind, name in self.at:
+                have.setdefault(name, set()).add(kind)
+            for size in (16, 22, 32):
+                for kind in CONTEXTS:
+                    self._add_exact(breeze / "icons" / kind / str(size), size, kind, have)
+
+    def _add_exact(self, folder: Path, size: int, kind: str, have: dict[str, set[str]]) -> None:
+        first: dict[bytes, str] = {}
+        for file in sorted(folder.glob("*.svg")):
+            if file.is_file() and names.mistaken(file.stem, kind, have):
+                content = file.read_bytes()
+                if content in first:
+                    self.link(size, kind, file.stem, kind, first[content])
+                else:
+                    first[content] = file.stem
+                    self.put(size, kind, file.stem, content)
+
     def enlarge(self, size: int, larger: int) -> None:
         """Pictures as they are, but as a drawing, so that their pixels stay sharp when enlarged."""
         from PIL import Image
@@ -95,18 +126,23 @@ class Shelf:
             self._same[other] = size
             self.files[str(other)] = Link(str(size))
 
-    def finish(self, title: str, comment: str, credits: Iterable[str], licences: Iterable[str] = ()) -> Files:
-        """The files, with what the theme is about and whose they are."""
+    def finish(self, title: str, comment: str, credits: Iterable[str], licences: Iterable[str] = LICENCES,
+               others: Mapping[str, bytes] | None = None, dark: bool = False) -> Files:  # fmt: skip
+        """The files, with what the theme is about and whose they are.
+
+        ``licences``: their texts in ``data/icons``; ``others``: more files. ``dark``: for light text.
+        """
         folders = {(size, kind) for size, kind, _ in self.at}
         folders |= {(other, kind) for other, size in self._same.items() for own, kind in folders if own == size}
         order = sorted(folders)
-        lines = ["[Icon Theme]", f"Name={title}", f"Comment={comment}", "Inherits=breeze,hicolor", "Example=folder",
+        lines = ["[Icon Theme]", f"Name={title}", f"Comment={comment}", f"Inherits={'breeze-dark,' if dark else ''}breeze,hicolor", "Example=folder",
                  "FollowsColorScheme=true", "DesktopDefault=48", "ToolbarDefault=22", "MainToolbarDefault=22",
                  "SmallDefault=16", "PanelDefault=48", "DialogDefault=32",
                  "Directories=" + ",".join(f"{size}/{kind}" for size, kind in order)]  # fmt: skip
         for size, kind in order:
-            lines += ["", f"[{size}/{kind}]", f"Size={size}", f"Context={CONTEXTS[kind]}", "Type=Fixed"]
+            fits = ["Type=Fixed"] if self._same or size != ANY else ["Type=Scalable", "MinSize=8", "MaxSize=512"]
+            lines += ["", f"[{size}/{kind}]", f"Size={size}", f"Context={CONTEXTS[kind]}", *fits]
         about = {"index.theme": "\n".join(lines) + "\n",
                  "CREDITS.txt": _CREDITS.format(title=title, parts="\n\n".join(credits))}  # fmt: skip
-        about |= {name: data(name) for name in ("LICENSE", "COPYING-ICONS", "COPYING.LIB", *licences)}
-        return self.files | {name: text.encode() for name, text in about.items()}
+        about |= {name: data(name) for name in licences}
+        return self.files | {name: text.encode() for name, text in about.items()} | dict(others or {})

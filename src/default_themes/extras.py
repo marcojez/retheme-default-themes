@@ -31,6 +31,8 @@ OXYGEN = ("https://github.com/KDE/oxygen", "953a891ff8b14efcd26d6fe5b30563459134
 BREEZE = ("https://github.com/KDE/breeze-icons", "a806a2dbc75b9d7d089c2d0053bc5db46a31340a")
 CHICAGO95 = ("https://github.com/grassmunk/Chicago95", "5da19b8b1e2a886ebf6628403023d5fac3acc3ee")
 WINFILE = ("https://github.com/microsoft/winfile", "b25c3426d88858b7612cc25fedfbe63d4649e305")
+EMUTOS = ("https://github.com/emutos/emutos", "e970bd4b847c272124e5b1cab719b0de650b5b5e")
+HAIKU = ("https://github.com/darealshinji/haiku-icons", "ccf434a0cf31aae47cc8aac91934651619c1b9b2")
 CDE = ("https://github.com/cdesktopenv/cde", "d35c607e3a722201c6cd3213491a9483d40ef13e")
 NSCDE = ("https://github.com/NsCDE/NsCDE", "2d26bbece7e9c0dbee31bfe23ebfc1e1c88792bd")
 DEJAVU = ("https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/"
@@ -122,6 +124,16 @@ def winfile() -> Path:
 def chicago95() -> Path:
     """The icons of Chicago95, of which ``icons/chicago95.py`` makes a set for KDE."""
     return _checkout(CHICAGO95, "/Icons/Chicago95/", "/CREDITS") / "Icons/Chicago95"
+
+
+def emutos() -> Path:
+    """The free system for the Atari ST, with the icons of its desktop."""
+    return _checkout(EMUTOS, "/desk/icon.rsc", "/doc/license.txt")
+
+
+def haiku() -> Path:
+    """Haiku's icons as SVG."""
+    return _checkout(HAIKU, "/svg/", "/LICENSE")
 
 
 def cde() -> Path:

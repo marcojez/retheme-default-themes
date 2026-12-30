@@ -2,6 +2,17 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.2
+
+- Icons of their own for fifteen more themes:
+  - `beos`: those of Haiku, its successor.
+  - `atari_st`: the folders, disks and programs of the GEM desktop, from EmuTOS.
+  - `amiga`: drawers, disks and more in the four colours of Workbench 1.3.
+  - `dosshell`, `norton`, `turbo_pascal` and `symantec`: pixels in the colours of VGA.
+  - `c64`, `apple2`, `apple2_amber`, `zx81`, `amber`, `ibm3270` and `digital_rain`: pixels in one colour, with
+    the computers, disk drives and tapes of the time.
+  - `zx_spectrum`: two colours in each block of 8 by 8 pixels, as on its screen.
+
 ## 2026.12.30
 
 - New icons, in the manner of the systems themselves. The other themes will follow.
