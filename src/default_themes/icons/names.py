@@ -143,8 +143,8 @@ STATUS: dict[str, str] = {
 
 @functools.cache
 def known() -> dict[str, tuple[str, ...]]:
-    """Kind -> the names Breeze has."""
-    out: dict[str, list[str]] = {}
+    """Kind -> the names Breeze has, and the usual ones that it lacks."""
+    out: dict[str, list[str]] = {"devices": ["media-floppy"]}
     for line in icons.data("names.txt").splitlines():
         kind, _, name = line.partition(" ")
         out.setdefault(kind, []).append(name)
