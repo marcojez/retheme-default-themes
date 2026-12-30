@@ -27,7 +27,8 @@ OXYGEN = {
     "mouse": "devices/input-mouse", "game": "devices/input-gaming", "speaker": "devices/audio-card",
     "headphones": "devices/audio-headset", "microphone": "devices/audio-input-microphone",
     "camera": "devices/camera-photo", "battery": "devices/battery", "wireless": "devices/network-wireless",
-    "document": "mimetypes/unknown", "text": "mimetypes/text-plain", "letter": "mimetypes/x-office-document",
+    "document": "mimetypes/unknown", "text": "mimetypes/text-plain",
+    "letter": "mimetypes/application-vnd.oasis.opendocument.text",
     "image": "mimetypes/image-x-generic", "sound": "mimetypes/audio-x-generic", "video": "mimetypes/video-x-generic",
     "code": "mimetypes/text-x-csrc", "script": "mimetypes/application-x-shellscript", "web": "mimetypes/text-html",
     "book": "mimetypes/application-epub+zip", "archive": "mimetypes/application-x-archive",
@@ -44,6 +45,9 @@ OXYGEN = {
     "find": "apps/kfind actions/edit-find", "paint": "apps/kolourpaint", "chat": "apps/kopete", "lock": "status/object-locked status/dialog-password",
     "user": "places/user-identity", "error": "status/dialog-error", "warning": "status/dialog-warning",
     "information": "status/dialog-information", "studio": "categories/applications-development",
+    "browser-window": "apps/internet-web-browser",
+    "office": "categories/applications-office", "drawing": "mimetypes/application-vnd.oasis.opendocument.graphics",
+    "equation": "mimetypes/application-vnd.oasis.opendocument.formula",
 }  # fmt: skip
 
 #: the two looks of a folder: back, front from top to bottom, and edges
@@ -165,6 +169,16 @@ def _question() -> str:
             '<circle cx="32" cy="48" r="3.800" fill="#fff"/>')  # fmt: skip
 
 
+def _globe() -> str:
+    """With a pointer on it."""
+    return (_fill("sea", "#a6dbff #1c5fb8") + '<circle cx="29" cy="29" r="26" fill="url(#sea)" stroke="#174a8b" stroke-width="2"/>'
+            '<path d="M3 29h52M29 3v52M29 3c-19 13-19 39 0 52c19-13 19-39 0-52M8 15c12 6 30 6 42 0M8 43c12-6 30-6 42 0" fill="none" '
+            'stroke="#eef8ff" stroke-opacity=".8" stroke-width="2"/>'
+            '<path d="M6 26a23 23 0 0 1 46 0c-14-5-32-5-46 0z" fill="#fff" fill-opacity=".3"/>'
+            '<path d="M32 26v31l7.500-6.500 5 11 6-2.700-5-10.800h10z" fill="#fff" stroke="#14181d" stroke-width="2.500" '
+            'stroke-linejoin="round"/>')  # fmt: skip
+
+
 def _bin(*, full: bool) -> str:
     paper = ('<path d="M16 16l6-10 9 5 8-7 6 9 5 5z" fill="#fff" stroke="#9aa5b1"/><path d="M24 14l4-4M36 13l3-5" stroke="#b9c2cc"/>'
              if full else "")  # fmt: skip
@@ -178,7 +192,7 @@ def _bin(*, full: bool) -> str:
 def drawn(look: str, name: str, *, small: bool = False) -> bytes | None:
     """One of ours, as a file."""
     others = {"folder-open": lambda: _open(look), "disk": _disk, "removable": _removable, "usb": _removable,
-              "computer": _computer, "question": _question, "trash": lambda: _bin(full=False), "trash-full": lambda: _bin(full=True)}  # fmt: skip
+              "computer": _computer, "question": _question, "browser-pointer": _globe, "trash": lambda: _bin(full=False), "trash-full": lambda: _bin(full=True)}  # fmt: skip
     if name in others:
         body = others[name]()
     elif name == "folder" or name in _SIGNS:

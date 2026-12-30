@@ -40,6 +40,8 @@ They are named by date, as `2026.12.30`; a second one on that day is `2026.12.30
 1. `tools/record_versions.py --release NAME`, and turn `## Next` in the changelog into `## NAME`. Merge
    that to `main`, and wait for the tests.
 2. `git tag NAME && git push origin NAME`
+3. If there are more themes than before, say so in the repository's description too, which is not in any file:
+   `gh repo edit --description "…"`.
 
 GitHub then draws and packs all themes, adds where the older versions are, and publishes them
 (`.github/workflows/release.yml`). `retheme install` and `retheme update` use the newest release at once.

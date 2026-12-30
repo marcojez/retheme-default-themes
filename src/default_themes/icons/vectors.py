@@ -7,6 +7,7 @@ import re
 from collections.abc import Callable
 
 from default_themes import icons
+from default_themes.colour import contrast, mix
 from default_themes.icons import Files, pixels
 from default_themes.icons.shelf import BREEZE, LICENCES, LINES, OURS, Shelf
 
@@ -106,12 +107,20 @@ _CORNER = "M19 2l7 7h-6a1 1 0 0 1-1-1z"
 _TILE = "M7 1h18a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6h-18a6 6 0 0 1-6-6v-18a6 6 0 0 1 6-6z"
 #: colour -> what has it; everything else is grey
 _KINDS = {
-    "red": "video error calendar player pad game trash-full", "orange": "archive package book reader software key",
-    "yellow": "lock find warning contact user files", "green": "sheet calculator monitor battery usage",
-    "aqua": "code script settings disk removable usb optical floppy card database", "purple": "sound music image viewer paint",
+    "red": "slides video error calendar player pad game trash-full",
+    "orange": "archive package book reader software key browser-pointer equation",
+    "yellow": "lock find warning contact user files", "green": "sheet calculator monitor battery usage browser-window",
+    "aqua": "code script settings disk removable usb optical floppy card database office",
+    "purple": "sound music image viewer paint drawing",
     "blue": "desktop network computer laptop display browser web mail help information question chat wireless editor studio",
 }  # fmt: skip
 _COLOUR_OF = {name: colour for colour, names in _KINDS.items() for name in names.split()}
+
+
+def _seen(paint: str, page: str, ink: str) -> str:
+    """The colour, or as much of ``ink`` in it as it needs to be seen on the page: 3 to 1."""
+    mixed = (mix(paint, ink, step / 20) for step in range(21))
+    return next((colour for colour in mixed if contrast(colour, page) >= 3), ink)
 
 
 def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], *, folder: tuple[str, str], page: tuple[str, str],
@@ -159,7 +168,7 @@ def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], 
                     + sign(path(name, "@folder"), ink))  # fmt: skip
         if text.startswith("@page"):
             return (f'<path d="{_SHEET}" fill="{page[0]}"/><path d="{_CORNER}" fill="{page[1]}"/>'
-                    + sign(path(name, "@page"), (tile if dark else line)[colour]))  # fmt: skip
+                    + sign(path(name, "@page"), _seen((tile if dark else line)[colour], page[0], ink)))  # fmt: skip
         if size < 32:
             return sign(path(name), line[colour])
         if name == "terminal":

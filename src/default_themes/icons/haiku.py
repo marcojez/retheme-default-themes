@@ -40,7 +40,9 @@ _SAME = {
     "music": "App_CDPlayer", "player": "App_MediaPlayer", "screenshot": "App_Screenshot", "usage": "App_DiskUsage",
     "find": "App_TextSearch", "paint": "App_Wonderbrush", "chat": "App_Chat", "lock": "Overlay_padlock",
     "user": "File_Person", "error": "Alert_Stop", "warning": "Alert_Warning", "information": "Alert_Info",
-    "question": "Alert_Idea", "studio": "App_Pe",
+    "question": "Alert_Idea", "studio": "App_Pe", "browser-pointer": "Prefs_Locale + cursors/Pointer@24 24 1.15",
+    "browser-window": "Misc_Window + Misc_Earth@14 12 .75", "office": "File_Stack", "drawing": "File_Graphics_Open",
+    "equation": "File_Generic + App_Calculator_2",
 }  # fmt: skip
 #: names that have their own
 _NAMED = {
@@ -59,6 +61,8 @@ _NAMED = {
     "preferences-desktop-notification": "Server_InfoPopper", "system-software-update": "App_SoftwareUpdater",
     "drive-harddisk-root": "Device_Harddisk_boot", "network-vpn": "Device_VPN", "network-server": "Device_NAS",
     "microsoft-edge": "Prefs_Locale", "com.microsoft.Edge": "Prefs_Locale",
+    **{f"{start}{end}": f"File_{picture}_Open" for start in ("libreoffice-", "org.libreoffice.LibreOffice.") for end, picture in
+       (("writer", "Text"), ("calc", "Spreadsheet"), ("impress", "Chart"), ("base", "Database"))},
 }  # fmt: skip
 #: for toolbars; the rest of those are Breeze's
 _ACTIONS = {
@@ -76,9 +80,12 @@ def build() -> Files:
 
     @functools.cache
     def picture(names_: str) -> bytes:
-        parts = [_inside((top / "svg" / f"{name}.svg").read_text(encoding="utf-8"), f"p{i}-")
-                 for i, name in enumerate(names_.split(" + "))]  # fmt: skip
-        whole = parts[0] + "".join(f'<g transform="translate(-1 30) scale(.55)">{p}</g>' for p in parts[1:])
+        whole = ""
+        for i, part in enumerate(names_.split(" + ")):
+            name, _, place = part.partition("@")
+            drawing = _inside((top / "svg" / f"{name}.svg").read_text(encoding="utf-8"), f"p{i}-")
+            x, y, scale = (place or "-1 30 .55").split()
+            whole += f'<g transform="translate({x} {y}) scale({scale})">{drawing}</g>' if i else drawing
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" '
                 f'color-interpolation="linearRGB">{whole}</svg>\n').encode()  # fmt: skip
 

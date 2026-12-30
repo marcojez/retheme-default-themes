@@ -850,6 +850,40 @@ studio 32
 ................................
 ................................
 
+browser-window 32
+................................
+................................
+................................
+................................
+.##############################.
+.#o####ooooooooooooooooooooooo#.
+.#o#oo#o#####################o##
+.#o#oo#ooooooooooooooooooooooo##
+.#o####ooooooooooooooooooooooo##
+.###############################
+.#oooooooooooooooooooooooooooo##
+.#oooooooooooooooooooooooooooo##
+.#ooooooooooo#####oooooooooooo##
+.#ooooooooo##GGbbb##oooooooooo##
+.#oooooooo#GGGGbbbbb#ooooooooo##
+.#oooooooo#GGGGbbbbb#ooooooooo##
+.#ooooooo#GGGGbbbbGGb#oooooooo##
+.#ooooooo#bGGbbbGGGGG#oooooooo##
+.#ooooooo#bbbbbbGGGGG#oooooooo##
+.#ooooooo#bbbbbbGGGGb#oooooooo##
+.#ooooooo#bbbbbbbGGGb#oooooooo##
+.#oooooooo#bbbbbbGGb#ooooooooo##
+.#oooooooo#bbbbbbbGb#ooooooooo##
+.#ooooooooo##bbbbb##oooooooooo##
+.#ooooooooooo#####oooooooooooo##
+.#oooooooooooooooooooooooooooo##
+.#oooooooooooooooooooooooooooo##
+.###############################
+...#############################
+................................
+................................
+................................
+
 computer 16
 ....########....
 ...#oooooooo#...
@@ -954,6 +988,24 @@ studio 16
 .#oo#oo#ooo#oo#.
 .#ooo#o#oo#ooo#.
 .#oooooooooooo#.
+.##############.
+................
+................
+
+browser-window 16
+................
+................
+.##############.
+.#oooooooooooo#.
+.#oooooooooooo#.
+.##############.
+.#oooo###ooooo#.
+.#ooo#Gbb#oooo#.
+.#oo#GGbbG#ooo#.
+.#oo#GbbGG#ooo#.
+.#oo#bbbGG#ooo#.
+.#ooo#bbG#oooo#.
+.#oooo###ooooo#.
 .##############.
 ................
 ................

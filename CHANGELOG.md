@@ -2,6 +2,17 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.24
+
+- LibreOffice's programs, Firefox and Chrome have icons that match in all themes. They show what the programs are for, not
+  their logos: a globe with a pointer for Firefox, a globe in a window for Chrome, and pages with text, a table and so on for
+  LibreOffice.
+- The CDE themes and `win95`: presentations and databases had pictures with the logos of OpenOffice and Access on them. They
+  have ours now.
+- `nord`, `catppuccin`, `catppuccin_latte` and, a little, `gruvbox` and `solarized`: the signs on pages are darker.
+- `zx_spectrum`: small pages show what is on them; tables and slides were blank.
+- `nextstep`: letters have writing on them.
+
 ## 2026.12.30.23
 
 - New theme `mother`, inspired by the ship's computer in Alien: wide green letters with serifs on black, blue lines as on the
