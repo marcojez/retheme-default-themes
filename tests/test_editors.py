@@ -17,14 +17,15 @@ each = pytest.mark.parametrize("t", THEMES, ids=lambda t: t.id)
 def test_code_is_readable(t):
     ink = editors.syntax(t)
     for name, i in ink.items():
-        assert contrast(i.colour, t.view) >= 4.5, name
+        assert contrast(i.colour, t.paper) >= 4.5, name
     data = json.loads(editors.kate(t))
     back, over = editors.selection(t)
     assert contrast(over, back) >= 4.5
     colours = data["editor-colors"]
-    # how Kate finds it by itself: the desktop's own two colours
-    assert (colours["BackgroundColor"], colours["TextSelection"]) == (t.view, t.highlight)
-    assert contrast(colours["LineNumbers"], t.view) >= 3
+    assert (colours["BackgroundColor"], colours["TextSelection"]) == (t.paper, t.highlight)
+    # how Kate finds it by itself: the desktop's own two colours. NeXTSTEP has other ones for lists
+    assert t.paper == t.view or t.id == "nextstep"
+    assert contrast(colours["LineNumbers"], t.paper) >= 3
     assert len(data["text-styles"]) == 31 and data["metadata"]["name"] == t.asset
     for text in re.findall(r'"#[^"]*"', editors.kate(t)):
         assert re.fullmatch(r'"#[0-9a-f]{6}"', text)

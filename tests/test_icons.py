@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from default_themes import extras, icons
-from default_themes.icons import Link, names, pixels, platinum, spectrum
+from default_themes.icons import Link, greys, names, pixels, platinum, spectrum
 from default_themes.icons.sets import SETS
 from default_themes.icons.shelf import ANY, LINES
 from default_themes.theme import themes
@@ -109,6 +109,17 @@ def test_there_is_a_picture_for_every_name():
 def test_pictures_have_known_colours(file):
     for name, picture in pixels.pictures(file).items():
         assert set("".join(picture)) <= {".", *pixels.VGA}, name
+
+
+def test_nextstep_has_large_pictures_for_all_names():
+    """Not those of 32 with space around them. All are in the characters for four greys, and fill their tile."""
+    for name, size in pixels.pictures("pixels.txt"):
+        if size == 32:
+            picture = greys.picture(name)
+            assert picture and len(picture) == 48 and set("".join(picture)) <= set(".#=-o"), name
+            used = [y for y, row in enumerate(picture) if set(row) != {"."}]
+            wide = [x for x in range(48) if any(row[x] != "." for row in picture)]
+            assert max(used[-1] - used[0], wide[-1] - wide[0]) >= 36, name
 
 
 def test_mac_os_9_can_paint_all_pictures():

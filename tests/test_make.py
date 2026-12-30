@@ -18,6 +18,16 @@ def test_themes_are_recorded_as_they_are_drawn_now():
     assert run.returncode == 0, run.stdout + run.stderr
 
 
+def test_releases_of_one_day_have_different_times():
+    """The twelfth one was to come out at 24 o'clock, and did not."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from build import moment
+
+    moments = [moment("2026.12.30" + (f".{n}" if n else "")) for n in range(60)]
+    assert moments == sorted(set(moments)) and moments[-1] < moment("2026.12.31")
+    assert moments[11] == "2026-12-30T23:00:00+00:00"  # in packs that are out
+
+
 def test_the_record():
     record = make.record()
     assert set(record) == set(themes())

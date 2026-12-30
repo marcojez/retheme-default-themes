@@ -2,13 +2,18 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
-## 2026.12.30.12
+## 2026.12.30.13
 
 - New themes `high_contrast` and `high_contrast_light`, made for reading rather than after anything: white on black or
   black on white, with a contrast of at least 7 to 1 for text. Strong lines around all that can be used, large letters and
   buttons, wide scroll bars. Yellow, or blue in the light one, always says where you are: the active window, what is
   chosen, what has the keyboard. The letters are Atkinson Hyperlegible, which the Braille Institute made so that none is
   taken for another. The terminal, Kate and VS Code follow.
+- `nextstep` is closer to the original: files and lists are on the grey of windows, what is chosen is white, and files and
+  the Dock have pictures of 48 pixels, shaded in four greys as on the first screens. Documents stay white; for
+  them Kate takes KDE's own light colours, unless you choose the theme's in its settings.
+
+(2026.12.30.12 was never published.)
 
 ## 2026.12.30.11
 

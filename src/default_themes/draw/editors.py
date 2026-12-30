@@ -26,7 +26,7 @@ def _syntax(theme_id: str) -> dict[str, Ink]:
     from default_themes.theme import themes
 
     t = themes()[theme_id]
-    back = t.view
+    back = t.paper
     red, green, yellow, blue, magenta, cyan = (
         legible(c, back, t.least) for c in ansi_colours(t)[9 if is_dark(back) else 1:][:6])  # fmt: skip
     text = legible(t.text, back, 7)
@@ -62,7 +62,7 @@ def selection(t: Theme) -> tuple[str, str]:
 
 def kate(t: Theme) -> str:
     """A colour theme for KDE's text editor component."""
-    back = t.view
+    back = t.paper
     chosen, over = selection(t)
     line, faint = mix(back, t.text, 0.07), mix(back, t.text, 0.25)
     bad, good, note = (legible(mix(c, back, 0.2), back, 3) for c in (
@@ -95,6 +95,8 @@ def kate(t: Theme) -> str:
 def kate_settings(t: Theme) -> dict[str, dict[str, str]]:
     # "Auto": the theme that has the desktop's colours, so that open windows follow. Without a
     # font of its own, the text has the desktop's font for code.
+    # NeXTSTEP's lists are grey and its documents white, so there Kate takes Breeze's light one. "false" would give it
+    # ours, but then windows that are open keep that when another theme is loaded.
     return {"KTextEditor Renderer": {"Auto Color Theme Selection": "true", "Color Theme": t.asset}}
 
 
@@ -125,7 +127,7 @@ _SCOPES = {
 def code(t: Theme) -> dict[str, str]:
     """VS Code's settings for the theme's colours and font, as JSON. They are tied to the base
     theme below, so they do not get in the way of another one chosen in VS Code."""
-    dark = is_dark(t.view)
+    dark = is_dark(t.paper)
     base = "Visual Studio Dark" if dark else "Visual Studio Light"
     rules = []
     ink = syntax(t)
@@ -152,7 +154,7 @@ def _pixels(font: Font) -> int:
 
 
 def _workbench(t: Theme) -> dict[str, str]:
-    back, text = t.view, legible(t.text, t.view, 7)
+    back, text = t.paper, legible(t.text, t.paper, 7)
     chosen, over = selection(t)
     side, side_text = t.bg, legible(t.text, t.bg, 4.5)
     bar, bar_text = t.bar, legible(t.text, t.bar, 4.5)

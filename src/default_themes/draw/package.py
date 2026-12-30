@@ -20,15 +20,16 @@ SWITCHERS = {
 
 
 #: How large Dolphin shows folders and files, by relief or by name: 32 pixels unless it is here. The old
-#: systems had 32, with capitals of 9 or 10 pixels as here; only Workbench's drawers were as wide as five of
-#: its high letters. Pictures made of pixels have to be 32 or 64.
-FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "flat": 48, "contrast": 48, "workbench": 64}
+#: systems had 32, with capitals of 9 or 10 pixels as here; but NeXTSTEP had 48, and Workbench's drawers were as wide
+#: as five of its high letters. Pictures made of pixels have to be 32 or 64, or have a drawing of their own.
+FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "flat": 48, "contrast": 48, "next": 48,
+           "workbench": 64}
 
 
 def dolphin(t: Theme) -> dict[str, dict[str, str]]:
     """The size of its icons: in each of its views, with and without previews, and in the list of places."""
     size = FOLDERS.get(t.id) or FOLDERS.get(t.recipe.relief, 32)
-    row = 22 if size == 48 else 16  # in lists, where the old systems had 16
+    row = 22 if size == 48 and t.recipe.relief != "next" else 16  # in lists, where the old systems had 16
     sizes = {"IconsMode": size, "CompactMode": row, "DetailsMode": row}
     places = "16" if t.id == "win95" else "22"  # sets of pixels have the picture of 16 there, too
     return {**{view: {"IconSize": str(n), "PreviewSize": str(n)} for view, n in sizes.items()},
