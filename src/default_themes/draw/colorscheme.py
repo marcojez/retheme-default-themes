@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from default_themes.colour import BLACK, is_dark, legible, luminance, mix, triple
+from default_themes.colour import BLACK, WHITE, contrast, is_dark, legible, luminance, mix, triple
 from default_themes.theme import Theme, tooltip_colours
 
+#: The screen for logging out: black, with a white window shining through
+DIMMED = "#262626"
 EFFECTS = {
     "ColorEffects:Disabled": {
         "Color": "56,56,56", "ColorAmount": "0", "ColorEffect": "0", "ContrastAmount": "0.65",
@@ -48,15 +50,19 @@ def groups(t: Theme) -> dict[str, dict[str, str]]:
     skin = skin_for(t)
     face, face_text = skin.boxes["button"]["normal"].fill, skin.text["PanelButtonCommand"]["normal"]
     tip, tip_text = tooltip_colours(t)
-    # shown over dimmed screens (logging out, on-screen display): dark in every theme
+    # shown over dimmed screens (logging out, on-screen display). The one for logging out is black whatever this says, so
+    # it is dark in every theme, and its text light
     veil = t.bg if is_dark(t.bg) else mix(t.title, BLACK, 0.35 if luminance(t.title) > 0.02 else 0)
+    while contrast(veil, WHITE) < 7:
+        veil = mix(veil, BLACK, 0.15)
+    light = legible(legible(t.text if is_dark(t.bg) else t.bg, veil, 7), DIMMED, 7)
     effects = EFFECTS
     if t.least > 4.5:  # what is disabled is still to be read
         effects = EFFECTS | {"ColorEffects:Disabled": EFFECTS["ColorEffects:Disabled"] | {"ContrastAmount": "0.3"}}
     return {
         **effects,
         "Colors:Button": _group(t, face, face_text, mix(face, t.accent, 0.3)),
-        "Colors:Complementary": _group(t, veil, legible(t.text, veil, 7)),
+        "Colors:Complementary": _group(t, veil, light),
         "Colors:Header": _group(t, t.bar, t.text),
         "Colors:Header][Inactive": _group(t, t.bar, t.text),
         "Colors:Selection": _group(t, t.highlight, t.highlight_text, t.highlight),

@@ -139,13 +139,15 @@ def code(t: Theme) -> dict[str, str]:
                       "settings": {"foreground": i.colour, "fontStyle": style}})  # fmt: skip
     ui = {k: v for k, v in _workbench(t).items() if v}
     size = _pixels(t.recipe.mono)
+    if size < 16 and not t.recipe.mono.pixels:  # it is read from further away than a terminal: its own size is 14
+        size = max(15, size + 1)
     return {
         "workbench.colorTheme": short(base),
         "workbench.colorCustomizations": short({f"[{base}]": ui}),
         "editor.tokenColorCustomizations": short({f"[{base}]": {"textMateRules": rules}}),
         "editor.semanticTokenColorCustomizations": short({f"[{base}]": {"enabled": False}}),
         "editor.fontFamily": short(f"'{t.recipe.mono.family}', monospace"),
-        "editor.fontSize": short(size),
+        "editor.fontSize": short(size), "terminal.integrated.fontSize": short(size),
     }
 
 

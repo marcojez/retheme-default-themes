@@ -61,7 +61,8 @@ def defaults(t: Theme) -> dict[str, dict[str, dict[str, str]]]:
 def settings(t: Theme) -> dict[str, dict[str, dict[str, str | None]]]:
     """Everything the theme sets in ``~/.config``, by file and group (None: removed)."""
     scheme = colorscheme.text(t)
-    ui, fixed, title = (f.kde() for f in (t.recipe.ui, t.recipe.mono, t.recipe.title))
+    ui, fixed = t.recipe.ui.kde(), t.recipe.mono.kde()
+    title = t.recipe.title.kde(grey=decoration.wanted(t))  # it would give smooth letters coloured edges
     colours = {k: v for k, v in colorscheme.groups(t).items() if k.startswith("Color")}
     wm = colorscheme.groups(t)["WM"]
     out: dict[str, dict[str, dict[str, str | None]]] = {
@@ -87,6 +88,8 @@ def settings(t: Theme) -> dict[str, dict[str, dict[str, str | None]]]:
                 "NoPlugin": "false",
                 "BorderSize": "Normal", "BorderSizeAuto": "false",
             },
+            # maximized windows keep their title bar, as in all of the originals; only a menu bar for all could replace it
+            "Windows": {"BorderlessMaximizedWindows": "false"},
             "TabBox": {"LayoutName": SWITCHERS.get(t.id) or SWITCHERS.get(t.recipe.relief, "compact")},
         },
         "kscreenlockerrc": {

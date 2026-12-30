@@ -81,12 +81,12 @@ def build(t: Theme) -> dict[str, str]:
 
         def bar(c: Canvas, rows=rows, height=height) -> None:
             for y, colour in enumerate(rows):
-                c.rect(0, y, EDGE, height // len(rows), colour)
+                c.rect(0, y, EDGE, height - y, colour)  # behind those below, as in titlebars._rows
 
         sheet.add(f"{name}-center", EDGE, height, bar)
     files = {"decoration.svg": sheet.text(), f"{t.asset}rc": _rc(t, f)}
     for name in BUTTONS:
-        if name not in GLYPHS:
+        if name not in GLYPHS and not (name == "menu" and f.menu):
             continue
         s = Sheet()
         for state in BUTTON_STATES:

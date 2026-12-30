@@ -65,7 +65,7 @@ _STATUS = (Bar("bottom", 36, "start tasks tray clock"),)
 LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "win95": _taskbar(30),
     "win31": (Bar("bottom", 44, "start windows minimized gap tray clock"),),
-    "luna": _taskbar(36),
+    "luna": _taskbar(30),
     "winvista": _taskbar(38, clear=True),
     "win7": (Bar("bottom", 48, "start icons tray date peek", clear=True),),
     "mac": (Bar("top", 26, "start menus gap clock tray windows"),),

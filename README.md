@@ -86,6 +86,7 @@ licences:
 | Font Swiss, also slanted | `nextstep` `smalltalk`, IRIX | [Adobe's and DEC's own](src/default_themes/data/swiss/LICENSE.txt), like MIT | ✅ | ✅ | ✅ |
 | Font Screen, by [SGI](https://build.opensuse.org/package/show/openSUSE:Factory/sgi-bitmap-fonts) | IRIX | [MIT](src/default_themes/data/screen/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font Vdu, from [RISC OS](https://gitlab.riscosopen.org/RiscOS/Sources/Kernel) | `riscos` | [Apache 2.0](src/default_themes/data/vdu/LICENSE.txt), by Acorn | ✅ | ✅ saying what was changed | ✅ |
+| Font System, from [Wine](https://github.com/wine-mirror/wine/tree/master/fonts) | `win31` | [LGPL 2.1 or later](src/default_themes/data/system/LICENSE.txt) | ✅ | ✅ under the same licence | ✅ |
 | Font Wide Slab, from [Kelly Slab](https://github.com/google/fonts/tree/main/ofl/kellyslab) | `mother` | [OFL 1.1](src/default_themes/data/slab/LICENSE.txt) | ✅ | ✅ under the same licence and another name | only together with software |
 | Fonts [Kode Mono](https://github.com/isaozler/kode-mono) and [Archivo Narrow](https://github.com/Omnibus-Type/ArchivoNarrow) | `mother`; `magi` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
 | Font Merlin, made from [Workplace Sans](https://altsan.org/creative/fonts/workplace/) | `os2_warp` | [OFL 1.1](src/default_themes/data/merlin/LICENSE.txt) | ✅ | ✅ under another name | only together with software |

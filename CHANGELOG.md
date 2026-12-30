@@ -2,6 +2,28 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.25
+
+These need retheme 0.8 or later; `retheme update` gets both.
+
+- **Title bars** have the buttons of the originals, compared with screenshots:
+  - `win31`, the CDE and the IRIX themes have the box at the left. One click opens the window's menu, two close the window. There
+    was no X in those systems.
+  - `beos` has its yellow tab, only as wide as the title.
+  - `winvista` and `win7` have their three joined buttons at the window's upper edge, and a shadow around windows.
+  - `riscos` has its order: to the back and close at the left, size at the right.
+  - Titles are in the middle of the bar, by their capitals. The bars of `beos`, `riscos` and `zx_spectrum` are higher.
+  - `win31` has the bold letters of Windows 3.1 in titles and menus, a new font.
+  - Long titles are complete in `winxp`, `beos` and `lcars`.
+- Windows keep their title bars when they are maximized. To keep your own setting, exclude the part `look.titlebars.maximized`.
+- The screen for logging out is readable in all themes; in 24 of them the text was too dark.
+- Tooltips of the panel are readable in `teletext`, `winxp`, `winvista`, `irix_teal`, `irix_green` and `irix_plum`.
+- `dosshell`: a grey desktop, so that the blue title bars can be seen.
+- `teletext`: smaller letters in terminals and editors.
+- `winxp`: the task bar is as high as in the original, with small icons.
+- VS Code: letters of 15 pixels at least, in all themes without pixel fonts.
+- No more fine stripes in title bars and frames on screens that are scaled, by 120 % for example.
+
 ## 2026.12.30.24
 
 - LibreOffice's programs, Firefox and Chrome have icons that match in all themes. They show what the programs are for, not

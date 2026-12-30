@@ -21,11 +21,11 @@ class Font:
     weight: int = 400
     pixels: int | None = None
 
-    def kde(self) -> str:
-        """``QFont::toString()`` of Qt 6. Pixel fonts carry QFont::NoSubpixelAntialias, no
+    def kde(self, grey: bool = False) -> str:
+        """``QFont::toString()`` of Qt 6. Pixel fonts, and others if ``grey``, carry QFont::NoSubpixelAntialias, no
         smoothing in colour; the rest is up to the rules in ``build.fontconfig``."""
         size = self.pixels * 72 / 96 if self.pixels else self.points
-        strategy = 1 | (0x800 if self.pixels else 0)
+        strategy = 1 | (0x800 if self.pixels or grey else 0)
         return f"{self.family},{size:g},-1,5,{self.weight},0,0,0,0,0,0,0,0,0,0,{strategy}"
 
 
@@ -206,6 +206,7 @@ IOSEVKA = "Retheme Iosevka"
 WIDE_SLAB, KODE, ARCHIVO = "Retheme Wide Slab", "Kode Mono", "Archivo Narrow"
 PLEX_SERIF, PLEX_MONO = "IBM Plex Serif", "IBM Plex Mono"
 VDU = "Retheme Vdu"  # RISC OS's
+SYSTEM = "Retheme System"  # Windows 3.1's
 MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin", "Retheme Screen", "Retheme Sans Bold"
 SWISS, SLANTED = "Retheme Swiss", "Retheme Swiss Slanted"
 GO_MONO = "Go Mono"
@@ -259,7 +260,7 @@ def _crt(name: str, ui: Font, mono: Font, icons: str = "Terminal", **more) -> Re
 
 def _text_mode(name: str, **more) -> Recipe:
     """A DOS program in text mode."""
-    return Recipe(name, relief="dos", ui=_VGA, title=_VGA, mono=_VGA, ansi=_VGA_COLOURS,
+    return Recipe(name, relief="dos", ui=_VGA, title=_VGA, mono=_VGA, ansi=_VGA_COLOURS, buttons=("X", "IA"),
                   terminal=("#000000", "#aaaaaa"), fonts=_files("VGA"), **more)  # fmt: skip
 
 
@@ -268,7 +269,7 @@ def _cde(name: str) -> Recipe:
     return Recipe(name, relief="motif", ui=font, title=font, mono=_TYPEWRITER,
                   icons=name.removesuffix("-inspired"),
                   tooltip=("#ffffe1", "#000000"), fonts=_files("Go"),
-                  terminal=("#ffffff", "#000000"), needs=("DejaVu Sans Mono",))  # fmt: skip
+                  terminal=("#ffffff", "#000000"), needs=("DejaVu Sans Mono",), buttons=("M", "IA"))  # fmt: skip
 
 
 def _aero(name: str) -> Recipe:
@@ -322,7 +323,7 @@ def _irix(name: str, icons: str = "IRIX", paper: str = "") -> Recipe:
     slanted = Font(SLANTED, weight=700, pixels=16)
     return Recipe(name, relief="indigo", ui=Font(SWISS, pixels=16), title=slanted, menu=slanted, mono=Font(SCREEN, pixels=15),
                   icons=icons, paper=paper, terminal=("#000070", "#e6e6e6"), ansi=_IRIX_COLOURS, tooltip=("#ffffbf", "#000000"),
-                  needs=(SWISS, SLANTED, SCREEN), buttons=("X", "IA"))  # fmt: skip
+                  needs=(SWISS, SLANTED, SCREEN), buttons=("M", "IA"))  # fmt: skip
 
 
 def _known(name: str, terminal: tuple[str, str], ansi: tuple[str, ...]) -> Recipe:
@@ -399,8 +400,8 @@ RECIPES: dict[str, Recipe] = {
     "apple2_amber": _crt("Apple II-inspired, amber", _APPLE_II, _APPLE_II, "Apple II",
                          fonts=("PRNumber3.ttf",)),
     "teletext": Recipe(
-        # in the terminal it is 20 pixels high, which makes each of its dots a whole number of them
-        "Teletext-inspired", relief="teletext", ui=Font(BEDSTEAD, 10.5), title=Font(BEDSTEAD, 10.5), mono=Font(BEDSTEAD, 15),
+        # in the terminal it is 15 pixels high, which makes its characters a whole number of them wide
+        "Teletext-inspired", relief="teletext", ui=Font(BEDSTEAD, 10.5), title=Font(BEDSTEAD, 10.5), mono=Font(BEDSTEAD, 11.25),
         icons="Teletext", terminal=("#000000", "#ffffff"), tooltip=("#ffffff", "#000000"), needs=(BEDSTEAD,),
         ansi=("#000000", "#ff0000", "#00ff00", "#ffff00", "#6e6eff", "#ff00ff", "#00ffff", "#ffffff",
               "#9a9a9a", "#ff0000", "#00ff00", "#ffff00", "#6e6eff", "#ff00ff", "#00ffff", "#ffffff"),
@@ -443,7 +444,7 @@ RECIPES: dict[str, Recipe] = {
         fonts=_files("Chicago"), needs=("DejaVu Sans Mono",), buttons=("X", "AI"),
     ),
     # ---- DOS programs
-    "dosshell": _text_mode("DOS Shell-inspired", icons="DOS Shell"),
+    "dosshell": _text_mode("DOS Shell-inspired", icons="DOS Shell", refer={"desktop": "button"}),
     "norton": _text_mode("Norton Commander-inspired", icons="DOS"),
     "turbo_pascal": _text_mode("Turbo Pascal-inspired", icons="DOS"),
     "symantec": _text_mode("Norton Utilities-inspired", icons="DOS"),
@@ -456,9 +457,9 @@ RECIPES: dict[str, Recipe] = {
     ),
     "win31": Recipe(
         "Windows 3.1-inspired", relief="win31", ui=_pixel("W95FA", weight=700),
-        title=_pixel("W95FA", weight=700), mono=_VGA, icons="Windows 3.1", cursors="KDE_Classic",
+        title=Font(SYSTEM, pixels=16), menu=Font(SYSTEM, pixels=16), mono=_VGA, icons="Windows 3.1", cursors="KDE_Classic",
         terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS, tooltip=("#ffffe1", "#000000"),
-        fonts=_files("W95FA", "W95FA-Bold", "VGA"),
+        fonts=_files("W95FA", "W95FA-Bold", "VGA"), needs=(SYSTEM,), buttons=("M", "IA"),
     ),
     "winxp": Recipe(
         "Windows XP-inspired", relief="luna", ui=Font("DejaVu Sans Condensed", 10),
@@ -495,7 +496,7 @@ RECIPES: dict[str, Recipe] = {
     "riscos": Recipe(
         "RISC OS-inspired", relief="slab", ui=Font(VDU, pixels=16), title=Font(VDU, pixels=16), mono=Font(VDU, pixels=16),
         icons="RISC OS", paper="#f0f0f0", terminal=("#f0f0f0", "#000000"), tooltip=("#e0e0b0", "#000000"), needs=(VDU,),
-        buttons=("X", "IA"),
+        buttons=("IX", "A"),
     ),
     "irix": _irix("IRIX-inspired", paper="#ffffe7"),
     # ... and in four of its colour schemes, which did not change the terminal

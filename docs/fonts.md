@@ -15,6 +15,7 @@ Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep`, `sm
 screen fonts of Helvetica), their [slanted ones](../src/default_themes/data/slanted/README.md) (`irix`: menus and titles),
 [Screen](../src/default_themes/data/screen/README.md) (`irix`: its own terminal font, from SGI's ProPack for Linux),
 [Vdu](../src/default_themes/data/vdu/README.md) (`riscos`: its system font, from its own source),
+[System](../src/default_themes/data/system/README.md) (`win31`: titles and menus, from Wine),
 [Wide Slab](../src/default_themes/data/slab/README.md) (`mother`: Kelly Slab, made wider as the film did with another font),
 [Merlin](../src/default_themes/data/merlin/README.md) (`os2_warp`: Workplace Sans, drawn after WarpSans by Alexander Taylor),
 [Operator](../src/default_themes/data/operator/README.md) (`xerox_star`: thin letters on 16 pixels) and

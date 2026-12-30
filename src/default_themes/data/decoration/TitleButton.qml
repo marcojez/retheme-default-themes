@@ -11,6 +11,7 @@ Item {
     required property string picture
     property bool shown: true
     property bool on: false
+    property int wide: theme.buttonWidth
     property alias acceptedButtons: mouse.acceptedButtons
 
     readonly property string look: !enabled ? "deactivated"
@@ -18,16 +19,19 @@ Item {
                                    : mouse.containsMouse ? "hover" : ""
 
     signal used(int mouseButton)
+    signal usedTwice
 
     visible: shown
-    width: shown ? theme.buttonWidth : 0
+    width: shown ? wide : 0
     height: theme.title
 
     Look {
         id: theme
     }
     KSvg.FrameSvgItem {
-        anchors.fill: parent
+        y: theme.buttonTop
+        width: parent.width
+        height: theme.buttonHeight
         smooth: false
         imagePath: button.frame.picture(button.picture)
         prefix: decoration.client.active ? button.look || "active"
@@ -41,5 +45,6 @@ Item {
             if (event.x >= 0 && event.x < width && event.y >= 0 && event.y < height)
                 button.used(event.button);
         }
+        onDoubleClicked: button.usedTwice()
     }
 }

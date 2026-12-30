@@ -75,15 +75,19 @@ class Canvas:
         )
 
     def bitmap(self, rows: tuple[str, ...], x: int, y: int, fill: str) -> None:
-        """Pixel art: ``#`` is a pixel."""
+        """Pixel art: ``#`` is a pixel. All in one path: rectangles side by side have gaps between them on a screen that
+        is scaled by 120 %."""
+        runs = []
         for j, row in enumerate(rows):
             start = None
             for i, ch in enumerate(row + " "):
                 if ch == "#" and start is None:
                     start = i
                 elif ch != "#" and start is not None:
-                    self.rect(x + start, y + j, i - start, 1, fill)
+                    runs.append(f"M{_n(self.ox + x + start)} {_n(self.oy + y + j)}h{i - start}v1h{start - i}z")
                     start = None
+        if runs:
+            self.shapes.append(f'<path d="{"".join(runs)}" fill="{fill}"/>')
 
     def text(self, x: float, y: float, text: str, size: float, family: str, fill: str, *,
              bold: bool = False, italic: bool = False, middle: bool = False) -> None:  # fmt: skip
@@ -160,6 +164,8 @@ def draw_box(c: Canvas, x: float, y: float, w: float, h: float, box: Box) -> Non
         colour, d = box.shadow
         if box.pushed:
             x, y = x + d, y + d
+        elif box.opacity == 1:
+            c.rect(x + d, y + d, w - d, h - d, colour)  # goes on behind the box, see _edge
         else:
             c.rect(x + w - d, y + d, d, h - d, colour)
             c.rect(x + d, y + h - d, w - 2 * d, d, colour)
@@ -251,10 +257,13 @@ def _edge(c: Canvas, box: Box, side: str) -> None:
         else:
             c.rect(0, pos, EDGE, width, fill, opacity)
 
-    for i, (tl, br) in enumerate(box.rings):
-        band(i, 1, tl if near else br)
     fill = box.paint(c, EDGE) if vertical else box.top if near else box.bottom
-    band(k, s - k, fill, box.opacity)
+    # Each lies on the one before, and the fill under them all unless it can be seen through: side by side they would
+    # have gaps between them on a screen that is scaled by 120 %.
+    under = 0 if box.opacity == 1 else k
+    band(under, s - under, fill, box.opacity)
+    for i, (tl, br) in enumerate(box.rings):
+        band(i, k - i, tl if near else br)
 
 
 class Sheet:

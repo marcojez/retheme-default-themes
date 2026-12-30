@@ -19,6 +19,7 @@ ButtonGroup {
         TitleButton {
             frame: group.frame
             picture: "close"
+            wide: theme.closeWidth
             enabled: decoration.client.closeable
             onUsed: decoration.requestClose()
         }
@@ -92,11 +93,19 @@ ButtonGroup {
             }
         }
     }
-    menuButton: Component {
+    menuButton: theme.menuBox ? box : icon
+    Component {
+        id: box
+        MenuBox {
+            frame: group.frame
+        }
+    }
+    Component {
+        id: icon
         Rectangle {
-            width: theme.buttonWidth
+            width: theme.menuWidth
             height: theme.title
-            color: theme.paper[group.frame.shade]
+            color: theme.lined ? theme.paper[group.frame.shade] : "transparent"
             MenuButton {
                 anchors.centerIn: parent
                 width: 16

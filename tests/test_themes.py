@@ -160,11 +160,13 @@ def test_repeated_pieces_of_the_frame_have_no_seams(t):
 
 @each
 def test_titles_do_not_lie_on_lines(t):
-    """Where the bar has a pattern, the decoration that stops it at the title is used."""
+    """Where the bar has a pattern, the decoration that stops it at the title is used. (And for some other bars that
+    Aurorae cannot do.)"""
     files, chosen = decoration.build(t), package.settings(t)["kwinrc"]["org.kde.kdecoration2"]
-    lines = FAMILIES[t.recipe.relief](t)[0].lines
-    assert bool(files) == bool(lines)
-    if not lines:
+    f = FAMILIES[t.recipe.relief](t)[0]
+    lines = f.lines
+    assert bool(files) == bool(lines or f.own) == decoration.wanted(t)
+    if not files:
         assert chosen["theme"] == f"__aurorae__svg__{t.asset}"
         return
     assert (chosen["library"], chosen["theme"]) == ("org.kde.kwin.aurorae", t.asset)
@@ -173,11 +175,14 @@ def test_titles_do_not_lie_on_lines(t):
     code = "".join(files[f"contents/ui/{name}"] for name in decoration.CODE)
     assert set(re.findall(r"theme\.(\w+)", code)) == set(look)
     names = [n for line in re.findall(r" picture: (.+)", code) for n in re.findall(r'"(\w+)"', line)]
-    assert {"close", "minimize", "maximize", "restore"} < set(names)
-    for name in names:
+    assert {"close", "minimize", "maximize", "restore", "menu"} < set(names)
+    for name in set(names) - ({"menu"} if not f.menu else set()):
         assert f"contents/pictures/{name}.svg" in files
     for paper, text in zip(json.loads(look["paper"]), json.loads(look["text"]), strict=True):
-        assert contrast(paper, text) >= 4.5
+        assert contrast(paper, text) >= (4.5 if lines else 3)
+    if not lines:
+        assert look["lined"] == "false" and "contents/pictures/lines.svg" not in files
+        return
     for rows in lines.rows:
         assert len(rows) == int(look["title"])
         wide = max(EDGE, len(rows[0]))  # of the piece that is repeated
@@ -192,6 +197,83 @@ def test_title_bars_leave_room_around_the_text(t):
     copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32, "presenter": 26, "slab": 20}
     small = {"teletext": 24}  # its letters are only 14 pixels high
     assert f.top >= (copied | small).get(t.recipe.relief, 26)
+
+
+@each
+def test_buttons_are_where_the_originals_had_them(t):
+    """As on screenshots of each system: left and right of the title. ``M`` is the window's icon, or its menu's box.
+    Those that could not put a window away got a button for that, next to the one for its size."""
+    seen = {
+        "macintosh": ("X", "IA"), "macos9": ("X", "AI"), "beos": ("X", "IA"), "nextstep": ("I", "AX"), "smalltalk": ("X", "IA"),
+        "riscos": ("IX", "A"), "amiga": ("X", "IA"), "atari_st": ("X", "IA"), "win31": ("M", "IA"), "win95": ("M", "IAX"),
+        "winxp": ("M", "IAX"), "winvista": ("M", "IAX"), "win7": ("M", "IAX"), "os2_warp": ("M", "XIA"),
+    }  # fmt: skip
+    seen |= {name: ("M", "IA") for name in themes() if name.startswith(("cde_", "irix"))}
+    if t.id in seen:
+        assert t.recipe.buttons == seen[t.id]
+    f = FAMILIES[t.recipe.relief](t)[0]
+    assert f.menu == (t.id == "win31" or t.id.startswith(("cde_", "irix")))  # these had a box there, and no icon
+    assert f.menu or "X" in "".join(t.recipe.buttons)  # two clicks on that box close the window
+
+
+@each
+def test_rows_side_by_side_have_no_gaps(t):
+    """On a screen that is scaled by 120 % an edge falls between two pixels. Of two shapes that only touch there, both are
+    drawn half, and what is behind them shines through: so one of them has to go on behind the other."""
+    pieces = {name: text for name, text in {**aurorae.build(t), **plasmastyle.build(t)}.items() if name.endswith(".svg")}
+    for name, text in pieces.items():
+        for element in ET.fromstring(text).iter():
+            if not re.search(r"(^|-)(top|bottom|left|right|center)$", element.get("id") or ""):
+                continue
+            shapes = [tuple(float(e.get(k)) for k in ("x", "y", "width", "height")) for e in element
+                      if e.tag.endswith("rect") and not e.get("fill-opacity")]  # fmt: skip
+            for boxes in (shapes, [(y, x, h, w) for x, y, w, h in shapes]):
+                for x, y, w, h in boxes:
+                    for x2, y2, w2, _ in boxes:
+                        first, last = max(x, x2), min(x + w, x2 + w2)
+                        if y + h == y2 and last - first > 2:
+                            assert any(a <= first and a + c >= last and b < y2 < b + d for a, b, c, d in boxes), (name, element.get("id"))
+
+
+@each
+def test_windows_stand_out_from_the_desktop(t):
+    """By the title bar's colour, or by a line around the window."""
+    f = FAMILIES[t.recipe.relief](t)[0]
+    side = next(e for e in ET.fromstring(aurorae.build(t)["decoration.svg"]).iter() if e.get("id") == "decoration-left")
+    bounds, *shapes = [e for e in side if e.tag.endswith("rect")]
+    edge = float(bounds.get("x")) + f.pad
+    outer = [e.get("fill") for e in shapes if not e.get("fill-opacity") and e.get("fill")[0] == "#"
+             and float(e.get("x")) <= edge < float(e.get("x")) + float(e.get("width"))]  # fmt: skip
+    assert max(contrast(c, t.desktop) for c in (t.title, *outer[-1:])) >= 1.45
+
+
+@each
+def test_maximized_windows_keep_their_title_bars(t):
+    """Few of the originals did without, and the menus of these themes are often in there."""
+    assert package.settings(t)["kwinrc"]["Windows"]["BorderlessMaximizedWindows"] == "false"
+
+
+@each
+def test_the_logout_screen_is_readable(t):
+    """It is almost black in every theme, and takes its text from the colours for that."""
+    group = colorscheme.groups(t)["Colors:Complementary"]
+    assert contrast(hexed(group["ForegroundNormal"]), "#262626") >= 7
+
+
+@each
+def test_terminal_letters_go_with_the_others(t):
+    def size(font):
+        return font.pixels or font.points * 96 / 72
+
+    assert size(t.recipe.mono) / size(t.recipe.ui) <= 1.2
+
+
+@each
+def test_vs_code_has_letters_for_reading(t):
+    """Its own size is 14. The terminal below its documents has the same as those."""
+    size = json.loads(editors.code(t)["editor.fontSize"])
+    assert size >= (15 if not t.recipe.mono.pixels else 14)
+    assert json.loads(editors.code(t)["terminal.integrated.fontSize"]) == size
 
 
 @each
@@ -228,6 +310,18 @@ def test_tooltips_in_popups(t):
     own, solid = (ids(files[f"{folder}widgets/tooltip.svg"]) for folder in ("", "solid/"))
     assert solid == own | {"shadow-center"}  # or it draws the frame twice
     assert files["solid/widgets/panel-background.svg"] == files["widgets/panel-background.svg"]
+
+
+@each
+def test_tooltips_of_the_panel(t):
+    """Their text has the colour of the text in windows, not that for tooltips."""
+    colours = plasmastyle.build(t)["colors"]
+    ink = hexed(re.search(r"\[Colors:Window\].*?ForegroundNormal=([\d,]+)", colours, re.S)[1])
+    for name, text in (("widgets/tooltip.svg", ink), ("solid/widgets/tooltip.svg", hexed(re.search(
+            r"\[Colors:Tooltip\].*?ForegroundNormal=([\d,]+)", colours, re.S)[1]))):  # fmt: skip
+        centre = next(e for e in ET.fromstring(plasmastyle.build(t)[name]).iter() if e.get("id") == "center")
+        paper = [e.get("fill") for e in centre if e.get("fill", "").startswith("#") and e.get("fill-opacity") != "0"][-1]
+        assert contrast(paper, text) >= 4.5, name
 
 
 def pixels(svg: str, name: str) -> list[tuple[float, float, float, float]]:
@@ -375,7 +469,8 @@ def test_the_gallery_has_the_categories_of_the_readme():
 def test_titles_have_no_icon_on_a_bright_bar():
     """The icons are drawn for dark windows there. Those of the DOS programs have a black ground of their own."""
     for t in themes().values():
-        if t.dark and contrast(t.title, "#000000") > 4.5 and t.recipe.relief != "dos":
+        box = FAMILIES[t.recipe.relief](t)[0].menu  # a box with a mark instead
+        if t.dark and contrast(t.title, "#000000") > 4.5 and t.recipe.relief != "dos" and not box:
             assert "M" not in "".join(t.recipe.buttons), t.id
 
 

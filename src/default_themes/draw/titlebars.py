@@ -46,6 +46,15 @@ class Lines:
 
 
 @dataclass(frozen=True)
+class Tab:
+    """The title in a tab as wide as itself, with nothing beside it."""
+
+    side: int  # left and right of what is in it
+    height: int
+    draw: Callable[[Canvas, int, int, bool], None]
+
+
+@dataclass(frozen=True)
 class Frame:
     """An Aurorae frame's sizes; ``pad`` is the room around it for a glow or shadow."""
 
@@ -66,7 +75,12 @@ class Frame:
     rows: tuple[tuple[str, ...], tuple[str, ...]] | None = None
     lines: Lines | None = None
     corner: int = 0  # how much wider a round corner is than the sides: what is between corners is repeated
-    tab: bool = False  # the title in one as wide as itself, nothing beside it; only with ``lines``
+    #: What follows is only for the decoration of our own (``decoration.py``), which ``lines`` also need
+    own: bool = False  # to use it without them
+    round: bool = False  # corners that the desktop shows at; with a ``pad`` it does anyway
+    menu: bool = False  # a box for the window's menu, drawn by the button's function, instead of the window's icon
+    icon: int = 0  # the room for that icon, if not as wide as a button
+    tab: Tab | None = None
     pill: int = 0  # how far the title's box is from the bar's edges, with a line around it; only with ``lines``
     through: bool = False  # the pattern goes on behind the title; only with ``lines``
     notches: int = 0  # how far those of the bar below are from the corners; only with ``lines``
@@ -79,7 +93,7 @@ def _win95(t: Theme) -> tuple[Frame, Draw, Callable]:
     face = t.button
     soft, shadow = mix(face, WHITE, 0.5), mix(face, BLACK, 1 / 3)
     f = Frame(top=23, side=4, bottom=4, title=18, edge=(4, 1), button=(16, 14), button_top=2,
-              title_side=2)  # fmt: skip
+              title_side=2, close_width=18)  # fmt: skip
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
         c.rect(0, 0, w, h, face)
@@ -94,6 +108,8 @@ def _win95(t: Theme) -> tuple[Frame, Draw, Callable]:
         w, h = f.button
         down = state.startswith("pressed")
         rings = ((BLACK, WHITE), (shadow, soft)) if down else ((WHITE, BLACK), (soft, shadow))
+        if name == "close":  # apart from the others
+            c = c.moved(2, 0)
         c.rect(0, 0, w, h, face)
         for i, (tl, br) in enumerate(rings):
             c.rect(i, i, w - 2 * i, 1, tl)
@@ -165,8 +181,9 @@ def _marble(wide: int, high: int, share: float, seed: int) -> tuple[str, ...]:
 
 
 def _slab(t: Theme) -> tuple[Frame, Draw, Callable]:
-    """RISC OS 3.5: a black line around slabs, the title on marble, which is cream where one types."""
-    wide, high, dark = 18, 17, t.border
+    """RISC OS 3.5: a black line around slabs, the title on marble, which is cream where one types. What sent a window
+    behind the others is what minimizes it here."""
+    wide, high, dark = 20, 21, t.border
     rows = _marble(96, high, 0.55, 35)
     f = Frame(top=high + 3, side=2, bottom=2, title=high, edge=(1, 2), button=(wide, high), gap=1, align="Center", title_side=-1,
               lines=Lines((rows, rows), (mix(t.title, BLACK, 0.12), "#b0b0b0"), 2), through=True)  # fmt: skip
@@ -185,7 +202,7 @@ def _slab(t: Theme) -> tuple[Frame, Draw, Callable]:
         lit, low = ("#f0f0f0", mix(face, BLACK, 0.45))[:: -1 if down else 1]
         c.rect(0, 0, wide, high, face)
         _rings(c, 0, 0, wide, high, ((lit, low),))
-        c.rect(0 if name != "close" else wide - 1, 0, 1, high, BLACK)
+        c.rect(0 if name in ("maximize", "restore") else wide - 1, 0, 1, high, BLACK)
         marks = _SLAB_MARKS.get(name) or GLYPHS[name]
         x, y = (wide - len(marks[0])) // 2, (high - len(marks)) // 2
         c.bitmap(marks, x + 1, y + 1, mix(face, WHITE, 0.8))
@@ -197,9 +214,10 @@ def _slab(t: Theme) -> tuple[Frame, Draw, Callable]:
 #: engraved: a dark line, and a light one a pixel further
 _SLAB_MARKS = {
     "close": ("#.......#", ".#.....#.", "..#...#..", "...#.#...", "....#....", "...#.#...", "..#...#..", ".#.....#.", "#.......#"),
-    "minimize": (".......",) * 5 + ("#######", "#.....#", "#######"),
-    "maximize": ("#######", *("#.....#",) * 5, "#######"),
-    "restore": ("######...", "#....#...", "#..######", "#..#....#", "####....#", "...#....#", "...######"),
+    "minimize": ("#######...", "#.....#...", "#.....#...", "#..#######", "#..#.....#", "#..#.....#", "####.....#", "...#.....#",
+                 "...#.....#", "...#######"),
+    "maximize": ("########", *("#......#",) * 6, "########"),
+    "restore": ("####", "#..#", "#..#", "####"),
 }  # fmt: skip
 
 
@@ -244,7 +262,7 @@ def _outline(t: Theme) -> tuple[Frame, Draw, Callable]:
 def _lcars(t: Theme) -> tuple[Frame, Draw, Callable]:
     """An LCARS elbow: a bar across the top turning into one down the left side."""
     f = Frame(top=32, side=14, bottom=8, title=26, edge=(2, 4), button=(30, 20), gap=4,
-              button_top=3, align="Left", title_side=6, text_gap=10)  # fmt: skip
+              button_top=3, align="Left", title_side=6, text_gap=10, own=True, round=True)  # fmt: skip
     outer = 14
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
@@ -252,9 +270,9 @@ def _lcars(t: Theme) -> tuple[Frame, Draw, Callable]:
         rail = t.caption if active else mix(t.caption, BLACK, 0.45)
         foot = t.highlight if active else mix(t.highlight, BLACK, 0.45)
         height = f.top - 2
-        c.rect(outer, 0, w - 2 * outer, height, bar)
-        c.rect(0, outer, outer, height - outer, bar)
-        c.rect(w - outer, outer, outer, height - outer, bar)
+        c.rect(outer, 0, w - 2 * outer, height + 1, bar)
+        for x in (0, w - outer):  # half a pixel into the corner, which it would have a gap to on a scaled screen
+            c.rect(x, outer - 0.5, outer, height - outer + 1.5, bar)
         c.path([("M", 0, outer), ("A", outer, 1, outer, 0), ("L", outer, outer), ("Z",)], bar)
         c.path([("M", w - outer, 0), ("A", outer, 1, w, outer), ("L", w - outer, outer),
                 ("Z",)], bar)  # fmt: skip
@@ -300,11 +318,13 @@ def _rings(c: Canvas, x: int, y: int, w: int, h: int, rings: tuple[tuple[str, st
 
 def _rows(c: Canvas, x: int, y: int, w: int, colours: tuple[str, ...], radius: int = 0) -> None:
     """Rows of colour, the upper corners rounded: rectangles only, so that any piece of the
-    frame can be cut from them."""
+    frame can be cut from them. Each goes on behind those below it: side by side they would have gaps between them on a
+    screen that is scaled by 120 %."""
+    high = len(colours)
     for j, colour in enumerate(colours):
         cut = radius - math.sqrt(radius**2 - (radius - j - 0.5) ** 2) if j < radius else 0.0
         whole = math.ceil(cut)
-        c.rect(x + whole, y + j, w - 2 * whole, 1, colour)
+        c.rect(x + whole, y + j, w - 2 * whole, high - j, colour)
         if whole - cut > 0.05:
             for at in (x + whole - 1, x + w - whole):
                 c.rect(at, y + j, 1, 1, colour, whole - cut)
@@ -327,22 +347,30 @@ _UP = _DOWN[::-1]
 
 
 def _win31(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """The box at the left has the window's menu, and closes it with two clicks: there was no button for that."""
     face = t.button
     shadow = mix(face, BLACK, 1 / 3)
-    f = Frame(top=24, side=4, bottom=4, title=19, edge=(4, 1), button=(19, 19), align="Center",
-              title_side=0)  # fmt: skip
+    f = Frame(top=25, side=4, bottom=4, title=20, edge=(4, 1), button=(19, 20), align="Center",
+              title_side=0, own=True, menu=True)  # fmt: skip
     marks = {"minimize": _DOWN, "maximize": _UP, "restore": (*_UP, ".......", *_DOWN)}
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
         c.rect(0, 0, w, h, BLACK)
         c.rect(1, 1, w - 2, h - 2, face)
         c.rect(3, 3, w - 6, h - 6, BLACK)
-        c.rect(4, 4, w - 8, 19, t.title if active else t.caption)
-        c.rect(4, 24, w - 8, h - 28, t.bg)
+        c.rect(4, 4, w - 8, 20, t.title if active else t.caption)
+        c.rect(4, 25, w - 8, h - 29, t.bg)
 
     def button(c: Canvas, name: str, state: str) -> None:
         w, h = f.button
         down = state.startswith("pressed")
+        if name == "menu":
+            c.rect(0, 0, w, h, mix(face, BLACK, 0.2) if down else face)
+            c.rect(w - 1, 0, 1, h, BLACK)
+            c.rect(4, 10, 13, 3, shadow)
+            c.rect(3, 9, 13, 3, BLACK)
+            c.rect(4, 10, 11, 1, WHITE)
+            return
         c.rect(0, 0, w, h, BLACK)
         c.rect(1, 0, w - 1, h, face)
         if down:
@@ -357,11 +385,11 @@ def _win31(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 
 def _motif(t: Theme) -> tuple[Frame, Draw, Callable]:
-    """mwm's frame: all of it in the title's colour, every part raised."""
+    """mwm's frame: all of it in the title's colour, every part raised. The box at the left has the window's menu."""
     from default_themes.draw.skins_bevel import edges
 
     f = Frame(top=28, side=6, bottom=6, title=21, edge=(6, 1), button=(21, 21), align="Center",
-              title_side=0)  # fmt: skip
+              title_side=0, own=True, menu=True)  # fmt: skip
 
     def colour(active: bool) -> str:
         return t.title if active else t.caption
@@ -385,7 +413,9 @@ def _motif(t: Theme) -> tuple[Frame, Draw, Callable]:
         c.rect(0, 0, 21, 21, fill)
         _rings(c, 0, 0, 21, 21, ((dark, light) if down else (light, dark),))
         up, sunk = ((light, dark),), ((dark, light),)
-        if name == "minimize":
+        if name == "menu":
+            _rings(c, 5, 8, 11, 4, up)
+        elif name == "minimize":
             _rings(c, 8, 8, 5, 5, up)
         elif name in ("maximize", "restore"):
             _rings(c, 5, 5, 11, 11, up if name == "maximize" else sunk)
@@ -402,7 +432,7 @@ def _indigo(t: Theme) -> tuple[Frame, Draw, Callable]:
 
     side, size, cut = 8, 23, 24
     f = Frame(top=side + size + 1, side=side, bottom=side, title=size - 2, edge=(side + 1, 2), button=(24, size - 2),
-              title_side=0, text_gap=10, corner=cut)  # fmt: skip
+              title_side=0, text_gap=10, corner=cut, own=True, menu=True)  # fmt: skip
 
     def colour(active: bool) -> str:
         return t.title if active else t.caption
@@ -435,8 +465,11 @@ def _indigo(t: Theme) -> tuple[Frame, Draw, Callable]:
         wide, high = f.button
         c.rect(0, 0, wide, high, fill)
         _rings(c, 0, 0, wide, high, bevel(fill, down=state.startswith("pressed")))
-        # (4Dwm had a bar for the window's menu where the cross is; it closed the window with two clicks, not with one)
-        if name == "minimize":
+        if name == "menu":
+            _rings(c, 4, 8, 15, 4, ((ink, ink),))
+            c.rect(5, 12, 15, 1, ink)
+            c.rect(19, 9, 1, 4, ink)
+        elif name == "minimize":
             _rings(c, 9, 8, 5, 5, ((ink, ink),))
             c.rect(10, 13, 5, 1, ink)
             c.rect(14, 9, 1, 5, ink)
@@ -452,32 +485,35 @@ def _indigo(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 
 def _beos(t: Theme) -> tuple[Frame, Draw, Callable]:
-    f = Frame(top=25, side=5, bottom=5, title=19, edge=(3, 3), button=(15, 15), gap=4,
-              button_top=2, title_side=2, text_gap=6)  # fmt: skip
-    face = t.bg
+    """BeOS: a yellow tab, as wide as the title, on a grey frame of five pixels."""
+    face, high = t.bg, 22
     line, grey = mix(t.border, BLACK, 0.25), mix(face, BLACK, 0.18)
 
-    def tab(active: bool) -> str:
+    def colour(active: bool) -> str:
         return t.title if active else t.caption
 
-    def rows(active: bool) -> tuple[str, ...]:
-        fill = tab(active)
-        return _blend(20, (0, mix(fill, WHITE, 0.45)), (1, fill))
+    def tab(c: Canvas, w: int, h: int, active: bool) -> None:
+        fill = colour(active)
+        light, dark = mix(fill, WHITE, 0.6), mix(fill, BLACK, 0.2)
+        c.rect(0, 0, w, h, line)
+        _rows(c, 1, 1, w - 2, _blend(h - 1, (0, mix(fill, WHITE, 0.45)), (1, fill)))
+        c.rect(1, 1, w - 2, 1, light)
+        c.rect(1, 1, 1, h - 1, light)
+        c.rect(w - 2, 2, 1, h - 2, dark)
 
-    f = replace(f, rows=(rows(True), rows(False)))
+    # the tab covers the frame's own line
+    f = Frame(top=high + 5, side=5, bottom=5, title=20, edge=(2, 5), button=(15, 15), gap=4, button_top=2, title_side=0,
+              text_gap=6, own=True, tab=Tab(6, high + 1, tab))  # fmt: skip
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
-        fill = tab(active)
-        c.rect(0, 0, w, h, line)
-        _rows(c, 1, 1, w - 2, rows(active))
-        _rings(c, 1, 1, w - 2, 20, ((mix(fill, WHITE, 0.6), mix(fill, BLACK, 0.2)),))
-        c.rect(1, 21, w - 2, h - 22, face)
-        _rings(c, 1, 21, w - 2, h - 22, ((WHITE, grey),))
-        _rings(c, 4, 24, w - 8, h - 28, ((line, line),))
-        c.rect(5, 25, w - 10, h - 30, t.bg)
+        c.rect(0, high, w, h - high, line)
+        c.rect(1, high + 1, w - 2, h - high - 2, face)
+        _rings(c, 1, high + 1, w - 2, h - high - 2, ((WHITE, grey),))
+        _rings(c, 4, high + 4, w - 8, h - high - 8, ((line, line),))
+        c.rect(5, f.top, w - 10, h - f.top - 5, t.bg)
 
     def button(c: Canvas, name: str, state: str) -> None:
-        fill = tab("inactive" not in state)
+        fill = colour("inactive" not in state)
         down = state.startswith("pressed")
         light, dark = mix(fill, WHITE, 0.65), mix(fill, BLACK, 0.35)
         shade = (fill, light) if down else (light, fill)
@@ -491,14 +527,14 @@ def _beos(t: Theme) -> tuple[Frame, Draw, Callable]:
         if name == "close":
             gem(1, 1, 13)
         elif name in ("maximize", "restore"):  # a small and a large square
-            gem(5, 5, 10)
+            gem(5, 5, 9)
             gem(1, 1, 7)
         elif name == "minimize":
-            gem(4, 6, 8)
+            gem(4, 4, 8)
         else:
             _centred(c, GLYPHS[name], 15, 15, legible(dark, fill, 3))
         if state.startswith("hover") and name in ("close", "minimize"):
-            _centred(c, GLYPHS[name], 15, 15, t.title_text, 0, 0 if name == "close" else 2)
+            _centred(c, GLYPHS[name], 15, 15, t.title_text)
 
     return f, draw, button
 
@@ -722,8 +758,9 @@ def _soft(c: Canvas, w: int, h: int, pad: int, r: int, dark: float) -> None:
         return [(first + (last - first) * at, BLACK, dark * (1 - at) ** 2.4) for at in steps]
 
     top, side = pad + r, h - 2 * pad - r
-    for x, y, wide, high, ends in ((top, 0, w - 2 * top, pad, (0, pad, 0, 0)), (pad, h - pad, w - 2 * pad, pad, (0, h - pad, 0, h)),
-                                   (0, top, pad, side, (pad, 0, 0, 0)), (w - pad, top, pad, side, (w - pad, 0, w, 0))):  # fmt: skip
+    # each goes on for a pixel behind the window, for screens that are scaled by 120 %
+    for x, y, wide, high, ends in ((top, 0, w - 2 * top, pad + 1, (0, pad, 0, 0)), (pad, h - pad - 1, w - 2 * pad, pad + 1, (0, h - pad, 0, h)),
+                                   (0, top, pad + 1, side, (pad, 0, 0, 0)), (w - pad - 1, top, pad + 1, side, (w - pad, 0, w, 0))):  # fmt: skip
         c.rect(x, y, wide, high, c.linear(*ends, fading(0, 1)))
     for x, y, cx, cy, inner in ((0, 0, top, top, r), (w - top, 0, w - top, top, r), (0, h - pad, pad, h - pad, 0),
                                 (w - pad, h - pad, w - pad, h - pad, 0)):  # fmt: skip
@@ -767,8 +804,9 @@ def _instrument(t: Theme) -> tuple[Frame, Draw, Callable]:
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
         line = t.border if active else mix(t.border, t.bg, 0.45)
-        _rings(c, 0, 0, w, h, ((line, line), (t.bg, t.bg), (t.bg, t.bg), (line, line)))
-        c.rect(4, 4, w - 8, h - 8, t.bg)
+        for i, colour in enumerate((line, t.bg, line, t.bg)):  # each on the one before
+            at = (0, 1, 3, 4)[i]
+            c.rect(at, at, w - 2 * at, h - 2 * at, colour)
         c.rect(3, 3, w - 6, 23, t.title if active else t.caption)
         c.rect(3, 26, w - 6, 2, t.bg)
         c.rect(3, 28, w - 6, 1, line)
@@ -876,10 +914,13 @@ def _tab(t: Theme) -> tuple[Frame, Draw, Callable]:
     """Smalltalk-80: the title in a tab of 20 pixels with lines of two, black on the active window. Its windows had a
     menu instead of buttons."""
     size, line = 18, t.border
-    blank = _pattern(size, {})
+
+    def tab(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, line)
+        c.rect(2, 2, w - 4, size, t.title if active else t.caption)
+
     f = Frame(top=size + 4, side=2, bottom=2, title=size, edge=(2, 2), button=(size, size), title_side=0,
-              text_gap=4, rows=((t.title,) * size, (t.caption,) * size), lines=Lines((blank, blank), (line, line), 2),
-              tab=True)  # fmt: skip
+              text_gap=4, own=True, tab=Tab(2, size + 4, tab))  # fmt: skip
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
         c.rect(0, f.top - 2, w, h - f.top + 2, line)
@@ -1057,7 +1098,7 @@ def _workbench(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 def _spectrum(t: Theme) -> tuple[Frame, Draw, Callable]:
     """A black bar over the Spectrum's four stripes."""
-    f = Frame(top=28, side=2, bottom=2, title=20, edge=(2, 6), button=(20, 20), gap=0,
+    f = Frame(top=34, side=2, bottom=2, title=26, edge=(2, 6), button=(20, 20), button_top=3, gap=0,
               title_side=2)  # fmt: skip
     stripes = ("#d70000", "#d7d700", "#00d700", "#00d7d7")
 
@@ -1065,9 +1106,9 @@ def _spectrum(t: Theme) -> tuple[Frame, Draw, Callable]:
         bar = t.title if active else t.caption
         c.rect(0, 0, w, h, bar)
         for i, colour in enumerate(stripes):
-            c.rect(2, 22 + i, w - 4, 1, colour if active else mix(colour, bar, 0.6))
-        c.rect(2, 26, w - 4, 2, bar)
-        c.rect(2, 28, w - 4, h - 30, t.bg)
+            c.rect(2, 28 + i, w - 4, 1, colour if active else mix(colour, bar, 0.6))
+        c.rect(2, 32, w - 4, 2, bar)
+        c.rect(2, 34, w - 4, h - 36, t.bg)
 
     def button(c: Canvas, name: str, state: str) -> None:
         active = "inactive" not in state
@@ -1086,7 +1127,7 @@ def _spectrum(t: Theme) -> tuple[Frame, Draw, Callable]:
 def _luna(t: Theme) -> tuple[Frame, Draw, Callable]:
     """Windows XP: a glossy blue bar with round corners and a red close button."""
     f = Frame(top=29, side=4, bottom=4, title=22, edge=(4, 3), button=(21, 21), gap=2,
-              button_top=1, title_side=2)  # fmt: skip
+              button_top=1, title_side=2, own=True, round=True, icon=20)  # fmt: skip
 
     def rows(active: bool) -> tuple[str, ...]:
         c = t.title if active else t.caption
@@ -1126,9 +1167,11 @@ def _luna(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 
 def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
-    """Glass: a shine over the bar, a bright line inside a dark one."""
-    f = Frame(top=30, side=7, bottom=7, title=21, edge=(1, 8), button=(27, 19), align="Left",
-              title_side=0, text_gap=6, close_width=44)  # fmt: skip
+    """Glass: a shine over the bar, a bright line inside a dark one, and a soft shadow. The buttons are one piece that
+    hangs from the window's edge."""
+    pad = 20
+    f = Frame(top=30, side=7, bottom=7, title=27, edge=(1, 2), button=(28, 19), title_side=0, text_gap=6, close_width=47,
+              pad=pad, corner=1, own=True, icon=18)  # fmt: skip
     dark = t.caption_text == WHITE
 
     def glass(active: bool) -> str:
@@ -1142,19 +1185,21 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
             (0.45, mix(c, BLACK, 0.12 if dark else 0.02)), (1, mix(c, WHITE, 0.2 * k)),
         ))  # fmt: skip
 
-    f = replace(f, rows=(rows(True)[2:], rows(False)[2:]))
+    f = replace(f, rows=(rows(True)[1:], rows(False)[1:]))
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        _soft(c, w, h, pad, 6, 0.42 if active else 0.24)
+        x, y, w, h = pad, pad, w - 2 * pad, h - 2 * pad
         body = glass(active)
         edge, light = mix(body, BLACK, 0.55), mix(body, WHITE, 0.6 if dark else 0.75)
-        _rows(c, 0, 0, w, (edge,) * 30, 6)
-        _rows(c, 1, 1, w - 2, rows(active)[1:2] * 29, 5)
-        _rows(c, 2, 2, w - 4, rows(active)[2:], 4)
-        c.rect(0, 30, w, h - 30, edge)
-        c.rect(1, 30, w - 2, h - 31, light)
-        c.rect(2, 30, w - 4, h - 32, mix(body, WHITE, 0.1 if dark else 0.2))
-        _rings(c, 5, 28, w - 10, h - 33, ((light, light), (edge, edge)))
-        c.rect(7, 30, w - 14, h - 37, t.bg)
+        _rows(c, x, y, w, (edge,) * 30, 6)
+        _rows(c, x + 1, y + 1, w - 2, rows(active)[1:2] * 29, 5)
+        _rows(c, x + 2, y + 2, w - 4, rows(active)[2:], 4)
+        c.rect(x, y + 30, w, h - 30, edge)
+        c.rect(x + 1, y + 30, w - 2, h - 31, light)
+        c.rect(x + 2, y + 30, w - 4, h - 32, mix(body, WHITE, 0.1 if dark else 0.2))
+        _rings(c, x + 5, y + 28, w - 10, h - 33, ((light, light), (edge, edge)))
+        c.rect(x + 7, y + 30, w - 14, h - 37, t.bg)
 
     def button(c: Canvas, name: str, state: str) -> None:
         active = "inactive" not in state
@@ -1167,11 +1212,17 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
             fill = mix(red, WHITE, 0.2) if name == "close" else mix(t.accent, WHITE, 0.35)
         elif state.startswith("pressed"):
             fill = mix(fill, BLACK, 0.3)
-        rim = mix(glass(active), BLACK, 0.55)
-        shine = ((0, mix(fill, WHITE, 0.55)), (0.46, mix(fill, WHITE, 0.3)),
-                 (0.5, mix(fill, BLACK, 0.12)), (1, mix(fill, WHITE, 0.25)))  # fmt: skip
-        inner = mix(fill, WHITE, 0.5)
-        draw_box(c, 0, 0, w, h, Box(fill, ((rim, rim), (inner, inner)), 3, 3, shade=shine))
+        rim, inner = mix(glass(active), BLACK, 0.55), mix(fill, WHITE, 0.5)
+        shine = _blend(h - 2, (0, mix(fill, WHITE, 0.55)), (0.46, mix(fill, WHITE, 0.3)),
+                       (0.5, mix(fill, BLACK, 0.12)), (1, mix(fill, WHITE, 0.25)))  # fmt: skip
+        # neighbours share a line; the group's lower corners are round
+        first, last = name == "minimize", name == "close"
+        for depth, colours in ((0, (rim,) * h), (1, (inner,) * (h - 1)), (2, shine)):
+            for y, colour in reversed(tuple(enumerate(colours))):  # behind those above, as in _rows
+                cut = max(3 - depth - (len(colours) - y), 0)
+                left, right = cut * first, cut * last
+                end = w - depth if last else w - max(depth - 1, 0)
+                c.rect(depth + left, 0, end - depth - left - right, y + 1, colour)
         halo = mix(fill, BLACK, 0.6)
         rows_ = GLYPHS[name]
         ink = WHITE if not state.startswith("deact") else mix(WHITE, fill, 0.5)

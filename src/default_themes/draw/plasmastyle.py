@@ -109,8 +109,9 @@ def build(t: Theme) -> dict[str, str]:
         "colors": colorscheme.text(shell),
         "widgets/panel-background.svg": _surface(looks["panel"], MARGIN, thick=6),
         "dialogs/background.svg": _surface(looks["popup"], 6),
-        "widgets/tooltip.svg": _surface(looks["tooltip"], 5),
-        # those inside of popups are taken from here, and would be Breeze's shape in the colour of windows
+        # Plasma has two kinds of tooltips. Those of the panel have the text colour of windows, whatever is behind it ...
+        "widgets/tooltip.svg": _surface(looks["tooltip" if contrast(shell.text, looks["tooltip"].fill) >= 4.5 else "popup"], 5),
+        # ... and those inside of popups that of tooltips. They would be Breeze's shape in the colour of windows
         "solid/widgets/tooltip.svg": _surface(looks["tooltip"], 5, shadow=True),
         "solid/widgets/panel-background.svg": _surface(looks["panel"], MARGIN, thick=6),
         "widgets/background.svg": _surface(looks["popup"], 8),
