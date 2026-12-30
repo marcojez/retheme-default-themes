@@ -1,4 +1,4 @@
-# Retheme Vdu
+# Retheme Vdu 2
 
 RISC OS's system font, from the source of its [Kernel](https://gitlab.riscosopen.org/RiscOS/Sources/Kernel)
 (`s/vdu/vdufontl1`), copyright 1996 Acorn Computers Ltd, under the [Apache License 2.0](LICENSE.txt). Characters it lacks

@@ -203,6 +203,100 @@ def _ready(t: Theme) -> Image.Image:
     return im
 
 
+def _typed(lines: tuple[str, ...], *, wide: int, high: int, left: int = 0, top: int = 0, faint: float = 0.0, cursor: str = "block", last: str = "",
+           rows: int = 0) -> Callable[[Theme], Image.Image]:
+    """What was on a screen after switching on, each dot ``wide`` by ``high`` pixels large. ``left``: at
+    least 240 pixels, since screens of another shape do not show the edges. ``last``: a line at the bottom of ``rows``, where
+    some computers had what their function keys do."""
+
+    def draw(t: Theme) -> Image.Image:
+        from PIL import Image, ImageDraw
+
+        from default_themes.draw.start import _file
+
+        size = t.recipe.mono.pixels
+        ink = mix(t.text, t.bg, faint)
+        small = Image.new("RGB", (W // wide + 1, H // high + 1), rgb(t.desktop))
+        d, face = ImageDraw.Draw(small), _font(_file(t.recipe.mono), size)
+        d.fontmode = "1"
+        cell = round(face.getlength("M"))
+        for i, line in enumerate(lines):
+            d.text((left, top + i * size), line, font=face, fill=rgb(ink))
+        x, y = left + cell * len(lines[-1]), top + (len(lines) - 1) * size
+        d.rectangle((x, y if cursor == "block" else y + size - 4, x + cell - 1, y + size - (1 if cursor == "block" else 3)), fill=rgb(ink))
+        if last:
+            d.text((left, top + (rows - 1) * size), last, font=face, fill=rgb(ink))
+        return small.resize((small.width * wide, small.height * high), Image.Resampling.NEAREST).crop((0, 0, W, H))
+
+    return draw
+
+
+_DIRECTORY = (
+    "C:\\>dir themes", "", " Volume in drive C is RETHEME", " Directory of C:\\THEMES", "",
+    *(f"{name:<8} <DIR>     {date}  {time}" for name, date, time in (
+        (".", "12-31-93", "11:58p"), ("..", "12-31-93", "11:58p"), ("AMIGA", "07-23-85", "10:00a"), ("ATARIST", "06-01-85", " 9:30a"),
+        ("C64", "08-01-82", " 8:00a"), ("MAC", "01-24-84", "10:00a"), ("NEXT", "10-12-88", " 9:41a"), ("STAR", "04-27-81", " 9:00a"),
+        ("WIN31", "04-06-92", " 3:10a"), ("ZX81", "03-05-81", " 1:00p"))),
+    "       10 file(s)          0 bytes", "                    31457280 bytes free", "", "C:\\>",
+)  # fmt: skip
+
+
+def _phosphor(t: Theme) -> Image.Image:
+    """A green screen after a start without a clock: it asks what day it is. The letters glow a little."""
+    from PIL import Image, ImageChops, ImageFilter
+
+    lines = ("Current date is Tue  1-01-1980", "Enter new date:", "Current time is  0:00:12.47", "Enter new time:", "", "A>")
+    im = _typed(lines, wide=4, high=6, left=60, top=22, cursor="line")(t)
+    light = _glow((mix(t.bg, t.accent, 0.1), BLACK), (0.5, 0.45), 0.6).convert("RGB")
+    letters = ImageChops.subtract(im, Image.new("RGB", im.size, rgb(t.desktop)))
+    haze = letters.filter(ImageFilter.GaussianBlur(9)).point(lambda v: round(v * 0.55))
+    return ImageChops.add(ImageChops.add(light, haze), letters)
+
+
+def _service(t: Theme) -> Image.Image:
+    """The first page of a service on a Minitel, in eight greys: 40 columns and 25 rows."""
+    from PIL import Image, ImageDraw
+
+    from default_themes.draw.start import BEDSTEAD_FILE
+
+    wide, high, columns, rows, scale = 12, 20, 40, 25, 4
+    page = Image.new("RGB", (columns * wide, rows * high), BLACK)
+    d, face, large = ImageDraw.Draw(page), _font(BEDSTEAD_FILE, 20), _font(BEDSTEAD_FILE, 40)
+    d.fontmode = "1"
+    blue, red, _, green, cyan, yellow, white = ("#666666", "#808080", "#999999", "#b3b3b3", "#cccccc", "#e6e6e6", "#ffffff")
+
+    def say(row: int, column: int, text: str, colour: str, back: str = "") -> None:
+        if back:
+            d.rectangle((column * wide, row * high, (column + len(text)) * wide - 1, (row + 1) * high - 1), fill=back)
+        for i, letter in enumerate(text):
+            d.text(((column + i) * wide, row * high), letter, colour, font=face)
+
+    say(0, 38, "C", BLACK, white)  # connected
+    d.rectangle((0, 2 * high, columns * wide - 1, 5 * high - 1), fill=blue)
+    name = Image.new("L", (12 * wide * 2, 40))
+    pen = ImageDraw.Draw(name)
+    pen.fontmode = "1"
+    for i, letter in enumerate("3615 RETHEME"):
+        pen.text((i * wide * 2, 0), letter, 255, font=large)
+    page.paste(rgb(white), ((columns * wide - name.width) // 2, 2 * high + 10), name)
+    for i, (what, colour) in enumerate((("Ordinateurs", cyan), ("Consoles", green), ("Bureaux", yellow), ("Terminaux", white), ("Films", cyan))):
+        say(7 + 2 * i, 6, f" {i + 1} ", BLACK, colour)
+        say(7 + 2 * i, 11, what, white)
+        say(7 + 2 * i, 12 + len(what), "." * (22 - len(what)), red)
+    d.rectangle((0, 18 * high + 8, columns * wide - 1, 18 * high + 11), fill=blue)
+    say(20, 3, "Votre choix :", yellow)
+    say(20, 17, "...", white)
+    say(20, 26, "puis", yellow)
+    say(20, 31, " Envoi ", BLACK, white)
+    say(22, 3, "Autre page", red)
+    say(22, 22, " Suite ", BLACK, cyan)
+    say(22, 30, " Retour ", BLACK, cyan)
+    page = page.resize((page.width * scale, page.height * scale), Image.Resampling.NEAREST)
+    im = Image.new("RGB", (W, H), BLACK)
+    im.paste(page, ((W - page.width) // 2, (H - page.height) // 2 - 40))
+    return im
+
+
 def _keyword(t: Theme) -> Image.Image:
     """An empty screen with the inverse K that waits for a command."""
     from PIL import Image, ImageDraw
@@ -327,12 +421,17 @@ def _groove(t: Theme) -> Image.Image:
 
 def _ridges(t: Theme) -> Image.Image:
     """Mountains in the dark, each row nearer and darker, below a pale moon: Nord's cold blues."""
+    layers = (("#5e81ac", 0.35), ("#5e81ac", 0.62), ("#4c566a", 0.3), ("#434c5e", 0.2), ("#3b4252", 0.1), ("#2e3440", 0.0))
+    return _mountains(t, mix(t.bg, t.accent, 0.3), "#d8dee9", layers)
+
+
+def _mountains(t: Theme, sky: str, moon: str, layers: tuple[tuple[str, float], ...]) -> Image.Image:
+    """Rows of mountains from the farthest on: each one's colour, and how much of the background is in it."""
     from PIL import Image, ImageDraw
 
-    im = Image.new("RGB", (2 * W, 2 * H), rgb(mix(t.bg, t.accent, 0.3)))
+    im = Image.new("RGB", (2 * W, 2 * H), rgb(sky))
     d, rand = ImageDraw.Draw(im), random.Random(5)
-    d.ellipse((round(1.42 * W), round(0.26 * H), round(1.42 * W) + 330, round(0.26 * H) + 330), fill=rgb("#d8dee9"))
-    layers = (("#5e81ac", 0.35), ("#5e81ac", 0.62), ("#4c566a", 0.3), ("#434c5e", 0.2), ("#3b4252", 0.1), ("#2e3440", 0.0))
+    d.ellipse((round(1.42 * W), round(0.26 * H), round(1.42 * W) + 330, round(0.26 * H) + 330), fill=rgb(moon))
     for i, (colour, share) in enumerate(layers):
         base, high = (0.95 + 0.17 * i) * H, (0.36 - 0.035 * i) * H
         points = [(x * 2 * W / 256, 0.0) for x in range(257)]
@@ -346,6 +445,11 @@ def _ridges(t: Theme) -> Image.Image:
         line = [(x, base - h * high) for (x, _), h in zip(points, heights, strict=True)]
         d.polygon([*line, (2 * W, 2 * H), (0, 2 * H)], fill=rgb(mix(colour, t.bg, share)))
     return im.resize((W, H), Image.Resampling.BOX)
+
+
+def _snow(t: Theme) -> Image.Image:
+    """The same mountains by day, the farthest ones the palest."""
+    return _mountains(t, "#e5e9f0", "#ffffff", (("#d8dee9", 0.35), ("#b9c7da", 0.3), ("#a3b5cf", 0.2), ("#81a1c1", 0.1), ("#6f90b7", 0.0), ("#5e81ac", 0.0)))
 
 
 def _sun(t: Theme) -> Image.Image:
@@ -1011,7 +1115,10 @@ DRAWN = {
     "irix_green": _speckled("#36866c"), "irix_plum": _wall, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
     "mother": _terrain, "magi": _honeycomb, "synthwave": _sunset, "synthwave_sunset": _coast, "synthwave_night": _city, "synthwave_cga": _four_colours, "vaporwave": _pastel,
     "geos": _tiles(("#.", ".#"), 0.56), "apple2_geos": _tiles(("#.", "#.", ".#", ".#"), 0.62, cell=4), "epaper": _etching,
-    "nord": _ridges, "solarized": _sun, "solarized_light": _sun, "catppuccin": _waves, "catppuccin_latte": _waves,
+    "nord": _ridges, "nord_light": _snow, "msdos": _typed(_DIRECTORY, wide=4, high=4, left=60, top=14, faint=0.3, cursor="line"),
+    "ibm5151": _phosphor, "minitel": _service,
+    "msx": _typed(("", "28815 Bytes free", "Ok", ""), wide=8, high=4, left=30, top=20, last="color  auto   goto   list   run", rows=30),
+    "amstrad_cpc": _typed((" BASIC 1.0", "", "Ready", ""), wide=8, high=4, left=30, top=20), "solarized": _sun, "solarized_light": _sun, "catppuccin": _waves, "catppuccin_latte": _waves,
     "high_contrast": _half, "high_contrast_light": _half,
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG

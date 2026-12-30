@@ -724,7 +724,7 @@ def _next(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 
 #: as on a remote control
-_KEYS = {"close": "#ff0000", "maximize": "#00ff00", "restore": "#00ff00", "minimize": "#ffff00"}
+_KEYS = {"close": "bad", "maximize": "good", "restore": "good", "minimize": "warn"}
 
 
 def _teletext(t: Theme) -> tuple[Frame, Draw, Callable]:
@@ -737,7 +737,7 @@ def _teletext(t: Theme) -> tuple[Frame, Draw, Callable]:
         c.rect(2, 24, w - 4, h - 26, t.bg)
 
     def button(c: Canvas, name: str, state: str) -> None:
-        key, off = _KEYS.get(name, "#00ffff"), state.startswith("deact")
+        key, off = t.states[_KEYS.get(name, "info")], state.startswith("deact")
         if state.startswith(("hover", "pressed")):
             key = WHITE
         full = "inactive" not in state or key == WHITE
@@ -1030,6 +1030,29 @@ def _cga(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+def _screen(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """A line of inverted text, and a line around the window where a screen had none."""
+    size = 23
+    f = Frame(top=size + 3, side=2, bottom=2, title=size, edge=(2, 1), button=(22, size), gap=0, title_side=0, text_gap=8)
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, t.border if active else mix(t.border, t.bg, 0.45))
+        c.rect(2, 2, w - 4, size, t.title if active else t.caption)
+        c.rect(2, f.top, w - 4, h - f.top - 2, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        active = "inactive" not in state
+        paper, ink = (t.title, t.title_text) if active else (t.caption, t.caption_text)
+        if state.startswith("hover"):
+            paper, ink = ink, paper
+        elif state.startswith("pressed"):
+            paper, ink = t.accent, legible(t.highlight_text, t.accent)
+        c.rect(0, 0, 22, size, paper)
+        _centred(c, _DOS_MARKS[name] if name in ("minimize", "maximize", "restore") else GLYPHS[name], 22, size, ink)
+
+    return f, draw, button
+
+
 _WORDS = {"close": "Del", "minimize": "Hide", "maximize": "Full", "restore": "Back"}
 
 
@@ -1296,6 +1319,6 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
     "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "instrument": _instrument, "cells": _cells, "contrast": _contrast,
-    "geos": _geos, "cga": _cga, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
+    "geos": _geos, "cga": _cga, "screen": _screen, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

@@ -205,10 +205,13 @@ IOSEVKA = "Retheme Iosevka"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
 WIDE_SLAB, KODE, ARCHIVO = "Retheme Wide Slab", "Kode Mono", "Archivo Narrow"
 PLEX_SERIF, PLEX_MONO = "IBM Plex Serif", "IBM Plex Mono"
-VDU = "Retheme Vdu"  # RISC OS's
+VDU = "Retheme Vdu 2"  # RISC OS's
 SYSTEM = "Retheme System"  # Windows 3.1's
+#: IBM's first two graphics cards, and MSX
+CGA, MDA, MSX = "Retheme CGA", "Retheme MDA", "Retheme MSX"
 MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin", "Retheme Screen", "Retheme Sans Bold"
-SWISS, SLANTED = "Retheme Swiss", "Retheme Swiss Slanted"
+#: With a number since they changed: a font that is on a computer already is never replaced
+SWISS, SLANTED = "Retheme Swiss 2", "Retheme Swiss Slanted"
 GO_MONO = "Go Mono"
 OPERATOR, OPERATOR_MONO = "Retheme Operator", "Retheme Operator Mono"
 #: The letters of television sets, in the public domain
@@ -253,6 +256,24 @@ _ZX_COLOURS = (
 )  # fmt: skip
 
 
+#: The video chip's, in a terminal's order, lightened until they can be read on its blue
+_MSX_COLOURS = tuple(legible(c, "#4243cc", 4.5) if i % 8 else c for i, c in enumerate((
+    "#000000", "#fc5554", "#21c842", "#d4c154", "#7d76fc", "#c95bba", "#42ebf5", "#cccccc",
+    "#dcdcfa", "#ff7978", "#5edc78", "#e6ce80", "#a6a2ff", "#e08ad4", "#a8f4fa", "#ffffff",
+)))  # fmt: skip
+#: The Amstrad's had each of red, green and blue off, half or full
+_CPC_COLOURS = (
+    "#000000", "#ff7f7f", "#00ff00", "#ffff00", "#7f7fff", "#ff7fff", "#00ffff", "#ffffff",
+    "#7f7fff", "#ff7f00", "#7fff7f", "#ffff7f", "#9f9fff", "#ff7fff", "#7fffff", "#ffffff",
+)  # fmt: skip
+
+
+def _screen(name: str, font: Font, icons: str, terminal: tuple[str, str], **more) -> Recipe:
+    """A computer whose screen had nothing but text: titles are inverted, as what was chosen there."""
+    return Recipe(name, relief="screen", ui=font, title=font, mono=font, icons=icons, terminal=terminal, tooltip=terminal,
+                  buttons=("", "IAX"), **more)  # fmt: skip
+
+
 def _crt(name: str, ui: Font, mono: Font, icons: str = "Terminal", **more) -> Recipe:
     """A terminal with one colour of phosphor."""
     return Recipe(name, relief="outline", ui=ui, title=ui, mono=mono, icons=icons, **more)
@@ -295,6 +316,11 @@ _NORD = (
     "#4c566a", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4",
 )  # fmt: skip
 #: in the order of its author, but for the ninth of the dark one, which was the background itself
+#: The palette has no darker ones for light ground: the same hues, as dark as text has to be
+_NORD_LIGHT = tuple(legible(c, "#eceff4", 4.5) for c in (
+    "#3b4252", "#bf616a", "#6b8a4f", "#a8781c", "#5e81ac", "#94638c", "#3f8494", "#5b6577",
+    "#4c566a", "#bf616a", "#6b8a4f", "#a8781c", "#5e81ac", "#94638c", "#4b8582", "#2e3440",
+))  # fmt: skip
 _SOLARIZED = (
     "#073642", "#dc322f", "#859900", "#b58900", "#268bd2", "#d33682", "#2aa198", "#eee8d5",
     "#586e75", "#cb4b16", "#586e75", "#657b83", "#839496", "#6c71c4", "#93a1a1", "#fdf6e3",
@@ -465,6 +491,18 @@ RECIPES: dict[str, Recipe] = {
     ),
     # ---- DOS programs
     "dosshell": _text_mode("DOS Shell-inspired", icons="DOS Shell", refer={"desktop": "button"}),
+    "msdos": _screen("MS-DOS-inspired", _VGA, "DOS", ("#000000", "#aaaaaa"), ansi=_VGA_COLOURS, fonts=_files("VGA")),
+    "ibm5151": _screen("IBM 5151-inspired", Font(MDA, pixels=14), "Terminal", ("#04120a", "#2fd163"), needs=(MDA,),
+                       ansi=("#04120a", "#25a84f", "#2fd163", "#3fe676", "#2bbd59", "#35dc6b", "#4cf083", "#2fd163",
+                             "#1f9446", "#35dc6b", "#4cf083", "#6dff98", "#3fe676", "#5cf78c", "#7dffa4", "#a8ffc2")),
+    "msx": _screen("MSX-inspired", Font(MSX, pixels=16), "MSX", ("#4243cc", "#ffffff"), ansi=_MSX_COLOURS, needs=(MSX,)),
+    "amstrad_cpc": _screen("Amstrad CPC-inspired", Font(CGA, pixels=16), "Amstrad CPC", ("#00007f", "#ffff00"), ansi=_CPC_COLOURS, needs=(CGA,)),
+    "minitel": Recipe(
+        "Minitel-inspired", relief="teletext", ui=Font(BEDSTEAD, 10.5), title=Font(BEDSTEAD, 10.5), mono=Font(BEDSTEAD, 11.25),
+        icons="Minitel", terminal=("#000000", "#ffffff"), tooltip=("#ffffff", "#000000"), needs=(BEDSTEAD,), buttons=("", "IAX"),
+        ansi=("#000000", "#808080", "#b3b3b3", "#e6e6e6", "#808080", "#999999", "#cccccc", "#ffffff",
+              "#808080", "#999999", "#b3b3b3", "#e6e6e6", "#999999", "#b3b3b3", "#cccccc", "#ffffff"),
+    ),
     "norton": _text_mode("Norton Commander-inspired", icons="DOS"),
     "turbo_pascal": _text_mode("Turbo Pascal-inspired", icons="DOS"),
     "symantec": _text_mode("Norton Utilities-inspired", icons="DOS"),
@@ -542,6 +580,7 @@ RECIPES: dict[str, Recipe] = {
     "gruvbox": _known("Gruvbox dark", ("#282828", "#ebdbb2"), _GRUVBOX_DARK),
     "gruvbox_light": _known("Gruvbox light", ("#fbf1c7", "#3c3836"), _GRUVBOX_LIGHT),
     "nord": _known("Nord", ("#2e3440", "#d8dee9"), _NORD),
+    "nord_light": _known("Nord light", ("#eceff4", "#2e3440"), _NORD_LIGHT),
     "solarized": _known("Solarized dark", ("#002b36", "#93a1a1"), _SOLARIZED),
     "solarized_light": _known("Solarized light", ("#fdf6e3", "#586e75"), _SOLARIZED_LIGHT),
     "catppuccin": _known("Catppuccin Mocha", ("#1e1e2e", "#cdd6f4"), _MOCHA),

@@ -1,4 +1,4 @@
-# Retheme Swiss
+# Retheme Swiss 2
 
 The screen fonts "Helvetica" 12, regular and bold, that Adobe and Digital Equipment gave to the X Window System
 ([font-adobe-75dpi](https://gitlab.freedesktop.org/xorg/font/adobe-75dpi) 1.0.4), under [their licence](LICENSE.txt).

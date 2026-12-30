@@ -7,14 +7,14 @@ others; `extras.py` fetches those.
 |---|---|---|
 | Macintosh | `macintosh` | our pictures in one colour, some of them only for it |
 | Gruvbox dark, Gruvbox light | `gruvbox`; `gruvbox_light` | the line signs on plain folders, pages and tiles in the palette's colours (`vectors.tiles`) |
-| Nord, Solarized dark, Solarized light, Catppuccin Mocha, Catppuccin Latte | the themes of these names | the same shapes in the colours of these palettes; where a palette is pale, the signs on its tiles are dark |
+| Nord, Nord light, Solarized dark, Solarized light, Catppuccin Mocha, Catppuccin Latte | the themes of these names | the same shapes in the colours of these palettes; where a palette is pale, the signs on its tiles are dark |
 | Synthwave, Synthwave Sunset, Synthwave Night | the themes of these names | glowing lines as in `grid`, pink, orange or blue for folders and files, another colour for the rest |
 | CGA | `synthwave_cga` | our pictures in cyan, magenta and white, folders magenta |
 | Mother | `mother` | the same lines, green for folders and files, pale blue for the rest |
 | Magi | `magi` | the plain shapes in black and red, with orange lines around them |
 | Electronic paper | `epaper` | the plain shapes in greys, with thin dark lines around them |
 | High contrast, High contrast light | `high_contrast`; `high_contrast_light` | the same with a black line around every shape, light tiles or dark ones; small signs in the text's colour (`edge` in `vectors.tiles`) |
-| Teletext | `teletext` | our pictures in teletext's eight colours, blue lines or cyan ones |
+| Teletext, Minitel | `teletext`; `minitel` | our pictures in teletext's eight colours, blue lines or cyan ones; the same as eight greys |
 | Plan 9 | `plan9` | the same as for the Xerox Star in Plan 9's pale colours, 32 pixels large (`vectors.pale`); the system itself had no icons |
 | Xerox Star | `xerox_star` | the line signs in thick black lines around white, as large as the Star's own: 64 pixels (`vectors.star`) |
 | Smalltalk | `smalltalk` | our pictures in one colour, with its upright screen; the system itself had no icons |
@@ -30,8 +30,9 @@ others; `extras.py` fetches those.
 | BeOS | `beos` | [Haiku's](https://github.com/darealshinji/haiku-icons), without its trademarks; special folders have a small icon on the plain one |
 | GEM | `atari_st` | the icons of EmuTOS's desktop and our pictures in one colour |
 | Workbench | `amiga` | our pictures in four colours, with drawers and disks of its own |
-| DOS, DOS Shell | `norton` `turbo_pascal` `symantec`; `dosshell` | our pictures in 16 colours, on dark or light |
-| Commodore 64, Apple II, ZX81, Terminal | `c64`; `apple2` `apple2_amber`; `zx81`; `amber` `ibm3270` `digital_rain` | our pictures in one colour, some with their own computers and drives |
+| DOS, DOS Shell | `msdos` `norton` `turbo_pascal` `symantec`; `dosshell` | our pictures in 16 colours, on dark or light |
+| Commodore 64, Apple II, ZX81, Terminal | `c64`; `apple2` `apple2_amber`; `zx81`; `amber` `ibm3270` `ibm5151` `digital_rain` | our pictures in one colour, some with their own computers and drives |
+| MSX, Amstrad CPC | `msx`; `amstrad_cpc` | our pictures in colours their screens had, with dark lines on things and bright ones where there are only lines (`_lit` in `sets.py`) |
 | GEOS | `geos` `apple2_geos` | our pictures in one colour, with its folders, disks and waste basket (`geos.txt`) |
 | ZX Spectrum | `zx_spectrum` | our pictures, with two colours for each block of 8 by 8 (`spectrum.py`) |
 | Grid, Starship | `grid`; `lcars` | our pictures made of lines (`lines.txt`, `vectors.py`): glowing, or on blocks |

@@ -56,6 +56,34 @@ def _teletext(picture: Picture) -> Grid:
     return pixels.painted(picture, {**_TELETEXT, "#": "#00ffff"} if lines else _TELETEXT)
 
 
+def _minitel(picture: Picture) -> Grid:
+    """Teletext's colours as greys."""
+    greys = {"#0000ff": "#808080", "#ff0000": "#999999", "#ff00ff": "#999999", "#00ff00": "#b3b3b3", "#00ffff": "#cccccc", "#ffff00": "#e6e6e6"}
+    return [[c and greys.get(c, c) for c in row] for row in _teletext(picture)]
+
+
+def _lit(look: Look, dark: str, lines: str) -> Callable[[Picture], Grid]:
+    """For coloured grounds: things have ``dark`` lines, so that what is on them can be seen. What is nothing but lines has ``lines``."""
+
+    def paint(picture: Picture) -> Grid:
+        drawn = "".join(picture).replace(".", "")
+        thin = drawn.count("#") + drawn.count("=") > 0.75 * len(drawn)
+        solid = any(row[x:x + 4] == "####" and below[x:x + 4] == "####" for row, below in zip(picture, picture[2:]) for x in range(len(row) - 3))
+        return pixels.painted(picture, {**look, "#": lines if thin and not solid else dark})
+
+    return paint
+
+
+#: the video chip of the MSX, on its dark blue
+_MSX: Look = {
+    **dict.fromkeys("o-", "#ffffff"), "=": "#cccccc", "y": "#e6ce80", "Y": "#d4c154", **dict.fromkeys("rR", "#ff7978"), **dict.fromkeys("bBcC", "#42ebf5"),
+    "g": "#5edc78", "G": "#21c842", **dict.fromkeys("mM", "#e08ad4"),
+}  # fmt: skip
+#: some of the Amstrad's 27 colours
+_CPC: Look = {
+    **dict.fromkeys("o-", "#ffffff"), "=": "#7f7fff", "y": "#ff7f00", "Y": "#ff7f00", **dict.fromkeys("rR", "#ff0000"),
+    **dict.fromkeys("bBcC", "#00ffff"), **dict.fromkeys("gG", "#00ff00"), **dict.fromkeys("mM", "#ff00ff"),
+}  # fmt: skip
 INDIGO: Look = FOUR_GREYS | {"y": "#ffff00", "b": "#5680ab", "c": "#729c9c", "g": "#5f9f5f", "m": "#8c398c", "r": "#c67373"}
 
 
@@ -237,6 +265,9 @@ SETS: dict[str, Callable[[], Files]] = {
     "Nord": lambda: _palette(
         "Nord", "#bf616a #d08770 #ebcb8b #a3be8c #8fbcbb #b48ead #81a1c1 #d8dee9", folder=("#5e81ac", "#81a1c1"),
         page=("#eceff4", "#b3bccb"), ink="#2e3440", light="#2e3440", dark=True),
+    "Nord light": lambda: _palette(
+        "Nord light", "#bf616a #c0674e #b98a2c #6f8f57 #4f8b88 #94638c #5e81ac #5b6577", folder=("#5e81ac", "#81a1c1"),
+        page=("#ffffff", "#9aa6b9"), ink="#2e3440", light="#ffffff", dark=False),
     "Solarized dark": lambda: _palette(
         "Solarized dark", _SOLAR, folder=("#1c6ea8", "#268bd2"), page=("#eee8d5", "#93a1a1"), ink="#002b36", light="#fdf6e3", dark=True),
     "Solarized light": lambda: _palette(
@@ -251,6 +282,11 @@ SETS: dict[str, Callable[[], Files]] = {
     "High contrast light": lambda: _clear(dark=False),
     "Teletext": lambda: pixel(
         "Teletext (retheme)", "The eight colours of teletext", _teletext, folders="y", dark=True),
+    "Minitel": lambda: pixel("Minitel (retheme)", "The eight greys of a Minitel", _minitel, folders="y", dark=True),
+    "MSX": lambda: pixel(
+        "MSX (retheme)", "The colours of its video chip on blue", _lit(_MSX, "#000000", "#ffffff"), "floppies.txt", "cassette.txt", folders="y", dark=True),
+    "Amstrad CPC": lambda: pixel(
+        "Amstrad CPC (retheme)", "Bright colours on blue", _lit(_CPC, "#00007f", "#ffff00"), "floppies.txt", "cassette.txt", folders="c", dark=True),
     "Grid": lambda: vectors.glowing("#00d8ff", "#ff8a1c"),
     "Starship": lambda: vectors.console(
         folder="#ff9900", page="#ffcc99", device="#9999ff", program="#cc99cc", alarm="#dd6666", ink="#000000"),
