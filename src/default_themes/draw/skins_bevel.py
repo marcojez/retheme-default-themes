@@ -629,8 +629,9 @@ def nextstep(t: Theme) -> Skin:
         "group": states(Box(t.bg, ((dark, WHITE), (WHITE, dark)), 4)),
         "tab": states(Box(mix(face, dark, 0.25), edge, 4), Box(mix(face, dark, 0.1), edge, 4), None, Box(t.bg, edge, 4)),
         "tabframe": states(Box(t.bg, edge, 3)),
-        "item": states(Box(t.view, (), 1), Box(mix(t.view, face, 0.35), (), 1), Box(face, (), 1),
-                       Box(mix(t.view, face, 0.65), (), 1)),
+        # what is chosen is white on grey: here lists and files are on the grey of windows
+        "item": states(Box(t.view, (), 1), Box(mix(t.view, WHITE, 0.3), (), 1), Box(WHITE, (), 1),
+                       Box(mix(t.view, WHITE, 0.6), (), 1)),
         "menu": states(Box(t.popup, edge, 3)),
         "menuitem": states(white),
         "menubar": states(thin),

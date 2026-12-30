@@ -28,7 +28,7 @@ PALETTES: dict[str, dict] = {
             "bg": "#aaaaaa", "bar": "#aaaaaa", "frame": "#ffffff", "text": "#000000", "dim": "#555555",
             "accent": "#555555", "border": "#555555", "button": "#aaaaaa", "popup": "#aaaaaa",
             "desktop": "#505075", "title": "#000000", "select": 0.3, "caption": "#aaaaaa",
-            "caption_text": "#000000", "highlight": "#555555", "highlight_text": "#ffffff", "lists": "#ffffff",
+            "caption_text": "#000000", "highlight": "#555555", "highlight_text": "#ffffff", "lists": "#aaaaaa",
             "section": "#aaaaaa", "hover": "#c6c6c6", "title_text": "#ffffff",
         },
         "states": {"good": "#1e5a27", "warn": "#6a4408", "bad": "#8a1c14", "info": "#24407e"},

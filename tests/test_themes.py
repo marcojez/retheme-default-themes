@@ -86,7 +86,7 @@ def test_high_contrast(t):
     for c in ansi_colours(t)[1:]:
         assert contrast(c, back) >= 7, c
     for name, ink in editors.syntax(t).items():
-        assert contrast(ink.colour, t.view) >= 7, name
+        assert contrast(ink.colour, t.paper) >= 7, name
     for text, paper in ((t.dim, t.bg), (t.title_text, t.title), (t.caption_text, t.caption), (t.highlight_text, t.highlight)):
         assert contrast(text, paper) >= 7
     for box in ("button", "field", "menu", "tooltip"):
@@ -258,15 +258,24 @@ def test_global_theme_and_settings_agree(t):
 
 @each
 def test_folders_are_not_too_large_for_the_letters(t):
-    """The old systems showed 32 pixels with capitals of 9; pictures made of pixels have no size in between."""
+    """The old systems showed 32 pixels with capitals of 9, but NeXTSTEP had 48. Pictures made of pixels have no size
+    in between, unless they are drawn for it."""
     views = package.dolphin(t)
     icons = views["IconsMode"]
     for name in ("CompactMode", "DetailsMode"):  # by itself, Dolphin has 48 there
-        assert set(views[name].values()) == {"22" if icons["PreviewSize"] == "48" else "16"}
+        assert set(views[name].values()) == {"22" if icons["PreviewSize"] == "48" and t.id != "nextstep" else "16"}
     size = int(icons["PreviewSize"])
     assert icons["IconSize"] == icons["PreviewSize"] and size in (32, 48, 64)
     if t.id != "amiga":
-        assert size <= 48 and (size == 32 or not t.recipe.ui.pixels or t.id == "grid"), t.id
+        assert size <= 48 and (size == 32 or not t.recipe.ui.pixels or t.id in ("grid", "nextstep")), t.id
+
+
+def test_nextstep_has_files_on_grey_and_documents_on_white():
+    """As in its File Viewer: only text is on white, and what is chosen."""
+    t = themes()["nextstep"]
+    assert t.view == t.bg == "#aaaaaa" and t.paper == t.frame == "#ffffff"
+    item = skin_for(t).boxes["item"]
+    assert item["normal"].fill == t.view and item["pressed"].fill == "#ffffff"
 
 
 @each

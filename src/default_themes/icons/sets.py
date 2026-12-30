@@ -5,7 +5,7 @@ from __future__ import annotations
 import functools
 from collections.abc import Callable, Mapping
 
-from default_themes.icons import Files, cde, chicago95, data, haiku, pixels, platinum, spectrum, vectors, windows
+from default_themes.icons import Files, cde, chicago95, data, greys, haiku, pixels, platinum, spectrum, vectors, windows
 from default_themes.icons.pixels import Grid, Look, Picture
 from default_themes.icons.shelf import LICENCES, LINES, OURS, SIZES, Shelf
 
@@ -70,13 +70,14 @@ def _clear(*, dark: bool) -> Files:
 def pixel(
     title: str, comment: str, look: Look | Callable[[Picture], Grid], *own: str, credits: tuple[str, ...] = (OURS, LINES),
     folders: str = "", down: Mapping[int, int] | None = None, signed: Callable[[Picture, str, int], Picture] | None = None,
-    dark: bool = False, others: Mapping[str, bytes] | None = None,
+    dark: bool = False, others: Mapping[str, bytes] | None = None, large: Callable[[str, Look], Grid | None] | None = None,
 ) -> Files:  # fmt: skip
     """A set made of our pictures, in the colours of ``look``, and of line icons in that of the text.
 
     ``own``: files with pictures that this set has instead of the usual ones, or of line icons by their names. If
     there is a folder among them, our signs are put on it (on ``folder-plain`` if there is one), this much
     further ``down`` for each size, or by ``signed``. ``folders``: the one colour of the usual folders.
+    ``large``: gives pictures of 48 by 48; else those of 32 have space around them.
     """
     drawn: dict[tuple[str, int], Picture] = dict(pixels.pictures("pixels.txt"))
     signs = [name for name, size in drawn if name.startswith("folder-") and name != "folder-open" and size == 32]
@@ -96,6 +97,8 @@ def pixel(
     drawn |= theirs
 
     def draw(picture: str, size: int) -> bytes:
+        if size == 48 and large and (grid := large(picture, look)):
+            return pixels.svg(grid)
         base, pad = SIZES[size]
         picked = drawn[picture, base]
         return pixels.svg(look(picked) if callable(look) else pixels.painted(picked, look), pad)
@@ -107,7 +110,9 @@ def pixel(
             for size in (s for s, (b, _) in SIZES.items() if b == base):
                 shelf.put(size, "actions", name, draw(name, size))
     shelf.fill(draw)
-    shelf.same(32, 64, 96, 128, 256)
+    shelf.same(32, 64, *(() if large else (96,)), 128, 256)
+    if large:
+        shelf.same(48, 96)
     shelf.lines()
     return shelf.finish(title, comment, credits, LICENCES, others, dark)
 
@@ -125,6 +130,17 @@ def _dos(*, dark: bool) -> Files:
     return pixel("DOS (retheme)", "The sixteen colours of VGA", pixels.VGA, "floppies.txt", folders="y", dark=dark)
 
 
+def _nextstep() -> Files:
+    from default_themes import extras
+
+    return pixel(
+        "NeXTSTEP (retheme)", "Four greys, in the manner of NeXTSTEP", FOUR_GREYS, "nextstep.txt",
+        signed=lambda folder, name, size: pixels.onto(folder, pixels.sign(name, size), size // 16, around="-"),
+        large=greys.painted, credits=(OURS, greys.CREDITS, LINES),
+        others={"COPYING-Oxygen": (extras.oxygen_icons() / "COPYING").read_bytes()},
+    )  # fmt: skip
+
+
 SETS: dict[str, Callable[[], Files]] = {
     "Macintosh": lambda: pixel(
         "Macintosh (retheme)", "One-bit icons in the manner of System 7", pixels.INK, "macintosh.txt"),
@@ -133,9 +149,7 @@ SETS: dict[str, Callable[[], Files]] = {
     "Mac OS 9": lambda: pixel(
         "Mac OS 9 (retheme)", "Soft colours and edges, in the manner of Mac OS 9", platinum.painted, "macos9.txt",
         signed=platinum.signed),
-    "NeXTSTEP": lambda: pixel(
-        "NeXTSTEP (retheme)", "Four greys, in the manner of NeXTSTEP", FOUR_GREYS, "nextstep.txt",
-        signed=lambda folder, name, size: pixels.onto(folder, pixels.sign(name, size), size // 16, around="-")),
+    "NeXTSTEP": _nextstep,
     "Windows 3.1": lambda: pixel(
         "Windows 3.1 (retheme)", "Sixteen colours, in the manner of Program Manager", pixels.VGA,
         "windows31.txt", credits=(OURS, FILE_MANAGER, LINES)),

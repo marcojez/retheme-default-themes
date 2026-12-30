@@ -20,7 +20,7 @@ _OTHERS = re.compile(
     r"acroread|inkscape.*|java|kde-(windows|gtk-config)|wine|wayland|xorg|scribus|fontforge|qelectrotech|semn|esd|"
     r"start-here.*|folder-network|.*(android|apple|adobe|google|java|vlc|dropbox|gdrive|onedrive|owncloud|photoshop|flash-video|shockwave).*")
 #: our picture -> Oxygen's, the first that has the size, for names that it does not have
-_SAME = {
+OXYGEN = {
     "network": "places/network-workgroup", "laptop": "devices/computer-laptop", "display": "devices/video-display",
     "optical": "devices/media-optical", "floppy": "devices/media-floppy", "card": "devices/media-flash-sd-mmc", "phone": "devices/phone",
     "scanner": "devices/scanner", "printer": "devices/printer", "keyboard": "devices/input-keyboard",
@@ -219,7 +219,7 @@ def build(look: str, title: str) -> Files:
                     shelf.put(size, kind, file.stem, content, ".png")
 
     def theirs(name: str, size: int) -> bytes | None:
-        files = (top / f"{size}x{size}" / f"{end}.png" for end in _SAME.get(name, "").split())
+        files = (top / f"{size}x{size}" / f"{end}.png" for end in OXYGEN.get(name, "").split())
         return next((file.read_bytes() for file in files if file.is_file()), None)
 
     shelf.fill(theirs, sizes)

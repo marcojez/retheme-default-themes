@@ -35,7 +35,10 @@ def moment(release: str) -> str:
     if release == "next":
         return datetime.now(timezone.utc).isoformat(timespec="seconds")
     year, month, day, *more = map(int, release.split("."))
-    return datetime(year, month, day, 12 + (more[0] if more else 0), tzinfo=timezone.utc).isoformat()
+    number = more[0] if more else 0
+    # an hour for each release of a day, and a minute for each when there are no hours left
+    hour, minute = 12 + min(number, 11), max(number - 11, 0)
+    return datetime(year, month, day, hour, minute, tzinfo=timezone.utc).isoformat()
 
 
 def main() -> None:

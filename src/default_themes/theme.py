@@ -141,8 +141,13 @@ class Theme:
     # text and background pairs KDE separates
     @property
     def view(self) -> str:
-        """Lists, trees and documents."""
+        """Lists and trees, and where files are."""
         return self.palette.get("lists") or self.bg
+
+    @property
+    def paper(self) -> str:
+        """Documents in editors."""
+        return self.frame if self.recipe.relief == "next" else self.view
 
     @property
     def title_text(self) -> str:

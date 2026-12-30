@@ -91,7 +91,7 @@ licences:
 | Icons of [NsCDE](https://github.com/NsCDE/NsCDE) | CDE | GPL 3 | ✅ | ✅ under the same licence | ✅ |
 | **Icons of [Chicago95](https://github.com/grassmunk/Chicago95)** | `win95` | GPL 3 / MIT, as that project states; it does not say where the pictures come from | see left | see left | see left |
 | Line icons of [Breeze](https://invent.kde.org/frameworks/breeze-icons), as pixels | all with pixel icons | LGPL 3 | ✅ | ✅ under the same licence | ✅ |
-| Icons of [Oxygen](https://github.com/KDE/oxygen-icons) | `winxp` `winvista` `win7` | LGPL 3 | ✅ | ✅ under the same licence | ✅ |
+| Icons of [Oxygen](https://github.com/KDE/oxygen-icons) | `winxp` `winvista` `win7` `nextstep` | LGPL 3 | ✅ | ✅ under the same licence | ✅ |
 | Pointer [KDE Classic](https://github.com/KDE/oxygen/tree/master/cursors) | Windows themes | LGPL 3 | ✅ | ✅ under the same licence | ✅ |
 
 In practice:
