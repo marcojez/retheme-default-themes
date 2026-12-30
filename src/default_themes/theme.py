@@ -287,6 +287,28 @@ _GRUVBOX_LIGHT = (
 )  # fmt: skip
 
 
+_NORD = (
+    "#3b4252", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0",
+    "#4c566a", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4",
+)  # fmt: skip
+#: in the order of its author, but for the ninth of the dark one, which was the background itself
+_SOLARIZED = (
+    "#073642", "#dc322f", "#859900", "#b58900", "#268bd2", "#d33682", "#2aa198", "#eee8d5",
+    "#586e75", "#cb4b16", "#586e75", "#657b83", "#839496", "#6c71c4", "#93a1a1", "#fdf6e3",
+)  # fmt: skip
+_SOLARIZED_LIGHT = (*_SOLARIZED[:8], "#002b36", *_SOLARIZED[9:])
+_MOCHA = (
+    "#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8",
+    "#585b70", "#f37799", "#89d88b", "#ebd391", "#74a8fc", "#f2aede", "#6bd7ca", "#bac2de",
+)  # fmt: skip
+_LATTE = (
+    "#5c5f77", "#d20f39", "#40a02b", "#df8e1d", "#1e66f5", "#ea76cb", "#179299", "#acb0be",
+    "#6c6f85", "#de293e", "#49af3d", "#eea02d", "#456eff", "#fe85d8", "#2d9fa8", "#bcc0cc",
+)  # fmt: skip
+#: Palettes that people know: they are shown as they are, also where a colour has little contrast
+KNOWN = (_GRUVBOX_DARK, _GRUVBOX_LIGHT, _NORD, _SOLARIZED, _SOLARIZED_LIGHT, _MOCHA, _LATTE)
+
+
 #: The same in all its colour schemes
 _IRIX_COLOURS = (
     "#1c1c7e", "#c47777", "#4cad66", "#e8bb54", "#4a88e4", "#b36bcb", "#34adbb", "#cacad8",
@@ -301,7 +323,7 @@ def _irix(name: str, icons: str = "IRIX", paper: str = "") -> Recipe:
                   needs=(SWISS, SLANTED, SCREEN), buttons=("X", "IA"))  # fmt: skip
 
 
-def _gruvbox(name: str, terminal: tuple[str, str], ansi: tuple[str, ...]) -> Recipe:
+def _known(name: str, terminal: tuple[str, str], ansi: tuple[str, ...]) -> Recipe:
     """The terminal's sixteen colours are the palette's own, as its users expect."""
     return Recipe(name, relief="flat", ui=Font(PLEX, 10), title=Font(PLEX, 10), mono=Font(IOSEVKA, 10), icons=name,
                   terminal=terminal, ansi=ansi, needs=(PLEX, IOSEVKA))  # fmt: skip
@@ -489,8 +511,13 @@ RECIPES: dict[str, Recipe] = {
         needs=(GO_MONO,), buttons=("", "IAX"),
     ),
     # ---- modern
-    "gruvbox": _gruvbox("Gruvbox dark", ("#282828", "#ebdbb2"), _GRUVBOX_DARK),
-    "gruvbox_light": _gruvbox("Gruvbox light", ("#fbf1c7", "#3c3836"), _GRUVBOX_LIGHT),
+    "gruvbox": _known("Gruvbox dark", ("#282828", "#ebdbb2"), _GRUVBOX_DARK),
+    "gruvbox_light": _known("Gruvbox light", ("#fbf1c7", "#3c3836"), _GRUVBOX_LIGHT),
+    "nord": _known("Nord", ("#2e3440", "#d8dee9"), _NORD),
+    "solarized": _known("Solarized dark", ("#002b36", "#93a1a1"), _SOLARIZED),
+    "solarized_light": _known("Solarized light", ("#fdf6e3", "#586e75"), _SOLARIZED_LIGHT),
+    "catppuccin": _known("Catppuccin Mocha", ("#1e1e2e", "#cdd6f4"), _MOCHA),
+    "catppuccin_latte": _known("Catppuccin Latte", ("#eff1f5", "#4c4f69"), _LATTE),
     "high_contrast": _clear("High contrast", ("#000000", "#ffffff"), _CLEAR_DARK, tooltip=("#000000", "#ffffff"),
                             cursors="Breeze_Light"),
     "high_contrast_light": _clear("High contrast, light", ("#ffffff", "#000000"), _CLEAR_LIGHT, tooltip=("#ffffff", "#000000")),

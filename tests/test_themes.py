@@ -18,7 +18,7 @@ from default_themes.draw.titlebars import FAMILIES
 from default_themes.colour import contrast
 from default_themes.svg import EDGE
 from default_themes.theme import (
-    _GRUVBOX_DARK, _GRUVBOX_LIGHT, _VGA_COLOURS, _ZX_COLOURS, ansi_colours, terminal_colours, themes,
+    KNOWN, _VGA_COLOURS, _ZX_COLOURS, ansi_colours, terminal_colours, themes,
 )  # fmt: skip
 
 THEMES = list(themes().values())
@@ -67,11 +67,12 @@ def test_widget_text_is_readable(t):
 @each
 def test_terminal_is_readable(t):
     back, text = terminal_colours(t)
-    assert contrast(text, back) >= (7 if t.recipe.terminal else 4.5)
+    # Solarized is made to have little contrast
+    assert contrast(text, back) >= (7 if t.recipe.terminal and not t.id.startswith("solarized") else 4.5)
     colours = ansi_colours(t)
     assert len(colours) == 16
     # the machines' own, dark blue included, and those of palettes that people know
-    if t.recipe.ansi not in (_VGA_COLOURS, _ZX_COLOURS, _GRUVBOX_DARK, _GRUVBOX_LIGHT):
+    if t.recipe.ansi not in (_VGA_COLOURS, _ZX_COLOURS, *KNOWN):
         for c in colours[1:7] + colours[9:]:
             assert contrast(c, back) >= 4.5, c
     assert konsole.scheme(t).count("Color=") == 30
@@ -334,6 +335,12 @@ def test_irix_has_the_colours_of_its_other_schemes():
         t = themes()[f"irix_{name}"]
         assert [t.bg, t.title, t.view, t.text] == colours, name
         assert ansi_colours(t) == ansi_colours(themes()["irix"])  # the terminal is the same in all of them
+
+
+@pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief == "flat"], ids=lambda t: t.id)
+def test_modern_themes_have_lists_like_windows(t):
+    """Dolphin's line at the bottom has the colour of windows, and is seen on another one as a box."""
+    assert contrast(t.view, t.bg) < 1.06
 
 
 def test_pixel_fonts_have_a_rule():

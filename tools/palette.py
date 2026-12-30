@@ -189,6 +189,65 @@ PALETTES: dict[str, dict] = {
     },
     # made for reading: every text at least 7 to 1. Yellow, or blue on white, is only where one is: the active
     # window, what is chosen, what has the focus
+    # Sven Greb's colours (MIT licence); what is dim is between nord3 and nord4
+    "nord": {
+        "title": "Nord", "group": "Modern", "after": "gruvbox_light", "rounding": 3.0,
+        "palette": {
+            "bg": "#2e3440", "bar": "#2e3440", "frame": "#3b4252", "text": "#d8dee9", "dim": "#a7b0c0",
+            "accent": "#88c0d0", "border": "#4c566a", "button": "#434c5e", "popup": "#3b4252", "desktop": "#2e3440",
+            "title": "#434c5e", "select": 0.3, "caption": "#3b4252", "caption_text": "#a7b0c0",
+            "highlight": "#88c0d0", "highlight_text": "#2e3440", "lists": "#2e3440", "section": "#3b4252",
+            "hover": "#4c566a", "title_text": "#eceff4",
+        },
+        "states": {"good": "#a3be8c", "warn": "#ebcb8b", "bad": "#bf616a", "info": "#81a1c1"},
+    },
+    # Ethan Schoonover's colours (MIT licence). Text is between his tones for emphasis and the next ones, base2 and base02:
+    # with less contrast, no colour is left for the names of chosen files
+    "solarized": {
+        "title": "Solarized dark", "group": "Modern", "after": "nord", "rounding": 3.0,
+        "palette": {
+            "bg": "#002b36", "bar": "#073642", "frame": "#073642", "text": "#b3bab3", "dim": "#93a1a1",
+            "accent": "#2aa198", "border": "#2f525c", "button": "#073642", "popup": "#073642", "desktop": "#002b36",
+            "title": "#073642", "select": 0.3, "caption": "#002b36", "caption_text": "#93a1a1",
+            "highlight": "#2aa198", "highlight_text": "#002b36", "lists": "#002b36", "section": "#073642",
+            "hover": "#124350", "title_text": "#eee8d5",
+        },
+        "states": {"good": "#859900", "warn": "#b58900", "bad": "#dc322f", "info": "#268bd2"},
+    },
+    "solarized_light": {
+        "title": "Solarized light", "group": "Modern", "after": "solarized", "rounding": 3.0,
+        "palette": {
+            "bg": "#fdf6e3", "bar": "#eee8d5", "frame": "#fdf6e3", "text": "#385861", "dim": "#586e75",
+            "accent": "#2aa198", "border": "#c5c8bd", "button": "#eee8d5", "popup": "#fdf6e3", "desktop": "#eee8d5",
+            "title": "#eee8d5", "select": 0.3, "caption": "#fdf6e3", "caption_text": "#586e75",
+            "highlight": "#2aa198", "highlight_text": "#002b36", "lists": "#fdf6e3", "section": "#eee8d5",
+            "hover": "#dfdccc", "title_text": "#073642",
+        },
+        "states": {"good": "#859900", "warn": "#b58900", "bad": "#dc322f", "info": "#268bd2"},
+    },
+    # Catppuccin's colours (MIT licence), with mauve, its usual accent
+    "catppuccin": {
+        "title": "Catppuccin Mocha", "group": "Modern", "after": "solarized_light", "rounding": 6.0,
+        "palette": {
+            "bg": "#1e1e2e", "bar": "#181825", "frame": "#181825", "text": "#cdd6f4", "dim": "#a6adc8",
+            "accent": "#cba6f7", "border": "#45475a", "button": "#313244", "popup": "#181825", "desktop": "#11111b",
+            "title": "#313244", "select": 0.3, "caption": "#181825", "caption_text": "#a6adc8",
+            "highlight": "#cba6f7", "highlight_text": "#11111b", "lists": "#1e1e2e", "section": "#313244",
+            "hover": "#45475a", "title_text": "#cdd6f4",
+        },
+        "states": {"good": "#a6e3a1", "warn": "#f9e2af", "bad": "#f38ba8", "info": "#89b4fa"},
+    },
+    "catppuccin_latte": {
+        "title": "Catppuccin Latte", "group": "Modern", "after": "catppuccin", "rounding": 6.0,
+        "palette": {
+            "bg": "#eff1f5", "bar": "#dce0e8", "frame": "#e6e9ef", "text": "#4c4f69", "dim": "#5c5f77",
+            "accent": "#8839ef", "border": "#bcc0cc", "button": "#dce0e8", "popup": "#e6e9ef", "desktop": "#dce0e8",
+            "title": "#ccd0da", "select": 0.3, "caption": "#e6e9ef", "caption_text": "#5c5f77",
+            "highlight": "#8839ef", "highlight_text": "#eff1f5", "lists": "#eff1f5", "section": "#dce0e8",
+            "hover": "#ccd0da", "title_text": "#4c4f69",
+        },
+        "states": {"good": "#40a02b", "warn": "#df8e1d", "bad": "#d20f39", "info": "#1e66f5"},
+    },
     "high_contrast": {
         "title": "High contrast", "group": "Modern", "after": "gruvbox_light", "rounding": 3.0,
         "palette": {

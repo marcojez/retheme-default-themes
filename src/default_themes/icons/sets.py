@@ -72,6 +72,19 @@ def _gruvbox(*, dark: bool) -> Files:
         ink="#3c3836", light="#fbf1c7", dark=dark)  # fmt: skip
 
 
+_NAMES = ("red", "orange", "yellow", "green", "aqua", "purple", "blue", "grey")
+
+
+def _palette(name: str, colours: str, *, folder: tuple[str, str], page: tuple[str, str], ink: str, light: str, dark: bool) -> Files:
+    """``colours`` for the tiles, in the order of ``_NAMES``. Where they are pale, ``light``, for the signs on them, is dark."""
+    tile = dict(zip(_NAMES, colours.split(), strict=True))
+    return vectors.tiles(f"{name} (retheme)", f"Plain colours of the {name.split()[0]} palette", tile, tile,
+                         folder=folder, page=page, ink=ink, light=light, dark=dark)  # fmt: skip
+
+
+_SOLAR = "#dc322f #cb4b16 #b58900 #859900 #2aa198 #6c71c4 #268bd2 #586e75"
+
+
 def _clear(*, dark: bool) -> Files:
     """Light tiles with black signs, or dark ones with white signs, and black lines around everything."""
     names = ("red", "orange", "yellow", "green", "aqua", "purple", "blue", "grey")
@@ -201,6 +214,19 @@ SETS: dict[str, Callable[[], Files]] = {
     "Terminal": lambda: pixel("Terminal (retheme)", "One colour on black", pixels.INK, "floppies.txt", dark=True),
     "Gruvbox dark": lambda: _gruvbox(dark=True),
     "Gruvbox light": lambda: _gruvbox(dark=False),
+    "Nord": lambda: _palette(
+        "Nord", "#bf616a #d08770 #ebcb8b #a3be8c #8fbcbb #b48ead #81a1c1 #d8dee9", folder=("#5e81ac", "#81a1c1"),
+        page=("#eceff4", "#b3bccb"), ink="#2e3440", light="#2e3440", dark=True),
+    "Solarized dark": lambda: _palette(
+        "Solarized dark", _SOLAR, folder=("#1c6ea8", "#268bd2"), page=("#eee8d5", "#93a1a1"), ink="#002b36", light="#fdf6e3", dark=True),
+    "Solarized light": lambda: _palette(
+        "Solarized light", _SOLAR, folder=("#1c6ea8", "#268bd2"), page=("#eee8d5", "#93a1a1"), ink="#002b36", light="#fdf6e3", dark=False),
+    "Catppuccin Mocha": lambda: _palette(
+        "Catppuccin Mocha", "#f38ba8 #fab387 #f9e2af #a6e3a1 #94e2d5 #cba6f7 #89b4fa #a6adc8", folder=("#9a7fc0", "#cba6f7"),
+        page=("#cdd6f4", "#9399b2"), ink="#11111b", light="#11111b", dark=True),
+    "Catppuccin Latte": lambda: _palette(
+        "Catppuccin Latte", "#d20f39 #fe640b #df8e1d #40a02b #179299 #8839ef #1e66f5 #6c6f85", folder=("#8839ef", "#7287fd"),
+        page=("#ccd0da", "#9ca0b0"), ink="#262835", light="#eff1f5", dark=False),
     "High contrast": lambda: _clear(dark=True),
     "High contrast light": lambda: _clear(dark=False),
     "Teletext": lambda: pixel(

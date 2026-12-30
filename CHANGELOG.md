@@ -2,6 +2,14 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.21
+
+- Five new modern themes in the colours of popular palettes: `nord` by Sven Greb, `solarized` and `solarized_light` by Ethan
+  Schoonover, `catppuccin` (Mocha) and `catppuccin_latte`. Each has its icons, and a desktop drawn for it: mountains at night, a
+  sun in rings, and waves. The terminal has the palettes' own sixteen colours. Solarized's text is a little stronger in windows
+  than its author's, so that the names of chosen files can be read; and its ninth terminal colour, which was the background
+  itself, is a grey in the dark one.
+
 ## 2026.12.30.20
 
 - New theme `riscos`, inspired by RISC OS 3.5 on Acorn's computers, in its sixteen colours: slabs with a light and a dark side,
