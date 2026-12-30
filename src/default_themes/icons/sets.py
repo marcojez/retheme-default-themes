@@ -28,6 +28,19 @@ FOUR_GREYS: Look = {
     **dict.fromkeys("yc", ("#ffffff", "#aaaaaa")), "b": ("#555555", "#aaaaaa"),
 }  # fmt: skip
 
+#: teletext had these and black; lines are blue, which shows both on black and on the other colours
+_TELETEXT: Look = {
+    **dict.fromkeys("#=BC", "#0000ff"), "o": "#ffffff", **dict.fromkeys("-bc", "#00ffff"), "y": "#ffff00",
+    **dict.fromkeys("YrR", "#ff0000"), **dict.fromkeys("gG", "#00ff00"), **dict.fromkeys("mM", "#ff00ff"),
+}  # fmt: skip
+
+
+def _teletext(picture: Picture) -> Grid:
+    """What is mostly blue would be too dark on black, so its lines are cyan."""
+    drawn = "".join(picture).replace(".", "")
+    lines = drawn.count("#") + drawn.count("=") + drawn.count("B") > 0.6 * len(drawn)
+    return pixels.painted(picture, {**_TELETEXT, "#": "#00ffff"} if lines else _TELETEXT)
+
 
 def pixel(
     title: str, comment: str, look: Look | Callable[[Picture], Grid], *own: str, credits: tuple[str, ...] = (OURS, LINES),
@@ -116,6 +129,8 @@ SETS: dict[str, Callable[[], Files]] = {
     "Apple II": lambda: pixel(
         "Apple II (retheme)", "One colour on black", pixels.INK, "floppies.txt", "apple2.txt", dark=True),
     "Terminal": lambda: pixel("Terminal (retheme)", "One colour on black", pixels.INK, "floppies.txt", dark=True),
+    "Teletext": lambda: pixel(
+        "Teletext (retheme)", "The eight colours of teletext", _teletext, folders="y", dark=True),
     "Grid": lambda: vectors.glowing("#00d8ff", "#ff8a1c"),
     "Starship": lambda: vectors.console(
         folder="#ff9900", page="#ffcc99", device="#9999ff", program="#cc99cc", alarm="#dd6666", ink="#000000"),

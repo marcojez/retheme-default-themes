@@ -11,7 +11,8 @@ as they were, for title bars and terminals, and at half the width, for menus. Th
 small letters, so in its font they look like capitals; its theme's terminal therefore uses
 PR Number 3.
 
-Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep` and `smalltalk`: X.org's screen fonts of Helvetica) are in
+Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep` and `smalltalk`: X.org's screen fonts of Helvetica) and
+[Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`: unchanged, in the public domain) are in
 [folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry
 the licences of the fonts above: another one there makes a new version of each. For the same reason the rule for how a
 new pixel font is drawn goes into `LATER` in `draw/fontconfig.py`, not into `PIXEL_FONTS`. The same goes for fonts

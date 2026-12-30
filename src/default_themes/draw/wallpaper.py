@@ -308,6 +308,60 @@ def _embossed(t: Theme) -> Image.Image:
     return im
 
 
+#: letters as teletext pages built them, of cells that hold two by three blocks each
+_BLOCKS = {
+    "R": ("####.", "#...#", "#...#", "####.", "#..#.", "#...#"), "E": ("#####", "#....", "####.", "#....", "#....", "#####"),
+    "T": ("#####", "..#..", "..#..", "..#..", "..#..", "..#.."), "H": ("#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+    "M": ("#...#", "##.##", "#.#.#", "#...#", "#...#", "#...#"),
+}  # fmt: skip
+
+
+def _index(t: Theme) -> Image.Image:
+    """The first page of a teletext service: 40 columns, 25 rows of 12 by 20 dots."""
+    from PIL import Image, ImageDraw
+
+    from default_themes.draw.start import BEDSTEAD_FILE
+
+    wide, high, columns, rows, scale = 12, 20, 40, 25, 4
+    page = Image.new("RGB", (columns * wide, rows * high), rgb(t.desktop))
+    d, face = ImageDraw.Draw(page), _font(BEDSTEAD_FILE, 20)
+    d.fontmode = "1"
+    red, green, yellow, blue, cyan, white = ("#ff0000", "#00ff00", "#ffff00", "#0000ff", "#00ffff", "#ffffff")
+
+    def say(row: int, column: int, text: str, colour: str) -> None:
+        for i, letter in enumerate(text):  # each in its cell
+            d.text(((column + i) * wide, row * high), letter, colour, font=face)
+
+    say(0, 0, "P100", white)
+    say(0, 8, "RETHEME 100", white)
+    say(0, 27, "Wed", yellow)
+    say(0, 32, "12:00/00", yellow)
+    d.rectangle((0, 1 * high, columns * wide - 1, 6 * high - 1), fill=blue)
+    left = (columns * wide - 7 * 6 * wide + wide) // 2 // 6 * 6
+    for i, letter in enumerate("RETHEME"):
+        for y, line in enumerate(_BLOCKS[letter]):
+            for x, block in enumerate(line):
+                if block == "#":
+                    at = left + (i * 6 + x) * wide, high * 3 // 2 + y * 13
+                    d.rectangle((*at, at[0] + wide - 1, at[1] + 12), fill=yellow if y < 3 else white)
+    left_side = (("Workstations", 120), ("Computers at home", 140), ("Desktops", 160), ("Terminals", 180))
+    right_side = (("Films", 200), ("Programs", 220), ("Letters", 300), ("Icons", 320))
+    for column, colour, entries in ((1, cyan, left_side), (25, green, right_side)):
+        for i, (what, number) in enumerate(entries):
+            say(8 + 2 * i, column, what, colour)
+            say(8 + 2 * i, column + (18 if column == 1 else 10), str(number), white)
+    d.rectangle((0, 17 * high, columns * wide - 1, 17 * high + 5), fill=blue)
+    say(18, 1, "A page a second, twelve words a line,", white)
+    say(19, 1, "and nobody minded the wait.", white)
+    d.rectangle((0, 21 * high + 14, columns * wide - 1, 21 * high + 19), fill=blue)
+    for i, (word, colour) in enumerate((("Colours", red), ("Letters", green), ("Icons", yellow), ("Index", cyan))):
+        say(23, 1 + 10 * i, word, colour)
+    page = page.resize((page.width * scale, page.height * scale), Image.Resampling.NEAREST)
+    im = Image.new("RGB", (W, H), rgb(t.desktop))
+    im.paste(page, ((W - page.width) // 2, (H - page.height) // 2 - 40))
+    return im
+
+
 # backdrops: weave, bricks, diamonds, dunes, petals, blades, shading of text screens
 _WEAVE = ("####....", "#..#....", "#..#....", "####....", "....####", "....#..#", "....#..#",
           "....####")  # fmt: skip
@@ -335,7 +389,7 @@ DRAWN = {
     "cde_desert": _tiles(_DUNES, 0.09), "cde_orchid": _tiles(_PETALS, 0.08, "#ffffff"),
     "cde_grass": _tiles(_BLADES, 0.1), "norton": _plain, "turbo_pascal": _tiles(_SHADE, 0.22,
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
-    "smalltalk": _tiles(_HALF, 0.42),
+    "smalltalk": _tiles(_HALF, 0.42), "teletext": _index,
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG
 SOFT = (_tube, _rain, _hills, _aurora)

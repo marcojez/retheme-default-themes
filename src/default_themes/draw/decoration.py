@@ -15,7 +15,7 @@ from default_themes.colour import WHITE
 from default_themes.draw import aurorae
 from default_themes.draw.titlebars import FAMILIES, Frame, Lines
 from default_themes.svg import EDGE, Canvas, Sheet
-from default_themes.theme import Theme
+from default_themes.theme import Font, Theme
 
 CODE = ("main.qml", "TitleButton.qml", "TitleButtons.qml")
 
@@ -45,10 +45,20 @@ def wanted(t: Theme) -> bool:
     return FAMILIES[t.recipe.relief](t)[0].lines is not None
 
 
+def _wider(title: Font, text: Font) -> bool:
+    """Not if it is only a smooth font's bold: the older plugin gives smooth letters coloured edges."""
+    pixels = title.pixels and (title.family != text.family or title.weight > text.weight)
+    return bool(pixels) or title.points > 1.2 * text.points
+
+
 def choice(t: Theme) -> dict[str, str]:
     """KWin's settings for the theme's title bars."""
     if wanted(t):
         return {"library": "org.kde.kwin.aurorae", "theme": t.asset}
+    if _wider(t.recipe.title, t.recipe.ui):
+        # The newer plugin measures the title in the desktop's font before it writes it in its own: a long one
+        # ran under the buttons (decoration.cpp of Aurorae 6.7.5). The older one shows the same pictures.
+        return {"library": "org.kde.kwin.aurorae", "theme": f"__aurorae__svg__{t.asset}"}
     return {"library": "org.kde.kwin.aurorae.v2", "theme": f"__aurorae__svg__{t.asset}"}
 
 
