@@ -399,6 +399,29 @@ def smalltalk(t: Theme) -> Skin:
     return replace(skin, boxes=boxes, panel={**skin.panel, "popup": menu})
 
 
+def star(t: Theme) -> Skin:
+    """Xerox Star: commands in white boxes with round corners on a grey bar, and what is chosen black. Toolbars
+    go on where the title bar ends, as the second row of its headers did."""
+    skin, ink = one_bit(t, radius=3), t.border
+    line, bar = ((ink, ink),), t.section  # every other pixel
+    command, held = Box(t.button, line, 3, 3), Box(ink, line, 3, 3)
+    lit = Box(t.hover, line, 3, 3)
+    choice = Box(t.button, line, 4)
+    boxes = {
+        **skin.boxes, "button": states(command, lit, held, Box(ink, line, 3, 3)), "tool": states(command, lit, held),
+        "tab": states(choice, Box(t.hover, line, 4), None, Box(ink, line, 4)),
+        "toolbar": states(Box(bar, (), 3)), "menubar": states(Box(bar, (), 0)),
+        "groove": states(Box(t.view, line, 1)), "thumb": states(Box(bar, line, 3), Box(mix(bar, ink, 0.2), line, 3)),
+    }  # fmt: skip
+    on_ink = text_colours(ink, ink, t.highlight_text)
+    text = {**skin.text, "PanelButtonCommand": on_ink, "Tab": text_colours(ink, ink, ink, t.highlight_text)}
+    return replace(skin, boxes=boxes, text=text, general={**skin.general, "group_toolbar_buttons": True},
+                   panel={**skin.panel, "panel": Box(t.bar, line, 1),
+                          "normal": Box(t.bar, line, 3, 3), "hover": Box(t.hover, line, 3, 3),
+                          "focus": Box(bar, line, 3, 3), "minimized": Box(t.bar, ((bar, bar),), 3, 3),
+                          "attention": Box(t.hover, line * 2, 3, 3)})  # fmt: skip
+
+
 # ------------------------------------------------------------------ text screens (DOS programs)
 
 
@@ -764,6 +787,6 @@ def clear(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "teletext": teletext, "flat": flat, "contrast": clear,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "star": star, "teletext": teletext, "flat": flat, "contrast": clear,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip

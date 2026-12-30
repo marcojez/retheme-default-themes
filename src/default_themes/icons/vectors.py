@@ -7,8 +7,8 @@ import re
 from collections.abc import Callable
 
 from default_themes import icons
-from default_themes.icons import Files
-from default_themes.icons.shelf import BREEZE, LICENCES, OURS, Shelf
+from default_themes.icons import Files, pixels
+from default_themes.icons.shelf import BREEZE, LICENCES, LINES, OURS, Shelf
 
 #: sizes with a drawing of their own: how much space is around 16 or 32 pixels, or None if it is enlarged
 _SIZES: dict[int, int | None] = {16: 0, 22: 3, 24: 4, 32: 0, 48: None, 64: None}
@@ -165,3 +165,45 @@ def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], 
                 + sign(path(name), light, 2.6, ' transform="translate(5.5 5) scale(.7)"'))  # fmt: skip
 
     return _set(draw, title, comment, dark)
+
+
+#: the Star's folder and page, 64 pixels large with lines of three; and the square that programs are on
+_STAR_FOLDER, _STAR_FRONT = "M1 30.500v-20.500q0-2 2-2h3l3-4h7.500l3 4h9.500q2 0 2 2v20.500z", "M1.500 13.500q0-1.500 1.500-1.500h26q1.500 0 1.500 1.500"
+_STAR_PAGE, _STAR_FOLD = "M4 1h16.500l7.500 7.500v22h-24z", "M20.500 1.500v7h7"
+_STAR_TILE = "M3 1h26q2 0 2 2v26q0 2-2 2h-26q-2 0-2-2v-26q0-2 2-2z"
+
+
+def _star(name: str) -> str:
+    """Thick black lines around white, and thin ones in it."""
+    text = _lines()[name]
+
+    def line(what: str, width: float, fill: str = "none", more: str = "") -> str:
+        return (f'<path d="{what}" fill="{fill}" stroke="#000" stroke-width="{width:g}" stroke-linejoin="round" '
+                f'stroke-linecap="round"{more}/>') if what else ""  # fmt: skip
+
+    if name == "folder-open":
+        return line(_STAR_FOLDER, 1.5, "#fff") + line("M1 30.500l4-14h26l-3 14z", 1.5, "#fff")
+    if text.startswith("@folder"):
+        return line(_STAR_FOLDER, 1.5, "#fff") + line(_STAR_FRONT, 1) + line(path(name, "@folder"), 1, more=' transform="translate(-1 1.500)"')
+    if text.startswith("@page"):
+        return line(_STAR_PAGE, 1.5, "#fff") + line(_STAR_FOLD, 1) + line(path(name, "@page"), 1, more=' transform="translate(-1 1)"')
+    if name in _DEVICES:
+        return line(path(name), 1.5, "#fff")
+    return line(_STAR_TILE, 1.5, "#fff") + line(path(name), 1.4, more=' transform="translate(4.500 4.500) scale(.72)"')
+
+
+def star(title: str, comment: str) -> Files:
+    """Small ones are pixels in the colour of the text, as in lists; the large ones are drawn for 64 pixels."""
+    small = pixels.pictures("pixels.txt")
+
+    def draw(name: str, size: int) -> bytes:
+        if size < 32:
+            return pixels.svg(pixels.painted(small[name, 16], pixels.INK), _SIZES[size] or 0)
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 32 32">'
+                f'{_star(name)}</svg>\n').encode()  # fmt: skip
+
+    shelf = Shelf()
+    shelf.fill(draw, _SIZES)
+    shelf.lines()
+    shelf.same(64, 96, 128, 256)
+    return shelf.finish(title, comment, (OURS, LINES), LICENCES)

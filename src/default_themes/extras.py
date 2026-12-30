@@ -20,7 +20,7 @@ from pathlib import Path
 
 from default_themes import icons
 from default_themes.icons.sets import SETS
-from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, IOSEVKA, PLEX, SWISS, Theme
+from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, IOSEVKA, OPERATOR, OPERATOR_MONO, PLEX, SWISS, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -164,12 +164,12 @@ def _ibm3270(out: Path) -> None:
             (out / name).write_bytes(z.read(name))
 
 
-def _ours(name: str) -> Callable[[Path], None]:
+def _ours(name: str, without: str = "") -> Callable[[Path], None]:
     """A folder of ``data`` with fonts, most of them made by ``tools/build_fonts.py``, and their licence."""
 
     def make(out: Path) -> None:
         with resources.as_file(resources.files("default_themes").joinpath(f"data/{name}")) as folder:
-            shutil.copytree(folder, out)
+            shutil.copytree(folder, out, ignore=shutil.ignore_patterns(without) if without else None)
 
     return make
 
@@ -184,6 +184,8 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
     SWISS: (f"{FONTS}/RethemeSwiss", _ours("swiss")),
     BEDSTEAD: (f"{FONTS}/Bedstead", _ours("bedstead")),
+    OPERATOR: (f"{FONTS}/RethemeOperator", _ours("operator", without="*Mono*")),
+    OPERATOR_MONO: (f"{FONTS}/RethemeOperatorMono", _ours("operator", without="RethemeOperator-*")),
     PLEX: (f"{FONTS}/IBMPlexSans", _styles(IBM_PLEX, "packages/plex-sans/LICENSE.txt",
                                            "packages/plex-sans/fonts/complete/ttf/IBMPlexSans")),
     ATKINSON: (f"{FONTS}/AtkinsonHyperlegibleNext", _styles(HYPERLEGIBLE, "OFL.txt", "fonts/ttf/AtkinsonHyperlegibleNext")),

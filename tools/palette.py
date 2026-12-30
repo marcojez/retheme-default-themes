@@ -57,6 +57,18 @@ PALETTES: dict[str, dict] = {
         "states": {"good": "#00ff00", "warn": "#ffff00", "bad": "#ff0000", "info": "#00ffff"},
     },
     # Pavel Pertsev's colours (MIT licence), by the names in his gruvbox.vim
+    "xerox_star": {
+        "title": "Xerox Star-inspired", "group": "Retro", "after": "smalltalk", "rounding": 3.0,
+        # black and white; greys stand for every other pixel, or every fourth on the desktop
+        "palette": {
+            "bg": "#ffffff", "bar": "#ffffff", "frame": "#ffffff", "text": "#000000", "dim": "#6e6e6e",
+            "accent": "#000000", "border": "#000000", "button": "#ffffff", "popup": "#ffffff", "desktop": "#e4e4e4",
+            "title": "#ffffff", "select": 0.2, "caption": "#ffffff", "caption_text": "#6e6e6e",
+            "highlight": "#000000", "highlight_text": "#ffffff", "lists": "#ffffff", "section": "#c4c4c4",
+            "hover": "#e4e4e4", "title_text": "#000000",
+        },
+        "states": {"good": "#2e6e37", "warn": "#7a5a12", "bad": "#b03930", "info": "#3355aa"},
+    },
     "gruvbox": {
         "title": "Gruvbox dark", "group": "Modern", "after": "smalltalk", "rounding": 4.0,
         "palette": {

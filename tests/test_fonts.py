@@ -78,6 +78,16 @@ def test_fonts_have_the_characters_of_their_users():
         assert not [c for c in text if ord(c) not in has], file
 
 
+def test_fonts_have_what_dolphin_puts_into_names():
+    """KStringHandler::preProcessWrap says with them where a line may end. Taken from another font, they make lines higher."""
+    ttlib = pytest.importorskip("fontTools.ttLib")
+    unchanged = {AS_IT_IS, "bedstead.otf"}
+    files = [f for f in Path(str(FONTS)).parent.glob("*/*.[ot]tf") if f.name not in unchanged]
+    assert len(files) > 20
+    for file in files:
+        assert {0x200B, 0x2060} <= set(ttlib.TTFont(file).getBestCmap()), file.name
+
+
 def test_every_font_file_is_there():
     assert {f for t in themes().values() for f in t.recipe.fonts} == set(FAMILY)
     assert set(PIXEL_FONTS) <= set(FAMILY.values())

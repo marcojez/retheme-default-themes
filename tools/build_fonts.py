@@ -34,6 +34,7 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._g_l_y_f import Glyph
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "default_themes" / "data" / "fonts"
@@ -162,6 +163,20 @@ SWISS = tuple(
            skip=_BLOCKS)
     for style, file in (("Regular", "helvR12.bdf"), ("Bold", "helvB12.bdf")))  # fmt: skip
 
+_OPERATOR_NOTICE = Notice(
+    "Pixel Operator by Jayvee Enaguas (HarvettFox96), dedicated to the public domain. Changed for retheme: more "
+    "characters, outlines drawn anew, another name." + _UNSCII, "CC0 1.0 Universal (public domain)",
+    "https://creativecommons.org/publicdomain/zero/1.0/")  # fmt: skip
+OPERATOR = tuple(
+    Pixels(f"RethemeOperator{mono}-{style}.ttf", f"Retheme Operator{' Mono' if mono else ''}", _OPERATOR_NOTICE,
+           Source(f"PixelOperator{mono}{'-Bold' if style == 'Bold' else ''}.ttf"), 13, 3, (_FILL,), columns=8 if mono else 0,
+           bold=style == "Bold", skip=() if mono else _BLOCKS)
+    for mono in ("", "Mono") for style in ("Regular", "Bold"))  # fmt: skip
+
+#: Dolphin puts these into names, to say where a line may end and where not. They are invisible, but where a font lacks
+#: one, all lines of the name become as high as those of the font it is taken from.
+INVISIBLE = (0x200B, 0x2060)
+
 #: Characters drawn a pixel off the computer's own, by font: eight rows, the last one below the
 #: baseline. Others of the same shape (the Greek Η) are corrected with them.
 CORRECTED = {
@@ -205,6 +220,20 @@ def rename(font: TTFont, b: Outlines) -> None:
     os2.usWeightClass = b.weight
     os2.fsSelection = (os2.fsSelection & ~0b1100001) | (0b100000 if b.weight == 700 else 0b1000000)
     font["head"].macStyle = int(b.weight == 700)
+
+
+def breakable(font: TTFont) -> None:
+    """Give a TrueType font the invisible characters."""
+    for code in INVISIBLE:
+        if code in font.getBestCmap():
+            continue
+        name = f"uni{code:04X}"
+        font.setGlyphOrder([*font.getGlyphOrder(), name])
+        font["glyf"][name] = Glyph()
+        font["hmtx"][name] = (0, 0)
+        for table in font["cmap"].tables:
+            if table.isUnicode():
+                table.cmap[code] = name
 
 
 def wanted(code: int) -> bool:
@@ -355,6 +384,8 @@ def build(b: Pixels) -> TTFont:
             capital = chr(code).upper()
             if len(capital) == 1 and ord(capital) in chars and code != 0xB5:  # but µ is no Μ
                 chars[code] = chars[ord(capital)]
+    for code in INVISIBLE:
+        chars.setdefault(code, (set(), 0))
     order, cmap, strings, widths, bounds = [".notdef"], {}, {}, {}, {}
     box = {(x, y) for x in range(1, 6) for y in range(9)}
     shapes = {".notdef": (box - {(x, y) for x in range(2, 5) for y in range(1, 8)}, 7)}
@@ -417,11 +448,13 @@ def main() -> None:
     for o in OUTLINE_FONTS:
         fonts[o.out] = font = TTFont(SOURCES / o.source)
         rename(font, o)
+        breakable(font)
     beside = OUT.parent / "iosevka"
     beside.mkdir(exist_ok=True)
     for o in IOSEVKA:
         fonts[f"../iosevka/{o.out}"] = font = TTFont(SOURCES / o.source)
         rename(font, o)
+        breakable(font)
         # as in OS/2, so that lines are equally high however a program looks it up
         font["hhea"].ascent, font["hhea"].descent, font["hhea"].lineGap = 965, -285, 0
     shutil.copyfile(SOURCES / "LICENSE-Iosevka.txt", beside / "LICENSE.txt")
@@ -429,6 +462,10 @@ def main() -> None:
     beside.mkdir(exist_ok=True)
     fonts |= {f"../swiss/{b.out}": build(b) for b in SWISS}
     shutil.copyfile(SOURCES / "LICENSE-Adobe-screen-fonts.txt", beside / "LICENSE.txt")
+    beside = OUT.parent / "operator"
+    beside.mkdir(exist_ok=True)
+    fonts |= {f"../operator/{b.out}": build(b) for b in OPERATOR}
+    shutil.copyfile(SOURCES / "LICENSE-CC0-PixelOperator.txt", beside / "LICENSE.txt")
     for name, font in fonts.items():
         font["head"].created = font["head"].modified = 3_800_000_000  # the same file every time
         font.recalcTimestamp = False

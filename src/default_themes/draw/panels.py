@@ -77,6 +77,8 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     # the Dock: tiles of 64 by 64 down the right side
     "next": (Bar("right", 64, "start clock icons tray bin", align="start"),),
     "lcars": (Bar("left", 72, "start icons gap tray clock"),),
+    # the message line, with the menu at its right end
+    "star": (Bar("top", 26, "tasks tray clock start"),),
     "dos": _MENU_AND_STATUS, "tab": _taskbar(30), "teletext": _taskbar(34),
     "flat": (Bar("top", 30, "start pager tasks tray clock"),), "contrast": _taskbar(48),
     "outline": _STATUS, "zx81": _STATUS, "spectrum": _STATUS,

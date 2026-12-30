@@ -41,6 +41,16 @@ NOTCHES = """
 """
 
 
+def _pilled(code: str, inside: int) -> str:
+    """The title's box lower than the bar, with a line and round corners. (Also not in the QML for all.)"""
+    old = "            height: bar.height\n            visible:"
+    new = (f"            y: {inside}\n            height: bar.height - {2 * inside}\n            radius: 3\n"
+           "            border.color: theme.text[root.shade]\n            visible:")  # fmt: skip
+    if code.count(old) != 1:
+        raise ValueError("main.qml has changed")
+    return code.replace(old, new)
+
+
 def wanted(t: Theme) -> bool:
     return FAMILIES[t.recipe.relief](t)[0].lines is not None
 
@@ -86,6 +96,8 @@ def _code(name: str, f: Frame) -> str:
     if name == "main.qml" and f.tab:
         name = "tab.qml"
     text = folder.joinpath(name).read_text("utf-8")
+    if name == "main.qml" and f.pill:
+        return _pilled(text, f.pill)
     return text.rstrip().removesuffix("}") + NOTCHES if name == "main.qml" and f.notches else text
 
 

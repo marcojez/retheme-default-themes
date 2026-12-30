@@ -9,6 +9,7 @@ others; `extras.py` fetches those.
 | Gruvbox dark, Gruvbox light | `gruvbox`; `gruvbox_light` | the line signs on plain folders, pages and tiles in the palette's colours (`vectors.tiles`) |
 | High contrast, High contrast light | `high_contrast`; `high_contrast_light` | the same with a black line around every shape, light tiles or dark ones; small signs in the text's colour (`edge` in `vectors.tiles`) |
 | Teletext | `teletext` | our pictures in teletext's eight colours, blue lines or cyan ones |
+| Xerox Star | `xerox_star` | the line signs in thick black lines around white, as large as the Star's own: 64 pixels (`vectors.star`) |
 | Smalltalk | `smalltalk` | our pictures in one colour, with its upright screen; the system itself had no icons |
 | Mac OS 9 | `macos9` | our pictures in soft colours, with edges and shadows (`platinum.py`), and its own folders (`macos9.txt`) |
 | NeXTSTEP | `nextstep` | our pictures in four greys, with its own folders, Recycler and monitor (`nextstep.txt`). At 48 pixels KDE's Oxygen in the same greys, shaded with every other pixel (`greys.py`) |
