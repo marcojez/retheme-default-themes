@@ -165,6 +165,30 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#006600", "warn": "#7a5a00", "bad": "#aa0000", "info": "#000099"},
     },
+    "mother": {
+        "title": "Mother (Alien-inspired)", "group": "Film", "after": "grid", "rounding": 0.0,
+        # measured in stills: the green of the computer's answers, the blue of the instruments, and their pale bars
+        "palette": {
+            "bg": "#030a07", "bar": "#04100c", "frame": "#06160f", "text": "#5fe39c", "dim": "#33a468",
+            "accent": "#a4f0c6", "accent2": "#ffb84a", "border": "#2b7391", "button": "#08201a", "popup": "#040d0a", "desktop": "#010302",
+            "title": "#c4d6a6", "select": 0.35, "caption": "#06160f", "caption_text": "#3bb270",
+            "highlight": "#53d08c", "highlight_text": "#02100a", "lists": "#030a07", "section": "#06160f",
+            "hover": "#0f3a30", "title_text": "#04120c",
+        },
+        "states": {"good": "#6fe2a5", "warn": "#ffb84a", "bad": "#ff7a5e", "info": "#7cc4e8"},
+    },
+    "magi": {
+        "title": "Magi (Evangelion-inspired)", "group": "Film", "after": "mother", "rounding": 4.0,
+        # measured in a still of the three computers' display
+        "palette": {
+            "bg": "#0e0d0a", "bar": "#0a0907", "frame": "#17130d", "text": "#ffa24a", "dim": "#c4703c",
+            "accent": "#ff7a30", "accent2": "#5aa548", "border": "#8a4524", "button": "#1f130a", "popup": "#0e0b08", "desktop": "#070705",
+            "title": "#e04430", "select": 0.45, "caption": "#120e0a", "caption_text": "#c4703c",
+            "highlight": "#e8502f", "highlight_text": "#120200", "lists": "#0e0d0a", "section": "#1a110a",
+            "hover": "#4a1c0e", "title_text": "#120200",
+        },
+        "states": {"good": "#7cc45e", "warn": "#ffd04a", "bad": "#ff6a50", "info": "#8fd0c4"},
+    },
     "gruvbox": {
         "title": "Gruvbox dark", "group": "Modern", "after": "smalltalk", "rounding": 4.0,
         "palette": {

@@ -846,6 +846,6 @@ def clear(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "contrast": clear,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "contrast": clear,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip

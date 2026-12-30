@@ -760,6 +760,56 @@ def _flat(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+def _instrument(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Two blue lines around everything, and a pale bar for the title of the active window."""
+    f = Frame(top=29, side=4, bottom=4, title=20, edge=(5, 4), button=(20, 18), gap=1, align="Center", title_side=3, button_top=1)
+    f = replace(f, rows=tuple((*(bar,) * 27, t.bg, t.border) for bar in (t.title, t.caption)))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        line = t.border if active else mix(t.border, t.bg, 0.45)
+        _rings(c, 0, 0, w, h, ((line, line), (t.bg, t.bg), (t.bg, t.bg), (line, line)))
+        c.rect(4, 4, w - 8, h - 8, t.bg)
+        c.rect(3, 3, w - 6, 23, t.title if active else t.caption)
+        c.rect(3, 26, w - 6, 2, t.bg)
+        c.rect(3, 28, w - 6, 1, line)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        ink = t.caption_text if "inactive" in state else t.title_text
+        if state.startswith(("hover", "pressed")):  # a key with a lamp in it
+            c.rect(1, 1, 18, 16, mix(t.accent2, BLACK, 0.25) if state.startswith("pressed") else t.accent2)
+            ink = BLACK
+        elif state.startswith("deact"):
+            ink = mix(ink, t.caption, 0.6)
+        _centred(c, GLYPHS[name], 20, 18, ink)
+
+    return f, draw, button
+
+
+def _cells(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """A thick green line, and the title on a red block with black cells in it for the buttons."""
+    f = Frame(top=30, side=2, bottom=2, title=20, edge=(6, 4), button=(22, 20), gap=2, align="Center", title_side=4)
+    f = replace(f, rows=((*(t.title,) * 28, *(t.bg,) * 2), (*(t.caption,) * 28, *(t.border,) * 2)))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        line = t.accent2 if active else mix(t.accent2, t.bg, 0.62)
+        c.rect(0, 0, w, h, line)
+        c.rect(2, 2, w - 4, h - 4, t.bg)
+        c.rect(2, 2, w - 4, 26, t.title if active else t.caption)
+        if not active:
+            c.rect(2, 28, w - 4, 1, t.border)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        dull = "inactive" in state or state.startswith("deact")
+        fill, ink = t.bg, t.caption_text if dull else t.text
+        if state.startswith(("hover", "pressed")):
+            fill, ink = mix(t.text, WHITE, 0.3) if state.startswith("pressed") else t.text, t.bg
+        c.rounded(0, 1, 22, 18, 4, t.border if dull else t.bg)
+        c.rounded(1, 2, 20, 16, 3, fill)
+        _centred(c, GLYPHS[name], 22, 20, ink)
+
+    return f, draw, button
+
+
 def _sheet(t: Theme) -> tuple[Frame, Draw, Callable]:
     """A sheet with a thin line around it and no shadow; the active one is black, with a thick line below the title."""
     f = Frame(top=29, side=1, bottom=1, title=20, edge=(5, 4), button=(20, 20), gap=3, align="Center", title_side=5)
@@ -1134,7 +1184,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "contrast": _contrast,
+    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "instrument": _instrument, "cells": _cells, "contrast": _contrast,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

@@ -200,6 +200,9 @@ VDU = (
         Source(ACORN, scale=(1, 2)), 14, 2, (_narrow(_FILL_8, below=1),), columns=8, skip=_BLOCKS),
 )  # fmt: skip
 
+#: Its author reserves the names "Kelly" and "Kelly Slab"
+WIDE_SLAB = Outlines("RethemeWideSlab-Regular.ttf", "Retheme Wide Slab", "KellySlab-Regular.ttf")
+
 #: Its author reserves the name "Workplace Sans" for unchanged copies
 _MERLIN_NOTICE = Notice(
     "Copyright (c) 2003-2019, Alexander Taylor (http://www.altsan.org), with Reserved Font Name Workplace Sans. Changed for "
@@ -258,6 +261,26 @@ def rename(font: TTFont, b: Outlines) -> None:
     os2.usWeightClass = b.weight
     os2.fsSelection = (os2.fsSelection & ~0b1100001) | (0b100000 if b.weight == 700 else 0b1000000)
     font["head"].macStyle = int(b.weight == 700)
+
+
+def stretch(font: TTFont, times: float) -> None:
+    """Letters and the space between them get wider, and their height stays."""
+    for name in font.getGlyphOrder():
+        glyph = font["glyf"][name]
+        if glyph.isComposite():
+            for part in glyph.components:
+                part.x = round(part.x * times)
+        elif glyph.numberOfContours > 0:
+            glyph.coordinates.scale((times, 1))
+            glyph.coordinates.toInt()
+            glyph.program.fromBytecode(b"")
+        glyph.recalcBounds(font["glyf"])
+        font["hmtx"][name] = round(font["hmtx"][name][0] * times), getattr(glyph, "xMin", 0) or 0
+    for table in font["kern"].kernTables:
+        # Kelly Slab has a pair that is 32767 units apart, by mistake
+        table.kernTable = {pair: round(v * times) for pair, v in table.kernTable.items() if abs(v) < 1000}
+    font["OS/2"].xAvgCharWidth = round(font["OS/2"].xAvgCharWidth * times)
+    del font["FFTM"]
 
 
 def breakable(font: TTFont) -> None:
@@ -523,6 +546,14 @@ def main() -> None:
     breakable(font)
     _, _, licence = (SOURCES / "LICENSE-OFL-1.1.txt").read_text().partition("This Font Software is licensed")
     whose = "Copyright 2015, Microsoft Corporation (www.microsoft.com), with Reserved Font Name Selawik."
+    (beside / "LICENSE.txt").write_text(f"{whose}\n\nThis Font Software is licensed{licence}")
+    beside = OUT.parent / "slab"
+    beside.mkdir(exist_ok=True)
+    fonts["../slab/" + WIDE_SLAB.out] = font = TTFont(SOURCES / WIDE_SLAB.source)
+    rename(font, WIDE_SLAB)
+    stretch(font, 1.4)
+    breakable(font)
+    whose = 'Copyright (c) 2011, Denis Masharov, with Reserved Font Names "Kelly", "Kelly Slab".'
     (beside / "LICENSE.txt").write_text(f"{whose}\n\nThis Font Software is licensed{licence}")
     beside = OUT.parent / "swiss"
     beside.mkdir(exist_ok=True)

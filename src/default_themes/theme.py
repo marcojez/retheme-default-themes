@@ -203,6 +203,7 @@ _FALLBACK = {
 #: Iosevka Term, cut down to 450 kB a file; ``extras.py`` packs it
 IOSEVKA = "Retheme Iosevka"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
+WIDE_SLAB, KODE, ARCHIVO = "Retheme Wide Slab", "Kode Mono", "Archivo Narrow"
 PLEX_SERIF, PLEX_MONO = "IBM Plex Serif", "IBM Plex Mono"
 VDU = "Retheme Vdu"  # RISC OS's
 MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin", "Retheme Screen", "Retheme Sans Bold"
@@ -372,6 +373,7 @@ RECIPES: dict[str, Recipe] = {
         ),  # fmt: skip
         fonts=("Retheme-Antonio.ttf",),
         needs=(IOSEVKA,),
+        buttons=("", "IAX"),
     ),
     "win95": Recipe(
         "Windows 95-inspired",
@@ -512,6 +514,10 @@ RECIPES: dict[str, Recipe] = {
         needs=(GO_MONO,), buttons=("", "IAX"),
     ),
     # ---- modern
+    "mother": Recipe("Mother", relief="instrument", ui=Font(WIDE_SLAB, 9.5), title=Font(WIDE_SLAB, 9.5), mono=Font(KODE, 10),
+                     icons="Mother", buttons=("", "IAX"), terminal=("#010302", "#5fe39c"), needs=(WIDE_SLAB, KODE)),
+    "magi": Recipe("Magi", relief="cells", ui=Font(ARCHIVO, 10.5, 500), title=Font(ARCHIVO, 10.5, 500), mono=Font(IOSEVKA, 10),
+                   icons="Magi", buttons=("", "IAX"), terminal=("#070705", "#ffa24a"), needs=(ARCHIVO, IOSEVKA)),
     "gruvbox": _known("Gruvbox dark", ("#282828", "#ebdbb2"), _GRUVBOX_DARK),
     "gruvbox_light": _known("Gruvbox light", ("#fbf1c7", "#3c3836"), _GRUVBOX_LIGHT),
     "nord": _known("Nord", ("#2e3440", "#d8dee9"), _NORD),
