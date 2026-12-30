@@ -359,6 +359,19 @@ def test_the_readme_counts_the_themes():
     assert set(re.findall(r"(\d+) looks|See all (\d+)", readme)) == {(str(len(themes())), ""), ("", str(len(themes())))}
 
 
+def test_the_gallery_has_the_categories_of_the_readme():
+    """Each theme once, with its picture, under the same heading."""
+    top = Path(__file__).parents[1]
+    readme, gallery = ((top / f).read_text(encoding="utf-8") for f in ("README.md", "docs/gallery.md"))
+    sections = {title: re.findall(r"previews/(\w+)\.png\)<br>`(\w+)`", text)
+                for title, text in re.findall(r"^## (.+)\n((?:(?!## ).*\n?)*)", gallery, re.M)}  # fmt: skip
+    assert all(picture == name for pairs in sections.values() for picture, name in pairs)
+    rows = {title: re.findall(r"`(\w+)`", names) for title, names in re.findall(r"^\| ([^|]+) \| ([^|]+) \|$", readme, re.M)
+            if title in sections}  # fmt: skip
+    assert {title: [name for _, name in pairs] for title, pairs in sections.items()} == rows
+    assert sorted(name for names in rows.values() for name in names) == sorted(t.id for t in themes().values())
+
+
 def test_titles_have_no_icon_on_a_bright_bar():
     """The icons are drawn for dark windows there. Those of the DOS programs have a black ground of their own."""
     for t in themes().values():
