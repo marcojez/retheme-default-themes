@@ -40,7 +40,7 @@ _SAME = {
     "music": "App_CDPlayer", "player": "App_MediaPlayer", "screenshot": "App_Screenshot", "usage": "App_DiskUsage",
     "find": "App_TextSearch", "paint": "App_Wonderbrush", "chat": "App_Chat", "lock": "Overlay_padlock",
     "user": "File_Person", "error": "Alert_Stop", "warning": "Alert_Warning", "information": "Alert_Info",
-    "question": "Alert_Idea",
+    "question": "Alert_Idea", "studio": "App_Pe",
 }  # fmt: skip
 #: names that have their own
 _NAMED = {
@@ -58,6 +58,7 @@ _NAMED = {
     "preferences-desktop-sound": "Prefs_Sounds", "preferences-desktop-screensaver": "Prefs_ScreenSaver",
     "preferences-desktop-notification": "Server_InfoPopper", "system-software-update": "App_SoftwareUpdater",
     "drive-harddisk-root": "Device_Harddisk_boot", "network-vpn": "Device_VPN", "network-server": "Device_NAS",
+    "microsoft-edge": "Prefs_Locale", "com.microsoft.Edge": "Prefs_Locale",
 }  # fmt: skip
 #: for toolbars; the rest of those are Breeze's
 _ACTIONS = {

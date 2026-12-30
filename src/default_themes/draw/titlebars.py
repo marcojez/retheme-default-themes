@@ -542,23 +542,42 @@ _KEYS = {"close": "#ff0000", "maximize": "#00ff00", "restore": "#00ff00", "minim
 
 def _teletext(t: Theme) -> tuple[Frame, Draw, Callable]:
     """A headline: yellow on blue, and coloured keys. Of the eight colours, nothing in between."""
-    f = Frame(top=28, side=2, bottom=2, title=24, edge=(2, 2), button=(24, 24), gap=2, title_side=0, text_gap=8)
+    f = Frame(top=24, side=2, bottom=2, title=20, edge=(2, 2), button=(20, 20), gap=2, title_side=0, text_gap=8)
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
         c.rect(0, 0, w, h, t.accent if active else t.border)
-        c.rect(2, 2, w - 4, 24, t.title if active else t.caption)
-        c.rect(2, 28, w - 4, h - 30, t.bg)
+        c.rect(2, 2, w - 4, 20, t.title if active else t.caption)
+        c.rect(2, 24, w - 4, h - 26, t.bg)
 
     def button(c: Canvas, name: str, state: str) -> None:
         key, off = _KEYS.get(name, "#00ffff"), state.startswith("deact")
         if state.startswith(("hover", "pressed")):
             key = WHITE
         full = "inactive" not in state or key == WHITE
-        c.rect(0, 0, 24, 24, key if full and not off else BLACK)
+        c.rect(0, 0, 20, 20, key if full and not off else BLACK)
         ink = t.dim if off else BLACK if full else key
-        _centred(c, GLYPHS[name], 24, 24, ink)
+        _centred(c, GLYPHS[name], 20, 20, ink)
 
     return f, draw, button
+
+
+def _soft(c: Canvas, w: int, h: int, pad: int, r: int, dark: float) -> None:
+    """A shadow around a window whose upper corners are this round. Each side fades outwards, and each corner in a
+    quarter of a circle."""
+
+    def fading(first: float, last: float) -> list[tuple[float, str, float]]:
+        """Stops from ``first``, where the window ends, to ``last``."""
+        steps = [i / 6 for i in range(7)]
+        return [(first + (last - first) * at, BLACK, dark * (1 - at) ** 2.4) for at in steps]
+
+    top, side = pad + r, h - 2 * pad - r
+    for x, y, wide, high, ends in ((top, 0, w - 2 * top, pad, (0, pad, 0, 0)), (pad, h - pad, w - 2 * pad, pad, (0, h - pad, 0, h)),
+                                   (0, top, pad, side, (pad, 0, 0, 0)), (w - pad, top, pad, side, (w - pad, 0, w, 0))):  # fmt: skip
+        c.rect(x, y, wide, high, c.linear(*ends, fading(0, 1)))
+    for x, y, cx, cy, inner in ((0, 0, top, top, r), (w - top, 0, w - top, top, r), (0, h - pad, pad, h - pad, 0),
+                                (w - pad, h - pad, w - pad, h - pad, 0)):  # fmt: skip
+        wide = pad + inner
+        c.rect(x, y, wide, wide, c.radial(cx, cy, wide, [(0, BLACK, dark), *fading(inner / wide, 1)] if inner else fading(0, 1)))
 
 
 def _flat(t: Theme) -> tuple[Frame, Draw, Callable]:
@@ -569,11 +588,7 @@ def _flat(t: Theme) -> tuple[Frame, Draw, Callable]:
     f = replace(f, rows=((t.title,) * 28 + (t.border,), (t.caption,) * 28 + (t.border,)))
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
-        for i in range(pad):
-            a = (0.16 if active else 0.08) * ((i + 1) / pad) ** 2.4
-            for x, y, wide, high in ((i, i, w - 2 * i, 1), (i, h - 1 - i, w - 2 * i, 1), (i, i + 1, 1, h - 2 * i - 2),
-                                     (w - 1 - i, i + 1, 1, h - 2 * i - 2)):  # fmt: skip
-                c.rect(x, y, wide, high, BLACK, a)
+        _soft(c, w, h, pad, r, 0.16 if active else 0.08)
         x, y, fw, fh = pad, pad, w - 2 * pad, h - 2 * pad
         line, bar = (t.accent, t.title) if active else (t.border, t.caption)
         _rows(c, x, y, fw, (line,) * f.top, r)

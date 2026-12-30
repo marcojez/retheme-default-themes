@@ -162,7 +162,26 @@ def test_title_bars_leave_room_around_the_text(t):
     """The pixel fonts are 14 to 16 pixels high; bars copied from the originals are exempt."""
     f = FAMILIES[t.recipe.relief](t)[0]
     copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22}
-    assert f.top >= copied.get(t.recipe.relief, 26)
+    small = {"teletext": 24}  # its letters are only 14 pixels high
+    assert f.top >= (copied | small).get(t.recipe.relief, 26)
+
+
+@each
+def test_titles_are_as_large_as_other_text(t):
+    def size(font):
+        return font.pixels or font.points * 96 / 72
+
+    assert 0.9 <= size(t.recipe.title) / size(t.recipe.ui) <= 1.1
+
+
+@pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief == "flat"], ids=lambda t: t.id)
+def test_shadows_follow_round_corners(t):
+    """Each corner fades in a circle, and nothing is left out between it and the window."""
+    corners = re.findall(r"<radialGradient[^>]*>(.*?)</radialGradient>", aurorae.build(t)["decoration.svg"], re.S)
+    assert len(corners) >= 8  # four around the active window and four around the others
+    for stops in corners:
+        shades = [float(v) for v in re.findall(r'stop-opacity="([\d.]+)"', stops)]
+        assert shades[0] == max(shades) > 0 == shades[-1]
 
 
 @each
@@ -172,6 +191,15 @@ def test_plasma_style(t):
         if name.endswith(".svg"):
             drawn = ids(text)
             assert any(i == "center" or i.endswith("-center") for i in drawn), name
+
+
+@each
+def test_tooltips_in_popups(t):
+    """Plasma has other files for those. Without them it uses Breeze's, in colours that do not go with the text."""
+    files = plasmastyle.build(t)
+    own, solid = (ids(files[f"{folder}widgets/tooltip.svg"]) for folder in ("", "solid/"))
+    assert solid == own | {"shadow-center"}  # or it draws the frame twice
+    assert files["solid/widgets/panel-background.svg"] == files["widgets/panel-background.svg"]
 
 
 def pixels(svg: str, name: str) -> list[tuple[float, float, float, float]]:

@@ -29,7 +29,7 @@ mimes/application-vnd.oasis.opendocument.presentation-template mimes/application
 mimes/application-vnd.oasis.opendocument.spreadsheet-template mimes/application-vnd.oasis.opendocument.text-template
 mimes/application-vnd.oasis.opendocument.formula mimes/application-x-java mimes/application-x-ms-dos-executable
 mimes/application-x-ms-shortcut mimes/application-x-mswinurl apps/acroread apps/chromium apps/firefox apps/dragonplayer
-apps/elisa apps/juk apps/amarok apps/gmusicbrowser actions/find-location""".split()
+apps/elisa apps/juk apps/amarok apps/gmusicbrowser apps/com.visualstudio.code actions/find-location""".split()
 #: icons of others that are of no use here, and names from before there were any rules for them
 _OTHERS = re.compile(r"(gnome|gtk|stock|xfce|xfsm|novell|redhat|suse)[-_].*|.*\.(icon|old)|start-here.*|distributor.*")
 #: our picture -> theirs of the same thing, for names that they do not have

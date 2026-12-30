@@ -22,18 +22,20 @@
    tools/looks.sh NAME out.png               # what usually goes wrong: see below
    ```
 
-7. Hold it against pictures of the original, with the next section at hand.
+7. Hold it against pictures of the original, with the next section and the log of [corrections](corrections.md) at hand.
 8. `tools/record_versions.py`, to note the new version's hash; then `python3 -m pytest`. Every theme is checked for readable text, missing shapes and holes.
 
 ## Sizes
 
-What had to be corrected in the first themes. Letters are the measure for everything, by the height of their capitals:
+What had to be corrected in the first themes; everything else that was is in the log of
+[corrections](corrections.md). Letters are the measure for everything, by the height of their capitals:
 fonts of the same nominal size differ too much.
 
 | | In the originals | Here |
 |---|---|---|
 | Capitals | 9 or 10 pixels | the same; pixel fonts only at the size of their grid |
 | Files and folders | 32 pixels, 3.2 to 3.6 times the capitals (Workbench: 4.8) | 32, the default; 48 from about 2001 on, with smoothed letters (`FOLDERS` in `package.py`) |
+| Titles | as large as other text, at times bold | the same font and size, up to a tenth more |
 | Lists | 16 pixels | 16, or 22 where folders have 48 |
 | Title bars | two to three times the capitals: 18 to 23 pixels, 30 in Windows XP and Vista | the original's height, frame included |
 | Task bars | 28 to 30 pixels with icons of 16; Windows 7: 40 with 32 | a little higher, as Plasma keeps 4 pixels free around everything |
@@ -56,7 +58,9 @@ Things that looked right at first and were not. `tools/looks.sh` shows most of t
 - the handles of sliders, upright and lying;
 - a window that is maximised, and one that is not active;
 - lists, menus and text fields with something selected: white on white, or grey on grey;
-- title bars with an upright line in the piece that is repeated: small ticks along the edge.
+- title bars with an upright line in the piece that is repeated: small ticks along the edge;
+- tooltips inside of popups, as in the start menu, which are not the ones of the panel;
+- the corners of a shadow, enlarged and on a light wallpaper.
 
 ## Live tests
 

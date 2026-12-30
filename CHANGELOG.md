@@ -2,6 +2,19 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.11
+
+Corrections in the new themes, and some for all:
+
+- Tooltips in the start menu have the theme's own look. In `teletext` they were black on black.
+- `teletext`: titles of windows are as large as all other text, and their bars lower.
+- `gruvbox` and `gruvbox_light`: the shadows of windows have round corners where the windows do.
+- Microsoft Edge and Visual Studio Code have icons in the style of each theme: a globe, and a window with the brackets of
+  code or a tool. So has Kubuntu's software manager. All other programs that are not KDE's keep their own.
+
+Titles in the wrong font, as in `nextstep` and `teletext` right after they were installed, are right after the next login.
+retheme 0.7.1 prevents them.
+
 ## 2026.12.30.10
 
 - New themes `gruvbox` and `gruvbox_light`, the first modern ones: the dark and the light side of the popular palette by

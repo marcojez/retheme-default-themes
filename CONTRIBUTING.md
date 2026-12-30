@@ -29,6 +29,8 @@ With a checkout of retheme, `PYTHONPATH=../retheme/src` does instead of installi
 - Run `tools/record_versions.py` last. It notes the hash of each theme that changed; a test compares them.
 - A theme's hash changes if any of its files or settings does. People then get a new version, and keep the
   old one next to it. So collect small changes to the same theme.
+- If it corrects something that somebody complained about, it has a row in the log of
+  [corrections](docs/corrections.md), so that the next theme gets it right from the start.
 - If users will notice it, it has a line in [CHANGELOG.md](CHANGELOG.md), under `## Next` at the top.
 
 ## Releases
