@@ -3,19 +3,67 @@
 Pictures of test sessions. The panels come with the themes. The programs on them are only examples: loading a theme
 keeps those that are already on the taskbar.
 
+[Films and series](#films-and-series) · [Modern](#modern) · [Home computers](#home-computers) · [Windows, OS/2 and BeOS](#windows-os2-and-beos) · [DOS programs](#dos-programs) · [Terminals and television](#terminals-and-television) · [Workstations](#workstations)
+
+## Films and series
+
 | | | | |
 |---|---|---|---|
 | ![Grid](../src/default_themes/data/previews/grid.png)<br>`grid` | ![Digital rain](../src/default_themes/data/previews/digital_rain.png)<br>`digital_rain` | ![Starship console](../src/default_themes/data/previews/lcars.png)<br>`lcars` | ![Mother (Alien-inspired)](../src/default_themes/data/previews/mother.png)<br>`mother` |
-| ![Magi (Evangelion-inspired)](../src/default_themes/data/previews/magi.png)<br>`magi` | ![System 7-inspired](../src/default_themes/data/previews/macintosh.png)<br>`macintosh` | ![Mac OS 9-inspired](../src/default_themes/data/previews/macos9.png)<br>`macos9` | ![Commodore 64-inspired](../src/default_themes/data/previews/c64.png)<br>`c64` |
-| ![DOS Shell-inspired](../src/default_themes/data/previews/dosshell.png)<br>`dosshell` | ![Norton Commander-inspired](../src/default_themes/data/previews/norton.png)<br>`norton` | ![Workbench 1.3-inspired](../src/default_themes/data/previews/amiga.png)<br>`amiga` | ![GEM-inspired](../src/default_themes/data/previews/atari_st.png)<br>`atari_st` |
-| ![BeOS-inspired](../src/default_themes/data/previews/beos.png)<br>`beos` | ![Amber terminal](../src/default_themes/data/previews/amber.png)<br>`amber` | ![Green screen](../src/default_themes/data/previews/ibm3270.png)<br>`ibm3270` | ![Teletext-inspired](../src/default_themes/data/previews/teletext.png)<br>`teletext` |
-| ![Windows 3.1-inspired](../src/default_themes/data/previews/win31.png)<br>`win31` | ![Windows 95-inspired](../src/default_themes/data/previews/win95.png)<br>`win95` | ![OS/2 Warp-inspired](../src/default_themes/data/previews/os2_warp.png)<br>`os2_warp` | ![Windows XP-inspired](../src/default_themes/data/previews/winxp.png)<br>`winxp` |
-| ![Windows Vista-inspired](../src/default_themes/data/previews/winvista.png)<br>`winvista` | ![Windows 7-inspired](../src/default_themes/data/previews/win7.png)<br>`win7` | ![Turbo Pascal-inspired](../src/default_themes/data/previews/turbo_pascal.png)<br>`turbo_pascal` | ![Norton Utilities-inspired](../src/default_themes/data/previews/symantec.png)<br>`symantec` |
-| ![CDE Solaris-inspired](../src/default_themes/data/previews/cde_solaris.png)<br>`cde_solaris` | ![CDE Broica-inspired](../src/default_themes/data/previews/cde_broica.png)<br>`cde_broica` | ![CDE Savannah-inspired](../src/default_themes/data/previews/cde_savannah.png)<br>`cde_savannah` | ![CDE Desert-inspired](../src/default_themes/data/previews/cde_desert.png)<br>`cde_desert` |
-| ![CDE Orchid-inspired](../src/default_themes/data/previews/cde_orchid.png)<br>`cde_orchid` | ![CDE Grass-inspired](../src/default_themes/data/previews/cde_grass.png)<br>`cde_grass` | ![NeXTSTEP-inspired](../src/default_themes/data/previews/nextstep.png)<br>`nextstep` | ![IRIX-inspired](../src/default_themes/data/previews/irix.png)<br>`irix` |
-| ![IRIX-inspired, lavender](../src/default_themes/data/previews/irix_lavender.png)<br>`irix_lavender` | ![IRIX-inspired, teal](../src/default_themes/data/previews/irix_teal.png)<br>`irix_teal` | ![IRIX-inspired, green](../src/default_themes/data/previews/irix_green.png)<br>`irix_green` | ![IRIX-inspired, plum](../src/default_themes/data/previews/irix_plum.png)<br>`irix_plum` |
-| ![RISC OS-inspired](../src/default_themes/data/previews/riscos.png)<br>`riscos` | ![Smalltalk-80-inspired](../src/default_themes/data/previews/smalltalk.png)<br>`smalltalk` | ![Xerox Star-inspired](../src/default_themes/data/previews/xerox_star.png)<br>`xerox_star` | ![Plan 9-inspired](../src/default_themes/data/previews/plan9.png)<br>`plan9` |
+| ![Magi (Evangelion-inspired)](../src/default_themes/data/previews/magi.png)<br>`magi` |  |  |  |
+
+## Modern
+
+| | | | |
+|---|---|---|---|
 | ![Gruvbox dark](../src/default_themes/data/previews/gruvbox.png)<br>`gruvbox` | ![Gruvbox light](../src/default_themes/data/previews/gruvbox_light.png)<br>`gruvbox_light` | ![Nord](../src/default_themes/data/previews/nord.png)<br>`nord` | ![Solarized dark](../src/default_themes/data/previews/solarized.png)<br>`solarized` |
 | ![Solarized light](../src/default_themes/data/previews/solarized_light.png)<br>`solarized_light` | ![Catppuccin Mocha](../src/default_themes/data/previews/catppuccin.png)<br>`catppuccin` | ![Catppuccin Latte](../src/default_themes/data/previews/catppuccin_latte.png)<br>`catppuccin_latte` | ![Synthwave](../src/default_themes/data/previews/synthwave.png)<br>`synthwave` |
-| ![Electronic paper](../src/default_themes/data/previews/epaper.png)<br>`epaper` | ![High contrast](../src/default_themes/data/previews/high_contrast.png)<br>`high_contrast` | ![High contrast, light](../src/default_themes/data/previews/high_contrast_light.png)<br>`high_contrast_light` | ![Apple II-inspired](../src/default_themes/data/previews/apple2.png)<br>`apple2` |
-| ![Apple II-inspired, amber](../src/default_themes/data/previews/apple2_amber.png)<br>`apple2_amber` | ![ZX81-inspired](../src/default_themes/data/previews/zx81.png)<br>`zx81` | ![ZX Spectrum-inspired](../src/default_themes/data/previews/zx_spectrum.png)<br>`zx_spectrum` |  |
+| ![Electronic paper](../src/default_themes/data/previews/epaper.png)<br>`epaper` | ![High contrast](../src/default_themes/data/previews/high_contrast.png)<br>`high_contrast` | ![High contrast, light](../src/default_themes/data/previews/high_contrast_light.png)<br>`high_contrast_light` |  |
+
+## Home computers
+
+| | | | |
+|---|---|---|---|
+| ![Workbench 1.3-inspired](../src/default_themes/data/previews/amiga.png)<br>`amiga` | ![Apple II-inspired](../src/default_themes/data/previews/apple2.png)<br>`apple2` | ![Apple II-inspired, amber](../src/default_themes/data/previews/apple2_amber.png)<br>`apple2_amber` | ![GEM-inspired](../src/default_themes/data/previews/atari_st.png)<br>`atari_st` |
+| ![Commodore 64-inspired](../src/default_themes/data/previews/c64.png)<br>`c64` | ![System 7-inspired](../src/default_themes/data/previews/macintosh.png)<br>`macintosh` | ![Mac OS 9-inspired](../src/default_themes/data/previews/macos9.png)<br>`macos9` | ![ZX81-inspired](../src/default_themes/data/previews/zx81.png)<br>`zx81` |
+| ![ZX Spectrum-inspired](../src/default_themes/data/previews/zx_spectrum.png)<br>`zx_spectrum` |  |  |  |
+
+## Windows, OS/2 and BeOS
+
+| | | | |
+|---|---|---|---|
+| ![Windows 3.1-inspired](../src/default_themes/data/previews/win31.png)<br>`win31` | ![Windows 95-inspired](../src/default_themes/data/previews/win95.png)<br>`win95` | ![Windows XP-inspired](../src/default_themes/data/previews/winxp.png)<br>`winxp` | ![Windows Vista-inspired](../src/default_themes/data/previews/winvista.png)<br>`winvista` |
+| ![Windows 7-inspired](../src/default_themes/data/previews/win7.png)<br>`win7` | ![OS/2 Warp-inspired](../src/default_themes/data/previews/os2_warp.png)<br>`os2_warp` | ![BeOS-inspired](../src/default_themes/data/previews/beos.png)<br>`beos` |  |
+
+## DOS programs
+
+| | | | |
+|---|---|---|---|
+| ![DOS Shell-inspired](../src/default_themes/data/previews/dosshell.png)<br>`dosshell` | ![Norton Commander-inspired](../src/default_themes/data/previews/norton.png)<br>`norton` | ![Norton Utilities-inspired](../src/default_themes/data/previews/symantec.png)<br>`symantec` | ![Turbo Pascal-inspired](../src/default_themes/data/previews/turbo_pascal.png)<br>`turbo_pascal` |
+
+## Terminals and television
+
+| | | | |
+|---|---|---|---|
+| ![Amber terminal](../src/default_themes/data/previews/amber.png)<br>`amber` | ![Green screen](../src/default_themes/data/previews/ibm3270.png)<br>`ibm3270` | ![Teletext-inspired](../src/default_themes/data/previews/teletext.png)<br>`teletext` |  |
+
+## Workstations
+
+| | | | |
+|---|---|---|---|
+| ![Xerox Star-inspired](../src/default_themes/data/previews/xerox_star.png)<br>`xerox_star` | ![Smalltalk-80-inspired](../src/default_themes/data/previews/smalltalk.png)<br>`smalltalk` | ![NeXTSTEP-inspired](../src/default_themes/data/previews/nextstep.png)<br>`nextstep` | ![RISC OS-inspired](../src/default_themes/data/previews/riscos.png)<br>`riscos` |
+| ![Plan 9-inspired](../src/default_themes/data/previews/plan9.png)<br>`plan9` |  |  |  |
+
+### IRIX
+
+| | | | |
+|---|---|---|---|
+| ![IRIX-inspired](../src/default_themes/data/previews/irix.png)<br>`irix` | ![IRIX-inspired, lavender](../src/default_themes/data/previews/irix_lavender.png)<br>`irix_lavender` | ![IRIX-inspired, teal](../src/default_themes/data/previews/irix_teal.png)<br>`irix_teal` | ![IRIX-inspired, green](../src/default_themes/data/previews/irix_green.png)<br>`irix_green` |
+| ![IRIX-inspired, plum](../src/default_themes/data/previews/irix_plum.png)<br>`irix_plum` |  |  |  |
+
+### CDE
+
+| | | | |
+|---|---|---|---|
+| ![CDE Solaris-inspired](../src/default_themes/data/previews/cde_solaris.png)<br>`cde_solaris` | ![CDE Broica-inspired](../src/default_themes/data/previews/cde_broica.png)<br>`cde_broica` | ![CDE Savannah-inspired](../src/default_themes/data/previews/cde_savannah.png)<br>`cde_savannah` | ![CDE Desert-inspired](../src/default_themes/data/previews/cde_desert.png)<br>`cde_desert` |
+| ![CDE Orchid-inspired](../src/default_themes/data/previews/cde_orchid.png)<br>`cde_orchid` | ![CDE Grass-inspired](../src/default_themes/data/previews/cde_grass.png)<br>`cde_grass` |  |  |

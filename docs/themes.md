@@ -23,7 +23,8 @@
    ```
 
 7. Hold it against pictures of the original, with the next section and the log of [corrections](corrections.md) at hand.
-8. `tools/record_versions.py`, to note the new version's hash; then `python3 -m pytest`. Every theme is checked for readable text, missing shapes and holes.
+8. Put it into a category in the README's table, and at the same place in the [gallery](gallery.md), with its picture.
+9. `tools/record_versions.py`, to note the new version's hash; then `python3 -m pytest`. Every theme is checked for readable text, missing shapes and holes.
 
 ## Sizes
 
