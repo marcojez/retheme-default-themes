@@ -19,6 +19,19 @@ SWITCHERS = {
 }  # fmt: skip
 
 
+#: How large Dolphin shows folders and files, by relief or by name: 32 pixels unless it is here. The old
+#: systems had 32, with capitals of 9 or 10 pixels as here; only Workbench's drawers were as wide as five of
+#: its high letters. Pictures made of pixels have to be 32 or 64.
+FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "workbench": 64}
+
+
+def dolphin(t: Theme) -> dict[str, dict[str, str]]:
+    """The size of its icons, also of those in the list of places."""
+    size = str(FOLDERS.get(t.id) or FOLDERS.get(t.recipe.relief, 32))
+    places = "16" if t.id == "win95" else "22"  # sets of pixels have the picture of 16 there, too
+    return {"IconsMode": {"IconSize": size, "PreviewSize": size}, "PlacesPanel": {"IconSize": places}}
+
+
 def defaults(t: Theme) -> dict[str, dict[str, dict[str, str]]]:
     """What the Global Theme selects, by file and group: Plasma keeps these in
     ``~/.config/kdedefaults``."""
@@ -29,6 +42,8 @@ def defaults(t: Theme) -> dict[str, dict[str, dict[str, str]]]:
             "Icons": {"Theme": t.icons},
             "KDE": {"widgetStyle": "kvantum"},
         },
+        # only here: whoever has chosen a size in Dolphin keeps it
+        "dolphinrc": dolphin(t),
         "ksplashrc": {"KSplash": {"Engine": "KSplashQML", "Theme": SPLASH}},
         "kwinrc": {
             "org.kde.kdecoration2": {

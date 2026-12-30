@@ -160,7 +160,8 @@ def test_titles_do_not_lie_on_lines(t):
 def test_title_bars_leave_room_around_the_text(t):
     """The pixel fonts are 14 to 16 pixels high; bars copied from the originals are exempt."""
     f = FAMILIES[t.recipe.relief](t)[0]
-    assert f.top >= (23 if t.recipe.relief in ("win95", "win31", "beos") else 26)
+    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22}
+    assert f.top >= copied.get(t.recipe.relief, 26)
 
 
 @each
@@ -196,9 +197,22 @@ def test_global_theme_and_settings_agree(t):
     settings = package.settings(t)
     for file, groups in package.defaults(t).items():
         assert settings[f"kdedefaults/{file}"] == groups
+        if file == "dolphinrc":  # a size somebody chose in Dolphin is theirs
+            assert file not in settings
+            continue
         for group, keys in groups.items():
             for key, value in keys.items():
                 assert settings[file][group][key] == value
+
+
+@each
+def test_folders_are_not_too_large_for_the_letters(t):
+    """The old systems showed 32 pixels with capitals of 9; pictures made of pixels have no size in between."""
+    icons = package.dolphin(t)["IconsMode"]
+    size = int(icons["PreviewSize"])
+    assert icons["IconSize"] == icons["PreviewSize"] and size in (32, 48, 64)
+    if t.id != "amiga":
+        assert size <= 48 and (size == 32 or not t.recipe.ui.pixels or t.id == "grid"), t.id
 
 
 @each

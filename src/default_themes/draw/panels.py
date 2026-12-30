@@ -26,7 +26,7 @@ WIDGETS: dict[str, tuple[str, dict[str, dict[str, str]]]] = {
     # (without the first of these it would add its own favourites to the user's)
     "start": ("org.kde.plasma.kicker", {_GENERAL: {"favoritesPortedToKAstats": "true"}}),
     "menus": (layout.MENUS, {}),
-    "tasks": ("org.kde.plasma.taskmanager", {_GENERAL: {"groupingStrategy": "0"}}),
+    "tasks": ("org.kde.plasma.taskmanager", {_GENERAL: {"groupingStrategy": "0", "maxTextLines": "1"}}),
     "icons": ("org.kde.plasma.icontasks", {}),
     "minimized": ("org.kde.plasma.icontasks", {_GENERAL: {"showOnlyMinimized": "true"}}),
     "windows": ("org.kde.plasma.windowlist", {}),
@@ -51,18 +51,22 @@ class Bar:
     clear: bool = False  # lets the desktop shine through
 
 
-_TASKBAR = (Bar("bottom", 40, "start tasks tray clock"),)
+def _taskbar(size: int, clear: bool = False) -> tuple[Bar, ...]:
+    """Icons are as large as fits into the bar: 16 pixels below 32, then 22, and 32 from 42 on."""
+    return (Bar("bottom", size, "start tasks tray clock", clear=clear),)
+
+
 #: the menus at the top of the screen, as where one program had it for itself
 _MENU_AND_STATUS = (Bar("top", 24, "start menus gap clock"), Bar("bottom", 34, "tasks tray"))
 _STATUS = (Bar("bottom", 36, "start tasks tray clock"),)
 
 #: by the recipe's relief, or by the theme's own name
 LAYOUTS: dict[str, tuple[Bar, ...]] = {
-    "win95": _TASKBAR,
+    "win95": _taskbar(30),
     "win31": (Bar("bottom", 44, "start windows minimized gap tray clock"),),
-    "luna": _TASKBAR,
-    "winvista": (Bar("bottom", 44, "start tasks tray clock", clear=True),),
-    "win7": (Bar("bottom", 52, "start icons tray date peek", clear=True),),
+    "luna": _taskbar(36),
+    "winvista": _taskbar(38, clear=True),
+    "win7": (Bar("bottom", 48, "start icons tray date peek", clear=True),),
     "mac": (Bar("top", 26, "start menus gap clock tray windows"),),
     # the menu bar, and the Control Strip with what runs
     "platinum": (Bar("top", 24, "start menus gap clock windows"), Bar("bottom", 36, "tray icons", align="start")),
