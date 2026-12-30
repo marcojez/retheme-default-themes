@@ -26,6 +26,11 @@ WORKBENCH: Look = {
 #: The original had yellow and white in turns, and grey behind. Two yellows of the same average also survive when a screen
 #: is scaled by something and a half, where the others made some folders white and some yellow
 OS2: Look = pixels.VGA | {"v": "#ffff5c", "V": "#ffffa4", "w": "#e8e84c", "W": "#d8d878"}
+#: RISC OS had eight greys, and cream for the cases of computers and disks
+SIXTEEN: Look = {
+    "#": "#000000", "o": "#f0f0f0", "-": "#e0e0b0", "=": "#707070", "y": "#e0e000", "Y": "#f0b000", "b": "#00b0f0", "B": "#004090",
+    "c": "#00b0f0", "C": "#004090", "r": "#d00000", "R": "#d00000", "g": "#00c000", "G": "#508000", "m": "#f0b000", "M": "#508000",
+}  # fmt: skip
 FOUR_GREYS: Look = {
     **dict.fromkeys("#R", "#000000"), "o": "#ffffff", **dict.fromkeys("-gm", "#aaaaaa"), **dict.fromkeys("=YBCrGM", "#555555"),
     **dict.fromkeys("yc", ("#ffffff", "#aaaaaa")), "b": ("#555555", "#aaaaaa"),
@@ -163,6 +168,8 @@ SETS: dict[str, Callable[[], Files]] = {
         "Mac OS 9 (retheme)", "Soft colours and edges, in the manner of Mac OS 9", platinum.painted, "macos9.txt",
         signed=platinum.signed),
     "NeXTSTEP": _nextstep,
+    "RISC OS": lambda: pixel(
+        "RISC OS (retheme)", "The sixteen colours of RISC OS", SIXTEEN, "riscos.txt"),
     "IRIX": lambda: pixel(
         "IRIX (retheme)", "Seen from the side, with shadows, in the manner of IRIX", INDIGO, folders="o", large=tilted.painted),
     "IRIX dark": lambda: pixel(

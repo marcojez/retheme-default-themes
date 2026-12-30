@@ -51,6 +51,14 @@ def _pilled(code: str, inside: int) -> str:
     return code.replace(old, new)
 
 
+def _through(code: str) -> str:
+    """The title's box without a colour, so that the pattern shows behind it."""
+    old = '            visible: decoration.client.caption !== ""\n            color: theme.paper[root.shade]\n'
+    if code.count(old) != 1:
+        raise ValueError("main.qml has changed")
+    return code.replace(old, old.replace("theme.paper[root.shade]", '"transparent"'))
+
+
 def wanted(t: Theme) -> bool:
     return FAMILIES[t.recipe.relief](t)[0].lines is not None
 
@@ -98,6 +106,8 @@ def _code(name: str, f: Frame) -> str:
     text = folder.joinpath(name).read_text("utf-8")
     if name == "main.qml" and f.pill:
         return _pilled(text, f.pill)
+    if name == "main.qml" and f.through:
+        return _through(text)
     return text.rstrip().removesuffix("}") + NOTCHES if name == "main.qml" and f.notches else text
 
 
@@ -105,13 +115,14 @@ def _tiles(lines: Lines) -> str:
     """A piece of the pattern for each state, which KSvg repeats."""
     sheet = Sheet()
     for state, rows, ink in zip(("active", "inactive"), lines.rows, lines.ink, strict=True):
-        piece = tuple((row * EDGE)[:EDGE] for row in rows)
+        wide = max(EDGE, len(rows[0]))
+        piece = tuple((row * EDGE)[:wide] for row in rows)
 
         def draw(c: Canvas, piece=piece, ink=ink) -> None:
             c.bitmap(piece, 0, 0, ink)
             c.bitmap(tuple(row.replace("#", ".").replace("o", "#") for row in piece), 0, 0, WHITE)
 
-        sheet.add(f"{state}-center", EDGE, len(rows), draw)
+        sheet.add(f"{state}-center", wide, len(rows), draw)
     sheet.add("hint-tile-center", 1, 1, lambda c: None)
     return sheet.text()
 

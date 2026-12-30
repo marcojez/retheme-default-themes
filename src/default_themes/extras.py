@@ -20,7 +20,7 @@ from pathlib import Path
 
 from default_themes import icons
 from default_themes.icons.sets import SETS
-from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, GO_MONO, IOSEVKA, OPERATOR, OPERATOR_MONO, PLEX, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, Theme
+from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, GO_MONO, IOSEVKA, OPERATOR, OPERATOR_MONO, PLEX, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, VDU, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -193,6 +193,7 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
     SWISS: (f"{FONTS}/RethemeSwiss", _ours("swiss")),
     SANS_BOLD: (f"{FONTS}/RethemeSansBold", _ours("sans")),
+    VDU: (f"{FONTS}/RethemeVdu", _ours("vdu")),
     SCREEN: (f"{FONTS}/RethemeScreen", _ours("screen")),
     MERLIN: (f"{FONTS}/RethemeMerlin", _ours("merlin")),
     SLANTED: (f"{FONTS}/RethemeSwissSlanted", _ours("slanted")),

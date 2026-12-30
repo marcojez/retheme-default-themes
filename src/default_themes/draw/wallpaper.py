@@ -526,6 +526,23 @@ def _wall(t: Theme) -> Image.Image:
     return _repeated(tile, 4)
 
 
+def _stone(t: Theme) -> Image.Image:
+    """Rough grey stone, lit from the top left, in the five greys of RISC OS."""
+    from PIL import Image
+
+    side, rand = 256, random.Random(12)
+    rough = _clouds(side, 11, (32, 16, 8, 4))
+    greys = [rgb(c) for c in ("#505050", "#707070", t.desktop, "#b0b0b0", "#d0d0d0")]
+
+    def shade(x: int, y: int) -> tuple[int, int, int]:
+        v = rough[y][x] - rough[(y - 2) % side][(x - 2) % side] + rand.uniform(-0.16, 0.16)
+        return greys[sum(v > limit for limit in (-0.42, -0.24, 0.18, 0.36))]
+
+    tile = Image.new("RGB", (side, side))
+    tile.putdata([shade(x, y) for y in range(side) for x in range(side)])
+    return _repeated(tile, 2)
+
+
 _DASHES = ("#...", "#...", "..#.", "..#.")  # the Star's desktop
 _HALF = ("#.", ".#")  # every other pixel, as greys were made of black and white
 
@@ -538,7 +555,7 @@ DRAWN = {
     "cde_desert": _tiles(_DUNES, 0.09), "cde_orchid": _tiles(_PETALS, 0.08, "#ffffff"),
     "cde_grass": _tiles(_BLADES, 0.1), "norton": _plain, "turbo_pascal": _tiles(_SHADE, 0.22,
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
-    "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
+    "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "riscos": _stone, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
     "irix_green": _speckled("#36866c"), "irix_plum": _wall, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
     "high_contrast": _half, "high_contrast_light": _half,
 }  # fmt: skip

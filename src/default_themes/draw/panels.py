@@ -75,6 +75,7 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "gem": (Bar("top", 26, "start menus gap tray clock windows"),),
     "beos": (Bar("right", 150, "start tray clock tasks", align="start"),),
     "presenter": (Bar("top", 28, "start tasks tray clock"),),  # the WarpCenter
+    "slab": (Bar("bottom", 50, "icons tray clock start"),),  # the icon bar, with the menu where the Task Manager was
     # the Toolchest at the top left, with what runs below
     "indigo": (Bar("left", 160, "start tasks tray clock", align="start"),),
     "motif": (Bar("bottom", 64, "dial icons pager lock tray start bin", align="centre"),),

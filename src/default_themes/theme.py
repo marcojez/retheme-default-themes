@@ -203,6 +203,7 @@ _FALLBACK = {
 #: Iosevka Term, cut down to 450 kB a file; ``extras.py`` packs it
 IOSEVKA = "Retheme Iosevka"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
+VDU = "Retheme Vdu"  # RISC OS's
 MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin", "Retheme Screen", "Retheme Sans Bold"
 SWISS, SLANTED = "Retheme Swiss", "Retheme Swiss Slanted"
 GO_MONO = "Go Mono"
@@ -465,6 +466,11 @@ RECIPES: dict[str, Recipe] = {
         menu=Font(MERLIN, weight=700, pixels=15), mono=_VGA, icons="OS2 Warp", cursors="KDE_Classic",
         terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS, tooltip=("#ffff80", "#000000"), fonts=_files("VGA"),
         needs=(MERLIN,), buttons=("M", "XIA"),
+    ),
+    "riscos": Recipe(
+        "RISC OS-inspired", relief="slab", ui=Font(VDU, pixels=16), title=Font(VDU, pixels=16), mono=Font(VDU, pixels=16),
+        icons="RISC OS", paper="#f0f0f0", terminal=("#f0f0f0", "#000000"), tooltip=("#e0e0b0", "#000000"), needs=(VDU,),
+        buttons=("X", "IA"),
     ),
     "irix": _irix("IRIX-inspired", paper="#ffffe7"),
     # ... and in four of its colour schemes, which did not change the terminal

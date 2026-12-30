@@ -72,7 +72,7 @@ Things that looked right at first and were not. `tools/looks.sh` shows most of t
 - the window's icon on a coloured title bar: small signs in the text's colour vanish there. Give the bar no icon then;
 - text that is disabled, in System Settings;
 - Kate, if documents have another colour than lists (`paper` and `view`): it looks for a theme with the desktop's colours
-  and quietly takes Breeze's if there is none, as in `nextstep` and `irix`;
+  and quietly takes Breeze's if there is none, as in `nextstep`, `irix` and `riscos`;
 - in a panel at the side, the clock and the menu's button: both grow with the panel unless told not to.
 
 ## For good reading

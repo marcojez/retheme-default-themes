@@ -23,8 +23,8 @@ def test_code_is_readable(t):
     assert contrast(over, back) >= 4.5
     colours = data["editor-colors"]
     assert (colours["BackgroundColor"], colours["TextSelection"]) == (t.paper, t.highlight)
-    # how Kate finds it by itself: the desktop's own two colours. NeXTSTEP and IRIX have other ones for lists
-    assert t.paper == t.view or t.id in ("nextstep", "irix")
+    # how Kate finds it by itself: the desktop's own two colours. NeXTSTEP, IRIX and RISC OS have other ones for lists
+    assert t.paper == t.view or t.id in ("nextstep", "irix", "riscos")
     assert contrast(colours["LineNumbers"], t.paper) >= 3
     assert len(data["text-styles"]) == 31 and data["metadata"]["name"] == t.asset
     for text in re.findall(r'"#[^"]*"', editors.kate(t)):

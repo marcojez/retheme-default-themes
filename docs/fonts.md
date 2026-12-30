@@ -14,6 +14,7 @@ PR Number 3.
 Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep`, `smalltalk` and `irix`: X.org's
 screen fonts of Helvetica), their [slanted ones](../src/default_themes/data/slanted/README.md) (`irix`: menus and titles),
 [Screen](../src/default_themes/data/screen/README.md) (`irix`: its own terminal font, from SGI's ProPack for Linux),
+[Vdu](../src/default_themes/data/vdu/README.md) (`riscos`: its system font, from its own source),
 [Merlin](../src/default_themes/data/merlin/README.md) (`os2_warp`: Workplace Sans, drawn after WarpSans by Alexander Taylor),
 [Operator](../src/default_themes/data/operator/README.md) (`xerox_star`: thin letters on 16 pixels) and
 [Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`: unchanged, in the public domain) are in
