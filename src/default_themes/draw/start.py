@@ -94,6 +94,13 @@ _COMPUTER = (
 )
 
 
+#: the Star's button for more commands, at the right end of every header
+_MORE = (
+    "..###########..", ".#...........#.", *("#..#########..#",) * 3, "#.............#",
+    *("#..#########..#",) * 3, "#.............#", *("#..#########..#",) * 3, ".#...........#.", "..###########..",
+)  # fmt: skip
+
+
 def _rainbow(t: Theme, skin: Skin, height: int) -> Picture:
     """The small computer in grey, with a colourful screen."""
     colours = ("#d9383a", "#f08a24", "#f5c728", "#5fb346", "#2f8fd8", "#8a4aa8")
@@ -293,7 +300,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "dos": _glyph(_LINES), "spectrum": _spectrum, "zx81": _cursor("K"),
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
-    "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "teletext": _keys,
+    "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "teletext": _keys,
     "flat": _stripes, "contrast": _contrast,
 }  # fmt: skip
 

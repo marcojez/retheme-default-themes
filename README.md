@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>37 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
+  <b>38 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 37 in the gallery →](docs/gallery.md)**
+**[See all 38 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
@@ -49,7 +49,7 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
 | Windows and BeOS | `win31` `win95` `winxp` `winvista` `win7` `beos` |
 | DOS programs | `dosshell` `norton` `symantec` `turbo_pascal` |
 | Terminals and television | `amber` `ibm3270` `teletext` |
-| Workstations | `smalltalk` `nextstep`, CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
+| Workstations | `xerox_star` `smalltalk` `nextstep`, CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
 
 ## What is here
 
@@ -81,6 +81,7 @@ licences:
 | Font [Bedstead](https://bjh21.me.uk/bedstead/) | `teletext` | [public domain (CC0)](src/default_themes/data/bedstead/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font [IBM Plex Sans](https://github.com/IBM/plex) | `gruvbox` `gruvbox_light` | OFL 1.1, in the pack | ✅ | ✅ under another name | only together with software |
 | Fonts [Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible-next) Next and Mono | `high_contrast` `high_contrast_light` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
+| Font Operator, from [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) | `xerox_star` | [public domain (CC0)](src/default_themes/data/operator/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font Swiss | `nextstep` `smalltalk` | [Adobe's and DEC's own](src/default_themes/data/swiss/LICENSE.txt), like MIT | ✅ | ✅ | ✅ |
 | Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp` `macos9` `nextstep` `smalltalk`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
 | Icons drawn for retheme | most themes; in `win95` `winxp` `winvista` `win7` `atari_st` and CDE only some | [MIT](LICENSE) | ✅ | ✅ | ✅ |

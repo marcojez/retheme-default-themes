@@ -2,11 +2,12 @@
 # What the preview does not show, as one picture: long titles, Dolphin's lists, a maximised window, a
 # menu, text that is selected, System Settings. In private sessions, two at a time, in half a minute.
 #
-#   tools/looks.sh THEME OUT.png        (after tools/build.py THEME or tools/previews.sh THEME)
+#   tools/looks.sh THEME OUT.png        (its version has to be recorded: tools/record_versions.py)
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd)
 retheme=$(cd "${RETHEME:-$repo/../retheme}" && pwd)
 theme=$1 out=$(realpath "$2")
+PYTHONPATH="$repo/src:$retheme/src" python3 "$repo/tools/build.py" "$theme" >/dev/null  # not an old pack
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
 cat "$repo/tools/scene.sh" - > "$tmp/common.sh" <<'S'

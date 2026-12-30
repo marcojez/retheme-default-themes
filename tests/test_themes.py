@@ -266,7 +266,7 @@ def test_folders_are_not_too_large_for_the_letters(t):
         assert set(views[name].values()) == {"22" if icons["PreviewSize"] == "48" and t.id != "nextstep" else "16"}
     size = int(icons["PreviewSize"])
     assert icons["IconSize"] == icons["PreviewSize"] and size in (32, 48, 64)
-    if t.id != "amiga":
+    if t.id not in ("amiga", "xerox_star"):  # those had 64
         assert size <= 48 and (size == 32 or not t.recipe.ui.pixels or t.id in ("grid", "nextstep")), t.id
 
 
@@ -276,6 +276,16 @@ def test_nextstep_has_files_on_grey_and_documents_on_white():
     assert t.view == t.bg == "#aaaaaa" and t.paper == t.frame == "#ffffff"
     item = skin_for(t).boxes["item"]
     assert item["normal"].fill == t.view and item["pressed"].fill == "#ffffff"
+
+
+def test_the_star_has_its_titles_in_boxes():
+    """Lower than the bar, so that the dots show above and below."""
+    t = themes()["xerox_star"]
+    files = decoration.build(t)
+    main = next(text for name, text in files.items() if name.endswith("main.qml"))
+    main = main.decode() if isinstance(main, bytes) else main
+    assert "radius: 3" in main and "height: bar.height - 6" in main
+    assert t.recipe.title.pixels == t.recipe.ui.pixels == 16
 
 
 @each

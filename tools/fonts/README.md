@@ -18,6 +18,7 @@
 | `ChicagoFLF-Pixel.ttf` | [ChicagoFLF](https://fontlibrary.org/en/font/chicagoflf) by Robin Casady | redrawn | [public domain](LICENSE-ChicagoFLF.txt) |
 | `ZXSpectrum.ttf` | [ZX Spectrum](https://github.com/jfsebastian/zx-spectrum-unicode-font) by Jorge Ferrer, commit `67e9c4d` | nothing | [public domain](LICENSE-Unlicense.txt) |
 | `unscii-8.hex`, `unscii-16.hex` | [Unscii](https://github.com/viznut/unscii) by viznut, commit `257b4df` | nothing | [public domain](README-Unscii.md) |
+| `PixelOperator*.ttf` | [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) 2018.10.04-1 by Jayvee Enaguas | nothing | [public domain (CC0)](LICENSE-CC0-PixelOperator.txt) |
 | `helvR12.bdf`, `helvB12.bdf` | [font-adobe-75dpi](https://gitlab.freedesktop.org/xorg/font/adobe-75dpi) 1.0.4 by Adobe and Digital Equipment, from X.org | nothing | [their own](LICENSE-Adobe-screen-fonts.txt), like MIT |
 | `PRNumber3.ttf` | PR Number 3 by Rebecca Bettencourt, Kreative Software | nothing: it may not be changed | [Kreative Free Use 1.2f](LICENSE-Kreative-FreeUse.txt) |
 

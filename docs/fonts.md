@@ -11,7 +11,8 @@ as they were, for title bars and terminals, and at half the width, for menus. Th
 small letters, so in its font they look like capitals; its theme's terminal therefore uses
 PR Number 3.
 
-Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep` and `smalltalk`: X.org's screen fonts of Helvetica) and
+Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep` and `smalltalk`: X.org's screen fonts of Helvetica),
+[Operator](../src/default_themes/data/operator/README.md) (`xerox_star`: thin letters on 16 pixels) and
 [Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`: unchanged, in the public domain) are in
 [folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry
 the licences of the fonts above: another one there makes a new version of each. For the same reason the rule for how a
@@ -25,6 +26,8 @@ that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegibl
   Spectrum's.
 - **Reserved names.** Some OFL fonts reserve their name for unchanged copies; ours may then not
   contain it. That is why the font made from Selawik is called "Retheme Sans".
+- **Invisible characters.** Dolphin puts U+200B and U+2060 into names, to say where a line may end. The tool adds them to
+  every font: where they are missing, another font steps in and the lines of the name move apart.
 - **Credits.** Give the font a `Notice` in `build_fonts.py`, and add it to the list above and, if
   it is under the OFL, to the top of `LICENSE-OFL-1.1.txt`. The tests check all three.
 - **PR Number 3** (Apple II, the ZX81's terminal) is an exact copy, because its licence forbids

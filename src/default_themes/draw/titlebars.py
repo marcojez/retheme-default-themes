@@ -66,6 +66,7 @@ class Frame:
     lines: Lines | None = None
     corner: int = 0  # how much wider a round corner is than the sides: what is between corners is repeated
     tab: bool = False  # the title in one as wide as itself, nothing beside it; only with ``lines``
+    pill: int = 0  # how far the title's box is from the bar's edges, with a line around it; only with ``lines``
     notches: int = 0  # how far those of the bar below are from the corners; only with ``lines``
 
 
@@ -673,6 +674,39 @@ def _tab(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+def _star(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Xerox Star: the title and the commands in white boxes on every other pixel. Its second row, with commands, is
+    what programs have as their toolbar. All windows looked the same; here the ones behind are of a lighter grey."""
+    size, ink = 24, t.border
+    # the last row is the line below the header where there is no toolbar
+    f = Frame(top=size + 2, side=2, bottom=2, title=size, edge=(2, 0), button=(19, size), align="Center", title_side=1,
+              rows=((mix(WHITE, ink, 0.3),) * size, (mix(WHITE, ink, 0.12),) * size),
+              lines=Lines((("#.", ".#") * (size // 2), ("#...", "#...", "..#.", "..#.") * (size // 4)), (ink, ink), 2),
+              pill=3)  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, ink)
+        _rows(c, 2, 2, w - 4, f.rows[not active])
+        c.rect(2, f.top, w - 4, h - f.top - 2, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        colour = t.dim if state.startswith("deact") or state == "inactive" else ink
+        down = state.startswith("pressed")
+        draw_box(c, 1, 3, 17, size - 6, Box(ink if down else t.hover if state.startswith("hover") else WHITE, ((colour, colour),), 3, 3))
+        rows = _STAR_MARKS.get(name) or GLYPHS[name]
+        c.bitmap(rows, 1 + (17 - max(map(len, rows))) // 2, (size - len(rows)) // 2, WHITE if down else colour)
+
+    return f, draw, button
+
+
+_STAR_MARKS = {
+    "close": ("#.......#", ".#.....#.", "..#...#..", "...#.#...", "....#....", "...#.#...", "..#...#..", ".#.....#.", "#.......#"),
+    "minimize": (".........",) * 6 + ("#########",) * 3,
+    "maximize": ("#########", *("#.......#",) * 7, "#########"),
+    "restore": ("...######", "...#....#", "######..#", "#....#..#", "#....#..#", "#....####", "#....#...", "######..."),
+}  # fmt: skip
+
+
 _DOS_MARKS = {
     "close": ("######",) * 6,
     "minimize": ("......", "......", "......", "######", ".####.", "..##.."),
@@ -892,7 +926,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "win31": _win31, "motif": _motif, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum, "next": _next, "tab": _tab, "teletext": _teletext, "flat": _flat, "contrast": _contrast,
+    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "teletext": _teletext, "flat": _flat, "contrast": _contrast,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

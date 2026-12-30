@@ -2,6 +2,14 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.14
+
+- New theme `xerox_star`, inspired by the Xerox Star of 1981, the first computer sold with a desktop of icons: black on
+  white, titles and commands in small round boxes on a grey of dots, pictures with thick outlines, and the message line
+  at the top, with the menu at its right end. Sizes are those of its screenshots.
+- Names of files that take several lines are no longer spread out in Dolphin, in all themes with letters made of pixels
+  and in `lcars` and a few more. `teletext` still has it.
+
 ## 2026.12.30.13
 
 - New themes `high_contrast` and `high_contrast_light`, made for reading rather than after anything: white on black or
