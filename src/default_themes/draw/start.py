@@ -9,7 +9,7 @@ from default_themes.draw.skins import Skin, skin_for
 from default_themes.draw.skins_bevel import bevel
 from default_themes.colour import WHITE, legible, mix
 from default_themes.svg import Box, Canvas, Sheet, draw_box
-from default_themes.theme import Font, MERLIN, OPERATOR, SLANTED, SWISS, Theme, shell_theme
+from default_themes.theme import BEDSTEAD, CGA, Font, MDA, MERLIN, MSX, OPERATOR, SLANTED, SWISS, Theme, shell_theme
 
 FILE = "retheme/start.svg"
 
@@ -44,8 +44,13 @@ def _file(font: Font) -> str:
     if font.family == MERLIN:
         return f"../merlin/RethemeMerlin-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
     if font.family in (SWISS, SLANTED):
-        kind = ("swiss/RethemeSwiss", "slanted/RethemeSwissSlanted")[font.family == SLANTED]
+        kind = ("swiss/RethemeSwiss2", "slanted/RethemeSwissSlanted")[font.family == SLANTED]
         return f"../{kind}-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
+    if font.family in (CGA, MDA, MSX):
+        name = font.family.split()[-1]
+        return f"../{name.lower()}/Retheme{name.capitalize()}-Regular.ttf"
+    if font.family == BEDSTEAD:
+        return BEDSTEAD_FILE
     if font.family == OPERATOR:
         return f"../operator/RethemeOperator-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
     name = font.family.removeprefix("Retheme ").replace(" ", "-")
@@ -400,6 +405,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "win95": _win95, "win31": _win31, "luna": _luna, "aero": _aero, "lcars": _lcars, "beos": _beos, "indigo": _toolchest, "presenter": _plain("WarpCenter", down=2),
     "mac": _glyph(_COMPUTER), "platinum": _rainbow, "workbench": _plain("Workbench"), "gem": _plain("Desk"),
     "dos": _glyph(_LINES), "spectrum": _spectrum, "zx81": _cursor("K"),
+    "msdos": _plain("C:\\>"), "ibm5151": _plain("A>"), "msx": _plain("Ok"), "amstrad_cpc": _plain("Ready"), "minitel": _plain("Sommaire"),
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
     "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "acme": _plain("New", 8, 13), "teletext": _keys,

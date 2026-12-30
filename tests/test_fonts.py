@@ -1,5 +1,6 @@
 """The bundled pixel fonts, and the rules for drawing them."""
 
+import hashlib
 import json
 import os
 import subprocess
@@ -86,6 +87,53 @@ def test_fonts_have_what_dolphin_puts_into_names():
     assert len(files) > 20
     for file in files:
         assert {0x200B, 0x2060} <= set(ttlib.TTFont(file).getBestCmap()), file.name
+
+
+#: fonts in folders of their own, as they are: none of them reaches anybody who has a file of this name
+RELEASED = {
+    "Retheme-Sans-Bold.ttf": "b5274b8bc42d",
+    "RethemeCga-Regular.ttf": "cf5f3f86b241",
+    "RethemeIosevka-Bold.ttf": "d7f33f7643cf",
+    "RethemeIosevka-Light.ttf": "689be8779918",
+    "RethemeIosevka-Regular.ttf": "9a5a141e5c26",
+    "RethemeMda-Regular.ttf": "22dd7c21b6d5",
+    "RethemeMerlin-Bold.ttf": "d81aae486c95",
+    "RethemeMerlin-Regular.ttf": "6269a0bd1dc7",
+    "RethemeMsx-Regular.ttf": "fc48d199f4e8",
+    "RethemeOperator-Bold.ttf": "9f0fa91bdbd0",
+    "RethemeOperator-Regular.ttf": "064dbb7d5955",
+    "RethemeOperatorMono-Bold.ttf": "aef95ae0f1b7",
+    "RethemeOperatorMono-Regular.ttf": "5999fb0579d9",
+    "RethemeScreen-Bold.ttf": "992366e601f5",
+    "RethemeScreen-Regular.ttf": "41c071b46b1b",
+    "RethemeSwiss2-Bold.ttf": "b3fb0d4557b0",
+    "RethemeSwiss2-Regular.ttf": "655a083112ee",
+    "RethemeSwissSlanted-Bold.ttf": "a25d41c2da4a",
+    "RethemeSwissSlanted-Regular.ttf": "a213da48633b",
+    "RethemeSystem-Regular.ttf": "a53310788b57",
+    "RethemeVdu2-Regular.ttf": "628702fd66ec",
+    "RethemeWideSlab-Regular.ttf": "11f267809071",
+    "bedstead.otf": "9473c5671c70",
+}
+
+
+def test_changed_fonts_have_another_name():
+    """retheme does not replace a font that is there. A changed one needs a new number: file, family and folder (``extras.py``)."""
+    files = [f for f in Path(str(FONTS)).parent.glob("*/*.[ot]tf") if f.parent.name != "fonts"]
+    assert {f.name: hashlib.sha256(f.read_bytes()).hexdigest()[:12] for f in files} == RELEASED
+
+
+def test_capitals_have_room_above_them():
+    """Where a button is too low for its frame, as in Kate's status bar, two rows of its text are cut off."""
+    ttlib = pytest.importorskip("fontTools.ttLib")
+    used, seen = {t.recipe.ui.family for t in themes().values() if t.recipe.ui.pixels}, set()
+    for file in Path(str(FONTS)).parent.glob("*/*.[ot]tf"):
+        font = ttlib.TTFont(file)
+        family = font["name"].getDebugName(16) or font["name"].getDebugName(1)
+        if family in used and file.name != AS_IT_IS:
+            seen.add(family)
+            assert font["hhea"].ascent - font["OS/2"].sCapHeight >= font["head"].unitsPerEm / 8, file.name
+    assert len(seen) > 12
 
 
 def test_every_font_file_is_there():

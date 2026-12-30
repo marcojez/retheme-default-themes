@@ -20,7 +20,7 @@ from pathlib import Path
 
 from default_themes import icons
 from default_themes.icons.sets import SETS
-from default_themes.theme import ARCHIVO, ATKINSON, ATKINSON_MONO, BEDSTEAD, GO_MONO, IOSEVKA, KODE, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, SYSTEM, VDU, WIDE_SLAB, Theme
+from default_themes.theme import ARCHIVO, ATKINSON, ATKINSON_MONO, BEDSTEAD, CGA, GO_MONO, IOSEVKA, KODE, MDA, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, SYSTEM, VDU, WIDE_SLAB, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -196,13 +196,16 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     "DejaVu Sans Condensed": (f"{FONTS}/DejaVuSansCondensed", _dejavu("DejaVuSansCondensed")),
     "IBM 3270": (f"{FONTS}/IBM3270", _ibm3270),
     IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
-    SWISS: (f"{FONTS}/RethemeSwiss", _ours("swiss")),
+    SWISS: (f"{FONTS}/RethemeSwiss2", _ours("swiss")),
     SANS_BOLD: (f"{FONTS}/RethemeSansBold", _ours("sans")),
     WIDE_SLAB: (f"{FONTS}/RethemeWideSlab", _ours("slab")),
     KODE: (f"{FONTS}/KodeMono", _styles(KODE_MONO, "OFL.txt", "fonts/ttf/KodeMono", ("Regular", "Bold"))),
     ARCHIVO: (f"{FONTS}/ArchivoNarrow", _styles(ARCHIVO_NARROW, "OFL.txt", "fonts/ttf/ArchivoNarrow",
                                                 ("Regular", "Medium", "Bold", "Italic", "BoldItalic"))),
-    VDU: (f"{FONTS}/RethemeVdu", _ours("vdu")),
+    CGA: (f"{FONTS}/RethemeCga", _ours("cga")),
+    MDA: (f"{FONTS}/RethemeMda", _ours("mda")),
+    MSX: (f"{FONTS}/RethemeMsx", _ours("msx")),
+    VDU: (f"{FONTS}/RethemeVdu2", _ours("vdu")),
     SYSTEM: (f"{FONTS}/RethemeSystem", _ours("system")),
     SCREEN: (f"{FONTS}/RethemeScreen", _ours("screen")),
     MERLIN: (f"{FONTS}/RethemeMerlin", _ours("merlin")),

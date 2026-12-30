@@ -394,6 +394,7 @@ def cga(t: Theme) -> Skin:
 
     skin = one_bit(t, width=2)
     cyan, hot, white, black, low = t.accent2, t.accent, t.text, t.bg, t.hover
+    on_hot = t.highlight_text
 
     def box(fill: str, line: str = cyan, n: int = 3) -> Box:
         return Box(fill, ((line, line),) * 2, n)
@@ -439,13 +440,13 @@ def cga(t: Theme) -> Skin:
         c.bitmap(rows, (16 - max(map(len, rows))) // 2, (16 - len(rows)) // 2, {"pressed": black, "disabled": t.dim}.get(state, cyan))
 
     inks = {"normal": cyan, "focused": white, "pressed": black, "disabled": t.dim}
-    chosen = text_colours(white, black)
+    chosen = text_colours(white, on_hot)
     return replace(
         skin, boxes=boxes, check=check, radio=radio, handle=handle, scroll_draw=arrow, arrow=inks, flat_arrow=inks | {"pressed": hot}, header_line=cyan,
         text=skin.text | {
-            "PanelButtonCommand": text_colours(white, white, black, black), "Tab": text_colours(t.dim, white, black, black),
-            "ItemView": text_colours(white, white, black, white), "MenuItem": chosen, "MenuBarItem": chosen,
-            "HeaderSection": text_colours(cyan, white, black),
+            "PanelButtonCommand": text_colours(white, white, black, on_hot), "Tab": text_colours(t.dim, white, on_hot, on_hot),
+            "ItemView": text_colours(white, white, on_hot, white), "MenuItem": chosen, "MenuBarItem": chosen,
+            "HeaderSection": text_colours(cyan, white, on_hot),
         },
         panel={
             "panel": box(black), "popup": box(black, cyan, 4), "tooltip": box(black, hot), "normal": box(black, low), "hover": box(black, white),
@@ -769,20 +770,20 @@ def teletext(t: Theme) -> Skin:
         "menu": states(edge(cyan, 3)), "menuitem": states(Box(yellow)), "menubaritem": states(Box(yellow)),
         "header": states(Box(black, ((black, blue),), 2), Box(blue, ((blue, blue),), 2), Box(yellow, ((yellow, yellow),), 2)),
         "thumb": states(Box(blue), Box(cyan), Box(yellow)), "groove": states(edge(blue, 1)),
-        "slider": states(Box(blue, (), 2)), "progress": states(edge(blue)), "bar": states(Box("#00ff00")),
+        "slider": states(Box(blue, (), 2)), "progress": states(edge(blue)), "bar": states(Box(t.states["good"])),
     }  # fmt: skip
     on = text_colours(t.text, t.text, yellow)
     text = {
         **skin.text, "PanelButtonCommand": on, "PanelButtonTool": on, "ToolbarButton": on, "Tab": on,
         "MenuItem": text_colours(t.text, BLACK), "MenuBarItem": text_colours(t.text, BLACK),
         "ItemView": text_colours(t.text, t.text, yellow, t.text),
-        "HeaderSection": text_colours("#00ff00", t.text, BLACK),
+        "HeaderSection": text_colours(t.states["good"], t.text, BLACK),
     }  # fmt: skip
     popup = edge(cyan, 4)
     panel = {
         "panel": Box(black, ((blue, black),), 2), "popup": popup, "tooltip": skin.panel["tooltip"],
         "normal": Box(blue, (), 3), "hover": Box(blue, ((cyan, cyan),), 3), "focus": Box(black, ((yellow, yellow),), 3),
-        "minimized": edge(blue, 3), "attention": Box("#ff0000", (), 3), "progress": Box(blue, (), 3),
+        "minimized": edge(blue, 3), "attention": Box(t.states["bad"], (), 3), "progress": Box(blue, (), 3),
     }  # fmt: skip
 
     def handle(c: Canvas, state: str) -> None:
@@ -917,6 +918,6 @@ def clear(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "cga": cga, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "contrast": clear,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "cga": cga, "screen": cga, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "contrast": clear,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip

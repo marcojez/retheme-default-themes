@@ -76,6 +76,7 @@ class Pixels:
     bold: bool = False
     skip: tuple[tuple[int, int], ...] = ()  # ranges not to fill in
     capitals: bool = False  # small letters look like capitals
+    room: int = 0  # rows above the characters that do not count for the font's size
 
 
 @dataclass(frozen=True)
@@ -138,11 +139,11 @@ PIXEL_FONTS = (
         Source("Atarist-Pixel.ttf"), 14, 2, (_FILL,), columns=8, skip=_BLOCKS),
     Pixels("Retheme-Topaz.ttf", "Retheme Topaz", Notice(
         f"Copyright 2021 The Workbench {_HOME}{_UNSCII}", *_OFL), Source("Workbench-Pixel.ttf"),
-        14, 2, (_narrow(_FILL_8, below=1),), columns=8, skip=_BLOCKS),
+        14, 2, (_narrow(_FILL_8, below=1),), columns=8, skip=_BLOCKS, room=2),
     Pixels("Retheme-C64.ttf", "Retheme C64", _C64_NOTICE, _wide(_C64), 14, 2,
-           (_wide(_FILL_8, below=1),), columns=16),
+           (_wide(_FILL_8, below=1),), columns=16, room=2),
     Pixels("Retheme-C64-Narrow.ttf", "Retheme C64 Narrow", _C64_NOTICE, _narrow(_C64), 14, 2,
-           (_narrow(_FILL_8, below=1),), columns=8),
+           (_narrow(_FILL_8, below=1),), columns=8, room=2),
     Pixels("Retheme-Spectrum.ttf", "Retheme Spectrum", _SPECTRUM_NOTICE, _wide(_SPECTRUM), 14, 2,
            columns=16),
     Pixels("Retheme-Spectrum-Narrow.ttf", "Retheme Spectrum Narrow", _SPECTRUM_NOTICE,
@@ -160,7 +161,7 @@ _SWISS_NOTICE = Notice(
     "https://gitlab.freedesktop.org/xorg/font/adobe-75dpi")  # fmt: skip
 #: In a folder of their own, for the same reason as Iosevka below
 SWISS = tuple(
-    Pixels(f"RethemeSwiss-{style}.ttf", "Retheme Swiss", _SWISS_NOTICE, Source(file), 13, 3, (_FILL,), bold=style == "Bold",
+    Pixels(f"RethemeSwiss2-{style}.ttf", "Retheme Swiss 2", _SWISS_NOTICE, Source(file), 13, 3, (_FILL,), bold=style == "Bold",
            skip=_BLOCKS)
     for style, file in (("Regular", "helvR12.bdf"), ("Bold", "helvB12.bdf")))  # fmt: skip
 
@@ -193,15 +194,37 @@ SCREEN = tuple(
 ACORN = "VduFontL1.txt"
 #: Every row twice, as on RISC OS's screens of 640 by 480
 VDU = (
-    Pixels("RethemeVdu-Regular.ttf", "Retheme Vdu", Notice(
+    Pixels("RethemeVdu2-Regular.ttf", "Retheme Vdu 2", Notice(
         "Copyright 1996 Acorn Computers Ltd. The system font of RISC OS (Kernel, s/vdu/vdufontl1). Changed for retheme: outlines "
         "instead of bitmaps, every row twice, another name." + _UNSCII, "Apache License, Version 2.0, see LICENSE.txt",
         "http://www.apache.org/licenses/LICENSE-2.0"),
-        Source(ACORN, scale=(1, 2)), 14, 2, (_narrow(_FILL_8, below=1),), columns=8, skip=_BLOCKS),
+        Source(ACORN, scale=(1, 2)), 14, 2, (_narrow(_FILL_8, below=1),), columns=8, skip=_BLOCKS, room=2),
 )  # fmt: skip
 
 WINE = "WineSystem.ttf"
 #: Windows 3.1's titles and menus. It has one weight, which is bold; as "Regular", nothing makes it bolder still
+_INT10H = (
+    "from The Ultimate Oldschool PC Font Pack (https://int10h.org/oldschool-pc-fonts/). Changed for retheme: fewer characters, "
+    "outlines drawn anew, another name." + _UNSCII)  # fmt: skip
+_BY_SA = ("Creative Commons Attribution-ShareAlike 4.0 International", "https://creativecommons.org/licenses/by-sa/4.0/")
+#: dots of a screen with 640 by 200, which were twice as high as wide
+CGA = (
+    Pixels("RethemeCga-Regular.ttf", "Retheme CGA", Notice(
+        "PxPlus IBM CGA by VileR, " + _INT10H.replace("outlines", "every row twice, outlines"), *_BY_SA),
+        _narrow("PxPlus_IBM_CGA.ttf"), 14, 2, (_narrow(_FILL_8, below=1),), columns=8, skip=_BLOCKS, room=2),
+)  # fmt: skip
+MDA = (
+    Pixels("RethemeMda-Regular.ttf", "Retheme MDA", Notice("PxPlus IBM MDA by VileR, " + _INT10H, *_BY_SA),
+           Source("PxPlus_IBM_MDA.ttf"), 11, 3, columns=9, skip=_BLOCKS),
+)  # fmt: skip
+MSX = (
+    Pixels("RethemeMsx-Regular.ttf", "Retheme MSX", Notice(
+        "The characters of C-BIOS. Changed for retheme: outlines instead of bitmaps, every row twice, another name." + _UNSCII
+        + "\n\n" + (SOURCES / "LICENSE-C-BIOS.txt").read_text().partition("\n\n")[2].partition("Redistribution")[0].strip(),
+        "Redistribution" + (SOURCES / "LICENSE-C-BIOS.txt").read_text().partition("Redistribution")[2].strip(),
+        "http://cbios.sourceforge.net/"),
+        _narrow("cbios-8.hex", below=1), 14, 2, (_narrow(_FILL_8, below=1),), columns=7, skip=_BLOCKS, room=2),
+)  # fmt: skip
 SYSTEM = (
     Pixels("RethemeSystem-Regular.ttf", "Retheme System", Notice(
         "Copyright (C) 2004 Huw D M Davies, Dmitry Timoshkov. The font System of Wine (fonts/system.sfd). Changed for retheme: "
@@ -508,7 +531,7 @@ def build(b: Pixels) -> TTFont:
         shapes[name] = (cells, width)
     for name, (cells, width) in shapes.items():
         if b.columns and width != b.columns:  # centred in the terminal's cell
-            shift = (b.columns - width) // 2
+            shift = max(0, b.columns - width) // 2
             cells, width = {(x + shift, y) for x, y in cells}, b.columns
         pen = T2CharStringPen(width * PIXEL, None)
         for points in outlines(cells) if cells else ():
@@ -527,7 +550,7 @@ def build(b: Pixels) -> TTFont:
     fb.setupCFF(label[6], {"FullName": label[4], "FamilyName": label[1]}, strings,
                 {"StdVW": wide, "StdHW": wide})  # fmt: skip
     fb.setupHorizontalMetrics({n: (widths[n], bounds[n]) for n in order})
-    up, down = b.ascent * PIXEL, b.descent * PIXEL
+    up, down = (b.ascent + b.room) * PIXEL, b.descent * PIXEL
     fb.setupHorizontalHeader(ascent=up, descent=-down)
     fb.setupNameTable({})
     notice = {0: b.notice.copyright, 13: b.notice.licence, 14: b.notice.url}
@@ -610,6 +633,11 @@ def main() -> None:
     beside.mkdir(exist_ok=True)
     fonts |= {f"../system/{b.out}": build(b) for b in SYSTEM}
     shutil.copyfile(SOURCES / "LICENSE-LGPL-2.1.txt", beside / "LICENSE.txt")
+    for kind, made, file in (("cga", CGA, "LICENSE-CC-BY-SA-4.0.txt"), ("mda", MDA, "LICENSE-CC-BY-SA-4.0.txt"), ("msx", MSX, "LICENSE-C-BIOS.txt")):
+        beside = OUT.parent / kind
+        beside.mkdir(exist_ok=True)
+        fonts |= {f"../{kind}/{b.out}": build(b) for b in made}
+        shutil.copyfile(SOURCES / file, beside / "LICENSE.txt")
     beside = OUT.parent / "merlin"
     beside.mkdir(exist_ok=True)
     fonts |= {f"../merlin/{b.out}": build(b) for b in MERLIN}

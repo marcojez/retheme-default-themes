@@ -2,6 +2,20 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31.2
+
+- Five new themes inspired by screens that had nothing but text. In the first four the active title is inverted, as it was with what
+  one had chosen there:
+  - `msdos`: grey on black, with the prompt as the menu's button and a list of files on the desktop.
+  - `ibm5151`: the first PC's green screen, in its own letters.
+  - `msx`: white on blue with cyan, in the narrow letters of these computers, and what their function keys did at the bottom.
+  - `amstrad_cpc`: bright yellow on dark blue.
+  - `minitel`: the terminal that stood in French homes, in eight greys, with a page to choose from.
+- `nord_light`: Nord's light tones, and its mountains by day.
+- `c64`, `amiga` and `riscos`: capitals are complete in Kate's status bar, and text is in the middle of buttons.
+- `nextstep` and `smalltalk`: names of files in several lines are close together in Dolphin, also for those who had these themes before
+  2026.12.30.14.
+
 ## 2026.12.31
 
 - Two new themes inspired by GEOS, the desktop with windows for computers with 8 bits: `geos` as on the Commodore 64, dark grey on

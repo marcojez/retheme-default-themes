@@ -195,7 +195,7 @@ def test_title_bars_leave_room_around_the_text(t):
     """The pixel fonts are 14 to 16 pixels high; bars copied from the originals are exempt."""
     f = FAMILIES[t.recipe.relief](t)[0]
     copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32, "presenter": 26, "slab": 20, "geos": 22}
-    small = {"teletext": 24}  # its letters are only 14 pixels high
+    small = {"teletext": 24}  # its letters are only 14 pixels high, also in minitel
     assert f.top >= (copied | small).get(t.recipe.relief, 26)
 
 
@@ -399,8 +399,8 @@ def capital(font) -> float:
 
 def test_terminal_letters_are_as_high_as_the_others():
     for t in themes().values():
-        # zx81 and teletext: the characters of the original, at the size of its grid; lcars: only the narrow capitals are high
-        if t.id not in ("zx81", "teletext", "lcars"):
+        # zx81, teletext and minitel: the characters of the original, at the size of its grid; lcars: only the narrow capitals are high
+        if t.id not in ("zx81", "teletext", "minitel", "lcars"):
             ratio = capital(t.recipe.mono) / capital(t.recipe.ui)
             assert 0.95 <= ratio <= 1.125, (t.id, ratio)
 
@@ -477,7 +477,7 @@ def test_titles_have_no_icon_on_a_bright_bar():
 def test_risc_os_has_its_sixteen_colours():
     t = themes()["riscos"]
     assert (t.bg, t.paper, t.title, t.desktop, t.frame) == ("#d0d0d0", "#f0f0f0", "#e0e0b0", "#909090", "#f0f0f0")
-    assert t.recipe.ui.family == t.recipe.mono.family == "Retheme Vdu"
+    assert t.recipe.ui.family == t.recipe.mono.family == "Retheme Vdu 2"
     assert "transparent" in decoration.build(t)["contents/ui/main.qml"]  # the title is on the marble itself
 
 
