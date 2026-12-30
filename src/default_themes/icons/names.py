@@ -13,7 +13,7 @@ from default_themes import icons
 
 _FOLDERS = (
     ("home", "home"), ("music|sound|podcast", "music"), ("image|picture|drawing|paint|design|blender", "pictures"),
-    ("video", "videos"), ("download", "downloads"), ("public|image-people", "public"), ("templates?", "templates"),
+    ("video", "videos"), ("download", "downloads"), ("public(?:share)?|image-people", "public"), ("templates?", "templates"),
     ("cloud|dropbox|gdrive|owncloud|onedrive|remote|network|html", "remote"), ("bookmark|favorites|important",
     "favorites"), ("locked|encrypted|decrypted|unlocked|sign", "locked"), ("recent|temp|log", "recent"),
     ("development|build|git|script|java|docker|godot|extension|database|root", "development"), ("games", "games"),

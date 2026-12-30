@@ -117,10 +117,9 @@ def build() -> Files:
         grid = pixels.painted(ours[name, base], pixels.VGA)
         plain = picture("places/folder", base)
         if name.startswith("folder-") and plain:
-            bare = ours["folder", base]
-            theirs = pixels.of_image(plain)
-            grid = [[theirs[y][x] if ours[name, base][y][x] == bare[y][x] else grid[y][x] for x in range(base)]
-                    for y in range(base)]  # fmt: skip
+            grid = pixels.of_image(plain)
+            for (x, y), character in pixels.sign(name, base).items():
+                grid[y][x] = pixels.VGA[character]
         return pixels.svg(grid, pad)
 
     shelf.fill(draw)

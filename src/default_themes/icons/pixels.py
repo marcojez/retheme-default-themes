@@ -62,6 +62,18 @@ def lines() -> tuple[dict[str, Picture], dict[str, str]]:
     return drawn, same
 
 
+@functools.cache
+def sign(name: str, size: int) -> dict[tuple[int, int], str]:
+    """Only what is on our usual folder, to put it on others."""
+    own, bare = pictures("pixels.txt")[name, size], pictures("pixels.txt")["folder", size]
+    inside = range(1, size - 1)
+    changed = {(x, y) for y in range(size) for x in range(size) if own[y][x] != bare[y][x]}
+    # the folder has white dots, so some of what is white on the sign is the same
+    white = {(x, y) for y in inside for x in inside if own[y][x] == "o"
+             and {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)} <= changed}  # fmt: skip
+    return {(x, y): own[y][x] for x, y in changed | white}
+
+
 #: rows of colours, with how opaque they are after a slash if not fully; None: nothing there
 Grid = list[list["str | None"]]
 

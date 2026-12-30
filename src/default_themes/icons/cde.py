@@ -102,22 +102,19 @@ def build(theme: str) -> Files:
             return pixels.svg(pixels.of_image(Image.open(opened)), pad)
         grid = pixels.painted(ours[name, base], pixels.VGA)
         plain = original("DtdirB", base)
-        if (name.startswith("folder-") and name != "folder-open" or name == "desktop") and plain:  # a sign of ours on their folder
-            sign = ours["folder-desktop" if name == "desktop" else name, base]
-            bare, down = ours["folder", base], 1 if base == 32 else 0
+        if (name.startswith("folder-") or name == "desktop") and plain:  # a sign of ours on their folder
+            down = 1 if base == 32 else 0
             grid = [list(row) for row in plain]
-            for y in range(base - down):
-                for x in range(base):
-                    if sign[y][x] != bare[y][x]:
-                        grid[y + down][x] = pixels.VGA[sign[y][x]]
+            for (x, y), character in pixels.sign("folder-desktop" if name == "desktop" else name, base).items():
+                grid[y + down][x] = pixels.VGA[character]
         return pixels.svg(grid, pad)
 
     shelf.fill(draw)
     shelf.enlarge(32, 64)
     shelf.same(64, 96, 128, 256)
     shelf.lines()
-    title = t.name.removesuffix("-inspired")
-    return shelf.finish(f"{title} (retheme)", "The icons of the Common Desktop Environment", (CREDITS, OURS, LINES), ("COPYING",))
+    title = f"{t.name.removesuffix('-inspired')} (retheme)"
+    return shelf.finish(title, "The icons of the Common Desktop Environment", (CREDITS, OURS, LINES), ("COPYING",))
 
 
 def _add(shelf: Shelf, top: Path, own: set[str]) -> None:
