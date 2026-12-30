@@ -93,6 +93,54 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#1f5f2f", "warn": "#6b4a00", "bad": "#9c1c1c", "info": "#1f3f78"},
     },
+    "irix_lavender": {
+        "title": "IRIX-inspired, lavender", "group": "Retro", "after": "irix", "rounding": 0.0,
+        # four of its colour schemes, measured in screenshots
+        "palette": {
+            "bg": "#95a5bd", "bar": "#95a5bd", "frame": "#aebfd7", "text": "#000000", "dim": "#2c3440", "accent":
+            "#41548c", "border": "#414852", "button": "#95a5bd", "popup": "#95a5bd", "desktop": "#6477a6", "title":
+            "#b0bad7", "select": 0.4, "caption": "#959fbd", "caption_text": "#000000", "highlight": "#ffffbf",
+            "highlight_text": "#000000", "lists": "#86b0c9", "section": "#95a5bd", "hover": "#aab7ca", "title_text":
+            "#000000",
+        },
+        "states": {"good": "#0c4420", "warn": "#4d3400", "bad": "#7a0c0c", "info": "#14306b"},
+    },
+    "irix_teal": {
+        "title": "IRIX-inspired, teal", "group": "Retro", "after": "irix_lavender", "rounding": 0.0,
+        # dark blue green, files on blue
+        "palette": {
+            "bg": "#396375", "bar": "#396375", "frame": "#006480", "text": "#ffffff", "dim": "#c3d0d6", "accent":
+            "#7fd0e8", "border": "#192a34", "button": "#396375", "popup": "#396375", "desktop": "#0f4e8b", "title":
+            "#0f7698", "select": 0.4, "caption": "#43748a", "caption_text": "#ffffff", "highlight": "#0f7698",
+            "highlight_text": "#ffffff", "lists": "#344e86", "section": "#396375", "hover": "#2e5363", "title_text":
+            "#ffffff",
+        },
+        "states": {"good": "#b8ffb8", "warn": "#fff0a0", "bad": "#ffd6d6", "info": "#d6ecff"},
+    },
+    "irix_green": {
+        "title": "IRIX-inspired, green", "group": "Retro", "after": "irix_teal", "rounding": 0.0,
+        # grey green, files on violet
+        "palette": {
+            "bg": "#5f7a80", "bar": "#5f7a80", "frame": "#326167", "text": "#ffffff", "dim": "#dfe5e6", "accent":
+            "#a6e6d4", "border": "#2a3637", "button": "#5f7a80", "popup": "#5f7a80", "desktop": "#397b74", "title":
+            "#44848c", "select": 0.4, "caption": "#718c91", "caption_text": "#ffffff", "highlight": "#2a5157",
+            "highlight_text": "#ffffff", "lists": "#636386", "section": "#5f7a80", "hover": "#50696e", "title_text":
+            "#ffffff",
+        },
+        "states": {"good": "#b8ffb8", "warn": "#fff0a0", "bad": "#ffd6d6", "info": "#d6ecff"},
+    },
+    "irix_plum": {
+        "title": "IRIX-inspired, plum", "group": "Retro", "after": "irix_green", "rounding": 0.0,
+        # plum, files on slate
+        "palette": {
+            "bg": "#8c697e", "bar": "#8c697e", "frame": "#865271", "text": "#ffffff", "dim": "#ece4e9", "accent":
+            "#ffc4e4", "border": "#3e2e37", "button": "#8c697e", "popup": "#8c697e", "desktop": "#919191", "title":
+            "#925279", "select": 0.4, "caption": "#8c697e", "caption_text": "#ffffff", "highlight": "#70445f",
+            "highlight_text": "#ffffff", "lists": "#637586", "section": "#8c697e", "hover": "#785a6c", "title_text":
+            "#ffffff",
+        },
+        "states": {"good": "#b8ffb8", "warn": "#fff0a0", "bad": "#ffd6d6", "info": "#d6ecff"},
+    },
     "plan9": {
         "title": "Plan 9-inspired", "group": "Retro", "after": "xerox_star", "rounding": 0.0,
         # from its source: draw.h, and what acme, rio and libdraw's menus make of those colours

@@ -2,6 +2,12 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.19
+
+- Four more colour schemes of IRIX, with the colours of screenshots: `irix_lavender`, `irix_teal`, `irix_green` and `irix_plum`,
+  the last three with white letters. Each has a desktop like the one in its screenshot: grains of two colours, marbling, or a
+  wall of rough stones, all drawn here. The terminal stays blue in all of them.
+
 ## 2026.12.30.18
 
 - `winvista` and `win7`: letters have the size of the originals, 9 points instead of 10.5, and a real bold. The font is still

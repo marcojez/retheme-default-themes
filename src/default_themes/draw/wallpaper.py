@@ -426,6 +426,106 @@ def _denim(t: Theme) -> Image.Image:
     return im.resize((W, H), Image.Resampling.NEAREST).convert("RGB")
 
 
+def _repeated(tile: Image.Image, cell: int) -> Image.Image:
+    from PIL import Image
+
+    tile = tile.resize((tile.width * cell, tile.height * cell), Image.Resampling.NEAREST).convert("RGB")
+    im = Image.new("RGB", (W, H))
+    for x in range(0, W, tile.width):
+        for y in range(0, H, tile.height):
+            im.paste(tile, (x, y))
+    return im
+
+
+def _speckled(other: str):
+    """Grains of two colours, as many of each."""
+
+    def draw(t: Theme) -> Image.Image:
+        from PIL import Image
+
+        rand, side = random.Random(65), 128
+        grains = [i % 2 for i in range(side * side)]
+        rand.shuffle(grains)
+        tile = Image.new("RGB", (side, side))
+        tile.putdata([rgb(other if g else t.desktop) for g in grains])
+        return _repeated(tile, 2)
+
+    return draw
+
+
+def _clouds(side: int, seed: int, steps: tuple[int, ...]) -> list[list[float]]:
+    """Smooth hills and valleys that go on at the opposite edge, from -1 to 1."""
+    rand = random.Random(seed)
+    out = [[0.0] * side for _ in range(side)]
+    for step in steps:  # knots at this distance, and curves between them
+        n, weight = side // step, step / sum(steps)
+        knots = [[rand.uniform(-1, 1) for _ in range(n)] for _ in range(n)]
+        ease = [(1 - math.cos(math.pi * i / step)) / 2 for i in range(step)]
+        for y in range(side):
+            j, v = y // step, ease[y % step]
+            for x in range(side):
+                i, u = x // step, ease[x % step]
+                top = knots[j][i] * (1 - u) + knots[j][(i + 1) % n] * u
+                low = knots[(j + 1) % n][i] * (1 - u) + knots[(j + 1) % n][(i + 1) % n] * u
+                out[y][x] += weight * 2 * (top * (1 - v) + low * v)
+    return out
+
+
+#: from the valleys to the hills: up to this share of the ground, a colour ("" for the desktop's)
+_AGATE = ((0.05, "#4e4e86"), (0.08, BLACK), (0.3, ""), (0.33, BLACK), (0.45, ""), (0.53, BLACK), (0.57, "#4e4e86"), (0.59, BLACK),
+          (0.75, "#4e4e86"), (0.9, "#6e7b8b"), (0.93, BLACK), (1.01, "#4e4e86"))  # fmt: skip
+
+
+def _marbled(t: Theme) -> Image.Image:
+    """Stains in bands, as in an agate: grey, violet, black, blue."""
+    from PIL import Image
+
+    side, rand = 480, random.Random(7)
+    ground = _clouds(side, 5, (60, 30, 12, 6))
+    ranks = sorted(v for row in ground for v in row)
+    limits = [(ranks[min(len(ranks) - 1, int(share * len(ranks)))], rgb(colour or t.desktop)) for share, colour in _AGATE]
+
+    def shade(x: int, y: int) -> tuple[int, int, int]:
+        v = ground[y][x] + (0.035 if (x + y) % 2 else -0.035) + rand.uniform(-0.02, 0.02)  # so that bands mix at their edges
+        return next((colour for limit, colour in limits if v < limit), limits[-1][1])
+
+    tile = Image.new("RGB", (side, side))
+    tile.putdata([shade(x, y) for y in range(side) for x in range(side)])
+    return _repeated(tile, 2)
+
+
+def _wall(t: Theme) -> Image.Image:
+    """Rough grey stones in rows."""
+    from PIL import Image, ImageDraw
+
+    side, rand = 240, random.Random(9)
+    rough, fine = _clouds(side, 7, (24, 10, 5)), random.Random(10)
+    level = [[rough[y][x] - rough[(y - 2) % side][(x - 2) % side] for x in range(side)] for y in range(side)]
+    stones = Image.new("L", (side, side))  # 1: a lit edge, 2: a gap
+    pen, y = ImageDraw.Draw(stones), 0
+    for high in (56, 40, 64, 36, 44):
+        x = start = rand.randrange(20, 60)
+        while x < start + side:
+            wide = min(rand.randrange(48, 104), start + side - x)
+            wide = start + side - x if start + side - x - wide < 36 else wide
+            for left in (x, x - side):
+                pen.rectangle((left, y, left + wide - 1, y + high - 1), outline=2)
+                pen.line((left + 1, y + high - 2, left + 1, y + 1, left + wide - 2, y + 1), fill=1)
+            x += wide
+        y += high
+    greys = [mix(t.desktop, *v) for v in ((BLACK, 0.55), (BLACK, 0.18), (BLACK, 0.0), ("#ffffff", 0.4))]
+
+    def shade(x: int, y: int) -> str:
+        kind, v = stones.getpixel((x, y)), level[y][x] + fine.uniform(-0.12, 0.12)
+        if kind:
+            return greys[3] if kind == 1 else greys[0]
+        return greys[0 if v < -0.42 else 1 if v < -0.16 else 2 if v < 0.2 else 3]
+
+    tile = Image.new("RGB", (side, side))
+    tile.putdata([rgb(shade(x, y)) for y in range(side) for x in range(side)])
+    return _repeated(tile, 4)
+
+
 _DASHES = ("#...", "#...", "..#.", "..#.")  # the Star's desktop
 _HALF = ("#.", ".#")  # every other pixel, as greys were made of black and white
 
@@ -438,7 +538,8 @@ DRAWN = {
     "cde_desert": _tiles(_DUNES, 0.09), "cde_orchid": _tiles(_PETALS, 0.08, "#ffffff"),
     "cde_grass": _tiles(_BLADES, 0.1), "norton": _plain, "turbo_pascal": _tiles(_SHADE, 0.22,
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
-    "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "irix": _plain, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
+    "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
+    "irix_green": _speckled("#36866c"), "irix_plum": _wall, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
     "high_contrast": _half, "high_contrast_light": _half,
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG

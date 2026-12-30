@@ -301,5 +301,17 @@
  },
  "os2_warp": {
   "aadcd41c4f335f7e4e32daec904ae45c324f8a977b3dd4f61577c0563cacde53": "2026.12.30.17"
+ },
+ "irix_lavender": {
+  "41f8acfe67b15aef9f2afc811b473140bd57e2d7742b28853e42fc264722da9f": "2026.12.30.19"
+ },
+ "irix_teal": {
+  "c23349c8c86774784c284c693f81ac7daf37e4021e2ced278a2974e1e74261f7": "2026.12.30.19"
+ },
+ "irix_green": {
+  "41038fc793e1339b7ce18252bab69232a78ff5028b62b01a3f6da630be1af513": "2026.12.30.19"
+ },
+ "irix_plum": {
+  "19d5f9ffe5495e74146d7db252fbd7a522e755bdb9dbfe77fb743a1804d46759": "2026.12.30.19"
  }
 }

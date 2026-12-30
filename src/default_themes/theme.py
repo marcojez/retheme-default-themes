@@ -286,6 +286,20 @@ _GRUVBOX_LIGHT = (
 )  # fmt: skip
 
 
+#: The same in all its colour schemes
+_IRIX_COLOURS = (
+    "#1c1c7e", "#c47777", "#4cad66", "#e8bb54", "#4a88e4", "#b36bcb", "#34adbb", "#cacad8",
+    "#6868a5", "#d9a7a7", "#8bca9c", "#f0d390", "#89b2ed", "#ce9fdd", "#7bcad3", "#f2f2f2",
+)
+
+
+def _irix(name: str, icons: str = "IRIX", paper: str = "") -> Recipe:
+    slanted = Font(SLANTED, weight=700, pixels=16)
+    return Recipe(name, relief="indigo", ui=Font(SWISS, pixels=16), title=slanted, menu=slanted, mono=Font(SCREEN, pixels=15),
+                  icons=icons, paper=paper, terminal=("#000070", "#e6e6e6"), ansi=_IRIX_COLOURS, tooltip=("#ffffbf", "#000000"),
+                  needs=(SWISS, SLANTED, SCREEN), buttons=("X", "IA"))  # fmt: skip
+
+
 def _gruvbox(name: str, terminal: tuple[str, str], ansi: tuple[str, ...]) -> Recipe:
     """The terminal's sixteen colours are the palette's own, as its users expect."""
     return Recipe(name, relief="flat", ui=Font(PLEX, 10), title=Font(PLEX, 10), mono=Font(IOSEVKA, 10), icons=name,
@@ -452,12 +466,12 @@ RECIPES: dict[str, Recipe] = {
         terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS, tooltip=("#ffff80", "#000000"), fonts=_files("VGA"),
         needs=(MERLIN,), buttons=("M", "XIA"),
     ),
-    "irix": Recipe(
-        "IRIX-inspired", relief="indigo", ui=Font(SWISS, pixels=16), title=Font(SLANTED, weight=700, pixels=16),
-        menu=Font(SLANTED, weight=700, pixels=16), mono=Font(SCREEN, pixels=15), icons="IRIX", paper="#ffffe7",
-        terminal=("#000070", "#e6e6e6"), tooltip=("#ffffbf", "#000000"), needs=(SWISS, SLANTED, SCREEN),
-        buttons=("X", "IA"),
-    ),
+    "irix": _irix("IRIX-inspired", paper="#ffffe7"),
+    # ... and in four of its colour schemes, which did not change the terminal
+    "irix_lavender": _irix("IRIX-inspired, lavender"),
+    "irix_teal": _irix("IRIX-inspired, teal", icons="IRIX dark"),
+    "irix_green": _irix("IRIX-inspired, green", icons="IRIX dark"),
+    "irix_plum": _irix("IRIX-inspired, plum", icons="IRIX dark"),
     "xerox_star": Recipe(
         "Xerox Star-inspired", relief="star", ui=Font(OPERATOR, pixels=16), title=Font(OPERATOR, pixels=16),
         mono=Font(OPERATOR_MONO, pixels=16), icons="Xerox Star", terminal=("#ffffff", "#000000"),
