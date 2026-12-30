@@ -27,6 +27,10 @@ Decoration {
     Look {
         id: theme
     }
+    Letters {
+        id: letters
+        font: options.titleFont
+    }
     DecorationOptions {
         id: options
         deco: decoration
@@ -41,20 +45,24 @@ Decoration {
         prefix: root.shade ? "decoration-inactive" : "decoration"
     }
 
-    Rectangle {
+    Item {
         id: tab
-        readonly property int most: root.width - 2 * theme.side - left.width - right.width - 2 * theme.textGap
-        width: 2 * theme.side + left.width + label.width + right.width
-        height: theme.top
-        color: theme.line
+        readonly property int most: root.width - 2 * theme.tabSide - left.width - right.width - 2 * theme.textGap
+        width: 2 * theme.tabSide + left.width + label.width + right.width
+        height: theme.tabHeight
         Component.onCompleted: decoration.installTitleItem(tab)
 
-        Rectangle {
-            x: theme.side
+        KSvg.FrameSvgItem {
+            anchors.fill: parent
+            smooth: false
+            imagePath: root.picture("tab")
+            prefix: root.shade ? "inactive" : "active"
+        }
+        Item {
+            x: theme.tabSide
             y: theme.above
-            width: parent.width - 2 * theme.side
+            width: parent.width - 2 * theme.tabSide
             height: theme.title
-            color: theme.paper[root.shade]
 
             TitleButtons {
                 id: left
@@ -71,13 +79,12 @@ Decoration {
                     id: caption
                     x: theme.textGap
                     width: Math.max(Math.min(Math.ceil(implicitWidth), tab.most), 0)
-                    height: parent.height
+                    y: letters.above(caption, parent.height)
                     text: decoration.client.caption
                     textFormat: Text.PlainText
                     font: options.titleFont
                     color: theme.text[root.shade]
                     elide: Text.ElideRight
-                    verticalAlignment: Text.AlignVCenter
                     renderType: Text.NativeRendering
                 }
             }

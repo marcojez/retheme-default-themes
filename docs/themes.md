@@ -5,7 +5,8 @@
    `data/themes.json`: display name ("-inspired" after a trademark), relief, fonts, icons and pointer.
 2. If no relief fits, write one and add it to `FAMILIES`: widgets and panel in
    `draw/skins_bevel.py`, `skins_flat.py` or `skins_glossy.py`, the title bar in
-   `draw/titlebars.py` (give its `Frame` `Lines` if they should stop at the title). Wallpapers
+   `draw/titlebars.py` (give its `Frame` `Lines` if they should stop at the title; `own=True` is for what Aurorae cannot do:
+   a box with the window's menu, a tab, buttons that hang from the edge, a shadow, round corners). Wallpapers
    go by theme (`DRAWN` in `draw/wallpaper.py`; a plain colour otherwise).
 3. Its panels are in `draw/panels.py`, by theme or relief; a picture for the start button goes into
    `draw/start.py`.
@@ -68,7 +69,12 @@ Things that looked right at first and were not. `tools/looks.sh` shows most of t
 - pictures of dots in turns, yellow and white for example, scaled down by a third: some turn white, some yellow. Take two
   close shades of the same average;
 - title bars with an upright line in the piece that is repeated: small ticks along the edge;
-- tooltips inside of popups, as in the start menu, which are not the ones of the panel;
+- tooltips: those of the panel and those inside of popups, as in the start menu, are not the same and have different
+  colours for their text;
+- the screen for logging out, which is black in every theme;
+- everything at 120 % (`kscreen-doctor output.1.scale.1.2` in the session): fine stripes there are shapes that only touch;
+- the number, order, shape and height of the buttons in title bars, next to a screenshot; and as much room above the title's
+  capitals as below;
 - the corners of a shadow, enlarged and on a light wallpaper;
 - the window's icon on a coloured title bar: small signs in the text's colour vanish there. Give the bar no icon then;
 - text that is disabled, in System Settings;

@@ -200,6 +200,17 @@ VDU = (
         Source(ACORN, scale=(1, 2)), 14, 2, (_narrow(_FILL_8, below=1),), columns=8, skip=_BLOCKS),
 )  # fmt: skip
 
+WINE = "WineSystem.ttf"
+#: Windows 3.1's titles and menus. It has one weight, which is bold; as "Regular", nothing makes it bolder still
+SYSTEM = (
+    Pixels("RethemeSystem-Regular.ttf", "Retheme System", Notice(
+        "Copyright (C) 2004 Huw D M Davies, Dmitry Timoshkov. The font System of Wine (fonts/system.sfd). Changed for retheme: "
+        "outlines instead of bitmaps, fewer characters, another name." + _UNSCII,
+        "GNU Lesser General Public License, version 2.1 or later, see LICENSE.txt",
+        "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"),
+        Source(WINE), 13, 3, (_FILL,), skip=_BLOCKS),
+)  # fmt: skip
+
 #: Its author reserves the names "Kelly" and "Kelly Slab"
 WIDE_SLAB = Outlines("RethemeWideSlab-Regular.ttf", "Retheme Wide Slab", "KellySlab-Regular.ttf")
 
@@ -316,6 +327,8 @@ def read(s: Source) -> dict[int, tuple[Cells, int]]:
         return {c: (scaled(p), w * sx) for c, (p, w) in read_bdf(SOURCES / s.file).items()}
     if s.file == ACORN:
         return {c: (scaled(p), w * sx) for c, (p, w) in read_acorn(SOURCES / s.file).items()}
+    if s.file == WINE:
+        return {c: (scaled(p), w * sx) for c, (p, w) in read_strike(SOURCES / s.file, 16).items()}
     font = TTFont(SOURCES / s.file)
     glyphs, out, done = font.getGlyphSet(), {}, {}
     better = {}
@@ -374,6 +387,24 @@ def read_bdf(file: Path) -> dict[int, tuple[Cells, int]]:
         if wanted(code):
             out[code] = ({(left + x, below + high - 1 - y) for y, row in enumerate(rows) for x in range(wide)
                           if int(row, 16) >> (4 * len(row) - 1 - x) & 1}, width)  # fmt: skip
+    return out
+
+
+def read_strike(file: Path, size: int) -> dict[int, tuple[Cells, int]]:
+    """The bitmaps for this size in a TrueType font that has them instead of outlines."""
+    font, out = TTFont(file), {}
+    sizes = [strike.bitmapSizeTable.ppemY for strike in font["EBLC"].strikes]
+    pictures = font["EBDT"].strikeData[sizes.index(size)]
+    for code, name in font.getBestCmap().items():
+        if not wanted(code) or name not in pictures or 0x7F <= code < 0xA0:  # (control characters)
+            continue
+        picture = pictures[name]
+        m = picture.metrics
+        pixels = {(m.BearingX + x, m.BearingY - 1 - y) for y in range(m.height)
+                  for row in [picture.getRow(y, bitDepth=1, metrics=m)] for x in range(m.width)
+                  if row[x // 8] >> (7 - x % 8) & 1}  # fmt: skip
+        if pixels or chr(code).isspace():
+            out[code] = pixels, m.Advance
     return out
 
 
@@ -575,6 +606,10 @@ def main() -> None:
     beside.mkdir(exist_ok=True)
     fonts |= {f"../vdu/{b.out}": build(b) for b in VDU}
     shutil.copyfile(SOURCES / "LICENSE-Apache-2.0.txt", beside / "LICENSE.txt")
+    beside = OUT.parent / "system"
+    beside.mkdir(exist_ok=True)
+    fonts |= {f"../system/{b.out}": build(b) for b in SYSTEM}
+    shutil.copyfile(SOURCES / "LICENSE-LGPL-2.1.txt", beside / "LICENSE.txt")
     beside = OUT.parent / "merlin"
     beside.mkdir(exist_ok=True)
     fonts |= {f"../merlin/{b.out}": build(b) for b in MERLIN}

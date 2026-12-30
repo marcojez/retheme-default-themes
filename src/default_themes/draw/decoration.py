@@ -1,8 +1,9 @@
-"""Title bars with a pattern that stops at the title: a KWin decoration in QML.
+"""Title bars that Aurorae cannot do: a KWin decoration in QML.
 
-It shows the pictures of the theme's Aurorae theme, and adds what Aurorae has no notion of: the
-pattern at full strength, and a box as wide as the title for it to lie on. The QML is the same for
-all (``data/decoration``); ``Look.qml`` has the theme's sizes and colours.
+It shows the pictures of the theme's Aurorae theme, and adds what Aurorae has no notion of: a pattern at full
+strength that stops at the title, a tab as wide as the title, a box for the window's menu instead of its icon, and
+the icon in the middle of the bar where the buttons are not. It also measures the title in the title's own font. The
+QML is the same for all (``data/decoration``); ``Look.qml`` has the theme's sizes and colours.
 """
 
 from __future__ import annotations
@@ -14,10 +15,10 @@ from default_themes import LICENCE
 from default_themes.colour import WHITE
 from default_themes.draw import aurorae
 from default_themes.draw.titlebars import FAMILIES, Frame, Lines
-from default_themes.svg import EDGE, Canvas, Sheet
+from default_themes.svg import EDGE, Canvas, Clip, Sheet
 from default_themes.theme import Font, Theme
 
-CODE = ("main.qml", "TitleButton.qml", "TitleButtons.qml")
+CODE = ("main.qml", "TitleButton.qml", "TitleButtons.qml", "MenuBox.qml", "Letters.qml")
 
 
 #: The bar at a window's foot that resizes it, cut in three; only for frames with ``notches``. (In the QML for
@@ -51,16 +52,9 @@ def _pilled(code: str, inside: int) -> str:
     return code.replace(old, new)
 
 
-def _through(code: str) -> str:
-    """The title's box without a colour, so that the pattern shows behind it."""
-    old = '            visible: decoration.client.caption !== ""\n            color: theme.paper[root.shade]\n'
-    if code.count(old) != 1:
-        raise ValueError("main.qml has changed")
-    return code.replace(old, old.replace("theme.paper[root.shade]", '"transparent"'))
-
-
 def wanted(t: Theme) -> bool:
-    return FAMILIES[t.recipe.relief](t)[0].lines is not None
+    f = FAMILIES[t.recipe.relief](t)[0]
+    return f.own or f.lines is not None
 
 
 def _wider(title: Font, text: Font) -> bool:
@@ -82,17 +76,19 @@ def choice(t: Theme) -> dict[str, str]:
 
 def _look(t: Theme) -> str:
     f = FAMILIES[t.recipe.relief](t)[0]
-    if f.lines is None or f.pad or f.close_width or f.button_top:
-        raise ValueError(f"{t.id}: the decoration cannot draw such a frame")
     code = "".join(_code(name, f) for name in CODE)
     values = {
-        "side": f.side, "top": f.top, "bottom": f.bottom, "above": f.edge[0], "below": f.edge[1],
-        "title": f.title, "buttonWidth": f.button[0], "buttonGap": f.gap,
+        "side": f.side, "top": f.top, "bottom": f.bottom, "above": f.edge[0], "below": f.edge[1], "pad": f.pad,
+        "clear": bool(f.pad or f.round), "lined": f.lines is not None, "boxed": f.lines is not None and not f.through,
+        "title": f.title, "buttonWidth": f.button[0], "buttonHeight": f.button[1], "buttonTop": f.button_top,
+        "closeWidth": f.close_width or f.button[0], "menuWidth": f.icon or f.button[0], "menuBox": f.menu, "buttonGap": f.gap,
         "buttonSide": f.title_side, "textGap": f.text_gap if f.align == "Left" else 7,
-        "centred": f.align == "Center", "inset": f.lines.inset,
+        "centred": f.align == "Center", "inset": f.lines.inset if f.lines else 0,
         "paper": (t.title, t.caption), "text": (t.title_text, t.caption_text),
     }  # fmt: skip
-    values |= {"notches": f.notches, "notch": (t.border, WHITE), "line": t.border}
+    values |= {"notches": f.notches, "notch": (t.border, WHITE)}
+    if f.tab:
+        values |= {"tabSide": f.tab.side, "tabHeight": f.tab.height}
     values = {k: v for k, v in values.items() if f"theme.{k}" in code}
     body = "".join(f"    readonly property var {k}: {json.dumps(v)}\n" for k, v in values.items())
     return f"import QtQuick\n\n// colours: active, inactive\nQtObject {{\n{body}}}\n"
@@ -106,8 +102,6 @@ def _code(name: str, f: Frame) -> str:
     text = folder.joinpath(name).read_text("utf-8")
     if name == "main.qml" and f.pill:
         return _pilled(text, f.pill)
-    if name == "main.qml" and f.through:
-        return _through(text)
     return text.rstrip().removesuffix("}") + NOTCHES if name == "main.qml" and f.notches else text
 
 
@@ -127,18 +121,34 @@ def _tiles(lines: Lines) -> str:
     return sheet.text()
 
 
+def _tab(f: Frame) -> str:
+    """The tab in three pieces, of which KSvg stretches the middle one."""
+    sheet, (side, high) = Sheet(), (f.tab.side, f.tab.height)
+    for state in ("active", "inactive"):
+        for name, x, wide in (("left", 0, side), ("center", side, EDGE), ("right", side + EDGE, side)):
+
+            def draw(c: Canvas, x=x, wide=wide, active=state == "active") -> None:
+                f.tab.draw(Clip(c, x, 0, wide, high), 2 * side + EDGE, high, active)
+
+            sheet.add(f"{state}-{name}", wide, high, draw)
+    return sheet.text()
+
+
 def build(t: Theme) -> dict[str, str]:
     """File name -> contents; nothing for themes whose title bars are Aurorae's."""
     f = FAMILIES[t.recipe.relief](t)[0]
-    if f.lines is None:
+    if not wanted(t):
         return {}
+    pictures = {"lines.svg": _tiles(f.lines)} if f.lines else {}
+    if f.tab:
+        pictures["tab.svg"] = _tab(f)
     about = {"Id": t.asset, "Name": t.name, "Description": f"{t.name} title bars",
              "Authors": [{"Name": "retheme"}], "License": LICENCE, "Version": "1.0"}  # fmt: skip
     meta = {"KPackageStructure": "KWin/Decoration", "KPlugin": about}
     return {
         "metadata.json": json.dumps(meta, indent=4) + "\n",
         "contents/ui/Look.qml": _look(t),
-        "contents/pictures/lines.svg": _tiles(f.lines),
+        **{f"contents/pictures/{name}": text for name, text in pictures.items()},
         **{f"contents/ui/{name}": _code(name, f) for name in CODE},
         **{f"contents/pictures/{name}": text for name, text in aurorae.build(t).items()
            if name.endswith(".svg")},
