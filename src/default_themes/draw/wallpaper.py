@@ -9,7 +9,7 @@ import random
 from typing import TYPE_CHECKING
 
 from default_themes import LICENCE
-from default_themes.colour import BLACK, mix, rgb
+from default_themes.colour import BLACK, WHITE, mix, rgb
 from default_themes.theme import Theme
 
 if TYPE_CHECKING:
@@ -324,6 +324,19 @@ def _groove(t: Theme) -> Image.Image:
     return im.resize((W, H), Image.Resampling.BOX)
 
 
+def _half(t: Theme) -> Image.Image:
+    """The sign for contrast, away from the icons."""
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (2 * W, 2 * H), rgb(t.desktop))
+    d, x, y, r, line = ImageDraw.Draw(im), round(1.42 * W), H, round(0.5 * H), round(0.045 * H)
+    ring = rgb("#383838" if t.dark else WHITE)  # much white is hard to look at beside black
+    d.ellipse((x - r, y - r, x + r, y + r), fill=ring)
+    d.ellipse((x - r + line, y - r + line, x + r - line, y + r - line), fill=rgb(t.desktop))
+    d.pieslice((x - r + line, y - r + line, x + r - line, y + r - line), -90, 90, fill=ring if t.dark else rgb("#ffd700"))
+    return im.resize((W, H), Image.Resampling.BOX)
+
+
 #: letters as teletext pages built them, of cells that hold two by three blocks each
 _BLOCKS = {
     "R": ("####.", "#...#", "#...#", "####.", "#..#.", "#...#"), "E": ("#####", "#....", "####.", "#....", "#....", "#####"),
@@ -406,6 +419,7 @@ DRAWN = {
     "cde_grass": _tiles(_BLADES, 0.1), "norton": _plain, "turbo_pascal": _tiles(_SHADE, 0.22,
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
     "smalltalk": _tiles(_HALF, 0.42), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
+    "high_contrast": _half, "high_contrast_light": _half,
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG
 SOFT = (_tube, _rain, _hills, _aurora)

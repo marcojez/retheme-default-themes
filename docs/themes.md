@@ -60,7 +60,16 @@ Things that looked right at first and were not. `tools/looks.sh` shows most of t
 - lists, menus and text fields with something selected: white on white, or grey on grey;
 - title bars with an upright line in the piece that is repeated: small ticks along the edge;
 - tooltips inside of popups, as in the start menu, which are not the ones of the panel;
-- the corners of a shadow, enlarged and on a light wallpaper.
+- the corners of a shadow, enlarged and on a light wallpaper;
+- the window's icon on a coloured title bar: small signs in the text's colour vanish there. Give the bar no icon then;
+- text that is disabled, in System Settings.
+
+## For good reading
+
+`high_contrast` and its light brother have rules of their own (`test_high_contrast`): 7 to 1 for all text, also what is
+disabled; a line of two pixels around what can be used, and three in the accent where the keyboard is; no meaning by
+colour alone. The accent says "here" and nothing else, so folders have another colour. `Theme.least` is the contrast that
+text has to have, for whatever derives colours.
 
 ## Live tests
 

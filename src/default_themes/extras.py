@@ -20,7 +20,7 @@ from pathlib import Path
 
 from default_themes import icons
 from default_themes.icons.sets import SETS
-from default_themes.theme import BEDSTEAD, IOSEVKA, PLEX, SWISS, Theme
+from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, IOSEVKA, PLEX, SWISS, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -38,6 +38,8 @@ NSCDE = ("https://github.com/NsCDE/NsCDE", "2d26bbece7e9c0dbee31bfe23ebfc1e1c887
 DEJAVU = ("https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/"
           "dejavu-fonts-ttf-2.37.zip", "7576310b219e04159d35ff61dd4a4ec4cdba4f35c00e002a136f00e96a908b0a")  # fmt: skip
 IBM_PLEX = ("https://github.com/IBM/plex", "63f350c122ddcf6d36be39d1a363bb623e45533a")
+HYPERLEGIBLE = ("https://github.com/googlefonts/atkinson-hyperlegible-next", "7925f50f649b3813257faf2f4c0b381011f434f1")
+HYPERLEGIBLE_MONO = ("https://github.com/googlefonts/atkinson-hyperlegible-next-mono", "154d50362016cc3e873eb21d242cd0772384c8f9")
 IBM3270 = ("https://github.com/rbanffy/3270font/releases/download/v3.0.1/3270_fonts_d916271.zip",
            "623fb815b16d6c4940b5014a21c5474ef6cddb02c325d03f153341b676b4cffa")  # fmt: skip
 
@@ -142,14 +144,17 @@ def _dejavu(family: str) -> Callable[[Path], None]:
     return make
 
 
-def _plex(out: Path) -> None:
-    top = "packages/plex-sans"
-    files = [f"{top}/LICENSE.txt", *(f"{top}/fonts/complete/ttf/IBMPlexSans-{style}.ttf"
-                                     for style in ("Regular", "Bold", "Italic", "BoldItalic"))]  # fmt: skip
-    source = _checkout(IBM_PLEX, *files)
-    out.mkdir(parents=True)
-    for file in files:
-        shutil.copy(source / file, out)
+def _styles(source: tuple[str, str], licence: str, fonts: str) -> Callable[[Path], None]:
+    """The four usual styles of a family, unchanged. ``fonts``: the files' path up to the style."""
+
+    def make(out: Path) -> None:
+        files = [licence, *(f"{fonts}-{style}.ttf" for style in ("Regular", "Bold", "Italic", "BoldItalic"))]
+        top = _checkout(source, *files)
+        out.mkdir(parents=True)
+        for file in files:
+            shutil.copy(top / file, out)
+
+    return make
 
 
 def _ibm3270(out: Path) -> None:
@@ -179,7 +184,11 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
     SWISS: (f"{FONTS}/RethemeSwiss", _ours("swiss")),
     BEDSTEAD: (f"{FONTS}/Bedstead", _ours("bedstead")),
-    PLEX: (f"{FONTS}/IBMPlexSans", _plex),
+    PLEX: (f"{FONTS}/IBMPlexSans", _styles(IBM_PLEX, "packages/plex-sans/LICENSE.txt",
+                                           "packages/plex-sans/fonts/complete/ttf/IBMPlexSans")),
+    ATKINSON: (f"{FONTS}/AtkinsonHyperlegibleNext", _styles(HYPERLEGIBLE, "OFL.txt", "fonts/ttf/AtkinsonHyperlegibleNext")),
+    ATKINSON_MONO: (f"{FONTS}/AtkinsonHyperlegibleMono",
+                    _styles(HYPERLEGIBLE_MONO, "OFL.txt", "fonts/ttf/AtkinsonHyperlegibleMono")),
 }
 #: what comes with Plasma
 PLASMA = {"breeze", "breeze-dark", "breeze_cursors", "Breeze_Light"}

@@ -111,9 +111,35 @@ _COLOUR_OF = {name: colour for colour, names in _KINDS.items() for name in names
 
 
 def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], *, folder: tuple[str, str], page: tuple[str, str],
-          ink: str, light: str, dark: bool) -> Files:  # fmt: skip
+          ink: str, light: str, dark: bool, edge: str = "") -> Files:  # fmt: skip
     """Folders and pages in plain colours, and light signs on coloured tiles. ``tile`` and ``line`` have the same names:
-    ``line`` is for small signs, which have no tile. ``folder``: back and front; ``page``: paper and corner."""
+    ``line`` is for small signs, which have no tile. ``folder``: back and front; ``page``: paper and corner.
+
+    ``edge``: for high contrast. A line around all shapes, so that they are seen on any row, and small signs in the
+    colour of the text around them, also where that is chosen."""
+
+    def bold(name: str, size: int) -> str:
+        text, line = _lines()[name], f'stroke="{edge}" stroke-width="2" stroke-linejoin="round"'
+
+        def sign(what: str, paint: str, more: str = "") -> str:
+            return (f'<path d="{what}" fill="none" stroke="{paint}" stroke-width="{2.6 if more else 2:g}" stroke-linecap="round" '
+                    f'stroke-linejoin="round"{more}/>') if what else ""  # fmt: skip
+
+        if name == "folder-open":
+            return f'<path d="{_BACK}v8h-23z" fill="{folder[0]}" {line}/><path d="{_OPEN}" fill="{folder[1]}" {line}/>'
+        for kind, shapes in (("@folder", ((_BACK, folder[0]), (_FRONT, folder[1]))), ("@page", ((_SHEET, page[0]), (_CORNER, page[1])))):
+            if text.startswith(kind):
+                return "".join(f'<path d="{d}" fill="{fill}" {line}/>' for d, fill in shapes) + sign(path(name, kind), ink)
+        if size < 32:
+            style = f".ColorScheme-Text{{color:{'#ffffff' if dark else ink}}}"
+            return (f'<style type="text/css" id="current-color-scheme">{style}</style><path class="ColorScheme-Text" '
+                    f'd="{path(name)}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                    'stroke-linejoin="round"/>')  # fmt: skip
+        return (f'<path d="{_TILE}" fill="{tile[_COLOUR_OF.get(name, "grey")]}" {line}/>'
+                + sign(path(name), light, ' transform="translate(5.5 5) scale(.7)"'))  # fmt: skip
+
+    if edge:
+        return _set(bold, title, comment, dark)
 
     def draw(name: str, size: int) -> str:
         text, colour = _lines()[name], _COLOUR_OF.get(name, "grey")

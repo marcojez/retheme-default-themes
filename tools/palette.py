@@ -79,6 +79,30 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#79740e", "warn": "#b57614", "bad": "#9d0006", "info": "#076678"},
     },
+    # made for reading: every text at least 7 to 1. Yellow, or blue on white, is only where one is: the active
+    # window, what is chosen, what has the focus
+    "high_contrast": {
+        "title": "High contrast", "group": "Modern", "after": "gruvbox_light", "rounding": 3.0,
+        "palette": {
+            "bg": "#000000", "bar": "#000000", "frame": "#000000", "text": "#ffffff", "dim": "#a8a8a8",
+            "accent": "#ffd700", "border": "#ffffff", "button": "#000000", "popup": "#000000", "desktop": "#000000",
+            "title": "#ffd700", "select": 0.4, "caption": "#000000", "caption_text": "#ffffff",
+            "highlight": "#ffd700", "highlight_text": "#000000", "lists": "#000000", "section": "#000000",
+            "hover": "#383838", "title_text": "#000000",
+        },
+        "states": {"good": "#5ff58a", "warn": "#ffd700", "bad": "#ff9a91", "info": "#8ac6ff"},
+    },
+    "high_contrast_light": {
+        "title": "High contrast, light", "group": "Modern", "after": "high_contrast", "rounding": 3.0,
+        "palette": {
+            "bg": "#ffffff", "bar": "#ffffff", "frame": "#ffffff", "text": "#000000", "dim": "#545454",
+            "accent": "#0033a0", "border": "#000000", "button": "#ffffff", "popup": "#ffffff", "desktop": "#0b1f4a",
+            "title": "#0033a0", "select": 0.25, "caption": "#ffffff", "caption_text": "#000000",
+            "highlight": "#0033a0", "highlight_text": "#ffffff", "lists": "#ffffff", "section": "#ffffff",
+            "hover": "#dbe6ff", "title_text": "#ffffff",
+        },
+        "states": {"good": "#005a1e", "warn": "#6b4600", "bad": "#a00000", "info": "#0033a0"},
+    },
 }  # fmt: skip
 
 

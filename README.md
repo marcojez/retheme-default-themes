@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>35 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
+  <b>37 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
 </p>
 
 <p align="center">
@@ -12,7 +12,7 @@ These are the default themes of [retheme](https://github.com/marcojez/retheme), 
 them:
 
 ```sh
-retheme install --all        # all of them, 113 MB
+retheme install --all        # all of them, 114 MB
 retheme install macintosh    # or just one
 retheme macintosh            # switch to it
 retheme undo                 # and back
@@ -39,12 +39,12 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 35 in the gallery →](docs/gallery.md)**
+**[See all 37 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
 | Films and series | `grid` `digital_rain` `lcars` |
-| Modern | `gruvbox` `gruvbox_light` |
+| Modern | `gruvbox` `gruvbox_light` `high_contrast` `high_contrast_light` |
 | Home computers | `amiga` `apple2` `apple2_amber` `atari_st` `c64` `macintosh` `macos9` `zx81` `zx_spectrum` |
 | Windows and BeOS | `win31` `win95` `winxp` `winvista` `win7` `beos` |
 | DOS programs | `dosshell` `norton` `symantec` `turbo_pascal` |
@@ -80,6 +80,7 @@ licences:
 | Font [IBM 3270](https://github.com/rbanffy/3270font) | `ibm3270` | BSD 3-clause and others, in the pack | ✅ | ✅ | ✅ |
 | Font [Bedstead](https://bjh21.me.uk/bedstead/) | `teletext` | [public domain (CC0)](src/default_themes/data/bedstead/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font [IBM Plex Sans](https://github.com/IBM/plex) | `gruvbox` `gruvbox_light` | OFL 1.1, in the pack | ✅ | ✅ under another name | only together with software |
+| Fonts [Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible-next) Next and Mono | `high_contrast` `high_contrast_light` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
 | Font Swiss | `nextstep` `smalltalk` | [Adobe's and DEC's own](src/default_themes/data/swiss/LICENSE.txt), like MIT | ✅ | ✅ | ✅ |
 | Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp` `macos9` `nextstep` `smalltalk`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
 | Icons drawn for retheme | most themes; in `win95` `winxp` `winvista` `win7` `atari_st` and CDE only some | [MIT](LICENSE) | ✅ | ✅ | ✅ |
