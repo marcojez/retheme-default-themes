@@ -1,4 +1,5 @@
-"""Make the README's pictures (docs/images) from the themes' previews.
+"""Make the README's pictures (docs/images) from the themes' previews, and from the pictures in
+docs/images/clip, which tools/clip.sh takes.
 
     python3 tools/pictures.py
 
@@ -20,15 +21,26 @@ OUT = ROOT / "docs/images"
 SLICES = ("lcars", "amiga", "macintosh", "zx_spectrum", "cde_savannah", "c64", "grid", "winxp")
 SLANT = 150  # how far the cuts lean, in pixels over the whole height
 
-#: What is typed in the animation, and the theme it leads to.
-STEPS = (("macintosh", "macintosh"), ("amiga", "amiga"), ("c64", "c64"), ("win95", "win95"),
-         ("lcars", "lcars"), ("grid", "grid"), ("undo", "lcars"))  # fmt: skip
+CLIP = OUT / "clip"
+
+#: What is typed in the animation, the picture it leads to, and how long that stays.
+STEPS = (
+    ("retheme macintosh", "macintosh", 1500),
+    ("retheme amiga", "amiga", 1500),
+    ("retheme win95", "win95", 1500),
+    ("retheme macintosh winxp:wallpaper", CLIP / "mix.png", 1900),
+    ("# add a dock by hand", CLIP / "dock.png", 1700),
+    ("retheme save mine", CLIP / "dock.png", 2000),
+    ("retheme lcars", "lcars", 1500),
+    ("retheme mine", CLIP / "mine.png", 2000),
+    ("retheme undo", "lcars", 1500),
+)
 SIZE = (820, 480)
-STRIP = 44
+STRIP = 76
 
 
-def preview(name: str) -> Image.Image:
-    return Image.open(PREVIEWS / f"{name}.png").convert("RGB")
+def preview(name: str | Path) -> Image.Image:
+    return Image.open(name if isinstance(name, Path) else PREVIEWS / f"{name}.png").convert("RGB")
 
 
 def banner() -> Image.Image:
@@ -48,33 +60,37 @@ def banner() -> Image.Image:
 
 def animation() -> tuple[list[Image.Image], list[int]]:
     """A command line above the desktop, and the desktop following it."""
-    font = ImageFont.truetype(str(FONT), 32)
+    font, small = (ImageFont.truetype(str(FONT), size) for size in (32, 27))
     frames: list[Image.Image] = []
     times: list[int] = []
 
-    def frame(desktop: Image.Image, text: str, ms: int, *, colours: Image.Image | None) -> None:
+    def frame(desktop: Image.Image, text: str, ms: int, *, colours: Image.Image | None, answer: str = "") -> None:
         im = Image.new("RGB", (SIZE[0], SIZE[1] + STRIP), "#16161d")
         im.paste(desktop, (0, STRIP))
         draw = ImageDraw.Draw(im)
         draw.text((14, 5), "$", font=font, fill="#7ec699")
-        draw.text((40, 5), text, font=font, fill="#f0f0f0")
-        x = 42 + draw.textlength(text, font=font)
-        draw.rectangle((x, 10, x + 11, 34), fill="#f0f0f0")
+        draw.text((40, 5), text, font=font, fill="#8a8a99" if text.startswith("#") else "#f0f0f0")
+        if answer:
+            draw.text((40, 39), answer, font=small, fill="#9ecbff")
+        else:
+            x = 42 + draw.textlength(text, font=font)
+            draw.rectangle((x, 10, x + 11, 34), fill="#f0f0f0")
         frames.append(im.quantize(256, palette=colours, dither=Image.Dither.NONE))
         times.append(ms)
 
-    small = {n: preview(n).resize(SIZE, Image.Resampling.LANCZOS) for _, n in STEPS}
-    before = small[STEPS[-1][1]]
+    pictures = {p: preview(p).resize(SIZE, Image.Resampling.LANCZOS) for _, p, _ in STEPS}
+    before = pictures[STEPS[-1][1]]
     # while typing, the colours stay the same, so that only the changed strip is stored
     colours = None
-    for word, name in STEPS:
-        line = f"retheme {word}"
-        for n in range(8, len(line) + 1):
-            frame(before, line[:n], 70, colours=colours)
+    for line, picture, ms in STEPS:
+        for n in range(2 if line.startswith("#") else len("retheme "), len(line) + 1):
+            frame(before, line[:n], 70 if len(line) < 22 else 50, colours=colours)
             colours = colours or frames[-1]
         times[-1] = 350
-        frame(small[name], line, 1700, colours=None)
-        before, colours = small[name], frames[-1]
+        answer = (CLIP / "saved.txt").read_text().strip() if " save " in line else ""
+        before = pictures[picture]
+        frame(before, line, ms, colours=None, answer=answer)
+        colours = frames[-1]
     return frames, times
 
 
@@ -84,7 +100,7 @@ def main() -> None:
     frames, times = animation()
     frames[0].save(OUT / "switching.gif", save_all=True, append_images=frames[1:], duration=times,
                    loop=0, optimize=False)  # fmt: skip
-    for file in sorted(OUT.iterdir()):
+    for file in sorted(OUT.glob("*.*")):
         print(f"{file.relative_to(ROOT)}: {file.stat().st_size // 1024} KB")
 
 

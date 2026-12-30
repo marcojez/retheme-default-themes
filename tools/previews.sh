@@ -12,34 +12,10 @@ out=$repo/src/default_themes/data/previews; mkdir -p "$out"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 [ $# -gt 0 ] || set -- $(python3 -c 'from default_themes.theme import themes; print(*themes())')
 
-cat > "$tmp/scene.sh" <<'S'
-# only KDE's own programs on the taskbar; retheme takes them along
-pins="'applications:systemsettings.desktop', 'applications:org.kde.dolphin.desktop', 'applications:org.kde.konsole.desktop', 'applications:org.kde.kate.desktop'"
-busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
-  "for (const p of panels()) for (const w of p.widgets('org.kde.plasma.icontasks')) { w.currentConfigGroup = ['General']; w.writeConfig('launchers', [$pins]); }" >/dev/null
-settle 1
+cat "$repo/tools/scene.sh" - > "$tmp/scene.sh" <<'S'
+pin
 retheme "$ARGS"
-mkdir -p ~/Documents ~/Pictures ~/Music ~/Projects
-cat > ~/.ls.sh <<'L'
-printf '\e[1;32mretheme\e[0m:\e[1;34m~/Projects\e[0m$ ls --color\n'
-printf '\e[1;34mdocs\e[0m  \e[1;34msrc\e[0m  \e[1;34mtests\e[0m  \e[1;32mrun.sh\e[0m  \e[1;31mdata.tar\e[0m  \e[1;35mlogo.png\e[0m  README\n'
-for i in 0 1 2 3 4 5 6 7; do printf '\e[4%sm    \e[0m' $i; done; echo
-for i in 0 1 2 3 4 5 6 7; do printf '\e[10%sm    \e[0m' $i; done; echo
-sleep 60
-L
-cat > ~/.place.js <<'J'
-const spots = {konsole: [84, 60, 720, 380], dolphin: [560, 230, 740, 480]};
-for (const w of workspace.windowList())
-  for (const [name, [x, y, width, height]] of Object.entries(spots))
-    if (w.resourceClass.toString().includes(name)) {
-      w.frameGeometry = {x, y, width, height};
-      if (name == "dolphin") workspace.activeWindow = w;  // in front, whichever came last
-    }
-J
-konsole -e bash ~/.ls.sh >/dev/null 2>&1 &
-dolphin ~/Projects/.. >/dev/null 2>&1 & ready org.kde.dolphin-$!; settle 2
-kwin() { busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting "$@"; }
-kwin loadScript s ~/.place.js; kwin start; settle 1.5
+windows
 shot preview
 S
 
