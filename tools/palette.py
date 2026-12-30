@@ -1,0 +1,104 @@
+"""Add a theme's palette to ``data/themes.json``, with the shades that follow from it.
+
+    python3 tools/palette.py            # adds those below that are not there yet
+
+Only for new themes: what is in the file is never changed. The names of the shades are ImGui's, as the first
+palettes came from a program that uses it.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "src"), str(ROOT.parent / "retheme/src")]
+
+from default_themes.colour import BLACK, WHITE, is_dark, mix  # noqa: E402
+
+FILE = ROOT / "src/default_themes/data/themes.json"
+
+#: id -> title, group, the theme it comes after, and its colours. ``select`` is how strong a selection is.
+PALETTES: dict[str, dict] = {
+    "nextstep": {
+        "title": "NeXTSTEP-inspired", "group": "Retro", "after": "cde_grass", "rounding": 0.0,
+        # four greys were all there was; the desktop's colour is Window Maker's
+        "palette": {
+            "bg": "#aaaaaa", "bar": "#aaaaaa", "frame": "#ffffff", "text": "#000000", "dim": "#555555",
+            "accent": "#555555", "border": "#555555", "button": "#aaaaaa", "popup": "#aaaaaa",
+            "desktop": "#505075", "title": "#000000", "select": 0.3, "caption": "#aaaaaa",
+            "caption_text": "#000000", "highlight": "#555555", "highlight_text": "#ffffff", "lists": "#ffffff",
+            "section": "#aaaaaa", "hover": "#c6c6c6", "title_text": "#ffffff",
+        },
+        "states": {"good": "#1e5a27", "warn": "#6a4408", "bad": "#8a1c14", "info": "#24407e"},
+    },
+}  # fmt: skip
+
+
+def shades(p: dict) -> dict[str, str]:
+    """All that ``theme.py`` may ask for, from the colours of a palette with dark text or light."""
+    ink, back = p["text"], p["bg"]
+    a, border, section, hover = (p[k] for k in ("accent", "border", "section", "hover"))
+    lit = mix(ink, a, 0.6)
+    return {
+        "text": ink, "text_disabled": p["dim"], "window_bg": back, "child_bg": back + "00", "popup_bg": p["popup"],
+        "border": border, "border_shadow": BLACK + "00", "frame_bg": p["frame"],
+        "frame_bg_hovered": mix(p["frame"], hover, 0.5), "frame_bg_active": mix(p["frame"], back, 0.15),
+        "title_bg": p["caption"], "title_bg_active": p["title"], "title_bg_collapsed": p["caption"],
+        "menu_bar_bg": p["bar"], "scrollbar_bg": back, "scrollbar_grab": mix(ink, back, 0.75),
+        "scrollbar_grab_hovered": mix(ink, back, 0.6), "scrollbar_grab_active": mix(ink, a, 0.65),
+        "check_mark": mix(ink, a, 0.65), "checkbox_selected_bg": mix(p["frame"], a, 0.3),
+        "slider_grab": mix(ink, a, 0.85), "slider_grab_active": mix(ink, a, 0.65), "button": p["button"],
+        "button_hovered": hover, "button_active": mix(ink, back, 0.85), "header": section, "header_hovered": hover,
+        "header_active": mix(p["frame"], section, 0.7), "separator": border, "separator_hovered": mix(a, border, 0.4),
+        "separator_active": a, "resize_grip": a + "33", "resize_grip_hovered": a + "99", "resize_grip_active": a + "e6",
+        "input_text_cursor": ink, "tab": section, "tab_hovered": hover, "tab_selected": back,
+        "tab_selected_overline": a, "tab_dimmed": section, "tab_dimmed_selected": back,
+        "tab_dimmed_selected_overline": mix(a, border, 0.5), "docking_preview": a + "73",
+        "docking_empty_bg": p["desktop"], "plot_lines": mix(ink, a, 0.5), "plot_lines_hovered": lit,
+        "plot_histogram": mix(ink, a, 0.85), "plot_histogram_hovered": lit, "table_header_bg": back,
+        "table_border_strong": border, "table_border_light": mix(back, border, 0.55), "table_row_bg": back + "00",
+        "table_row_bg_alt": ink + "0b", "text_link": mix(ink, a, 0.7), "text_selected_bg": a + "66", "tree_lines": border,
+        "drag_drop_target": lit, "drag_drop_target_bg": lit + "26", "unsaved_marker": lit, "nav_cursor": a,
+        "nav_windowing_highlight": "#ffffffb2", "nav_windowing_dim_bg": "#cccccc33", "modal_window_dim_bg": "#00000073",
+    }  # fmt: skip
+
+
+def entry(name: str, about: dict, font: dict) -> dict:
+    p = about["palette"]
+    h, towards = p["highlight"], p["highlight_text"]
+    return {
+        "id": name, "title": about["title"], "group": about["group"], "dark": is_dark(p["bg"]), "mono": about.get("mono", False),
+        "rounding": about["rounding"], "frame_border": 1.0, "window_border": 1.0, "font": font, "palette": p,
+        "colours": shades(p),
+        "roles": {
+            "caption_text": p["caption_text"], "highlight": h, "highlight_hovered": mix(h, WHITE, 0.12),
+            "highlight_active": mix(h, WHITE, 0.22), "highlight_text": towards, "highlight_dim": mix(h, p["lists"], 0.6),
+            "heading": p["bg"], "heading_hovered": p["hover"], "heading_active": mix(p["frame"], p["section"], 0.7),
+            "heading_text": p["text"], "list_bg": p["lists"],
+        },
+        "states": about["states"],
+    }  # fmt: skip
+
+
+def main() -> None:
+    raw = FILE.read_text()
+    known = json.loads(raw)
+    if json.dumps(known, indent=1, ensure_ascii=False) + "\n" != raw:
+        raise SystemExit(f"{FILE} is written in another way")
+    like = next(t for t in known if t["id"] == "win95")
+    for name, about in PALETTES.items():
+        if any(t["id"] == name for t in known):
+            continue
+        new = entry(name, about, like["font"])
+        for part in (None, "colours", "roles", "states"):
+            one, other = (new, like) if part is None else (new[part], like[part])
+            assert set(one) == set(other), (name, part, set(one) ^ set(other))
+        known.insert([t["id"] for t in known].index(about["after"]) + 1, new)
+        print(f"added {name}")
+    FILE.write_text(json.dumps(known, indent=1, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()

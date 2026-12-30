@@ -20,7 +20,7 @@ from pathlib import Path
 
 from default_themes import icons
 from default_themes.icons.sets import SETS
-from default_themes.theme import IOSEVKA, Theme
+from default_themes.theme import IOSEVKA, SWISS, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -148,10 +148,14 @@ def _ibm3270(out: Path) -> None:
             (out / name).write_bytes(z.read(name))
 
 
-def _iosevka(out: Path) -> None:
-    """Ours: it is cut down and renamed (``tools/build_fonts.py``)."""
-    with resources.as_file(resources.files("default_themes").joinpath("data/iosevka")) as folder:
-        shutil.copytree(folder, out)
+def _ours(name: str) -> Callable[[Path], None]:
+    """A folder of ``data`` with fonts that ``tools/build_fonts.py`` made, and their licence."""
+
+    def make(out: Path) -> None:
+        with resources.as_file(resources.files("default_themes").joinpath(f"data/{name}")) as folder:
+            shutil.copytree(folder, out)
+
+    return make
 
 
 #: what a theme names -> where it goes, and what puts it together there
@@ -161,7 +165,8 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     "DejaVu Sans Mono": (f"{FONTS}/DejaVuSansMono", _dejavu("DejaVuSansMono")),
     "DejaVu Sans Condensed": (f"{FONTS}/DejaVuSansCondensed", _dejavu("DejaVuSansCondensed")),
     "IBM 3270": (f"{FONTS}/IBM3270", _ibm3270),
-    IOSEVKA: (f"{FONTS}/RethemeIosevka", _iosevka),
+    IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
+    SWISS: (f"{FONTS}/RethemeSwiss", _ours("swiss")),
 }
 #: what comes with Plasma
 PLASMA = {"breeze", "breeze-dark", "breeze_cursors", "Breeze_Light"}

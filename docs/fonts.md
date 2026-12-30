@@ -11,8 +11,10 @@ as they were, for title bars and terminals, and at half the width, for menus. Th
 small letters, so in its font they look like capitals; its theme's terminal therefore uses
 PR Number 3.
 
-Iosevka is in [a folder of its own](../src/default_themes/data/iosevka/README.md), because all themes carry
-the licences of the fonts above: another one there makes a new version of each. The same goes for fonts
+Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep`: X.org's screen fonts of Helvetica) are in
+[folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry
+the licences of the fonts above: another one there makes a new version of each. For the same reason the rule for how a
+new pixel font is drawn goes into `LATER` in `draw/fontconfig.py`, not into `PIXEL_FONTS`. The same goes for fonts
 that are packed unchanged (DejaVu, IBM 3270); `extras.py` downloads those.
 
 ## Adding or changing one
@@ -28,4 +30,6 @@ that are packed unchanged (DejaVu, IBM 3270); `extras.py` downloads those.
   changing or renaming it, also in private. Do not run it through the tool.
 - **Charcoal**, the system font of Mac OS 9, is Apple's, and Virtue, the usual stand-in, may be used but nobody says that
   it may be passed on. `macos9` therefore has Chicago, which was a choice in that system, too.
+- **X.org's bitmap fonts** (Adobe, Bitstream, DEC, public domain ones) may be changed and passed on with their notice.
+  They are sharp at one size and look like the workstations of about 1990. `build_fonts.py` reads their `.bdf` files.
 - FontStruct's own licence forbids passing a font on: check which one a font there has.

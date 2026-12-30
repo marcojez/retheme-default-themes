@@ -2,6 +2,12 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.7
+
+- New theme `nextstep`, inspired by NeXTSTEP: black title bars, chiselled greys, a bar for resizing below each window,
+  and a Dock down the right side. Its icons are our own, in the four greys of NeXT's first screens; its letters are
+  the Helvetica that workstations had around 1990.
+
 ## 2026.12.30.6
 
 - Dolphin's lists (the views Compact and Details) have small icons next to the text, too: 16 pixels as in the

@@ -1,6 +1,7 @@
 # Adding a theme
 
-1. Add a `Recipe` to `RECIPES` in `src/default_themes/theme.py`, under the theme's name in
+1. Give it a palette: add its twenty colours to `PALETTES` in `tools/palette.py` and run that. It works out the shades
+   and writes both to `data/themes.json`. Then add a `Recipe` to `RECIPES` in `src/default_themes/theme.py`, under the theme's name in
    `data/themes.json`: display name ("-inspired" after a trademark), relief, fonts, icons and pointer.
 2. If no relief fits, write one and add it to `FAMILIES`: widgets and panel in
    `draw/skins_bevel.py`, `skins_flat.py` or `skins_glossy.py`, the title bar in
@@ -18,9 +19,41 @@
    ```sh
    python3 tools/gallery.py NAME out.png     # widgets, 2 s
    tools/previews.sh NAME                    # a whole session, also the preview picture
+   tools/looks.sh NAME out.png               # what usually goes wrong: see below
    ```
 
-7. `tools/record_versions.py`, to note the new version's hash; then `python3 -m pytest`. Every theme is checked for readable text, missing shapes and holes.
+7. Hold it against pictures of the original, with the next section at hand.
+8. `tools/record_versions.py`, to note the new version's hash; then `python3 -m pytest`. Every theme is checked for readable text, missing shapes and holes.
+
+## Sizes
+
+What had to be corrected in the first themes. Letters are the measure for everything, by the height of their capitals:
+fonts of the same nominal size differ too much.
+
+| | In the originals | Here |
+|---|---|---|
+| Capitals | 9 or 10 pixels | the same; pixel fonts only at the size of their grid |
+| Files and folders | 32 pixels, 3.2 to 3.6 times the capitals (Workbench: 4.8) | 32, the default; 48 from about 2001 on, with smoothed letters (`FOLDERS` in `package.py`) |
+| Lists | 16 pixels | 16, or 22 where folders have 48 |
+| Title bars | two to three times the capitals: 18 to 23 pixels, 30 in Windows XP and Vista | the original's height, frame included |
+| Task bars | 28 to 30 pixels with icons of 16; Windows 7: 40 with 32 | a little higher, as Plasma keeps 4 pixels free around everything |
+| Icons in a bar | 0.55 to 0.65 of its height, up to 0.8 without titles | Plasma takes the next smaller of 16, 22, 32 and 48: 16 below 32, 22 from there, 32 from 42 on |
+
+- Pictures made of pixels are drawn at 16, 32 and 64. At 48 they show the one of 32 with space around it, which suits
+  tiles as in NeXTSTEP's Dock, but not a list of files.
+- Measure in screenshots at their original size. Many on the web are scaled down: there, only proportions count.
+  Projects that rebuild a system often have the exact numbers in their source (GNUstep and Window Maker for NeXTSTEP).
+- Do not fetch pictures from Wikipedia by script; it asks not to.
+- Sizes of icons are only defaults (`kdedefaults`).
+
+Things that looked right at first and were not. `tools/looks.sh` shows most of them in one picture:
+
+- a title too long for its task button, or for its title bar;
+- Dolphin's three views, each with and without previews: they have six sizes of their own;
+- the handles of sliders, upright and lying;
+- a window that is maximised, and one that is not active;
+- lists, menus and text fields with something selected: white on white, or grey on grey;
+- title bars with an upright line in the piece that is repeated: small ticks along the edge.
 
 ## Live tests
 
