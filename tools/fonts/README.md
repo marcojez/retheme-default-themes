@@ -20,6 +20,9 @@
 | `unscii-8.hex`, `unscii-16.hex` | [Unscii](https://github.com/viznut/unscii) by viznut, commit `257b4df` | nothing | [public domain](README-Unscii.md) |
 | `PixelOperator*.ttf` | [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) 2018.10.04-1 by Jayvee Enaguas | nothing | [public domain (CC0)](LICENSE-CC0-PixelOperator.txt) |
 | `helvR12.bdf`, `helvB12.bdf` | [font-adobe-75dpi](https://gitlab.freedesktop.org/xorg/font/adobe-75dpi) 1.0.4 by Adobe and Digital Equipment, from X.org | nothing | [their own](LICENSE-Adobe-screen-fonts.txt), like MIT |
+| `helvO12.bdf`, `helvBO12.bdf` | the same, slanted | nothing | the same |
+| `Scr15.bdf`, `ScrB14.bdf` | Screen by Silicon Graphics, from [sgi-fonts](https://build.opensuse.org/package/show/openSUSE:Factory/sgi-bitmap-fonts) of its ProPack for Linux | nothing | [MIT](LICENSE-SGI-screen-fonts.txt) |
+| `wpsu-15.bdf`, `wpsub-15.bdf` | [Workplace Sans](https://altsan.org/creative/fonts/workplace/) 1.04 by Alexander Taylor, from `wpsu_src_104.zip` | nothing | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `PRNumber3.ttf` | PR Number 3 by Rebecca Bettencourt, Kreative Software | nothing: it may not be changed | [Kreative Free Use 1.2f](LICENSE-Kreative-FreeUse.txt) |
 
 *Redrawn*: every pixel became a square of its own, for the same characters as in a *subset*:

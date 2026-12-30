@@ -69,6 +69,18 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#2e6e37", "warn": "#7a5a12", "bad": "#b03930", "info": "#3355aa"},
     },
+    "os2_warp": {
+        "title": "OS/2 Warp-inspired", "group": "Retro", "after": "win95", "rounding": 0.0,
+        # measured in screenshots of Warp 4; what is chosen is a little darker, as its white text was hard to read
+        "palette": {
+            "bg": "#cccccc", "bar": "#cccccc", "frame": "#ffffff", "text": "#000000", "dim": "#4d4d4d",
+            "accent": "#0000aa", "border": "#808080", "button": "#cccccc", "popup": "#cccccc", "desktop": "#0000a0",
+            "title": "#2800aa", "select": 0.4, "caption": "#808080", "caption_text": "#e6e6e6",
+            "highlight": "#707070", "highlight_text": "#ffffff", "lists": "#ffffff", "section": "#cccccc",
+            "hover": "#dcdcdc", "title_text": "#ffffff",
+        },
+        "states": {"good": "#006400", "warn": "#6b4a00", "bad": "#a00000", "info": "#0000aa"},
+    },
     "irix": {
         "title": "IRIX-inspired", "group": "Retro", "after": "nextstep", "rounding": 0.0,
         # measured in screenshots of IRIX 6.5

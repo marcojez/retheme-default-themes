@@ -8,6 +8,7 @@ W95FA-Pixel.ttf: W95FA by Alina Sava (FontsArena.com)
 W95FA-Bold-Pixel.ttf: W95FA by Alina Sava (FontsArena.com)
 Workbench-Pixel.ttf: Copyright 2021 The Workbench Project Authors (https://github.com/jenskutilek/homecomputer-fonts)
 Zeddy.ttf: Copyright 2026 Code Surfer LLC
+wpsu-15.bdf, wpsub-15.bdf: Copyright (c) 2003-2019, Alexander Taylor (http://www.altsan.org), with Reserved Font Name Workplace Sans.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

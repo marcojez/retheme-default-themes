@@ -74,6 +74,7 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "workbench": (Bar("top", 26, "start menus gap tray clock windows"),),
     "gem": (Bar("top", 26, "start menus gap tray clock windows"),),
     "beos": (Bar("right", 150, "start tray clock tasks", align="start"),),
+    "presenter": (Bar("top", 28, "start tasks tray clock"),),  # the WarpCenter
     # the Toolchest at the top left, with what runs below
     "indigo": (Bar("left", 160, "start tasks tray clock", align="start"),),
     "motif": (Bar("bottom", 64, "dial icons pager lock tray start bin", align="centre"),),
@@ -88,6 +89,11 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "outline": _STATUS, "zx81": _STATUS, "spectrum": _STATUS,
     "grid": (Bar("bottom", 50, "start gap icons gap tray clock"),),
 }  # fmt: skip
+
+
+def inside(size: int) -> int:
+    """How much of a bar's height its widgets get: Plasma narrows its margins before that is less than 22 pixels."""
+    return size - 2 * min(MARGIN, max(1, size - 22) // 2)
 
 
 def bars(t: Theme) -> tuple[Bar, ...]:
@@ -153,5 +159,5 @@ def _button(t: Theme) -> dict[str, str]:
 def build(t: Theme) -> dict[str, str]:
     """Files next to those of the Plasma style."""
     bar = next(b for b in bars(t) if "start" in b.widgets.split())
-    picture = start.draw(t, bar.size - 2 * MARGIN)
+    picture = start.draw(t, inside(bar.size))
     return {start.FILE: picture} if picture else {}

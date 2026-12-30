@@ -153,6 +153,60 @@ def win95(t: Theme) -> Skin:
 
 
 
+# ------------------------------------------------------------------ OS/2
+
+
+def presenter(t: Theme) -> Skin:
+    """OS/2 Warp 4: thick bevels in a groove, coloured tabs, dark blue in menus and grey where something is chosen."""
+    skin, face, grey = win95(t), t.button, t.border
+    groove, bevel, sunk = (grey, WHITE), (WHITE, grey), (grey, WHITE)
+    up, lit = Box(face, (groove, bevel, bevel), 4), Box(t.hover, (groove, bevel, bevel), 4)
+    held = Box(mix(face, BLACK, 0.08), (groove, sunk, sunk), 4)
+    line = (BLACK, BLACK)
+    key, pressed = Box(face, (line, bevel), 3), Box(mix(face, BLACK, 0.08), (line, sunk), 3)
+    slab = Box(face, (bevel, bevel), 3)
+    blue, cloth = Box(t.accent), mix(face, WHITE, 0.12)
+    boxes = {
+        **skin.boxes, "button": states(up, lit, held, held), "tool": states(key, Box(t.hover, (line, bevel), 3), pressed, pressed),
+        "field": states(Box(t.frame, (sunk, (grey, face)), 3)), "common": states(Box(t.bg, (sunk,), 2)),
+        "group": states(Box(t.bg, ((grey, grey),), 4)),
+        "tab": states(Box("#86deae", (bevel,), 4, 5), Box("#a4e8c2", (bevel,), 4, 5), None, Box("#55deff", (bevel,), 4, 5)),
+        "tabframe": states(Box(t.bg, (bevel,), 3)),
+        "item": states(Box(t.view, (), 1), Box(mix(t.view, grey, 0.15), (), 1), Box(t.highlight, (), 1), Box(t.highlight, (), 1)),
+        "menu": states(Box(t.popup, ((WHITE, BLACK),), 2)), "menuitem": states(blue), "menubaritem": states(blue),
+        "header": states(Box(face, (bevel,), 2), Box(t.hover, (bevel,), 2), Box(face, (sunk,), 2)),
+        "thumb": states(slab), "groove": states(Box(cloth, ((grey, WHITE),), 1)), "slider": states(Box(cloth, (sunk,), 2)),
+        "progress": states(Box(face, (sunk,), 2)), "bar": states(blue), "toolbar": states(Box(t.bg)),
+    }  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        # a small button in a groove; it stays down
+        on = mark == "checked"
+        draw_box(c, 0, 0, 13, 13, Box(face, (groove, sunk if on or state == "pressed" else bevel), 2))
+        ink = grey if state == "disabled" else BLACK
+        if on:
+            c.bitmap(_TICK, 3, 3, ink)
+        elif mark == "tristate":
+            c.rect(4, 6, 5, 2, ink)
+
+    def ridges(c: Canvas, state: str) -> None:
+        for y in range(0, 10, 2):
+            c.rect(1, y, 5, 1, BLACK)
+            c.rect(1, y + 1, 5, 1, WHITE)
+
+    on_blue = text_colours(t.text, WHITE)
+    down = Box(mix(face, BLACK, 0.1), ((grey, WHITE),), 3)
+    panel = {
+        "panel": Box(t.bar, ((WHITE, BLACK),), 2), "popup": Box(t.popup, ((WHITE, BLACK), bevel), 4), "tooltip": skin.panel["tooltip"],
+        "normal": Box(t.bar, ((WHITE, BLACK),), 3), "hover": Box(t.hover, ((WHITE, BLACK),), 3), "focus": down,
+        "minimized": Box(t.bar, ((mix(t.bar, BLACK, 0.2),) * 2,), 3), "attention": Box("#ffff80", ((WHITE, BLACK),), 3),
+        "progress": Box(mix(face, t.accent, 0.3), ((WHITE, BLACK),), 3),
+    }  # fmt: skip
+    return replace(
+        skin, boxes=boxes, text={**skin.text, "MenuItem": on_blue, "MenuBarItem": on_blue}, check=check, grip=ridges,
+        scroll_button=slab, panel=panel, progress_block=None)  # fmt: skip
+
+
 # ------------------------------------------------------------------ Windows 3.1
 
 _CROSS = ("#.......#", ".#.....#.", "..#...#..", "...#.#...", "....#....", "...#.#...", "..#...#..",
@@ -769,6 +823,6 @@ def nextstep(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "win95": win95, "win31": win31, "motif": motif, "beos": beos, "indigo": indigo, "platinum": platinum,
+    "win95": win95, "presenter": presenter, "win31": win31, "motif": motif, "beos": beos, "indigo": indigo, "platinum": platinum,
     "next": nextstep,
 }  # fmt: skip

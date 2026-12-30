@@ -407,6 +407,25 @@ _BLADES = ("#.......", "#...#...", ".#..#..#", ".#...#.#", "..#..#..", "..#...#.
            "...#....")  # fmt: skip
 _SHADE = ("#...", "..#.")
 _CHECK = ("##..", "##..", "..##", "..##")
+
+
+def _denim(t: Theme) -> Image.Image:
+    """Dark blue cloth, darker towards the lower right: made of four blues, as with few colours."""
+    from PIL import Image
+
+    rand, side, cell = random.Random(4), 64, 4
+    rough = [[(0.55 * rand.random() + 0.45 * ((x * 3 + y * 5) % 8) / 7) for x in range(side)] for y in range(side)]
+    shades = [mix(t.desktop, BLACK, v) for v in (0.62, 0.4, 0.2, 0)] + [mix(t.desktop, "#0000ff", 0.25)]
+    im = Image.new("P", (W // cell, H // cell))
+    im.putpalette([v for shade in shades for v in rgb(shade)])
+    pixels = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            level = 3.6 - 2.6 * (0.55 * x / im.width + 0.45 * y / im.height) - 0.4
+            pixels[x, y] = min(4, max(0, int(level + rough[y % side][x % side])))
+    return im.resize((W, H), Image.Resampling.NEAREST).convert("RGB")
+
+
 _DASHES = ("#...", "#...", "..#.", "..#.")  # the Star's desktop
 _HALF = ("#.", ".#")  # every other pixel, as greys were made of black and white
 
@@ -419,7 +438,7 @@ DRAWN = {
     "cde_desert": _tiles(_DUNES, 0.09), "cde_orchid": _tiles(_PETALS, 0.08, "#ffffff"),
     "cde_grass": _tiles(_BLADES, 0.1), "norton": _plain, "turbo_pascal": _tiles(_SHADE, 0.22,
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
-    "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "irix": _plain, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
+    "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "irix": _plain, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
     "high_contrast": _half, "high_contrast_light": _half,
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG

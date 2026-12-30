@@ -23,7 +23,8 @@ one() {
   local t=$1 work=$tmp/$1
   mkdir -p "$work/home"
   env HOME="$work/home" XDG_CONFIG_HOME= XDG_DATA_HOME= XDG_STATE_HOME= \
-    python3 -m retheme install "$repo/dist/$t.tar.gz" --yes >/dev/null
+    python3 -m retheme install "$repo/dist/$t.tar.gz" --yes >/dev/null ||
+    { echo "$t: not installed"; return 1; }
   "$retheme/tools/nested.sh" "$work" "$tmp/scene.sh" "$t" || true
   if [ -s "$work/preview.png" ]; then
     python3 - "$work/preview.png" "$out/$t.png" <<'P'

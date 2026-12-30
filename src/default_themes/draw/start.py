@@ -9,7 +9,7 @@ from default_themes.draw.skins import Skin, skin_for
 from default_themes.draw.skins_bevel import bevel
 from default_themes.colour import WHITE, legible, mix
 from default_themes.svg import Box, Canvas, Sheet, draw_box
-from default_themes.theme import SLANTED, SWISS, Font, Theme, shell_theme
+from default_themes.theme import MERLIN, SLANTED, SWISS, Font, Theme, shell_theme
 
 FILE = "retheme/start.svg"
 
@@ -41,6 +41,8 @@ BEDSTEAD_FILE = "../bedstead/bedstead.otf"
 
 def _file(font: Font) -> str:
     """The bundled font's file."""
+    if font.family == MERLIN:
+        return f"../merlin/RethemeMerlin-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
     if font.family in (SWISS, SLANTED):
         kind = ("swiss/RethemeSwiss", "slanted/RethemeSwissSlanted")[font.family == SLANTED]
         return f"../{kind}-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
@@ -55,14 +57,14 @@ def _size(font: Font) -> int:
     return font.pixels or round(font.points * 96 / 72)
 
 
-def _plain(text: str, pad: int = 6, size: int = 0) -> Callable[[Theme, Skin, int], Picture]:
+def _plain(text: str, pad: int = 6, size: int = 0, down: int = 0) -> Callable[[Theme, Skin, int], Picture]:
     """Text in the panel's own colour, like the title of a menu."""
 
     def make(t: Theme, skin: Skin, height: int) -> Picture:
         rows = pixels(text, _file(t.recipe.title), size or _size(t.recipe.title))
         ink = legible(shell_theme(t).text, skin.panel["panel"].fill, 4.5)
         return len(rows[0]) + 2 * pad, lambda c: c.bitmap(
-            rows, pad, (height - len(rows)) // 2, ink)  # fmt: skip
+            rows, pad, (height - len(rows)) // 2 + down, ink)  # fmt: skip
 
     return make
 
@@ -307,7 +309,7 @@ def _cube(t: Theme, skin: Skin, height: int) -> Picture:
 
 #: by the theme's own name, or by the recipe's relief; the others use an icon
 DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
-    "win95": _win95, "win31": _win31, "luna": _luna, "aero": _aero, "lcars": _lcars, "beos": _beos, "indigo": _toolchest,
+    "win95": _win95, "win31": _win31, "luna": _luna, "aero": _aero, "lcars": _lcars, "beos": _beos, "indigo": _toolchest, "presenter": _plain("WarpCenter", down=2),
     "mac": _glyph(_COMPUTER), "platinum": _rainbow, "workbench": _plain("Workbench"), "gem": _plain("Desk"),
     "dos": _glyph(_LINES), "spectrum": _spectrum, "zx81": _cursor("K"),
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),

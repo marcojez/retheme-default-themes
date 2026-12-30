@@ -2,6 +2,17 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.17
+
+- New theme `os2_warp`, inspired by OS/2 Warp 4, with the colours, frames and buttons of its screenshots: titles in a trough
+  between the window's icon and flat buttons, of which the first one closes, thick bevels, coloured tabs, dark blue in
+  menus and grey for what is chosen. The panel is the WarpCenter at the top. Folders stand at an angle, the bin is a
+  shredder. The letters are made from Workplace Sans, which Alexander Taylor drew after OS/2's own.
+- `irix`: the terminal has the blue of the original and its font, Screen, which SGI itself gave away. The one before was larger
+  and bolder than all other letters.
+- The word or picture on the menu's button is sharp, and as large as the menus next to it, in `macintosh`, `macos9`,
+  `amiga`, `atari_st`, `dosshell`, `norton`, `turbo_pascal`, `symantec`, `xerox_star` and `plan9`.
+
 ## 2026.12.30.16
 
 - New theme `irix`, inspired by IRIX 6.5 on Silicon Graphics' workstations, in the colours of its screenshots: grey
