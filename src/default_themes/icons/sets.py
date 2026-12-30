@@ -3,28 +3,56 @@
 from __future__ import annotations
 
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
-from default_themes.icons import Files, cde, chicago95, pixels
-from default_themes.icons.pixels import Look, Picture
-from default_themes.icons.shelf import LINES, OURS, SIZES, Shelf
+from default_themes.icons import Files, cde, chicago95, data, haiku, pixels, spectrum
+from default_themes.icons.pixels import Grid, Look, Picture
+from default_themes.icons.shelf import LICENCES, LINES, OURS, SIZES, Shelf
 
 FILE_MANAGER = """Small folders, files, drives and some buttons are those of Windows File Manager, Copyright (c) Microsoft
 Corporation, also under the MIT licence. https://github.com/microsoft/winfile"""
+EMUTOS = """Folders, documents, programs, drives, the printer and the bin at 32 pixels are those of EmuTOS, Copyright (C) The
+EmuTOS development team, under the GNU General Public License, version 2 or later (COPYING-EmuTOS); some have signs of
+ours on them. https://emutos.sourceforge.io"""
+
+#: the four of Workbench 1.3, and mixtures
+WORKBENCH: Look = {
+    **dict.fromkeys("#", "#000000"), **dict.fromkeys("o-", "#ffffff"), **dict.fromkeys("yYrRmg", "#ff8800"),
+    "=": ("#000000", "#ffffff"), **dict.fromkeys("bB", "#0055aa"), **dict.fromkeys("cC", ("#0055aa", "#ffffff")),
+    **dict.fromkeys("GM", ("#ff8800", "#000000")),
+}  # fmt: skip
 
 
-def pixel(title: str, comment: str, look: Look, *own: str, credits: tuple[str, ...] = (OURS, LINES)) -> Files:
+def pixel(
+    title: str, comment: str, look: Look | Callable[[Picture], Grid], *own: str, credits: tuple[str, ...] = (OURS, LINES),
+    folders: str = "", down: Mapping[int, int] | None = None, dark: bool = False, others: Mapping[str, bytes] | None = None,
+) -> Files:  # fmt: skip
     """A set made of our pictures, in the colours of ``look``, and of line icons in that of the text.
 
-    ``own``: files with pictures that this set has instead of the usual ones, or of line icons by their names.
+    ``own``: files with pictures that this set has instead of the usual ones, or of line icons by their names. If
+    there is a folder among them, our signs are put on it (on ``folder-plain`` if there is one), this much
+    further ``down`` for each size. ``folders``: the one colour of the usual folders.
     """
     drawn: dict[tuple[str, int], Picture] = dict(pixels.pictures("pixels.txt"))
+    signs = [name for name, size in drawn if name.startswith("folder-") and name != "folder-open" and size == 32]
+    for size in (16, 32) if folders else ():
+        whole = drawn["folder", size]
+        drawn["folder", size] = plain = _in_one(whole, folders)
+        drawn["folder-open", size] = _in_one(drawn["folder-open", size], folders)
+        drawn |= {(name, size): pixels.onto(plain, pixels.sign(name, size)) for name in signs}
+    theirs: dict[tuple[str, int], Picture] = {}
     for file in own:
-        drawn |= pixels.pictures(file)
+        theirs |= pixels.pictures(file)
+    for size in (16, 32):
+        if plain := theirs.pop(("folder-plain", size), theirs.get(("folder", size))):
+            by = (down or {}).get(size, 0)
+            drawn |= {(name, size): pixels.onto(plain, pixels.sign(name, size), by, around="o") for name in signs}
+    drawn |= theirs
 
     def draw(picture: str, size: int) -> bytes:
         base, pad = SIZES[size]
-        return pixels.svg(pixels.painted(drawn[picture, base], look), pad)
+        picked = drawn[picture, base]
+        return pixels.svg(look(picked) if callable(look) else pixels.painted(picked, look), pad)
 
     shelf = Shelf()
     lines, _ = pixels.lines()
@@ -35,7 +63,20 @@ def pixel(title: str, comment: str, look: Look, *own: str, credits: tuple[str, .
     shelf.fill(draw)
     shelf.same(32, 64, 96, 128, 256)
     shelf.lines()
-    return shelf.finish(title, comment, credits)
+    return shelf.finish(title, comment, credits, LICENCES, others, dark)
+
+
+def _in_one(folder: Picture, colour: str) -> Picture:
+    return tuple(row.replace("o", colour).replace("y", colour) for row in folder)
+
+
+def _gem() -> Files:
+    return pixel("GEM (retheme)", "One-bit icons of the Atari ST's desktop", pixels.INK, "gem.txt",
+                 credits=(EMUTOS, OURS, LINES), down={32: 3}, others={"COPYING-EmuTOS": data("COPYING-EmuTOS").encode()})  # fmt: skip
+
+
+def _dos(*, dark: bool) -> Files:
+    return pixel("DOS (retheme)", "The sixteen colours of VGA", pixels.VGA, "floppies.txt", folders="y", dark=dark)
 
 
 SETS: dict[str, Callable[[], Files]] = {
@@ -47,4 +88,20 @@ SETS: dict[str, Callable[[], Files]] = {
     "Windows 95": chicago95.build,
     **{f"CDE {name.capitalize()}": functools.partial(cde.build, f"cde_{name}")
        for name in ("solaris", "broica", "savannah", "desert", "orchid", "grass")},
+    "BeOS": haiku.build,
+    "GEM": _gem,
+    "Workbench": lambda: pixel(
+        "Workbench (retheme)", "Four colours, in the manner of Workbench 1.3", WORKBENCH, "amiga.txt", dark=True),
+    "DOS": lambda: _dos(dark=True),
+    "DOS Shell": lambda: _dos(dark=False),
+    "Commodore 64": lambda: pixel(
+        "Commodore 64 (retheme)", "Two colours, in the manner of GEOS", pixels.INK, "floppies.txt", "cassette.txt",
+        "c64.txt", dark=True),
+    "Apple II": lambda: pixel(
+        "Apple II (retheme)", "One colour on black", pixels.INK, "floppies.txt", "apple2.txt", dark=True),
+    "Terminal": lambda: pixel("Terminal (retheme)", "One colour on black", pixels.INK, "floppies.txt", dark=True),
+    "ZX81": lambda: pixel("ZX81 (retheme)", "Black on white", pixels.INK, "cassette.txt", "zx.txt"),
+    "ZX Spectrum": lambda: pixel(
+        "ZX Spectrum (retheme)", "Two colours in each block of 8 by 8", spectrum.painted, "cassette.txt", "zx.txt",
+        folders="y"),
 }  # fmt: skip

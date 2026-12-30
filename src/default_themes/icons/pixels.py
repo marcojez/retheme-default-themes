@@ -74,6 +74,17 @@ def sign(name: str, size: int) -> dict[tuple[int, int], str]:
     return {(x, y): own[y][x] for x, y in changed | white}
 
 
+def onto(picture: Picture, sign: Mapping[tuple[int, int], str], down: int = 0, around: str = "") -> Picture:
+    """The picture with a sign on it, this much further down, and with this colour around it."""
+    rows = [list(row) for row in picture]
+    for x, y in sign if around else ():
+        for near in ((x + i, y + j + down) for i in (-1, 0, 1) for j in (-1, 0, 1)):
+            rows[near[1]][near[0]] = around
+    for (x, y), character in sign.items():
+        rows[y + down][x] = character
+    return tuple("".join(row) for row in rows)
+
+
 #: rows of colours, with how opaque they are after a slash if not fully; None: nothing there
 Grid = list[list["str | None"]]
 

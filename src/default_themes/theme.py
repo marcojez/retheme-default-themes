@@ -222,9 +222,9 @@ _ZX_COLOURS = (
 )  # fmt: skip
 
 
-def _crt(name: str, ui: Font, mono: Font, **more) -> Recipe:
+def _crt(name: str, ui: Font, mono: Font, icons: str = "Terminal", **more) -> Recipe:
     """A terminal with one colour of phosphor."""
-    return Recipe(name, relief="outline", ui=ui, title=ui, mono=mono, icons="breeze-dark", **more)
+    return Recipe(name, relief="outline", ui=ui, title=ui, mono=mono, icons=icons, **more)
 
 
 def _text_mode(name: str, **more) -> Recipe:
@@ -294,34 +294,34 @@ RECIPES: dict[str, Recipe] = {
                   fonts=_files("VT323")),
     "ibm3270": _crt("Green screen", Font("IBM 3270", 13), Font("IBM 3270", 13),
                     needs=("IBM 3270",)),
-    "apple2": _crt("Apple II-inspired", _APPLE_II, _APPLE_II, fonts=("PRNumber3.ttf",)),
-    "apple2_amber": _crt("Apple II-inspired, amber", _APPLE_II, _APPLE_II,
+    "apple2": _crt("Apple II-inspired", _APPLE_II, _APPLE_II, "Apple II", fonts=("PRNumber3.ttf",)),
+    "apple2_amber": _crt("Apple II-inspired, amber", _APPLE_II, _APPLE_II, "Apple II",
                          fonts=("PRNumber3.ttf",)),
     # ---- home computers
     "c64": Recipe(
         "Commodore 64-inspired", relief="outline", ui=_pixel("C64 Narrow"), title=_pixel("C64"),
-        mono=_pixel("C64"), icons="breeze-dark", ansi=_C64_COLOURS,
+        mono=_pixel("C64"), icons="Commodore 64", ansi=_C64_COLOURS,
         fonts=_files("C64", "C64-Narrow"),
     ),
     "zx81": Recipe(
         "ZX81-inspired", relief="zx81", ui=_pixel("ZX81 Narrow"), title=_pixel("ZX81"),
-        mono=_APPLE_II, fonts=(*_files("ZX81", "ZX81-Narrow"), "PRNumber3.ttf"),
+        mono=_APPLE_II, icons="ZX81", fonts=(*_files("ZX81", "ZX81-Narrow"), "PRNumber3.ttf"),
     ),
     "zx_spectrum": Recipe(
         "ZX Spectrum-inspired", relief="spectrum", ui=_pixel("Spectrum Narrow"),
-        title=_pixel("Spectrum"), mono=_pixel("Spectrum"), ansi=_ZX_COLOURS,
+        title=_pixel("Spectrum"), mono=_pixel("Spectrum"), icons="ZX Spectrum", ansi=_ZX_COLOURS,
         terminal=("#000000", "#d7d7d7"), refer={"title_text": "caption_text"}, fonts=_files("Spectrum", "Spectrum-Narrow"),
     ),
     "amiga": Recipe(
         "Workbench 1.3-inspired", relief="workbench", ui=_pixel("Topaz"), title=_pixel("Topaz"),
-        mono=_pixel("Topaz"), icons="breeze-dark", fonts=_files("Topaz"),
+        mono=_pixel("Topaz"), icons="Workbench", fonts=_files("Topaz"),
         # a white bar with blue text, as on the original; the palette has no title colour
         refer={"title": "text", "title_text": "bg", "caption": "bg", "caption_text": "text"},
         buttons=("X", "IA"),
     ),
     "atari_st": Recipe(
         "GEM-inspired", relief="gem", ui=_pixel("Atari"), title=_pixel("Atari"), mono=_pixel("Atari"),
-        fonts=_files("Atari"), buttons=("X", "IA"),
+        icons="GEM", fonts=_files("Atari"), buttons=("X", "IA"),
     ),
     "macintosh": Recipe(
         "System 7-inspired", relief="mac", ui=_pixel("Chicago", 14), title=_pixel("Chicago", 14),
@@ -329,15 +329,15 @@ RECIPES: dict[str, Recipe] = {
         buttons=("X", "IA"),
     ),
     # ---- DOS programs
-    "dosshell": _text_mode("DOS Shell-inspired"),
-    "norton": _text_mode("Norton Commander-inspired", icons="breeze-dark"),
-    "turbo_pascal": _text_mode("Turbo Pascal-inspired", icons="breeze-dark"),
-    "symantec": _text_mode("Norton Utilities-inspired", icons="breeze-dark"),
+    "dosshell": _text_mode("DOS Shell-inspired", icons="DOS Shell"),
+    "norton": _text_mode("Norton Commander-inspired", icons="DOS"),
+    "turbo_pascal": _text_mode("Turbo Pascal-inspired", icons="DOS"),
+    "symantec": _text_mode("Norton Utilities-inspired", icons="DOS"),
     # ---- desktops
     "beos": Recipe(
         "BeOS-inspired", relief="beos", ui=Font("DejaVu Sans", 10),
-        title=Font("DejaVu Sans", 10, 700), mono=_TYPEWRITER, terminal=("#ffffff", "#000000"), tooltip=("#ffffe1", "#000000"),
-        needs=("DejaVu Sans", "DejaVu Sans Mono"), refer={"lists": "frame"},
+        title=Font("DejaVu Sans", 10, 700), mono=_TYPEWRITER, icons="BeOS", terminal=("#ffffff", "#000000"),
+        tooltip=("#ffffe1", "#000000"), needs=("DejaVu Sans", "DejaVu Sans Mono"), refer={"lists": "frame"},
         buttons=("X", "IA"),
     ),
     "win31": Recipe(

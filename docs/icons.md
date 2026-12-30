@@ -9,8 +9,14 @@ Each theme names an icon set in its `Recipe`. Our own sets, and those of others 
 | Windows 3.1 | `win31` | our pictures in 16 colours, and the small ones of Microsoft's own File Manager |
 | Windows 95 | `win95` | [Chicago95](https://github.com/grassmunk/Chicago95), without the logos |
 | CDE … | the six CDE themes | the original icons of CDE in each palette's colours, and NsCDE's for newer things |
+| BeOS | `beos` | [Haiku's](https://github.com/darealshinji/haiku-icons), without its trademarks; special folders have a small icon on the plain one |
+| GEM | `atari_st` | the icons of EmuTOS's desktop and our pictures in one colour |
+| Workbench | `amiga` | our pictures in four colours, with drawers and disks of its own |
+| DOS, DOS Shell | `norton` `turbo_pascal` `symantec`; `dosshell` | our pictures in 16 colours, on dark or light |
+| Commodore 64, Apple II, ZX81, Terminal | `c64`; `apple2` `apple2_amber`; `zx81`; `amber` `ibm3270` `digital_rain` | our pictures in one colour, some with their own computers and drives |
+| ZX Spectrum | `zx_spectrum` | our pictures, with two colours for each block of 8 by 8 (`spectrum.py`) |
 
-All have Breeze's line icons, made into pixels, for toolbars, menus and the system tray where there is nothing
+All but BeOS have Breeze's line icons, made into pixels, for toolbars, menus and the system tray where there is nothing
 better, and fall back to Breeze itself for the rest. Other programs keep their own icons.
 
 ## How they work
@@ -27,7 +33,7 @@ better, and fall back to Breeze itself for the rest. Other programs keep their o
   its name, from `data/icons/versions.json`, and a changed set is a new version of its themes.
   `tools/record_versions.py` notes both.
 
-`tools/build_icons.py` makes `breeze.txt`, `names.txt` and `windows31.txt`. Breeze's icons are drawn on whole pixels
+`tools/build_icons.py` makes `breeze.txt`, `names.txt`, `windows31.txt` and `gem.txt`. Breeze's icons are drawn on whole pixels
 at 16 and 22, so little is lost; what is faint in them gets every other pixel.
 
 ## Adding a set

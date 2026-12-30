@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image
 
 from default_themes.icons import Files, pixels
-from default_themes.icons.shelf import LINES, OURS, SIZES, Shelf
+from default_themes.icons.shelf import LICENCES, LINES, OURS, SIZES, Shelf
 
 CREDITS = """Most of the pictures are those of the icon theme Chicago95 by Grassmunk, AdrianoML, EMH-Mark-I and others, some
 of them put on others or renamed here. Its licence, as the project states it: GPL-3.0+/MIT (COPYING). It does
@@ -126,4 +126,4 @@ def build() -> Files:
     shelf.enlarge(32, 64)
     shelf.same(64, 96, 128, 256)
     shelf.lines()
-    return shelf.finish("Windows 95 (retheme)", "Chicago95's icons for KDE", (CREDITS, OURS, LINES), ("COPYING",))
+    return shelf.finish("Windows 95 (retheme)", "Chicago95's icons for KDE", (CREDITS, OURS, LINES), (*LICENCES, "COPYING"))

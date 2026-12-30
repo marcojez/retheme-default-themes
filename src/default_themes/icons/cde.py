@@ -11,7 +11,7 @@ from PIL import Image
 from default_themes.colour import BLACK, mix
 from default_themes.icons import Files, names, pixels
 from default_themes.icons.pixels import Grid
-from default_themes.icons.shelf import LINES, OURS, SIZES, Shelf
+from default_themes.icons.shelf import LICENCES, LINES, OURS, SIZES, Shelf
 
 CREDITS = """Most of the pictures are the original ones of the Common Desktop Environment, in the colours of this palette:
 Copyright (c) The Open Group, under the Creative Commons licence Attribution-ShareAlike 3.0
@@ -114,7 +114,7 @@ def build(theme: str) -> Files:
     shelf.same(64, 96, 128, 256)
     shelf.lines()
     title = f"{t.name.removesuffix('-inspired')} (retheme)"
-    return shelf.finish(title, "The icons of the Common Desktop Environment", (CREDITS, OURS, LINES), ("COPYING",))
+    return shelf.finish(title, "The icons of the Common Desktop Environment", (CREDITS, OURS, LINES), (*LICENCES, "COPYING"))
 
 
 def _add(shelf: Shelf, top: Path, own: set[str]) -> None:

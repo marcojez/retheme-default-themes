@@ -7,13 +7,13 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from default_themes import extras, icons
-from default_themes.icons import Link, names, pixels
+from default_themes.icons import Link, names, pixels, spectrum
 from default_themes.icons.sets import SETS
-from default_themes.icons.shelf import SIZES
+from default_themes.icons.shelf import ANY, SIZES
 from default_themes.theme import themes
 
 #: what these are made of is downloaded; without that they are only checked when they are packed
-_NEEDS = {"Windows 95": (extras.CHICAGO95,), "CDE": (extras.CDE, extras.NSCDE)}
+_NEEDS = {"Windows 95": (extras.CHICAGO95,), "CDE": (extras.CDE, extras.NSCDE), "BeOS": (extras.HAIKU,)}
 OWN = [name for name in SETS if not any(name.startswith(n) for n in _NEEDS)]
 
 
@@ -57,20 +57,18 @@ def test_the_index_has_every_folder(built):
 def test_programs_find_what_they_ask_for(built):
     _, files = built
     have = {f.rpartition(".")[0] for f in files}
-    for size in SIZES:
+    for size in SIZES if any(f.startswith("32/") for f in files) else (ANY,):
         for kind, shown in names.shown().items():
             for wanted in shown.values():
                 assert all(f"{size}/{kind}/{n}" in have for n in wanted), (size, kind)
-        if size < 32:
+        if size < 32:  # others get them from Breeze
             assert {f"{size}/actions/{n}" for n in ("edit-copy", "go-previous", "document-save")} <= have
 
 
 def test_whose_they_are(built):
     _, files = built
-    credits = files["CREDITS.txt"].decode()
-    for licence in ("LICENSE", "COPYING-ICONS", "COPYING.LIB"):
-        assert licence in credits and files[licence]
-    assert ("COPYING)" in credits) == ("COPYING" in files)
+    named = set(re.findall(r"\b(?:LICENSE|COPYING)[\w.-]*\b", files["CREDITS.txt"].decode()))
+    assert named and named == {f for f in files if f.startswith(("LICENSE", "COPYING"))}
 
 
 @pytest.mark.parametrize("name", OWN)
@@ -87,10 +85,20 @@ def test_there_is_a_picture_for_every_name():
             assert {(picture, 16), (picture, 32)} <= set(known), (kind, picture)
 
 
-@pytest.mark.parametrize("file", ["pixels.txt", "macintosh.txt", "windows31.txt"])
+@pytest.mark.parametrize("file", ["pixels.txt", "macintosh.txt", "windows31.txt", "gem.txt", "amiga.txt",
+                                  "floppies.txt", "cassette.txt", "c64.txt", "apple2.txt", "zx.txt"])
 def test_pictures_have_known_colours(file):
     for name, picture in pixels.pictures(file).items():
         assert set("".join(picture)) <= {".", *pixels.VGA}, name
+
+
+def test_the_spectrum_has_two_colours_in_each_block():
+    for name, picture in pixels.pictures("pixels.txt").items():
+        grid = spectrum.painted(picture)
+        for top in range(0, len(grid), 8):
+            for left in range(0, len(grid), 8):
+                block = {c for row in grid[top : top + 8] for c in row[left : left + 8] if c}
+                assert len(block) <= 2, name
 
 
 def test_themes_name_sets_that_exist():

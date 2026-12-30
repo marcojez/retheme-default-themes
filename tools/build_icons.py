@@ -13,6 +13,7 @@ repository. Also cuts up the strips of small pictures that Windows File Manager 
 import io
 import os
 import re
+import struct
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -90,7 +91,30 @@ def windows31() -> str:
     return "# Pictures of Windows File Manager, Copyright (c) Microsoft Corporation, MIT licence\n\n" + "\n\n".join(blocks) + "\n"
 
 
+#: the icons of EmuTOS's desktop in its order; the last one has a logo on it
+GEM = "disk floppy folder trash printer removable program document optical cartridge network usb card".split()
+
+
+def gem() -> str:
+    """The pictures of EmuTOS's desktop: two bits for each pixel, black or not and there or not."""
+    content = (extras.emutos() / "desk/icon.rsc").read_bytes()
+    first = struct.unpack(">4H", content[:8])[3]
+    out = {}
+    for i, name in enumerate(GEM):
+        there, black, *_, width, height = struct.unpack(">3L7H", content[first + 34 * i :][:26])
+        if (width, height) != (32, 32):
+            raise SystemExit(f"{name} is {width} by {height}")
+        shapes = ([f"{int.from_bytes(content[at + 4 * y :][:4], 'big'):032b}" for y in range(32)] for at in (black, there))
+        out[name] = ["".join("#" if b == "1" else "o" if t == "1" else "." for b, t in zip(*row, strict=True))
+                     for row in zip(*shapes, strict=True)]  # fmt: skip
+    blocks = ("\n".join([f"{name} 32", *rows]) for name, rows in out.items() if name != "cartridge")
+    return ("# Icons of EmuTOS, Copyright (C) The EmuTOS development team, GPL 2 or later (COPYING-EmuTOS)\n\n"
+            + "\n\n".join(blocks) + "\n")  # fmt: skip
+
+
 def main() -> None:
+    (OUT / "gem.txt").write_text(gem(), encoding="utf-8")
+    (OUT / "COPYING-EmuTOS").write_bytes((extras.emutos() / "doc/license.txt").read_bytes())
     (OUT / "windows31.txt").write_text(windows31(), encoding="utf-8")
     top = extras.breeze()
     pictures: list[tuple[str, Path, int]] = []

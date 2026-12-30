@@ -9,8 +9,8 @@ description = "Themes for retheme, inspired by old systems and films"
 readme = "README.md"
 requires-python = ">=3.11"
 # the code and themes are MIT; the rest is the fonts' (src/default_themes/data/fonts/README.md) and that of
-# Breeze's line icons (src/default_themes/data/icons)
-license = "MIT AND OFL-1.1 AND BSD-3-Clause AND CC-BY-SA-4.0 AND Unlicense AND LGPL-3.0-or-later AND LicenseRef-Kreative-Free-Use"
+# Breeze's line icons and EmuTOS's (src/default_themes/data/icons)
+license = "MIT AND OFL-1.1 AND BSD-3-Clause AND CC-BY-SA-4.0 AND Unlicense AND LGPL-3.0-or-later AND GPL-2.0-or-later AND LicenseRef-Kreative-Free-Use"
 license-files = ["LICENSE", "src/default_themes/data/fonts/LICENSE-*.txt", "src/default_themes/data/fonts/README.md",
                  "src/default_themes/data/icons/COPYING*"]
 dependencies = ["pillow", "retheme"]
