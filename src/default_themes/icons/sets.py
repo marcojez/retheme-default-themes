@@ -54,6 +54,19 @@ def _gruvbox(*, dark: bool) -> Files:
         ink="#3c3836", light="#fbf1c7", dark=dark)  # fmt: skip
 
 
+def _clear(*, dark: bool) -> Files:
+    """Light tiles with black signs, or dark ones with white signs, and black lines around everything."""
+    names = ("red", "orange", "yellow", "green", "aqua", "purple", "blue", "grey")
+    light = ("#ff8a80", "#ffb060", "#ffd700", "#5ff58a", "#5ce6d6", "#e3a6ff", "#8ac6ff", "#ffffff")
+    deep = ("#a00000", "#8a3d00", "#6b4e00", "#005a1e", "#00525c", "#5f1a8c", "#0033a0", "#333333")
+    tile = dict(zip(names, light if dark else deep, strict=True))
+    # yellow is where one is, so folders have another colour where that is the accent
+    return vectors.tiles(
+        f"High contrast{'' if dark else ' light'} (retheme)", "Plain shapes with black lines around them", tile, tile,
+        folder=("#4aa8e0", "#8ad4ff") if dark else ("#e0a800", "#ffd700"), page=("#ffffff", "#c8c8c8"), ink="#000000",
+        light="#000000" if dark else "#ffffff", dark=dark, edge="#000000")  # fmt: skip
+
+
 def pixel(
     title: str, comment: str, look: Look | Callable[[Picture], Grid], *own: str, credits: tuple[str, ...] = (OURS, LINES),
     folders: str = "", down: Mapping[int, int] | None = None, signed: Callable[[Picture, str, int], Picture] | None = None,
@@ -143,6 +156,8 @@ SETS: dict[str, Callable[[], Files]] = {
     "Terminal": lambda: pixel("Terminal (retheme)", "One colour on black", pixels.INK, "floppies.txt", dark=True),
     "Gruvbox dark": lambda: _gruvbox(dark=True),
     "Gruvbox light": lambda: _gruvbox(dark=False),
+    "High contrast": lambda: _clear(dark=True),
+    "High contrast light": lambda: _clear(dark=False),
     "Teletext": lambda: pixel(
         "Teletext (retheme)", "The eight colours of teletext", _teletext, folders="y", dark=True),
     "Grid": lambda: vectors.glowing("#00d8ff", "#ff8a1c"),

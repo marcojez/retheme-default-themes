@@ -249,6 +249,18 @@ def _stripes(t: Theme, skin: Skin, height: int) -> Picture:
     return 34, draw
 
 
+def _contrast(t: Theme, skin: Skin, height: int) -> Picture:
+    """The sign for contrast: a disc, half of it full."""
+
+    def draw(c: Canvas) -> None:
+        y = height / 2
+        c.circle(22, y, 13, t.text)
+        c.circle(22, y, 10, t.bar)
+        c.path([("M", 22, y - 11), ("A", 11, 1, 22, y + 11), ("Z",)], t.accent)
+
+    return 44, draw
+
+
 def _keys(t: Theme, skin: Skin, height: int) -> Picture:
     """The four coloured keys of a remote control."""
     size = 9
@@ -282,7 +294,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
     "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "teletext": _keys,
-    "flat": _stripes,
+    "flat": _stripes, "contrast": _contrast,
 }  # fmt: skip
 
 

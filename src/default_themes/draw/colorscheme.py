@@ -21,7 +21,7 @@ EFFECTS = {
 def _group(t: Theme, back: str, text: str, alternate: str | None = None) -> dict[str, str]:
     """One background and everything drawn on it, each colour readable there."""
 
-    def on(colour: str, need: float = 4.5) -> str:
+    def on(colour: str, need: float = t.least) -> str:
         return triple(legible(colour, back, need))
 
     link = t.colours["text_link"]
@@ -31,7 +31,7 @@ def _group(t: Theme, back: str, text: str, alternate: str | None = None) -> dict
         "DecorationFocus": on(t.accent, 1.8),
         "DecorationHover": on(t.accent, 1.8),
         "ForegroundActive": on(t.accent),
-        "ForegroundInactive": on(mix(text, back, 0.35), 3.5),
+        "ForegroundInactive": on(mix(text, back, 0.35), 7 if t.least == 7 else 3.5),
         "ForegroundLink": on(link),
         "ForegroundNegative": on(t.states["bad"]),
         "ForegroundNeutral": on(t.states["warn"]),
@@ -50,8 +50,11 @@ def groups(t: Theme) -> dict[str, dict[str, str]]:
     tip, tip_text = tooltip_colours(t)
     # shown over dimmed screens (logging out, on-screen display): dark in every theme
     veil = t.bg if is_dark(t.bg) else mix(t.title, BLACK, 0.35 if luminance(t.title) > 0.02 else 0)
+    effects = EFFECTS
+    if t.least > 4.5:  # what is disabled is still to be read
+        effects = EFFECTS | {"ColorEffects:Disabled": EFFECTS["ColorEffects:Disabled"] | {"ContrastAmount": "0.3"}}
     return {
-        **EFFECTS,
+        **effects,
         "Colors:Button": _group(t, face, face_text, mix(face, t.accent, 0.3)),
         "Colors:Complementary": _group(t, veil, legible(t.text, veil, 7)),
         "Colors:Header": _group(t, t.bar, t.text),

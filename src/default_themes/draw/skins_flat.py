@@ -699,7 +699,71 @@ def flat(t: Theme) -> Skin:
                    arrow=marks, flat_arrow=marks, header_line=line, panel=panel, radius=r)  # fmt: skip
 
 
+def clear(t: Theme) -> Skin:
+    """For high contrast: strong lines around all that can be used, thicker ones in the accent where the keyboard is, and
+    nothing that only a shade tells. Pictures lie on the background's side of the scale, but for chosen rows."""
+    skin, r, n, ink, here = flat(t), round(t.rounding), 5, t.text, t.accent
+
+    def box(fill: str, edge: str = ink, wide: int = 2) -> Box:
+        return Box(fill, ((edge, edge),) * wide, n, r)
+
+    lit, held = box(t.hover), box(t.hover, here, 3)
+    chosen, still = box(t.highlight, t.highlight, 1), Box(t.view, (), n, r)
+    tip, tip_text = tooltip_colours(t)
+    boxes = {
+        **skin.boxes,
+        "button": states(box(t.button), lit, held, held), "tool": states(Box(t.bar, (), n, r), lit, held, box(t.button, here)),
+        "field": states(box(t.frame), box(t.frame, here, 3)), "common": states(box(t.bg, t.dim, 1)),
+        "group": states(box(t.bg, t.dim, 1)), "tabframe": states(box(t.bg, ink, 1)),
+        "tab": states(box(t.bg, t.dim, 1), lit, held, held),
+        "item": states(still, box(t.view, ink, 1), chosen, box(t.hover, here)),
+        "menu": states(box(t.popup)), "menuitem": states(chosen), "menubaritem": states(chosen),
+        "header": states(Box(t.heading, ((t.heading, ink),), 2), Box(t.hover, ((t.hover, ink),), 2)),
+        "tooltip": states(box(tip)), "thumb": states(box(ink, t.bg), box(here, t.bg), box(here, t.bg)),
+        "groove": states(box(t.bg, t.dim, 1)), "slider": states(Box(t.dim, (), 2, 2), None, None, Box(here, (), 2, 2)),
+        "progress": states(box(t.frame)), "bar": states(Box(t.highlight, (), n, r)),
+    }  # fmt: skip
+    plain = text_colours(ink)
+    text = {
+        **skin.text, "PanelButtonCommand": plain, "PanelButtonTool": plain, "ToolbarButton": plain, "Tab": plain,
+        "ItemView": text_colours(ink, ink, t.highlight_text, ink), "HeaderSection": plain, "ToolTip": text_colours(tip_text),
+    }  # fmt: skip
+
+    def edge_of(state: str) -> str:
+        return {"focused": here, "disabled": t.dim}.get(state, ink)
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        c.rounded(0, 0, 14, 14, 2, edge_of(state))
+        if mark == "checked":
+            c.bitmap(("........##", ".......###", "......###.", "##...###..", "###.###...", ".#####....", "..###.....",
+                      "...#......"), 2, 3, t.bg)  # fmt: skip
+        else:
+            c.rect(2, 2, 10, 10, t.frame)
+            if mark == "tristate":
+                c.rect(4, 6, 6, 2, edge_of(state))
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        c.circle(7, 7, 7, edge_of(state))
+        c.circle(7, 7, 5, t.frame)
+        if on:
+            c.circle(7, 7, 3.5, edge_of(state))
+
+    def handle(c: Canvas, state: str) -> None:
+        c.circle(8, 8, 8, t.bg)
+        c.circle(8, 8, 7, edge_of(state))
+
+    marks = {"normal": ink, "focused": ink, "pressed": ink, "disabled": t.dim}
+    panel = {
+        "panel": Box(t.bar, ((ink, ink),), 2), "popup": Box(t.popup, ((ink, ink),) * 2, 5, r + 1),
+        "tooltip": Box(tip, ((ink, ink),) * 2, 4, r), "normal": box(t.bar, t.dim, 1), "hover": lit, "focus": held,
+        "minimized": Box(t.bar, (), n, r), "attention": box(t.bar, t.states["bad"], 3),
+        "progress": box(mix(t.bar, t.highlight, 0.4)),
+    }  # fmt: skip
+    return replace(skin, boxes=boxes, text=text, check=check, radio=radio, handle=handle, handle_size=(16, 16), scroll_width=16,
+                   arrow=marks, flat_arrow=marks, header_line=ink, panel=panel, radius=r, disabled=t.dim)  # fmt: skip
+
+
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "teletext": teletext, "flat": flat,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "teletext": teletext, "flat": flat, "contrast": clear,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip

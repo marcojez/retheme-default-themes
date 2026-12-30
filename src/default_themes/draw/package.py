@@ -15,14 +15,14 @@ SPLASH = "org.kde.breeze.desktop"
 SWITCHERS = {
     "win95": "big_icons", "win31": "big_icons", "luna": "big_icons", "winvista": "flipswitch",
     "win7": "thumbnail_grid", "beos": "big_icons", "motif": "big_icons", "next": "big_icons", "lcars": "sidebar",
-    "grid": "coverswitch", "flat": "thumbnail_grid",
+    "grid": "coverswitch", "flat": "thumbnail_grid", "contrast": "big_icons",
 }  # fmt: skip
 
 
 #: How large Dolphin shows folders and files, by relief or by name: 32 pixels unless it is here. The old
 #: systems had 32, with capitals of 9 or 10 pixels as here; only Workbench's drawers were as wide as five of
 #: its high letters. Pictures made of pixels have to be 32 or 64.
-FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "flat": 48, "workbench": 64}
+FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "flat": 48, "contrast": 48, "workbench": 64}
 
 
 def dolphin(t: Theme) -> dict[str, dict[str, str]]:

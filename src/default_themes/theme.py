@@ -125,6 +125,11 @@ class Theme:
     def dark(self) -> bool:
         return is_dark(self.bg)
 
+    @property
+    def least(self) -> float:
+        """The least contrast that any text may have."""
+        return 7 if self.recipe.relief == "contrast" else 4.5
+
     def __getattr__(self, key: str) -> str:
         # palette entries by name, and the derived colour where the palette leaves one out
         if key.startswith("_") or key not in _FALLBACK:
@@ -194,6 +199,8 @@ SWISS = "Retheme Swiss"
 BEDSTEAD = "Bedstead"
 #: For modern themes; Open Font License
 PLEX = "IBM Plex Sans"
+#: Made by the Braille Institute so that no letter is taken for another; Open Font License
+ATKINSON, ATKINSON_MONO = "Atkinson Hyperlegible Next", "Atkinson Hyperlegible Mono"
 _W95 = "Retheme W95FA"
 _VGA = Font("Retheme VGA", pixels=16)
 _VGA_COLOURS = (
@@ -269,6 +276,24 @@ def _gruvbox(name: str, terminal: tuple[str, str], ansi: tuple[str, ...]) -> Rec
     """The terminal's sixteen colours are the palette's own, as its users expect."""
     return Recipe(name, relief="flat", ui=Font(PLEX, 10), title=Font(PLEX, 10), mono=Font(IOSEVKA, 12), icons=name,
                   terminal=terminal, ansi=ansi, needs=(PLEX, IOSEVKA))  # fmt: skip
+
+
+#: each at least 7 to 1 on the background, but for the first, which is like it
+_CLEAR_DARK = (
+    "#000000", "#ff8a80", "#5ff58a", "#ffd700", "#8ab8ff", "#ff9cf5", "#6ff0ff", "#e0e0e0",
+    "#a8a8a8", "#ffb8b2", "#b0ffc6", "#fff0a0", "#bdd6ff", "#ffcefb", "#c4f8ff", "#ffffff",
+)  # fmt: skip
+_CLEAR_LIGHT = (
+    "#ffffff", "#8c0000", "#004d1a", "#5c3c00", "#002b87", "#6a006a", "#004650", "#333333",
+    "#545454", "#a80000", "#005a1e", "#6b4600", "#0033a0", "#7f0a7f", "#00525c", "#000000",
+)  # fmt: skip
+
+
+def _clear(name: str, terminal: tuple[str, str], ansi: tuple[str, ...], **more) -> Recipe:
+    """Larger letters than elsewhere. Titles are not bold, or KWin would cut long ones off (``decoration.py``), and have
+    no icon, which would be white on yellow."""
+    return Recipe(name, relief="contrast", ui=Font(ATKINSON, 12), title=Font(ATKINSON, 12), buttons=("", "IAX"), mono=Font(ATKINSON_MONO, 12.5),
+                  icons=name.replace(",", ""), terminal=terminal, ansi=ansi, needs=(ATKINSON, ATKINSON_MONO), **more)  # fmt: skip
 
 
 RECIPES: dict[str, Recipe] = {
@@ -410,6 +435,9 @@ RECIPES: dict[str, Recipe] = {
     # ---- modern
     "gruvbox": _gruvbox("Gruvbox dark", ("#282828", "#ebdbb2"), _GRUVBOX_DARK),
     "gruvbox_light": _gruvbox("Gruvbox light", ("#fbf1c7", "#3c3836"), _GRUVBOX_LIGHT),
+    "high_contrast": _clear("High contrast", ("#000000", "#ffffff"), _CLEAR_DARK, tooltip=("#000000", "#ffffff"),
+                            cursors="Breeze_Light"),
+    "high_contrast_light": _clear("High contrast, light", ("#ffffff", "#000000"), _CLEAR_LIGHT, tooltip=("#ffffff", "#000000")),
 }  # fmt: skip
 
 

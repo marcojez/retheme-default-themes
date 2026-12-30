@@ -28,10 +28,10 @@ def _syntax(theme_id: str) -> dict[str, Ink]:
     t = themes()[theme_id]
     back = t.view
     red, green, yellow, blue, magenta, cyan = (
-        legible(c, back, 4.5) for c in ansi_colours(t)[9 if is_dark(back) else 1:][:6])  # fmt: skip
+        legible(c, back, t.least) for c in ansi_colours(t)[9 if is_dark(back) else 1:][:6])  # fmt: skip
     text = legible(t.text, back, 7)
     strong = legible(mix(t.text, WHITE if is_dark(back) else BLACK, 0.7), back, 7)
-    dim = legible(mix(text, back, 0.45), back, 4.5)
+    dim = legible(mix(text, back, 0.45), back, t.least)
     return {
         "Normal": Ink(text), "Keyword": Ink(strong, bold=True), "ControlFlow": Ink(strong, bold=True),
         "Operator": Ink(text), "Function": Ink(blue), "BuiltIn": Ink(cyan), "Extension": Ink(cyan),

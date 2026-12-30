@@ -609,6 +609,40 @@ def _flat(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+_CLEAR_MARKS = {
+    "close": ("##........##", "###......###", ".###....###.", "..###..###..", "...######...", "....####....",
+              "....####....", "...######...", "..###..###..", ".###....###.", "###......###", "##........##"),
+    "minimize": ("............",) * 9 + ("############",) * 3,
+    "maximize": (*("############",) * 3, *("##........##",) * 7, *("############",) * 2),
+    "restore": ("...#########", "...#########", "...##.....##", "#########.##", "#########.##", "##.....##.##", "##.....##.##",
+                "##.....#####", "##.....#####", "##.....##...", "#########...", "#########..."),
+}  # fmt: skip
+
+
+def _contrast(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """The active window's bar and frame are filled with the accent, the others have only a line around them. Buttons are
+    large, and inverted under the mouse."""
+    f = Frame(top=34, side=2, bottom=2, title=26, edge=(4, 4), button=(26, 26), gap=4, title_side=6,
+              rows=((t.title,) * 34, (t.caption,) * 32 + (t.dim,) * 2))  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, t.title if active else t.dim)
+        if not active:
+            c.rect(2, 2, w - 4, 30, t.caption)
+        c.rect(2, 34, w - 4, h - 36, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        ink, bar = (t.caption_text, t.caption) if "inactive" in state else (t.title_text, t.title)
+        if state.startswith(("hover", "pressed")):
+            c.rect(0, 0, 26, 26, ink)
+            ink = bar
+        elif state.startswith("deact"):
+            ink = mix(ink, bar, 0.4)
+        _centred(c, _CLEAR_MARKS.get(name) or GLYPHS[name], 26, 26, ink)
+
+    return f, draw, button
+
+
 _TAB_MARKS = {
     "close": _NEXT_MARKS["close"], "restore": _NEXT_MARKS["restore"],
     "minimize": ("#########", "#########"), "maximize": ("#########", *("#.......#",) * 7, "#########"),
@@ -858,7 +892,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "win31": _win31, "motif": _motif, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum, "next": _next, "tab": _tab, "teletext": _teletext, "flat": _flat,
+    "platinum": _platinum, "next": _next, "tab": _tab, "teletext": _teletext, "flat": _flat, "contrast": _contrast,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

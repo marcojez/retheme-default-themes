@@ -8,7 +8,7 @@ import pytest
 
 from default_themes import make
 from default_themes.draw import (
-    aurorae, colorscheme, decoration, konsole, kvantum, package, plasmastyle,
+    aurorae, colorscheme, decoration, editors, konsole, kvantum, package, plasmastyle,
 )  # fmt: skip
 from default_themes.draw.skins import for_dolphin, skin_for
 from default_themes.draw.titlebars import FAMILIES
@@ -72,6 +72,28 @@ def test_terminal_is_readable(t):
         for c in colours[1:7] + colours[9:]:
             assert contrast(c, back) >= 4.5, c
     assert konsole.scheme(t).count("Color=") == 30
+
+
+@pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief == "contrast"], ids=lambda t: t.id)
+def test_high_contrast(t):
+    """Text has 7 to 1, as WCAG's level AAA asks, also where it is disabled; lines around what can be used have 4.5."""
+    skin, back = skin_for(t), terminal_colours(t)[0]
+    for name, group in colorscheme.groups(t).items():
+        if name.startswith("Colors:"):
+            for key in ("ForegroundNormal", "ForegroundLink", "ForegroundNegative", "ForegroundNeutral", "ForegroundPositive",
+                        "ForegroundInactive", "ForegroundVisited"):
+                assert contrast(hexed(group[key]), hexed(group["BackgroundNormal"])) >= 7, (name, key)
+    for c in ansi_colours(t)[1:]:
+        assert contrast(c, back) >= 7, c
+    for name, ink in editors.syntax(t).items():
+        assert contrast(ink.colour, t.view) >= 7, name
+    for text, paper in ((t.dim, t.bg), (t.title_text, t.title), (t.caption_text, t.caption), (t.highlight_text, t.highlight)):
+        assert contrast(text, paper) >= 7
+    for box in ("button", "field", "menu", "tooltip"):
+        for state, look in skin.boxes[box].items():
+            assert len(look.rings) >= 2 and contrast(look.rings[0][0], look.fill) >= 4.5, (box, state)
+            assert contrast(t.text, look.fill) >= 7, (box, state)
+    assert t.recipe.ui.points >= 12
 
 
 @each
