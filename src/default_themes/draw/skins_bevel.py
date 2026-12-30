@@ -1,4 +1,4 @@
-"""Skins with a light and a dark side: Windows 95 and 3.1, Motif (CDE), BeOS, Mac OS 9."""
+"""Skins with a light and a dark side: Windows 95 and 3.1, Motif (CDE), BeOS, Mac OS 9, NeXTSTEP."""
 
 from __future__ import annotations
 
@@ -598,6 +598,107 @@ def platinum(t: Theme) -> Skin:
     )  # fmt: skip
 
 
+# ------------------------------------------------------------------ NeXTSTEP
+
+#: thin, with a bright edge; the dimple on what one drags: black and grey at the top left, white below
+_NEXT_TICK = ("........#", ".......#.", "#.....#..", "#....#...", "#...#....", "#..#.....", "#.#......", "##.......",
+              "#........")  # fmt: skip
+_DIMPLE = {
+    "black": (".........", "..###....", ".##......", ".#.......", ".#......."),
+    "dark": (".........", ".....#...", "...##....", "..#......", "..#......", ".#......."),
+    "white": (".........", ".........", "......#..", ".....###.", "....####.", "...####..", "..#####..", "...##...."),
+}  # fmt: skip
+
+
+def nextstep(t: Theme) -> Skin:
+    """White, two greys and black: what is raised has a white edge, a dark one and a black one outside."""
+    face, text, dark = t.button, t.text, t.border
+    trough = mix(face, dark, 0.5)  # was every other pixel
+    edge = ((WHITE, BLACK), (face, dark))
+    up, lit = Box(face, edge, 3), Box(t.hover, ((WHITE, BLACK), (t.hover, dark)), 3)
+    white = Box(WHITE, ((WHITE, BLACK), (WHITE, dark)), 3)  # held or on
+    thin = Box(face, ((WHITE, dark),), 2)
+    well = ((dark, WHITE), (BLACK, face))
+    field = Box(t.frame, well, 3)
+    tip, tip_text = tooltip_colours(t)
+    boxes = {
+        "button": states(up, lit, white, white),
+        "tool": states(thin, Box(t.hover, ((WHITE, dark),), 2), Box(WHITE, ((dark, WHITE),), 2)),
+        "field": states(field),
+        "common": states(Box(t.bg, ((dark, WHITE),), 2)),
+        "group": states(Box(t.bg, ((dark, WHITE), (WHITE, dark)), 4)),
+        "tab": states(Box(mix(face, dark, 0.25), edge, 4), Box(mix(face, dark, 0.1), edge, 4), None, Box(t.bg, edge, 4)),
+        "tabframe": states(Box(t.bg, edge, 3)),
+        "item": states(Box(t.view, (), 1), Box(mix(t.view, face, 0.35), (), 1), Box(face, (), 1),
+                       Box(mix(t.view, face, 0.65), (), 1)),
+        "menu": states(Box(t.popup, edge, 3)),
+        "menuitem": states(white),
+        "menubar": states(thin),
+        "menubaritem": states(Box(WHITE)),
+        "header": states(Box(dark, ((face, BLACK),), 2), Box(mix(dark, face, 0.2), ((face, BLACK),), 2),
+                         Box(BLACK, ((BLACK, face),), 2)),
+        "tooltip": states(Box(tip, ((BLACK, BLACK),), 3)),
+        "toolbar": states(thin),
+        "dock": states(Box(t.bg)),
+        "titlebar": states(Box(t.caption), Box(t.title)),
+        "thumb": states(up, lit, lit),
+        "groove": states(Box(trough, ((dark, dark),), 1)),
+        "slider": states(Box(trough, ((dark, WHITE),), 1)),
+        "progress": states(Box(trough, ((dark, WHITE),), 1)),
+        "bar": states(up),
+        "splitter": states(Box(t.bg)),
+    }  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        draw_box(c, 0, 0, 15, 15, white if state == "pressed" else up)
+        ink = dark if state == "disabled" else BLACK
+        if mark == "checked":
+            c.bitmap(_NEXT_TICK, 4, 2, WHITE)
+            c.bitmap(_NEXT_TICK, 3, 2, ink)
+        elif mark == "tristate":
+            c.rect(3, 6, 8, 2, ink)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        # a round hole; the light is on in the chosen one
+        c.circle(7, 7, 7, dark if state == "disabled" else BLACK)
+        c.circle(8, 8, 7, WHITE)
+        c.circle(7.5, 7.5, 6.2, dark)
+        c.circle(7.9, 7.9, 5.9, face if not (on or state == "pressed") else WHITE)
+        if on:
+            c.circle(7.7, 7.7, 2.4, dark if state == "disabled" else BLACK)
+
+    def handle(c: Canvas, state: str) -> None:
+        draw_box(c, 0, 0, 14, 19, lit if state in ("focused", "pressed") else up)
+        c.rect(1, 8, 11, 1, dark)
+        c.rect(1, 9, 11, 1, WHITE)
+
+    def dimple(c: Canvas, state: str) -> None:
+        for colour, ink in (("white", WHITE), ("dark", dark), ("black", BLACK)):
+            c.bitmap(_DIMPLE[colour], 0, 0, ink)
+
+    inks = {"normal": BLACK, "focused": BLACK, "pressed": BLACK, "disabled": dark}
+    chosen = text_colours(text, BLACK)
+    return Skin(
+        boxes,
+        text={
+            "PanelButtonCommand": text_colours(text), "ItemView": text_colours(text), "MenuItem": chosen,
+            "MenuBarItem": chosen, "ToolTip": text_colours(tip_text), "HeaderSection": text_colours(WHITE),
+            "TitleBar": text_colours(t.caption_text, t.title_text),
+        },
+        general={"scroll_arrows": True, "layout_spacing": 7, "layout_margin": 9, "menu_separator_height": 6,
+                 "vertical_spin_indicators": True},
+        check=check, radio=radio, check_size=15, handle=handle, handle_size=(19, 14), handle_upright=True,
+        grip=dimple, scroll_width=18, scroll_button=up, arrow=inks, flat_arrow=inks, bevelled=True, tab_lift=2,
+        panel={
+            "panel": Box(t.bar, ((WHITE, BLACK),), 2), "popup": Box(t.popup, edge, 4),
+            "tooltip": Box(tip, ((BLACK, BLACK),), 2), "normal": up, "hover": lit, "focus": white,
+            "minimized": Box(mix(face, dark, 0.25), ((WHITE, dark),), 3), "attention": Box(mix(face, WHITE, 0.5), edge, 3),
+            "progress": lit,
+        },
+    )  # fmt: skip
+
+
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
     "win95": win95, "win31": win31, "motif": motif, "beos": beos, "platinum": platinum,
+    "next": nextstep,
 }  # fmt: skip

@@ -22,6 +22,12 @@ WORKBENCH: Look = {
     **dict.fromkeys("GM", ("#ff8800", "#000000")),
 }  # fmt: skip
 
+#: the four greys of NeXT's first screens, and mixtures
+FOUR_GREYS: Look = {
+    **dict.fromkeys("#R", "#000000"), "o": "#ffffff", **dict.fromkeys("-gm", "#aaaaaa"), **dict.fromkeys("=YBCrGM", "#555555"),
+    **dict.fromkeys("yc", ("#ffffff", "#aaaaaa")), "b": ("#555555", "#aaaaaa"),
+}  # fmt: skip
+
 
 def pixel(
     title: str, comment: str, look: Look | Callable[[Picture], Grid], *own: str, credits: tuple[str, ...] = (OURS, LINES),
@@ -87,6 +93,9 @@ SETS: dict[str, Callable[[], Files]] = {
     "Mac OS 9": lambda: pixel(
         "Mac OS 9 (retheme)", "Soft colours and edges, in the manner of Mac OS 9", platinum.painted, "macos9.txt",
         signed=platinum.signed),
+    "NeXTSTEP": lambda: pixel(
+        "NeXTSTEP (retheme)", "Four greys, in the manner of NeXTSTEP", FOUR_GREYS, "nextstep.txt",
+        signed=lambda folder, name, size: pixels.onto(folder, pixels.sign(name, size), size // 16, around="-")),
     "Windows 3.1": lambda: pixel(
         "Windows 3.1 (retheme)", "Sixteen colours, in the manner of Program Manager", pixels.VGA,
         "windows31.txt", credits=(OURS, FILE_MANAGER, LINES)),

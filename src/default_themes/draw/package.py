@@ -14,7 +14,7 @@ SPLASH = "org.kde.breeze.desktop"
 #: how Alt+Tab shows the windows, by relief or by name: a row of icons, a list, ...
 SWITCHERS = {
     "win95": "big_icons", "win31": "big_icons", "luna": "big_icons", "winvista": "flipswitch",
-    "win7": "thumbnail_grid", "beos": "big_icons", "motif": "big_icons", "lcars": "sidebar",
+    "win7": "thumbnail_grid", "beos": "big_icons", "motif": "big_icons", "next": "big_icons", "lcars": "sidebar",
     "grid": "coverswitch",
 }  # fmt: skip
 

@@ -20,6 +20,27 @@ from default_themes.theme import Theme
 CODE = ("main.qml", "TitleButton.qml", "TitleButtons.qml")
 
 
+#: The bar at a window's foot that resizes it, cut in three; only for frames with ``notches``. (In the QML for
+#: all, it would make new versions of the other themes.)
+NOTCHES = """
+    Repeater {
+        model: root.full ? 0 : 4
+        Rectangle {
+            required property int index
+            x: (index < 2 ? theme.notches : root.width - theme.notches - 2) + index % 2
+            y: root.height - height - 1
+            width: 1
+            height: theme.bottom - 2
+            color: theme.notch[index % 2]
+        }
+    }
+    Item {
+        Component.onCompleted: root.extendedBorders.left = root.extendedBorders.right = 4
+    }
+}
+"""
+
+
 def wanted(t: Theme) -> bool:
     return FAMILIES[t.recipe.relief](t)[0].lines is not None
 
@@ -42,6 +63,8 @@ def _look(t: Theme) -> str:
         "centred": f.align == "Center", "inset": f.lines.inset,
         "paper": (t.title, t.caption), "text": (t.title_text, t.caption_text),
     }  # fmt: skip
+    if f.notches:
+        values |= {"notches": f.notches, "notch": (t.border, WHITE)}
     body = "".join(f"    readonly property var {k}: {json.dumps(v)}\n" for k, v in values.items())
     return f"import QtQuick\n\n// colours: active, inactive\nQtObject {{\n{body}}}\n"
 
@@ -70,7 +93,7 @@ def build(t: Theme) -> dict[str, str]:
              "Authors": [{"Name": "retheme"}], "License": LICENCE, "Version": "1.0"}  # fmt: skip
     meta = {"KPackageStructure": "KWin/Decoration", "KPlugin": about}
     code = resources.files("default_themes").joinpath("data/decoration")
-    return {
+    out = {
         "metadata.json": json.dumps(meta, indent=4) + "\n",
         "contents/ui/Look.qml": _look(t),
         "contents/pictures/lines.svg": _tiles(lines),
@@ -78,3 +101,6 @@ def build(t: Theme) -> dict[str, str]:
         **{f"contents/pictures/{name}": text for name, text in aurorae.build(t).items()
            if name.endswith(".svg")},
     }  # fmt: skip
+    if FAMILIES[t.recipe.relief](t)[0].notches:
+        out["contents/ui/main.qml"] = out["contents/ui/main.qml"].rstrip().removesuffix("}") + NOTCHES
+    return out

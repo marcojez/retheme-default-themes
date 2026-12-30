@@ -74,6 +74,8 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "gem": (Bar("top", 26, "start menus gap tray clock windows"),),
     "beos": (Bar("right", 150, "start tray clock tasks", align="start"),),
     "motif": (Bar("bottom", 64, "dial icons pager lock tray start bin", align="centre"),),
+    # the Dock: tiles of 64 by 64 down the right side
+    "next": (Bar("right", 64, "start clock icons tray bin", align="start"),),
     "lcars": (Bar("left", 72, "start icons gap tray clock"),),
     "dos": _MENU_AND_STATUS,
     "outline": _STATUS, "zx81": _STATUS, "spectrum": _STATUS,

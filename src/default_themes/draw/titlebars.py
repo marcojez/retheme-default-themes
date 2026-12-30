@@ -64,6 +64,7 @@ class Frame:
     #: the title area's rows from top to bottom, active and inactive, for maximised windows
     rows: tuple[tuple[str, ...], tuple[str, ...]] | None = None
     lines: Lines | None = None
+    notches: int = 0  # how far those of the bar below are from the corners; only with ``lines``
 
 
 Draw = Callable[[Canvas, int, int, bool], None]
@@ -490,6 +491,49 @@ def _platinum(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+_NEXT_MARKS = {
+    "close": ("#.......#", ".#.....#.", "..#...#..", "...#.#...", "....#....", "...#.#...", "..#...#..", ".#.....#.",
+              "#.......#"),
+    "minimize": (*("#########",) * 3, *("#.......#",) * 5, "#########"),
+    "maximize": ("#########", *("#.......#",) * 7, "#########"),
+    "restore": ("..#######", "..#.....#", "..#.....#", "#######.#", "#.....#.#", "#.....#.#", "#.....###", "#.....#..",
+                "#######.."),
+}  # fmt: skip
+
+
+def _next(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """NeXTSTEP: a black bar of 23 pixels with buttons of 15, and a bar below for resizing. GNUstep and Window Maker
+    have the same sizes."""
+    size, dark = 19, t.border
+    blank = _pattern(size, {})
+    f = Frame(top=size + 4, side=1, bottom=9, title=size, edge=(2, 2), button=(19, size), align="Center",
+              title_side=1, rows=((t.title,) * size, (t.caption,) * size), lines=Lines((blank, blank), (dark, dark), 2),
+              notches=30)  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        fill = t.title if active else t.caption
+        c.rect(0, 0, w, h, BLACK)
+        c.rect(1, 1, w - 2, f.top - 2, fill)
+        c.rect(1, 1, w - 2, 1, t.bg if active else WHITE)  # no upright lines: this piece is repeated
+        c.rect(1, f.top - 2, w - 2, 1, dark)
+        foot = h - f.bottom
+        c.rect(1, f.top, w - 2, foot - f.top, t.bg)
+        c.rect(1, foot, w - 2, 1, dark)
+        c.rect(1, foot + 1, w - 2, 1, WHITE)
+        c.rect(1, foot + 2, w - 2, f.bottom - 3, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        c.rect(0, 0, 19, size, t.caption if "inactive" in state else t.title)
+        down, off = state.startswith("pressed"), state.startswith("deact")
+        c.rect(2, 2, 15, 15, WHITE if down else t.hover if state.startswith("hover") else t.button)
+        _rings(c, 2, 2, 15, 15, ((WHITE, BLACK),) if "inactive" not in state else ((WHITE, dark),))
+        _rings(c, 3, 3, 13, 13, ((WHITE if down else t.button, dark),))
+        rows = _NEXT_MARKS.get(name) or GLYPHS[name]
+        c.bitmap(rows, 2 + (14 - max(map(len, rows))) // 2, 2 + (14 - len(rows)) // 2, dark if off else BLACK)
+
+    return f, draw, button
+
+
 _DOS_MARKS = {
     "close": ("######",) * 6,
     "minimize": ("......", "......", "......", "######", ".####.", "..##.."),
@@ -709,7 +753,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "win31": _win31, "motif": _motif, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum,
+    "platinum": _platinum, "next": _next,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

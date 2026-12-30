@@ -151,6 +151,17 @@ PIXEL_FONTS = (
            14, 2, (_narrow(_SPECTRUM),), columns=8, capitals=True),
 )  # fmt: skip
 
+_ADOBE = (SOURCES / "LICENSE-Adobe-screen-fonts.txt").read_text().strip()  # wants to be in every copy, too
+_SWISS_NOTICE = Notice(
+    "Copyright 1984-1989, 1994 Adobe Systems Incorporated. Copyright 1988, 1994 Digital Equipment Corporation. "
+    "Changed for retheme: outlines instead of bitmaps, another name." + _UNSCII, _ADOBE,
+    "https://gitlab.freedesktop.org/xorg/font/adobe-75dpi")  # fmt: skip
+#: In a folder of their own, for the same reason as Iosevka below
+SWISS = tuple(
+    Pixels(f"RethemeSwiss-{style}.ttf", "Retheme Swiss", _SWISS_NOTICE, Source(file), 13, 3, (_FILL,), bold=style == "Bold",
+           skip=_BLOCKS)
+    for style, file in (("Regular", "helvR12.bdf"), ("Bold", "helvB12.bdf")))  # fmt: skip
+
 #: Characters drawn a pixel off the computer's own, by font: eight rows, the last one below the
 #: baseline. Others of the same shape (the Greek Η) are corrected with them.
 CORRECTED = {
@@ -211,6 +222,8 @@ def read(s: Source) -> dict[int, tuple[Cells, int]]:
 
     if s.file.endswith(".hex"):
         return {c: (scaled(p), w * sx) for c, (p, w) in read_hex(SOURCES / s.file, s.below).items()}
+    if s.file.endswith(".bdf"):
+        return {c: (scaled(p), w * sx) for c, (p, w) in read_bdf(SOURCES / s.file).items()}
     font = TTFont(SOURCES / s.file)
     glyphs, out, done = font.getGlyphSet(), {}, {}
     better = {}
@@ -254,6 +267,21 @@ def read_hex(file: Path, below: int) -> dict[int, tuple[Cells, int]]:
             rows = bytes.fromhex(digits)
             out[int(code, 16)] = ({(x, height - 1 - y - below) for y, row in enumerate(rows)
                                    for x in range(8) if row >> (7 - x) & 1}, 8)  # fmt: skip
+    return out
+
+
+def read_bdf(file: Path) -> dict[int, tuple[Cells, int]]:
+    """X's format for bitmaps: for each character its code, width, box (BBX) and rows from the top."""
+    out = {}
+    for block in file.read_text("latin-1").split("STARTCHAR ")[1:]:
+        head, _, body = block.partition("BITMAP\n")
+        says = {k: v.split() for k, _, v in (line.partition(" ") for line in head.splitlines())}
+        code, width = int(says["ENCODING"][0]), int(says["DWIDTH"][0])
+        wide, high, left, below = map(int, says["BBX"])
+        rows = body.split("ENDCHAR")[0].split()
+        if wanted(code):
+            out[code] = ({(left + x, below + high - 1 - y) for y, row in enumerate(rows) for x in range(wide)
+                          if int(row, 16) >> (4 * len(row) - 1 - x) & 1}, width)  # fmt: skip
     return out
 
 
@@ -397,6 +425,10 @@ def main() -> None:
         # as in OS/2, so that lines are equally high however a program looks it up
         font["hhea"].ascent, font["hhea"].descent, font["hhea"].lineGap = 965, -285, 0
     shutil.copyfile(SOURCES / "LICENSE-Iosevka.txt", beside / "LICENSE.txt")
+    beside = OUT.parent / "swiss"
+    beside.mkdir(exist_ok=True)
+    fonts |= {f"../swiss/{b.out}": build(b) for b in SWISS}
+    shutil.copyfile(SOURCES / "LICENSE-Adobe-screen-fonts.txt", beside / "LICENSE.txt")
     for name, font in fonts.items():
         font["head"].created = font["head"].modified = 3_800_000_000  # the same file every time
         font.recalcTimestamp = False

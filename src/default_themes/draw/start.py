@@ -234,6 +234,20 @@ def _cursor(letter: str) -> Callable[[Theme, Skin, int], Picture]:
     return make
 
 
+def _cube(t: Theme, skin: Skin, height: int) -> Picture:
+    """The first tile of the Dock: a black cube."""
+
+    def draw(c: Canvas) -> None:
+        draw_box(c, 0, 0, height, height, skin.panel["normal"])
+        x, y, wide, half, deep = height / 2, height * 0.2, height * 0.3, height * 0.15, height * 0.33
+        top = [(x, y), (x + wide, y + half), (x, y + 2 * half), (x - wide, y + half)]
+        c.polygon(top, t.dim)
+        c.polygon([top[3], top[2], (x, y + 2 * half + deep), (x - wide, y + half + deep)], "#000000")
+        c.polygon([top[2], top[1], (x + wide, y + half + deep), (x, y + 2 * half + deep)], "#2a2a2a")
+
+    return height, draw
+
+
 #: by the theme's own name, or by the recipe's relief; the others use an icon
 DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "win95": _win95, "win31": _win31, "luna": _luna, "aero": _aero, "lcars": _lcars, "beos": _beos,
@@ -241,7 +255,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "dos": _glyph(_LINES), "spectrum": _spectrum, "zx81": _cursor("K"),
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
-    "grid": _glyph(_CELL),
+    "grid": _glyph(_CELL), "next": _cube,
 }  # fmt: skip
 
 
@@ -250,7 +264,7 @@ def draw(t: Theme, height: int) -> str | None:
     make = DRAWN.get(t.id) or DRAWN.get(t.recipe.relief)
     if not make:
         return None
-    upright = t.recipe.relief in ("lcars", "beos")
+    upright = t.recipe.relief in ("lcars", "beos", "next")
     height = min(height, 64) if upright else height  # Plasma makes it no wider than that
     long, paint = make(t, skin_for(t), height)
     size = (height, long) if upright else (long, height)

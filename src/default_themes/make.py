@@ -50,13 +50,15 @@ def files(t: Theme) -> dict[str, bytes]:
 def fonts(t: Theme) -> dict[str, bytes]:
     """What several themes share: fonts with their licences and credits, and the rule for
     how they are drawn."""
+    later = [name for name in t.recipe.needs if name in fontconfig.LATER]
+    rule = {f"config/fontconfig/conf.d/{fontconfig.FILE}": fontconfig.rule(later=later).encode()}
     if not t.recipe.fonts:
-        return {}
+        return rule if later else {}
     source = resources.files("default_themes").joinpath("data/fonts")
     texts = sorted(f.name for f in source.iterdir() if f.name.endswith((".txt", ".md")))
     out = {f"data/fonts/retheme/{name}": source.joinpath(name).read_bytes()
            for name in (*t.recipe.fonts, *texts)}  # fmt: skip
-    return out | {f"config/fontconfig/conf.d/{fontconfig.FILE}": fontconfig.rule().encode()}
+    return out | rule
 
 
 def manifest(t: Theme) -> Layer:

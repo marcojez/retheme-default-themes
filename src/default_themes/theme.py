@@ -188,6 +188,8 @@ _FALLBACK = {
 
 #: Iosevka Term, cut down to 450 kB a file; ``extras.py`` packs it
 IOSEVKA = "Retheme Iosevka"
+#: Helvetica as it was on the screens of about 1990; in the pack for the same reason
+SWISS = "Retheme Swiss"
 _W95 = "Retheme W95FA"
 _VGA = Font("Retheme VGA", pixels=16)
 _VGA_COLOURS = (
@@ -367,6 +369,11 @@ RECIPES: dict[str, Recipe] = {
     "cde_desert": _cde("CDE Desert-inspired"),
     "cde_orchid": _cde("CDE Orchid-inspired"),
     "cde_grass": _cde("CDE Grass-inspired"),
+    "nextstep": Recipe(
+        "NeXTSTEP-inspired", relief="next", ui=Font(SWISS, pixels=16), title=Font(SWISS, pixels=16, weight=700),
+        mono=_TYPEWRITER, icons="NeXTSTEP", terminal=("#ffffff", "#000000"), tooltip=("#ffffff", "#000000"),
+        needs=(SWISS, "DejaVu Sans Mono"), buttons=("I", "AX"),
+    ),
 }  # fmt: skip
 
 

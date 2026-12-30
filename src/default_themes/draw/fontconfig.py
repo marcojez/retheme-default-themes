@@ -24,6 +24,9 @@ PIXEL_FONTS = {"Retheme Chicago": 14, "PR Number 3": 16} | {
         "ZX81", "ZX81 Narrow")
 }  # fmt: skip
 
+#: Later ones, with rules only in the themes that have them: one for all would make a new version of each
+LATER = {"Retheme Swiss": 16}
+
 FILE = "99-retheme.conf"
 MULTIPLES = (1, 2, 3, 4)
 
@@ -33,7 +36,8 @@ def _match(tests: str, **edits: str) -> str:
     return f'  <match target="font">\n{tests}{lines}  </match>\n'
 
 
-def rule(folders: Sequence[str] = ()) -> str:
+def rule(folders: Sequence[str] = (), later: Sequence[str] = ()) -> str:
+    """The file, with the rules for these fonts of ``LATER``."""
     out = [
         '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n',
         "  <!-- written by retheme: how its pixel fonts are drawn. fonts.conf comes first,\n"
@@ -41,7 +45,7 @@ def rule(folders: Sequence[str] = ()) -> str:
         '  <include ignore_missing="yes" prefix="xdg">fontconfig/fonts.conf</include>\n',
         *(f"  <dir>{escape(d)}</dir>\n" for d in folders),
     ]
-    for family, pixels in PIXEL_FONTS.items():
+    for family, pixels in (PIXEL_FONTS | {name: LATER[name] for name in later}).items():
         name = f'    <test name="family"><string>{escape(family)}</string></test>\n'
         out.append(_match(
             name, antialias="<bool>true</bool>", rgba="<const>none</const>",

@@ -11,7 +11,8 @@ bars) and Plasma (panels, popups).
 Aurorae has one picture for the whole title bar and writes the title on it, so it cannot stop
 lines at the text. Themes whose title bar has `Lines` (`macintosh`, `macos9`, `amiga`, `atari_st`) therefore
 use a KWin decoration in QML instead (`draw/decoration.py`, `data/decoration`), which shows the
-same pictures and adds the lines or dots and a box for the title. Their Aurorae themes are still installed,
+same pictures and adds the lines or dots and a box for the title. `nextstep` uses it for the notches in the bar below
+its windows, which stay 30 pixels from the corners. Their Aurorae themes are still installed,
 as "(old)": looks saved earlier refer to them.
 
 `draw/panels.py` has the panels, `draw/start.py` the pictures on start buttons, `draw/editors.py` the
