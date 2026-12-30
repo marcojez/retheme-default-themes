@@ -306,6 +306,27 @@ def _sixteen(t: Theme, skin: Skin, height: int) -> Picture:
     return 4 * cell + 18, draw
 
 
+def _sunset(t: Theme, skin: Skin, height: int) -> Picture:
+    """Half a sun in stripes, from yellow to pink."""
+    rows = ((6, 9), (4, 13), (2, 17), (1, 19), (1, 19), (0, 21), None, (0, 21), (0, 21), None, (0, 21))
+
+    def draw(c: Canvas) -> None:
+        top = (height - len(rows) - 3) // 2
+        for i, row in enumerate(rows):
+            if row:
+                c.rect(9 + row[0], top + i, row[1], 1, mix(t.states["warn"], t.accent, min(1, i / 8)))
+        c.rect(6, top + len(rows) + 1, 27, 1, t.accent2)
+
+    return 39, draw
+
+
+#: an open book
+_BOOK = (
+    ".######...######.", "#......#.#......#", *("#.####..#..####.#", "#.......#.......#") * 3, "#.####..#..####.#", "#.......#.......#",
+    "#######.#.#######", "......#####......",
+)  # fmt: skip
+
+
 def _cube(t: Theme, skin: Skin, height: int) -> Picture:
     """The first tile of the Dock: a black cube."""
 
@@ -328,7 +349,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
     "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "acme": _plain("New", 8, 13), "teletext": _keys,
-    "slab": _sixteen, "flat": _stripes, "contrast": _contrast,
+    "slab": _sixteen, "synthwave": _sunset, "paper": _glyph(_BOOK), "flat": _stripes, "contrast": _contrast,
 }  # fmt: skip
 
 

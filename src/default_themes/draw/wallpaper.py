@@ -380,6 +380,87 @@ def _waves(t: Theme) -> Image.Image:
     return im.resize((W, H), Image.Resampling.BOX)
 
 
+def _sunset(t: Theme) -> Image.Image:
+    """A striped sun that sets behind mountains, over a lit floor."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+    horizon, cx = round(H * 0.6), W // 2
+    column = Image.new("RGB", (1, H))
+    for y in range(H):
+        v = min(1.0, y / horizon) ** 2.2 if y < horizon else 0.0
+        column.putpixel((0, y), rgb(mix(t.desktop, mix("#7a1f8a", t.accent, max(0.0, v * 2 - 1)), v * 0.75)))
+    im = column.resize((W, H))
+    r = round(H * 0.3)
+    disc, cy = Image.new("RGB", (1, 2 * r)), horizon - round(r * 0.72)
+    for y in range(2 * r):
+        disc.putpixel((0, y), rgb(mix(t.states["warn"], t.accent, min(1.0, y / (1.55 * r)))))
+    mask = Image.new("L", (4 * r, 4 * r), 0)
+    d = ImageDraw.Draw(mask)
+    d.ellipse((0, 0, 4 * r - 1, 4 * r - 1), fill=255)
+    y, gap = round(1.7 * r), 14
+    while y < 4 * r:  # gaps that get wider downwards
+        d.rectangle((0, y, 4 * r, y + gap), fill=0)
+        y, gap = y + round(0.2 * r) + gap, round(gap * 1.45)
+    mask = mask.resize((2 * r, 2 * r), Image.Resampling.BOX)
+    halo = Image.new("L", (W // 8, H // 8), 0)
+    ImageDraw.Draw(halo).ellipse([v / 8 for v in (cx - r * 1.12, cy - r * 1.12, cx + r * 1.12, cy + r * 1.12)], fill=120)
+    halo = halo.filter(ImageFilter.GaussianBlur(28)).resize((W, H), Image.Resampling.BICUBIC)
+    im = Image.composite(Image.new("RGB", (W, H), rgb(t.accent)), im, halo)
+    im.paste(disc.resize((2 * r, 2 * r)), (cx - r, cy - r), mask)
+    d, rand = ImageDraw.Draw(im), random.Random(9)
+    d.rectangle((0, horizon, W, H), fill=rgb(t.desktop))  # the sun is behind the floor
+    for share, high, colour in ((0.55, 0.15, "#3b1560"), (0.0, 0.095, "#1f0d3b")):  # lower in the middle, before the sun
+        line = [(0, horizon)]
+        for i in range(49):
+            x = W * i / 48
+            far = min(1.0, abs(x - cx) / (0.42 * W))
+            line.append((x, horizon - H * high * (0.12 + 0.88 * far ** 1.4) * (rand.uniform(0.35, 1.0) if i % 2 else rand.uniform(0.0, 0.45))))
+        d.polygon([*line, (W, horizon)], fill=rgb(colour))
+        d.line(line[1:], fill=rgb(mix(t.accent2, colour, share)), width=3)
+    floor, below = Image.new("RGB", (W, H), BLACK), H - horizon
+    d, glow = ImageDraw.Draw(floor), rgb(mix(t.accent, BLACK, 0.2))
+    for i in range(-60, 61):
+        d.line([(cx + i * 30, horizon), (cx + i * 420, H)], fill=glow, width=4)
+    z = 1.0
+    while z < 26:
+        d.line([(0, horizon + below / z), (W, horizon + below / z)], fill=glow, width=max(2, round(7 / z)))
+        z *= 1.2
+    # the lines get dimmer towards the horizon, where they would run into each other
+    dim = Image.new("L", (1, H), 0)
+    for y in range(horizon, H):
+        dim.putpixel((0, y), round(255 * (0.12 + 0.88 * ((y - horizon) / below) ** 0.6)))
+    floor = Image.composite(floor, Image.new("RGB", (W, H), BLACK), dim.resize((W, H)))
+    ImageDraw.Draw(floor).rectangle((0, horizon - 2, W, horizon + 2), fill=rgb(t.accent))
+    lit = ImageChops.screen(floor, floor.filter(ImageFilter.GaussianBlur(10)))
+    return ImageChops.screen(im, lit)
+
+
+def _etching(t: Theme) -> Image.Image:
+    """Hills in the mist, of dots in four greys, as electronic paper shows pictures."""
+    from PIL import Image, ImageDraw
+
+    wide, high = W // 2, H // 2
+    im = Image.new("L", (wide, high), 238)
+    d, rand = ImageDraw.Draw(im), random.Random(21)
+    d.ellipse((round(0.7 * wide), round(0.2 * high), round(0.7 * wide) + 130, round(0.2 * high) + 130), fill=255)
+    for i, shade in enumerate((214, 188, 156, 118, 76)):
+        base, tall, phase = (0.5 + 0.1 * i) * high, (0.09 + 0.012 * i) * high, rand.uniform(0, 6.3)
+        line = [(x, base - tall * (math.sin(x / wide * (5 + i) + phase) + 0.45 * math.sin(x / wide * (13 + 2 * i) + 2 * phase)
+                                   + 0.12 * math.sin(x / wide * 47 + phase))) for x in range(0, wide + 4, 4)]  # fmt: skip
+        hill = Image.new("L", (1, high), shade)
+        for y in range(high):  # paler below, where the mist is
+            hill.putpixel((0, y), min(238, shade + round(max(0.0, y - base + tall) / high * 330)) if i < 4 else shade)
+        mask = Image.new("L", (wide, high), 0)
+        ImageDraw.Draw(mask).polygon([*line, (wide, high), (0, high)], fill=255)
+        im.paste(hill.resize((wide, high)), (0, 0), mask)
+    greys = [rgb(mix(t.text, t.frame, v)) for v in (0.42, 0.62, 0.81, 1.0)]
+    few = Image.new("P", (1, 1))
+    few.putpalette([v for g in (85, 140, 197, 255) for v in (g, g, g)] + [255] * 756)
+    out = im.convert("RGB").quantize(palette=few, dither=Image.Dither.FLOYDSTEINBERG)
+    out.putpalette([v for g in greys for v in g] + list(greys[-1]) * 252)
+    return out.convert("RGB").resize((W, H), Image.Resampling.NEAREST)
+
+
 def _half(t: Theme) -> Image.Image:
     """The sign for contrast, away from the icons."""
     from PIL import Image, ImageDraw
@@ -613,11 +694,12 @@ DRAWN = {
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
     "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "riscos": _stone, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
     "irix_green": _speckled("#36866c"), "irix_plum": _wall, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
+    "synthwave": _sunset, "epaper": _etching,
     "nord": _ridges, "solarized": _sun, "solarized_light": _sun, "catppuccin": _waves, "catppuccin_latte": _waves,
     "high_contrast": _half, "high_contrast_light": _half,
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG
-SOFT = (_tube, _rain, _hills, _aurora)
+SOFT = (_tube, _rain, _hills, _aurora, _sunset)
 
 
 def build(t: Theme) -> dict[str, bytes]:
@@ -627,7 +709,8 @@ def build(t: Theme) -> dict[str, bytes]:
     big = draw(t)
     kind, ending = ({"format": "JPEG", "quality": 92}, "jpg") if draw in SOFT else (
         {"format": "PNG", "optimize": False}, "png")  # fmt: skip
-    small = big.resize((1920, 1080), Image.Resampling.LANCZOS)
+    # dots of two by two pixels are single ones in the smaller picture
+    small = big.resize((1920, 1080), Image.Resampling.BOX if draw is _etching else Image.Resampling.LANCZOS)
     files = {}
     for im in (big, small):
         out = io.BytesIO()

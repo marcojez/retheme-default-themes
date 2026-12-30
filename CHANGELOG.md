@@ -2,6 +2,12 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.22
+
+- New theme `synthwave`, a brighter cousin of `grid`: pink and cyan lines that glow on purple, before a striped sun.
+- New theme `epaper`, as on a reader for books: black letters with serifs on greyish white, thin lines and no shadows. What the
+  mouse is on in title bars is turned round to white on black. The desktop is a drawing in four greys, made of dots.
+
 ## 2026.12.30.21
 
 - Five new modern themes in the colours of popular palettes: `nord` by Sven Greb, `solarized` and `solarized_light` by Ethan

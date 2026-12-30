@@ -55,16 +55,20 @@ def _set(draw: Callable[[str, int], str], title: str, comment: str, dark: bool =
     return shelf.finish(title, comment, (OURS, BREEZE), LICENCES, dark=dark)
 
 
-def glowing(colour: str, alarm: str) -> Files:
+def glowing(colour: str, alarm: str, name: str = "Grid", things: str = "") -> Files:
+    """``things``: for what is neither a folder nor a page, where that has another colour."""
+    title = name
+
     def draw(name: str, size: int) -> str:
         width = 2 if size < 32 else 1
         halo = ((5, 0.12), (3, 0.25)) if size >= 32 else ((2, 0.2),)
         lines = "".join(f'<path d="{path(name)}" stroke-width="{width * times:g}"{more}/>' for times, more in
                         (*((t, f' stroke-opacity="{o}"') for t, o in halo), (1, "")))  # fmt: skip
-        paint = alarm if name in ("error", "warning") else colour
+        files = not things or name == "folder-open" or _lines()[name].startswith(("@folder", "@page"))
+        paint = alarm if name in ("error", "warning") else colour if files else things
         return f'<g fill="none" stroke="{paint}" stroke-linecap="round" stroke-linejoin="round">{lines}</g>'
 
-    return _set(draw, "Grid (retheme)", "Glowing lines")
+    return _set(draw, f"{title} (retheme)", "Glowing lines")
 
 
 #: a block with a round end, and those for folders and files
@@ -111,15 +115,15 @@ _COLOUR_OF = {name: colour for colour, names in _KINDS.items() for name in names
 
 
 def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], *, folder: tuple[str, str], page: tuple[str, str],
-          ink: str, light: str, dark: bool, edge: str = "") -> Files:  # fmt: skip
+          ink: str, light: str, dark: bool, edge: str = "", width: float = 2) -> Files:  # fmt: skip
     """Folders and pages in plain colours, and light signs on coloured tiles. ``tile`` and ``line`` have the same names:
     ``line`` is for small signs, which have no tile. ``folder``: back and front; ``page``: paper and corner.
 
     ``edge``: for high contrast. A line around all shapes, so that they are seen on any row, and small signs in the
-    colour of the text around them, also where that is chosen."""
+    colour of the text around them, also where that is chosen. ``width``: of that line."""
 
     def bold(name: str, size: int) -> str:
-        text, line = _lines()[name], f'stroke="{edge}" stroke-width="2" stroke-linejoin="round"'
+        text, line = _lines()[name], f'stroke="{edge}" stroke-width="{width:g}" stroke-linejoin="round"'
 
         def sign(what: str, paint: str, more: str = "") -> str:
             return (f'<path d="{what}" fill="none" stroke="{paint}" stroke-width="{2.6 if more else 2:g}" stroke-linecap="round" '

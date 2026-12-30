@@ -6,6 +6,7 @@ other themes, and what checks it now. Best is a test for all themes; next comes 
 
 | Release | What was wrong | Why | Rule | Checked by |
 |---|---|---|---|---|
+| 2026.12.30.22 | `synthwave`, before it came out: the sun of its desktop was seen through the floor | Two windows hid the place in the preview | Look at a new desktop without windows, too: `wallpaper.DRAWN[NAME](themes()[NAME])` | Looking at it |
 | 2026.12.30.21 | `catppuccin_latte`, before it came out: the number of files at the bottom of Dolphin was in a box of another colour | Dolphin draws it in the colour of windows, over that of lists | In a modern theme, give `bg` and `lists` the same colour. Themes with white lists on grey windows still have this box | `test_modern_themes_have_lists_like_windows` |
 | 2026.12.30.21 | `solarized`, before it came out: chosen files had a nearly black row | Its text has so little contrast that no tint of the highlight was left for the row | A palette's text needs about 7 to 1 on the background, or a tone between it and the next one | `test_selected_files_are_readable_in_dolphin`, and look at the picture |
 | 2026.12.30.20 | `nextstep`: the cube on the menu's button was a little blurred | It was drawn 56 pixels large. Plasma shows a picture that is as wide as high at the next smaller size of icons, here 48 | Make a square picture 16, 22, 32, 48 or 64 pixels large, or not square: `start.draw` sees to it | `test_square_pictures_have_the_size_of_an_icon` |

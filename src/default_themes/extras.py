@@ -20,7 +20,7 @@ from pathlib import Path
 
 from default_themes import icons
 from default_themes.icons.sets import SETS
-from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, GO_MONO, IOSEVKA, OPERATOR, OPERATOR_MONO, PLEX, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, VDU, Theme
+from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, GO_MONO, IOSEVKA, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, VDU, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -49,21 +49,23 @@ def _checkout(source: tuple[str, str], *folders: str) -> Path:
     """These folders of a repository at a commit."""
     address, commit = source
     target = CACHE / commit
+
+    def git(where: Path, *args: str) -> None:
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
+        subprocess.run(["git", "-C", str(where), *args], check=True, env=env)
+
     if not target.is_dir():
         work = CACHE / f"{commit}.part"
         shutil.rmtree(work, ignore_errors=True)
         work.mkdir(parents=True)
-
-        def git(*args: str) -> None:
-            env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
-            subprocess.run(["git", "-C", str(work), *args], check=True, env=env)
-
-        git("init", "-q")
-        git("remote", "add", "origin", address)
-        git("sparse-checkout", "set", "--no-cone", *folders)
-        git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit)
-        git("-c", "advice.detachedHead=false", "checkout", "-q", commit)
+        git(work, "init", "-q")
+        git(work, "remote", "add", "origin", address)
+        git(work, "sparse-checkout", "set", "--no-cone", *folders)
+        git(work, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit)
+        git(work, "-c", "advice.detachedHead=false", "checkout", "-q", commit)
         work.rename(target)
+    elif more := [f for f in folders if f[0] != "/" and not (target / f).exists()]:  # another font of the same project
+        git(target, "sparse-checkout", "add", *(f"/{f}" for f in more))
     return target
 
 
@@ -203,6 +205,10 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     OPERATOR_MONO: (f"{FONTS}/RethemeOperatorMono", _ours("operator", without="RethemeOperator-*")),
     PLEX: (f"{FONTS}/IBMPlexSans", _styles(IBM_PLEX, "packages/plex-sans/LICENSE.txt",
                                            "packages/plex-sans/fonts/complete/ttf/IBMPlexSans")),
+    PLEX_SERIF: (f"{FONTS}/IBMPlexSerif", _styles(IBM_PLEX, "packages/plex-serif/LICENSE.txt",
+                                                  "packages/plex-serif/fonts/complete/ttf/IBMPlexSerif")),
+    PLEX_MONO: (f"{FONTS}/IBMPlexMono", _styles(IBM_PLEX, "packages/plex-mono/LICENSE.txt",
+                                                "packages/plex-mono/fonts/complete/ttf/IBMPlexMono")),
     ATKINSON: (f"{FONTS}/AtkinsonHyperlegibleNext", _styles(HYPERLEGIBLE, "OFL.txt", "fonts/ttf/AtkinsonHyperlegibleNext")),
     ATKINSON_MONO: (f"{FONTS}/AtkinsonHyperlegibleMono",
                     _styles(HYPERLEGIBLE_MONO, "OFL.txt", "fonts/ttf/AtkinsonHyperlegibleMono")),

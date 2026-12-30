@@ -214,6 +214,11 @@ SETS: dict[str, Callable[[], Files]] = {
     "Terminal": lambda: pixel("Terminal (retheme)", "One colour on black", pixels.INK, "floppies.txt", dark=True),
     "Gruvbox dark": lambda: _gruvbox(dark=True),
     "Gruvbox light": lambda: _gruvbox(dark=False),
+    "Synthwave": lambda: vectors.glowing("#ff5fb8", "#ffd319", "Synthwave", things="#2de2e6"),
+    "Electronic paper": lambda: vectors.tiles(
+        "Electronic paper (retheme)", "Greys with thin dark lines around them", dict.fromkeys(_NAMES, "#f8f7f2"),
+        dict.fromkeys(_NAMES, "#2c2c2a"), folder=("#c4c3bb", "#e0dfd8"), page=("#f8f7f2", "#c4c3bb"), ink="#2c2c2a", light="#2c2c2a",
+        dark=False, edge="#2c2c2a", width=1.3),
     "Nord": lambda: _palette(
         "Nord", "#bf616a #d08770 #ebcb8b #a3be8c #8fbcbb #b48ead #81a1c1 #d8dee9", folder=("#5e81ac", "#81a1c1"),
         page=("#eceff4", "#b3bccb"), ink="#2e3440", light="#2e3440", dark=True),
