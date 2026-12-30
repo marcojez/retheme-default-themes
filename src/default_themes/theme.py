@@ -203,6 +203,7 @@ _FALLBACK = {
 #: Iosevka Term, cut down to 450 kB a file; ``extras.py`` packs it
 IOSEVKA = "Retheme Iosevka"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
+MERLIN, SCREEN = "Retheme Merlin", "Retheme Screen"
 SWISS, SLANTED = "Retheme Swiss", "Retheme Swiss Slanted"
 GO_MONO = "Go Mono"
 OPERATOR, OPERATOR_MONO = "Retheme Operator", "Retheme Operator Mono"
@@ -443,10 +444,16 @@ RECIPES: dict[str, Recipe] = {
         mono=_TYPEWRITER, icons="Smalltalk", terminal=("#ffffff", "#000000"), tooltip=("#ffffff", "#000000"),
         needs=(SWISS, "DejaVu Sans Mono"), buttons=("X", "IA"),
     ),
+    "os2_warp": Recipe(
+        "OS/2 Warp-inspired", relief="presenter", ui=Font(MERLIN, pixels=15), title=Font(MERLIN, weight=700, pixels=15),
+        menu=Font(MERLIN, weight=700, pixels=15), mono=_VGA, icons="OS2 Warp", cursors="KDE_Classic",
+        terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS, tooltip=("#ffff80", "#000000"), fonts=_files("VGA"),
+        needs=(MERLIN,), buttons=("M", "XIA"),
+    ),
     "irix": Recipe(
         "IRIX-inspired", relief="indigo", ui=Font(SWISS, pixels=16), title=Font(SLANTED, weight=700, pixels=16),
-        menu=Font(SLANTED, weight=700, pixels=16), mono=_TYPEWRITER, icons="IRIX", paper="#ffffe7",
-        terminal=("#ffffe7", "#000000"), tooltip=("#ffffbf", "#000000"), needs=(SWISS, SLANTED, "DejaVu Sans Mono"),
+        menu=Font(SLANTED, weight=700, pixels=16), mono=Font(SCREEN, pixels=15), icons="IRIX", paper="#ffffe7",
+        terminal=("#000070", "#e6e6e6"), tooltip=("#ffffbf", "#000000"), needs=(SWISS, SLANTED, SCREEN),
         buttons=("X", "IA"),
     ),
     "xerox_star": Recipe(

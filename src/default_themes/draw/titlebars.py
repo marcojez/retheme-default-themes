@@ -108,6 +108,50 @@ def _win95(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+def _presenter(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """OS/2: the title lies in a trough between the window's icon and flat buttons in outline."""
+    face, grey, side, cell, high = t.button, t.border, 4, 18, 18
+    f = Frame(top=side + 1 + high + 3, side=side, bottom=5, title=high, edge=(side + 1, 3), button=(cell, high), title_side=2,
+              text_gap=12, corner=3 * cell + 6)  # fmt: skip
+
+    def fill(active: bool) -> str:
+        return t.title if active else t.caption
+
+    f = replace(f, rows=tuple((*(fill(active),) * high, WHITE, face, face) for active in (True, False)))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, face)
+        _rings(c, 0, 0, w, h, ((grey, BLACK), (WHITE, grey)))
+        left, right = side + 20, w - side - 2 - 3 * cell - 2
+        c.rect(left, side, right - left, 1, grey)
+        c.rect(left, side, 1, high + 1, grey)
+        c.rect(left + 1, side + 1, right - left - 1, high, fill(active))
+        c.rect(left, side + 1 + high, right - left, 1, WHITE)
+        c.rect(right - 1, side + 1, 1, high, WHITE)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        down, paper = state.startswith("pressed"), t.hover if state.startswith("hover") else face
+        ink = mix(face, BLACK, 0.18) if state.startswith("deact") else mix(grey, BLACK, 0.35) if state.startswith("hover") else grey
+        c.rect(0, 0, cell, high, paper)
+        if name == "minimize":  # only the corners of a small square
+            for x, y, dx, dy in ((4, 4, 1, 1), (13, 4, -1, 1), (4, 13, 1, -1), (13, 13, -1, -1)):
+                for i in range(4):
+                    c.rect(x + dx * i, y, 1, 1, WHITE if (dy > 0) != down else ink)
+                    c.rect(x, y + dy * i, 1, 1, WHITE if (dx > 0) != down else ink)
+            return
+        _rings(c, 2, 2, 14, 14, ((ink, WHITE) if down else (WHITE, ink),))
+        if name in ("close", "maximize", "restore"):
+            near = 4 if name != "restore" else 6
+            _rings(c, near, near, 18 - 2 * near, 18 - 2 * near, ((WHITE, ink) if down else (ink, WHITE),))
+            for i in range(7) if name == "close" else ():
+                c.rect(12 - i, 5 + i, 1, 1, WHITE)
+                c.rect(12 - i, 6 + i, 1, 1, ink)
+        else:
+            _centred(c, GLYPHS[name], cell, high, ink)
+
+    return f, draw, button
+
+
 def _outline(t: Theme) -> tuple[Frame, Draw, Callable]:
     """A one-pixel line in the theme's border colour, and a glow of it outside."""
     pad = 12
@@ -1016,7 +1060,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
-    "win95": _win95, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
+    "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
     "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "acme": _acme, "teletext": _teletext, "flat": _flat, "contrast": _contrast,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,

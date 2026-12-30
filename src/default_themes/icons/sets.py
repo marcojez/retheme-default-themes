@@ -23,6 +23,9 @@ WORKBENCH: Look = {
 }  # fmt: skip
 
 #: the four greys of NeXT's first screens, and mixtures
+#: The original had yellow and white in turns, and grey behind. Two yellows of the same average also survive when a screen
+#: is scaled by something and a half, where the others made some folders white and some yellow
+OS2: Look = pixels.VGA | {"v": "#ffff5c", "V": "#ffffa4", "w": "#e8e84c", "W": "#d8d878"}
 FOUR_GREYS: Look = {
     **dict.fromkeys("#R", "#000000"), "o": "#ffffff", **dict.fromkeys("-gm", "#aaaaaa"), **dict.fromkeys("=YBCrGM", "#555555"),
     **dict.fromkeys("yc", ("#ffffff", "#aaaaaa")), "b": ("#555555", "#aaaaaa"),
@@ -162,6 +165,8 @@ SETS: dict[str, Callable[[], Files]] = {
         "Windows 3.1 (retheme)", "Sixteen colours, in the manner of Program Manager", pixels.VGA,
         "windows31.txt", credits=(OURS, FILE_MANAGER, LINES)),
     "Windows 95": chicago95.build,
+    "OS2 Warp": lambda: pixel(
+        "OS/2 (retheme)", "Few colours and folders at an angle, in the manner of OS/2 Warp", OS2, "os2.txt"),
     **{f"CDE {name.capitalize()}": functools.partial(cde.build, f"cde_{name}")
        for name in ("solaris", "broica", "savannah", "desert", "orchid", "grass")},
     "BeOS": haiku.build,

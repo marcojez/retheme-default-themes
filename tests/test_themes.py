@@ -183,7 +183,7 @@ def test_titles_do_not_lie_on_lines(t):
 def test_title_bars_leave_room_around_the_text(t):
     """The pixel fonts are 14 to 16 pixels high; bars copied from the originals are exempt."""
     f = FAMILIES[t.recipe.relief](t)[0]
-    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32}
+    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32, "presenter": 26}
     small = {"teletext": 24}  # its letters are only 14 pixels high
     assert f.top >= (copied | small).get(t.recipe.relief, 26)
 
@@ -282,8 +282,16 @@ def test_irix_has_the_colours_of_its_screenshots():
     t = themes()["irix"]
     assert (t.desktop, t.bg, t.title, t.view, t.frame) == ("#4c719e", "#c1c1c1", "#a59f80", "#729c9c", "#b98e8e")
     assert t.paper == "#ffffe7"  # what documents are on
+    assert t.recipe.terminal == ("#000070", "#e6e6e6") and t.recipe.mono.family == "Retheme Screen"
     fonts = package.settings(t)["kdeglobals"]["General"]
     assert "Slanted" in fonts["menuFont"] and "Slanted" not in fonts["font"]
+
+
+def test_os2_has_the_colours_of_its_screenshots():
+    t = themes()["os2_warp"]
+    assert (t.desktop, t.bg, t.title, t.view, t.caption) == ("#0000a0", "#cccccc", "#2800aa", "#ffffff", "#808080")
+    boxes = skin_for(t).boxes
+    assert boxes["menuitem"]["normal"].fill == "#0000aa" and boxes["tab"]["toggled"].fill == "#55deff"
 
 
 def test_bars_at_the_side_have_letters_of_the_usual_size():
@@ -292,7 +300,7 @@ def test_bars_at_the_side_have_letters_of_the_usual_size():
         t = themes()[name]
         clocks = [g for path, g in panels.settings(t)[panels.APPLETS].items() if "autoFontAndSize" in g]
         assert clocks and all(g["autoFontAndSize"] == "false" for g in clocks)
-        assert f'viewBox="0 0 {panels.bars(t)[0].size - 2 * panels.MARGIN} ' in panels.build(t)[start.FILE]
+        assert f'viewBox="0 0 {panels.inside(panels.bars(t)[0].size)} ' in panels.build(t)[start.FILE]
 
 
 def test_the_star_has_its_titles_in_boxes():

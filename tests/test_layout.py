@@ -49,6 +49,15 @@ def test_built_in_panels(t):
                 assert min(x, y) >= 0 and x + size[0] <= w and y + size[1] <= h, e.attrib
 
 
+def test_pictures_are_as_high_as_plasma_shows_them():
+    """Or it stretches them: letters are then blurred, and larger than those next to them."""
+    assert [panels.inside(n) for n in (24, 26, 28, 30, 36, 48)] == [22, 22, 22, 22, 28, 40]
+    for t in themes().values():
+        bar = next(b for b in panels.bars(t) if "start" in b.widgets.split())
+        for text in panels.build(t).values() if bar.edge in ("top", "bottom") else ():
+            assert ET.fromstring(text).get("viewBox").endswith(f" {panels.inside(bar.size)}"), t.id
+
+
 def test_text_in_pixels():
     assert start.pixels("]", "PRNumber3.ttf", 16) and all(
         set(row) <= {"#", "."} for row in start.pixels("Start", "Retheme-W95FA-Bold.ttf", 16))  # fmt: skip

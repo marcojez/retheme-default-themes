@@ -179,6 +179,25 @@ OPERATOR = tuple(
            bold=style == "Bold", skip=() if mono else _BLOCKS)
     for mono in ("", "Mono") for style in ("Regular", "Bold"))  # fmt: skip
 
+_SCREEN_NOTICE = Notice(
+    "Copyright (c) 1999 Silicon Graphics Inc. The bitmap fonts Screen 15 and Screen Bold 14 of SGI's ProPack for Linux. Changed for "
+    "retheme: outlines instead of bitmaps, another name." + _UNSCII, "MIT License, see LICENSE.txt",
+    "https://opensource.org/license/mit")  # fmt: skip
+#: The bold one of 15 pixels is a column wider; this one has the same cells
+SCREEN = tuple(
+    Pixels(f"RethemeScreen-{style}.ttf", "Retheme Screen", _SCREEN_NOTICE, Source(file), 11, 4, (_FILL,), columns=8,
+           bold=style == "Bold")
+    for style, file in (("Regular", "Scr15.bdf"), ("Bold", "ScrB14.bdf")))  # fmt: skip
+
+#: Its author reserves the name "Workplace Sans" for unchanged copies
+_MERLIN_NOTICE = Notice(
+    "Copyright (c) 2003-2019, Alexander Taylor (http://www.altsan.org), with Reserved Font Name Workplace Sans. Changed for "
+    "retheme: outlines made of its bitmaps for 15 pixels, another name." + _UNSCII, *_OFL)  # fmt: skip
+MERLIN = tuple(
+    Pixels(f"RethemeMerlin-{style}.ttf", "Retheme Merlin", _MERLIN_NOTICE, Source(file), 12, 3, (_FILL,), bold=style == "Bold",
+           skip=_BLOCKS)
+    for style, file in (("Regular", "wpsu-15.bdf"), ("Bold", "wpsub-15.bdf")))  # fmt: skip
+
 #: Dolphin puts these into names, to say where a line may end and where not. They are invisible, but where a font lacks
 #: one, all lines of the name become as high as those of the font it is taken from.
 INVISIBLE = (0x200B, 0x2060)
@@ -476,6 +495,16 @@ def main() -> None:
     beside.mkdir(exist_ok=True)
     fonts |= {f"../operator/{b.out}": build(b) for b in OPERATOR}
     shutil.copyfile(SOURCES / "LICENSE-CC0-PixelOperator.txt", beside / "LICENSE.txt")
+    beside = OUT.parent / "screen"
+    beside.mkdir(exist_ok=True)
+    fonts |= {f"../screen/{b.out}": build(b) for b in SCREEN}
+    shutil.copyfile(SOURCES / "LICENSE-SGI-screen-fonts.txt", beside / "LICENSE.txt")
+    beside = OUT.parent / "merlin"
+    beside.mkdir(exist_ok=True)
+    fonts |= {f"../merlin/{b.out}": build(b) for b in MERLIN}
+    _, _, licence = (SOURCES / "LICENSE-OFL-1.1.txt").read_text().partition("This Font Software is licensed")
+    whose = "Copyright (c) 2003-2019, Alexander Taylor (http://www.altsan.org), with Reserved Font Name Workplace Sans."
+    (beside / "LICENSE.txt").write_text(f"{whose}\n\nThis Font Software is licensed{licence}")
     for name, font in fonts.items():
         font["head"].created = font["head"].modified = 3_800_000_000  # the same file every time
         font.recalcTimestamp = False
