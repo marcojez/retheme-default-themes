@@ -328,6 +328,12 @@ RECIPES: dict[str, Recipe] = {
         mono=_VGA, icons="Macintosh", tooltip=("#ffffff", "#000000"), fonts=_files("Chicago", "VGA"),
         buttons=("X", "IA"),
     ),
+    "macos9": Recipe(
+        # Apple's Charcoal is not free; Chicago was the other font one could choose for the system
+        "Mac OS 9-inspired", relief="platinum", ui=_pixel("Chicago", 14), title=_pixel("Chicago", 14),
+        mono=_TYPEWRITER, icons="Mac OS 9", tooltip=("#ffffcc", "#000000"), terminal=("#ffffff", "#000000"),
+        fonts=_files("Chicago"), needs=("DejaVu Sans Mono",), buttons=("X", "AI"),
+    ),
     # ---- DOS programs
     "dosshell": _text_mode("DOS Shell-inspired", icons="DOS Shell"),
     "norton": _text_mode("Norton Commander-inspired", icons="DOS"),

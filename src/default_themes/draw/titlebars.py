@@ -38,7 +38,7 @@ class Lines:
     has pale lines instead, which text stays readable on."""
 
     #: the title area's rows from top to bottom, active and inactive: pixels as in ``GLYPHS``,
-    #: repeated from left to right
+    #: repeated from left to right, and "o" for white
     rows: tuple[tuple[str, ...], tuple[str, ...]]
     ink: tuple[str, str]  # active, inactive
     inset: int  # from the window's edge
@@ -431,6 +431,64 @@ def _zx81(t: Theme) -> tuple[Frame, Draw, Callable]:
     return _paper(t, line=2, stripes="")
 
 
+def _platinum(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Mac OS 9: a grey frame with light and dark edges, six ridges on both sides of the title, and
+    small sunken boxes. Windows behind are flat."""
+    size, dark = 22, mix(t.title, BLACK, 0.42)
+    f = Frame(top=size + 4, side=6, bottom=6, title=size, edge=(2, 2), button=(19, size), align="Center",
+              title_side=0)  # fmt: skip
+    ridges = range(5, 17, 2)
+
+    def rows(active: bool) -> tuple[str, ...]:
+        fill = t.title if active else t.caption
+        return tuple(mix(fill, WHITE, 0.6) if active and y in ridges else fill for y in range(size))
+
+    marks = {y: "o" for y in ridges} | {y + 1: "#" for y in ridges}
+    f = replace(f, rows=(rows(True), rows(False)),
+                lines=Lines((_pattern(size, marks), _pattern(size, {})), (dark, dark), f.side))  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        line = BLACK if active else mix(t.border, t.caption, 0.35)
+        fill = t.title if active else t.caption
+        inside = 4, f.top - 2, w - 8, h - f.top - 2
+        c.rect(0, 0, w, h, line)
+        c.rect(1, 1, w - 2, h - 2, fill)
+        if active:
+            _rings(c, 1, 1, w - 2, h - 2, ((WHITE, dark),))
+        _rows(c, f.side, 2, w - 2 * f.side, rows(active))
+        c.rect(*inside, fill)
+        _rings(c, *inside, ((dark, WHITE) if active else (fill, fill), (line, line)))
+        c.rect(f.side, f.top, w - 2 * f.side, h - f.top - f.bottom, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        active = "inactive" not in state
+        paper = t.title if active else t.caption
+        x, y, box = 3, 4, 13
+        c.rect(0, 0, f.button[0], size, paper)
+        if not active and not state.startswith(("hover", "pressed")):
+            _rings(c, x + 1, y + 1, box - 2, box - 2, ((mix(paper, BLACK, 0.3),) * 2,))
+            return
+        down, ink = state.startswith("pressed"), t.dim if state.startswith("deact") else BLACK
+        fill = mix(paper, BLACK, 0.4) if down else mix(paper, WHITE, 0.25)
+        _rings(c, x, y, box, box, ((dark, WHITE), (ink, ink)))
+        c.rect(x + 2, y + 2, box - 4, box - 4, fill)
+        _rings(c, x + 2, y + 2, box - 4, box - 4, ((dark, fill) if down else (WHITE, dark),))
+        if name in ("maximize", "restore"):
+            c.rect(x + 7, y + 2, 1, 6, ink)
+            c.rect(x + 2, y + 7, 6, 1, ink)
+        elif name == "minimize":
+            c.rect(x + 2, y + 5, box - 4, 1, ink)
+            c.rect(x + 2, y + 7, box - 4, 1, ink)
+        elif name != "close":
+            c.bitmap(GLYPHS[name], x + (box - max(map(len, GLYPHS[name]))) // 2, y + (box - len(GLYPHS[name])) // 2, ink)
+        elif state.startswith("hover"):
+            for i in range(5):
+                c.rect(x + 4 + i, y + 4 + i, 1, 1, ink)
+                c.rect(x + 8 - i, y + 4 + i, 1, 1, ink)
+
+    return f, draw, button
+
+
 _DOS_MARKS = {
     "close": ("######",) * 6,
     "minimize": ("......", "......", "......", "######", ".####.", "..##.."),
@@ -650,6 +708,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "win31": _win31, "motif": _motif, "beos": _beos, "mac": _mac, "gem": _gem,
+    "platinum": _platinum,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

@@ -6,7 +6,7 @@ import functools
 from collections.abc import Callable
 
 from default_themes.draw.skins import Skin, skin_for
-from default_themes.colour import WHITE, legible
+from default_themes.colour import WHITE, legible, mix
 from default_themes.svg import Canvas, Sheet, draw_box
 from default_themes.theme import Font, Theme, shell_theme
 
@@ -87,6 +87,24 @@ _COMPUTER = (
     ".#.........#.",
     ".###########.",
 )
+
+
+def _rainbow(t: Theme, skin: Skin, height: int) -> Picture:
+    """The small computer in grey, with a colourful screen."""
+    colours = ("#d9383a", "#f08a24", "#f5c728", "#5fb346", "#2f8fd8", "#8a4aa8")
+
+    def draw(c: Canvas) -> None:
+        x, y = 9, (height - len(_COMPUTER)) // 2
+        for i, row in enumerate(_COMPUTER):
+            solid = [j for j, pixel in enumerate(row) if pixel == "#"]
+            c.rect(x + solid[0], y + i, solid[-1] - solid[0] + 1, 1, mix(t.bar, WHITE, 0.4))
+        c.bitmap(_COMPUTER, x, y, t.text)
+        for i, colour in enumerate(colours):
+            c.rect(x + 3, y + 3 + i - (i > 4), 7, 1, colour)
+
+    return 32, draw
+
+
 _LINES = (
     "##############", "##############", "..............", "..............",
     "##############", "##############", "..............", "..............",
@@ -219,7 +237,7 @@ def _cursor(letter: str) -> Callable[[Theme, Skin, int], Picture]:
 #: by the theme's own name, or by the recipe's relief; the others use an icon
 DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "win95": _win95, "win31": _win31, "luna": _luna, "aero": _aero, "lcars": _lcars, "beos": _beos,
-    "mac": _glyph(_COMPUTER), "workbench": _plain("Workbench"), "gem": _plain("Desk"),
+    "mac": _glyph(_COMPUTER), "platinum": _rainbow, "workbench": _plain("Workbench"), "gem": _plain("Desk"),
     "dos": _glyph(_LINES), "spectrum": _spectrum, "zx81": _cursor("K"),
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),

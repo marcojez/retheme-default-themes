@@ -11,9 +11,10 @@ import json
 from importlib import resources
 
 from default_themes import LICENCE
+from default_themes.colour import WHITE
 from default_themes.draw import aurorae
 from default_themes.draw.titlebars import FAMILIES, Lines
-from default_themes.svg import EDGE, Sheet
+from default_themes.svg import EDGE, Canvas, Sheet
 from default_themes.theme import Theme
 
 CODE = ("main.qml", "TitleButton.qml", "TitleButtons.qml")
@@ -50,8 +51,12 @@ def _tiles(lines: Lines) -> str:
     sheet = Sheet()
     for state, rows, ink in zip(("active", "inactive"), lines.rows, lines.ink, strict=True):
         piece = tuple((row * EDGE)[:EDGE] for row in rows)
-        sheet.add(f"{state}-center", EDGE, len(rows),
-                  lambda c, piece=piece, ink=ink: c.bitmap(piece, 0, 0, ink))  # fmt: skip
+
+        def draw(c: Canvas, piece=piece, ink=ink) -> None:
+            c.bitmap(piece, 0, 0, ink)
+            c.bitmap(tuple(row.replace("#", ".").replace("o", "#") for row in piece), 0, 0, WHITE)
+
+        sheet.add(f"{state}-center", EDGE, len(rows), draw)
     sheet.add("hint-tile-center", 1, 1, lambda c: None)
     return sheet.text()
 

@@ -26,4 +26,6 @@ that are packed unchanged (DejaVu, IBM 3270); `extras.py` downloads those.
   it is under the OFL, to the top of `LICENSE-OFL-1.1.txt`. The tests check all three.
 - **PR Number 3** (Apple II, the ZX81's terminal) is an exact copy, because its licence forbids
   changing or renaming it, also in private. Do not run it through the tool.
+- **Charcoal**, the system font of Mac OS 9, is Apple's, and Virtue, the usual stand-in, may be used but nobody says that
+  it may be passed on. `macos9` therefore has Chicago, which was a choice in that system, too.
 - FontStruct's own licence forbids passing a font on: check which one a font there has.

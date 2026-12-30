@@ -2,6 +2,11 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.4
+
+- New theme `macos9`, inspired by Mac OS 9: grey windows with ridged title bars, lavender scroll bars and folders, a
+  menu bar at the top, and a strip with the running programs in the corner.
+
 ## 2026.12.30.3
 
 - The last five themes have icons of their own, too:

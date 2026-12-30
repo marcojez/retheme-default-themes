@@ -64,6 +64,8 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "winvista": (Bar("bottom", 44, "start tasks tray clock", clear=True),),
     "win7": (Bar("bottom", 52, "start icons tray date peek", clear=True),),
     "mac": (Bar("top", 26, "start menus gap clock tray windows"),),
+    # the menu bar, and the Control Strip with what runs
+    "platinum": (Bar("top", 24, "start menus gap clock windows"), Bar("bottom", 36, "tray icons", align="start")),
     "workbench": (Bar("top", 26, "start menus gap tray clock windows"),),
     "gem": (Bar("top", 26, "start menus gap tray clock windows"),),
     "beos": (Bar("right", 150, "start tray clock tasks", align="start"),),
