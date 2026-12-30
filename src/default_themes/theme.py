@@ -200,6 +200,7 @@ _FALLBACK = {
 IOSEVKA = "Retheme Iosevka"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
 SWISS = "Retheme Swiss"
+GO_MONO = "Go Mono"
 OPERATOR, OPERATOR_MONO = "Retheme Operator", "Retheme Operator Mono"
 #: The letters of television sets, in the public domain
 BEDSTEAD = "Bedstead"
@@ -442,6 +443,11 @@ RECIPES: dict[str, Recipe] = {
         "Xerox Star-inspired", relief="star", ui=Font(OPERATOR, pixels=16), title=Font(OPERATOR, pixels=16),
         mono=Font(OPERATOR_MONO, pixels=16), icons="Xerox Star", terminal=("#ffffff", "#000000"),
         tooltip=("#ffffff", "#000000"), needs=(OPERATOR, OPERATOR_MONO), buttons=("X", "IA"),
+    ),
+    "plan9": Recipe(
+        "Plan 9-inspired", relief="acme", ui=Font("Retheme Go", 11), title=Font("Retheme Go", 11), mono=Font(GO_MONO, 11),
+        icons="Plan 9", terminal=("#ffffff", "#000000"), tooltip=("#eaffea", "#000000"), fonts=("Retheme-Go.ttf",),
+        needs=(GO_MONO,), buttons=("", "IAX"),
     ),
     # ---- modern
     "gruvbox": _gruvbox("Gruvbox dark", ("#282828", "#ebdbb2"), _GRUVBOX_DARK),

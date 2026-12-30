@@ -288,6 +288,15 @@ def test_the_star_has_its_titles_in_boxes():
     assert t.recipe.title.pixels == t.recipe.ui.pixels == 16
 
 
+def test_plan9_has_the_colours_of_its_source():
+    """draw.h, rio's wind.c and libdraw's menuhit.c."""
+    t = themes()["plan9"]
+    assert (t.view, t.bar, t.popup, t.desktop) == ("#ffffea", "#eaffff", "#eaffea", "#777777")
+    frame = aurorae.build(t)["decoration.svg"].lower()
+    assert "#55aaaa" in frame and "#9eeeee" in frame
+    assert FAMILIES["acme"](t)[0].side == 4
+
+
 @each
 def test_pixel_fonts_are_not_smoothed_in_colour(t):
     """Whatever fontconfig says: System Settings' own rules do that to every font."""

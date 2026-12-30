@@ -20,7 +20,7 @@ from pathlib import Path
 
 from default_themes import icons
 from default_themes.icons.sets import SETS
-from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, IOSEVKA, OPERATOR, OPERATOR_MONO, PLEX, SWISS, Theme
+from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, GO_MONO, IOSEVKA, OPERATOR, OPERATOR_MONO, PLEX, SWISS, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -40,6 +40,7 @@ DEJAVU = ("https://github.com/dejavu-fonts/dejavu-fonts/releases/download/versio
 IBM_PLEX = ("https://github.com/IBM/plex", "63f350c122ddcf6d36be39d1a363bb623e45533a")
 HYPERLEGIBLE = ("https://github.com/googlefonts/atkinson-hyperlegible-next", "7925f50f649b3813257faf2f4c0b381011f434f1")
 HYPERLEGIBLE_MONO = ("https://github.com/googlefonts/atkinson-hyperlegible-next-mono", "154d50362016cc3e873eb21d242cd0772384c8f9")
+GO_FONTS = ("https://github.com/golang/image", "eae7e8f60254a10df19f06d97f8ea61e95408f32")
 IBM3270 = ("https://github.com/rbanffy/3270font/releases/download/v3.0.1/3270_fonts_d916271.zip",
            "623fb815b16d6c4940b5014a21c5474ef6cddb02c325d03f153341b676b4cffa")  # fmt: skip
 
@@ -157,6 +158,14 @@ def _styles(source: tuple[str, str], licence: str, fonts: str) -> Callable[[Path
     return make
 
 
+def _go_mono(out: Path) -> None:
+    folder = "font/gofont/ttfs"
+    top = _checkout(GO_FONTS, "LICENSE", folder)
+    out.mkdir(parents=True)
+    for file in ("LICENSE", f"{folder}/README", f"{folder}/Go-Mono.ttf", f"{folder}/Go-Mono-Bold.ttf"):
+        shutil.copy(top / file, out)
+
+
 def _ibm3270(out: Path) -> None:
     out.mkdir(parents=True)
     with _archive(IBM3270) as z:
@@ -184,6 +193,7 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
     SWISS: (f"{FONTS}/RethemeSwiss", _ours("swiss")),
     BEDSTEAD: (f"{FONTS}/Bedstead", _ours("bedstead")),
+    GO_MONO: (f"{FONTS}/GoMono", _go_mono),
     OPERATOR: (f"{FONTS}/RethemeOperator", _ours("operator", without="*Mono*")),
     OPERATOR_MONO: (f"{FONTS}/RethemeOperatorMono", _ours("operator", without="RethemeOperator-*")),
     PLEX: (f"{FONTS}/IBMPlexSans", _styles(IBM_PLEX, "packages/plex-sans/LICENSE.txt",

@@ -707,6 +707,42 @@ _STAR_MARKS = {
 }  # fmt: skip
 
 
+_WORDS = {"close": "Del", "minimize": "Hide", "maximize": "Full", "restore": "Back"}
+
+
+def _acme(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Plan 9: borders of four pixels, as rio draws them, and in them a line like acme's: a small box, the name, and
+    words to click on. rio itself has no title bars."""
+    border, size = 4, 21
+    f = Frame(top=border + size + 1, side=border, bottom=border, title=size - 2, edge=(border + 1, 2), button=(36, size - 2),
+              title_side=0, text_gap=18, corner=16, close_width=34)  # fmt: skip
+    f = replace(f, rows=((t.title,) * size + (t.border,), (t.caption,) * size + (t.border,)))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, t.accent if active else t.section)
+        _rows(c, border, border, w - 2 * border, f.rows[not active])
+        c.rect(border, border, 13, size, t.border)
+        c.rect(border + 1, border + 1, 11, size - 1, t.border if active else WHITE)
+        c.rect(border + 3, border + 3, 7, size - 5, WHITE)
+        c.rect(border, f.top, w - 2 * border, h - f.top - border, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        from default_themes.draw.start import pixels
+
+        wide = f.close_width if name == "close" else f.button[0]
+        ink = mix(t.dim, t.caption, 0.5) if state.startswith("deact") else t.caption_text if "inactive" in state else t.title_text
+        if state.startswith(("hover", "pressed")):
+            c.rect(0, 0, wide, f.button[1], t.accent if state.startswith("pressed") else t.section)
+            ink = t.title_text
+        if name in _WORDS:  # at the right, so that the spaces between are alike
+            rows = pixels(_WORDS[name], "Retheme-Go.ttf", 14)
+            c.bitmap(rows, wide - len(rows[0]) - 4, 4, ink)
+        else:
+            _centred(c, GLYPHS[name], wide, f.button[1], ink)
+
+    return f, draw, button
+
+
 _DOS_MARKS = {
     "close": ("######",) * 6,
     "minimize": ("......", "......", "......", "######", ".####.", "..##.."),
@@ -926,7 +962,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "win31": _win31, "motif": _motif, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "teletext": _teletext, "flat": _flat, "contrast": _contrast,
+    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "acme": _acme, "teletext": _teletext, "flat": _flat, "contrast": _contrast,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

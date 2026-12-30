@@ -150,6 +150,9 @@ SETS: dict[str, Callable[[], Files]] = {
         "Mac OS 9 (retheme)", "Soft colours and edges, in the manner of Mac OS 9", platinum.painted, "macos9.txt",
         signed=platinum.signed),
     "NeXTSTEP": _nextstep,
+    "Plan 9": lambda: vectors.pale(
+        "Plan 9 (retheme)", "Pale colours with a line around, for a system that had no icons", folder=("#ffffaa", "#99994c"),
+        page=("#ffffff", "#8888cc"), other=("#eaffff", "#55aaaa")),
     "Xerox Star": lambda: vectors.star("Xerox Star (retheme)", "Thick lines around white, in the manner of the Xerox Star"),
     "Windows 3.1": lambda: pixel(
         "Windows 3.1 (retheme)", "Sixteen colours, in the manner of Program Manager", pixels.VGA,
