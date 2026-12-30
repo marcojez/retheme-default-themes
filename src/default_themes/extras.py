@@ -20,7 +20,7 @@ from pathlib import Path
 
 from default_themes import icons
 from default_themes.icons.sets import SETS
-from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, GO_MONO, IOSEVKA, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, VDU, Theme
+from default_themes.theme import ARCHIVO, ATKINSON, ATKINSON_MONO, BEDSTEAD, GO_MONO, IOSEVKA, KODE, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, VDU, WIDE_SLAB, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -40,6 +40,8 @@ DEJAVU = ("https://github.com/dejavu-fonts/dejavu-fonts/releases/download/versio
 IBM_PLEX = ("https://github.com/IBM/plex", "63f350c122ddcf6d36be39d1a363bb623e45533a")
 HYPERLEGIBLE = ("https://github.com/googlefonts/atkinson-hyperlegible-next", "7925f50f649b3813257faf2f4c0b381011f434f1")
 HYPERLEGIBLE_MONO = ("https://github.com/googlefonts/atkinson-hyperlegible-next-mono", "154d50362016cc3e873eb21d242cd0772384c8f9")
+ARCHIVO_NARROW = ("https://github.com/Omnibus-Type/ArchivoNarrow", "9793ec77b6682a26bc7a6ed523ca65cc3cb90aec")
+KODE_MONO = ("https://github.com/isaozler/kode-mono", "e406ab730760dcd351f2f8d18764ab41b6eb0ab0")
 GO_FONTS = ("https://github.com/golang/image", "eae7e8f60254a10df19f06d97f8ea61e95408f32")
 IBM3270 = ("https://github.com/rbanffy/3270font/releases/download/v3.0.1/3270_fonts_d916271.zip",
            "623fb815b16d6c4940b5014a21c5474ef6cddb02c325d03f153341b676b4cffa")  # fmt: skip
@@ -147,11 +149,12 @@ def _dejavu(family: str) -> Callable[[Path], None]:
     return make
 
 
-def _styles(source: tuple[str, str], licence: str, fonts: str) -> Callable[[Path], None]:
-    """The four usual styles of a family, unchanged. ``fonts``: the files' path up to the style."""
+def _styles(source: tuple[str, str], licence: str, fonts: str,
+            styles: tuple[str, ...] = ("Regular", "Bold", "Italic", "BoldItalic")) -> Callable[[Path], None]:  # fmt: skip
+    """The usual styles of a family, unchanged. ``fonts``: the files' path up to the style."""
 
     def make(out: Path) -> None:
-        files = [licence, *(f"{fonts}-{style}.ttf" for style in ("Regular", "Bold", "Italic", "BoldItalic"))]
+        files = [licence, *(f"{fonts}-{style}.ttf" for style in styles)]
         top = _checkout(source, *files)
         out.mkdir(parents=True)
         for file in files:
@@ -195,6 +198,10 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
     SWISS: (f"{FONTS}/RethemeSwiss", _ours("swiss")),
     SANS_BOLD: (f"{FONTS}/RethemeSansBold", _ours("sans")),
+    WIDE_SLAB: (f"{FONTS}/RethemeWideSlab", _ours("slab")),
+    KODE: (f"{FONTS}/KodeMono", _styles(KODE_MONO, "OFL.txt", "fonts/ttf/KodeMono", ("Regular", "Bold"))),
+    ARCHIVO: (f"{FONTS}/ArchivoNarrow", _styles(ARCHIVO_NARROW, "OFL.txt", "fonts/ttf/ArchivoNarrow",
+                                                ("Regular", "Medium", "Bold", "Italic", "BoldItalic"))),
     VDU: (f"{FONTS}/RethemeVdu", _ours("vdu")),
     SCREEN: (f"{FONTS}/RethemeScreen", _ours("screen")),
     MERLIN: (f"{FONTS}/RethemeMerlin", _ours("merlin")),

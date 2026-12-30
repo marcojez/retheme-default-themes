@@ -2,6 +2,14 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.23
+
+- New theme `mother`, inspired by the ship's computer in Alien: wide green letters with serifs on black, blue lines as on the
+  instruments, pale bars, and land made of lines on the desktop.
+- New theme `magi`, inspired by the three computers in Evangelion: orange on black in narrow letters, titles on red blocks with
+  black cells for the buttons, green lines around windows, and hexagons on the desktop.
+- `lcars`: no icon in title bars, where it was lilac on orange, or on lilac.
+
 ## 2026.12.30.22
 
 - New theme `synthwave`, a brighter cousin of `grid`: pink and cyan lines that glow on purple, before a striped sun.

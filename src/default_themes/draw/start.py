@@ -320,6 +320,26 @@ def _sunset(t: Theme, skin: Skin, height: int) -> Picture:
     return 39, draw
 
 
+#: where an instrument points
+_AIM = (
+    "####.........####", "#...............#", "#.......#.......#", "#.......#.......#", ".................", "....###...###....",
+    ".................", "#.......#.......#", "#.......#.......#", "#...............#", "####.........####",
+)  # fmt: skip
+
+
+def _three(t: Theme, skin: Skin, height: int) -> Picture:
+    """Three cells that decide together."""
+    rows = ((3, 5), (2, 7), (1, 9), (0, 11), (0, 11), (0, 11), (0, 11), (0, 11), (1, 9), (2, 7), (3, 5))
+
+    def draw(c: Canvas) -> None:
+        top = height // 2 - 11
+        for x, y, colour in ((8, 11, t.title), (20, 11, t.title), (14, 0, t.text)):
+            for i, (left, wide) in enumerate(rows):
+                c.rect(x + left, top + y + i, wide, 1, colour)
+
+    return 39, draw
+
+
 #: an open book
 _BOOK = (
     ".######...######.", "#......#.#......#", *("#.####..#..####.#", "#.......#.......#") * 3, "#.####..#..####.#", "#.......#.......#",
@@ -349,7 +369,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
     "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "acme": _plain("New", 8, 13), "teletext": _keys,
-    "slab": _sixteen, "synthwave": _sunset, "paper": _glyph(_BOOK), "flat": _stripes, "contrast": _contrast,
+    "slab": _sixteen, "synthwave": _sunset, "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "flat": _stripes, "contrast": _contrast,
 }  # fmt: skip
 
 

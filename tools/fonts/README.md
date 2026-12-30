@@ -24,6 +24,7 @@
 | `helvO12.bdf`, `helvBO12.bdf` | the same, slanted | nothing | the same |
 | `Scr15.bdf`, `ScrB14.bdf` | Screen by Silicon Graphics, from [sgi-fonts](https://build.opensuse.org/package/show/openSUSE:Factory/sgi-bitmap-fonts) of its ProPack for Linux | nothing | [MIT](LICENSE-SGI-screen-fonts.txt) |
 | `VduFontL1.txt` | RISC OS's system font, `s/vdu/vdufontl1` of its [Kernel](https://gitlab.riscosopen.org/RiscOS/Sources/Kernel) at commit 9769c7a, by Acorn | the name of the file | [Apache 2.0](LICENSE-Apache-2.0.txt) |
+| `KellySlab-Regular.ttf` | [Kelly Slab](https://github.com/google/fonts/tree/3b3849b44a947a1e30359f254abd983e3cdc6a10/ofl/kellyslab) by Denis Masharov | none | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `wpsu-15.bdf`, `wpsub-15.bdf` | [Workplace Sans](https://altsan.org/creative/fonts/workplace/) 1.04 by Alexander Taylor, from `wpsu_src_104.zip` | nothing | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `PRNumber3.ttf` | PR Number 3 by Rebecca Bettencourt, Kreative Software | nothing: it may not be changed | [Kreative Free Use 1.2f](LICENSE-Kreative-FreeUse.txt) |
 

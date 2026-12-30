@@ -285,7 +285,7 @@ def test_nextstep_has_files_on_grey_and_documents_on_white():
 
 #: How much of a font's size a capital has, for those that are not in this repository
 CAPITALS = {"DejaVu Sans": 0.729, "DejaVu Sans Condensed": 0.729, "DejaVu Sans Mono": 0.729, "IBM Plex Sans": 0.698, "Go Mono": 0.723,
-            "IBM Plex Serif": 0.698, "IBM Plex Mono": 0.698,
+            "IBM Plex Serif": 0.698, "Kode Mono": 0.7, "Archivo Narrow": 0.686, "IBM Plex Mono": 0.698,
             "Atkinson Hyperlegible Next": 0.668, "Atkinson Hyperlegible Mono": 0.668, "IBM 3270": 0.594}  # fmt: skip
 
 
@@ -350,6 +350,13 @@ def test_pixel_fonts_have_a_rule():
     for t in themes().values():
         for font in (t.recipe.ui, t.recipe.title, t.recipe.mono, t.recipe.menu):
             assert not font or not font.pixels or known.get(font.family) == font.pixels, (t.id, font)
+
+
+def test_titles_have_no_icon_on_a_bright_bar():
+    """The icons are drawn for dark windows there. Those of the DOS programs have a black ground of their own."""
+    for t in themes().values():
+        if t.dark and contrast(t.title, "#000000") > 4.5 and t.recipe.relief != "dos":
+            assert "M" not in "".join(t.recipe.buttons), t.id
 
 
 def test_risc_os_has_its_sixteen_colours():

@@ -6,6 +6,7 @@ other themes, and what checks it now. Best is a test for all themes; next comes 
 
 | Release | What was wrong | Why | Rule | Checked by |
 |---|---|---|---|---|
+| 2026.12.30.23 | `lcars`, and `mother` and `magi` before they came out: the window's icon was hardly seen on the title bar, as in `high_contrast` before | Icons are drawn for the windows' colour, and the active title has a bright one | In a dark theme with bright titles, leave the icon out: `buttons=("", "IAX")` | `test_titles_have_no_icon_on_a_bright_bar` |
 | 2026.12.30.22 | `synthwave`, before it came out: the sun of its desktop was seen through the floor | Two windows hid the place in the preview | Look at a new desktop without windows, too: `wallpaper.DRAWN[NAME](themes()[NAME])` | Looking at it |
 | 2026.12.30.21 | `catppuccin_latte`, before it came out: the number of files at the bottom of Dolphin was in a box of another colour | Dolphin draws it in the colour of windows, over that of lists | In a modern theme, give `bg` and `lists` the same colour. Themes with white lists on grey windows still have this box | `test_modern_themes_have_lists_like_windows` |
 | 2026.12.30.21 | `solarized`, before it came out: chosen files had a nearly black row | Its text has so little contrast that no tint of the highlight was left for the row | A palette's text needs about 7 to 1 on the background, or a tone between it and the next one | `test_selected_files_are_readable_in_dolphin`, and look at the picture |

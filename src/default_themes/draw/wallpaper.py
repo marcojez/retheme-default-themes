@@ -435,6 +435,62 @@ def _sunset(t: Theme) -> Image.Image:
     return ImageChops.screen(im, lit)
 
 
+def _terrain(t: Theme) -> Image.Image:
+    """Land as an instrument of 1979 would show it: rows of lines, each hiding what is behind it, and a blue scale."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+    im = Image.new("RGB", (W, H), rgb(t.desktop))
+    d, rand = ImageDraw.Draw(im), random.Random(1979)
+    bumps = [(rand.uniform(-1.1, 1.1), rand.uniform(0.05, 1), rand.uniform(0.05, 0.2), rand.uniform(0.3, 1)) for _ in range(46)]
+    rows, columns, horizon = 40, 96, 0.44 * H
+
+    def land(x: float, z: float) -> float:
+        return sum(high * math.exp(-((x - bx) ** 2 + ((z - bz) * 1.6) ** 2) / wide ** 2) for bx, bz, wide, high in bumps)
+
+    before: list[tuple[float, float]] = []
+    for i in range(rows):
+        z = 1 - i / (rows - 1)  # 1 is far away
+        near = 1 / (0.42 + 1.9 * z)
+        line = [(W / 2 + x / columns * 2.6 * W * near * 0.62, horizon + 0.31 * H * (near - 0.43) - 0.105 * H * near * land(x / columns * 2.2, z))
+                for x in range(-columns // 2, columns // 2 + 1)]  # fmt: skip
+        d.polygon([*line, (line[-1][0], H), (line[0][0], H)], fill=rgb(t.desktop))
+        ink = rgb(mix(t.desktop, t.highlight, 0.22 + 0.7 * (1 - z)))
+        for a, b in zip(before[::4], line[::4]):  # the first has none before it
+            d.line([a, b], fill=ink, width=3)
+        d.line(line, fill=ink, width=3)
+        before = line
+    blue = rgb(t.border)
+    top, left, right = round(0.09 * H), round(0.06 * W), round(0.94 * W)
+    d.line([(left, top), (right, top)], fill=blue, width=4)
+    for i in range(81):
+        x = left + (right - left) * i // 80
+        d.line([(x, top), (x, top + (44 if i % 10 == 0 else 22))], fill=blue, width=4)
+    return ImageChops.screen(im, im.filter(ImageFilter.GaussianBlur(12)).point(lambda v: v * 0.9))
+
+
+def _honeycomb(t: Theme) -> Image.Image:
+    """Hexagons, dark where nothing happens, and three of them lit."""
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (W, H), rgb(t.desktop))
+    d, rand, r = ImageDraw.Draw(im), random.Random(3), 150
+    wide, lit = r * math.sqrt(3), {(10, 5): t.title, (11, 5): t.title, (11, 4): t.text}
+
+    def cell(x: float, y: float, size: float) -> list[tuple[float, float]]:
+        return [(x + size * math.sin(math.pi / 3 * k), y + size * math.cos(math.pi / 3 * k)) for k in range(6)]
+
+    for row in range(-1, round(H / r / 1.5) + 2):
+        for column in range(-1, round(W / wide) + 2):
+            x, y = (column + row % 2 / 2) * wide, row * 1.5 * r
+            colour = lit.get((column, row))
+            line = colour or mix(t.desktop, "#7a2412", rand.choice((0.35, 0.35, 0.5, 0.8)))
+            d.polygon(cell(x, y, r - 7), fill=rgb(line))
+            d.polygon(cell(x, y, r - (17 if colour else 12)), fill=rgb(t.desktop))
+            if colour or rand.random() < 0.16:
+                d.polygon(cell(x, y, r - 34), fill=rgb(colour or mix(t.desktop, "#7a2412", 0.3)))
+    return im
+
+
 def _etching(t: Theme) -> Image.Image:
     """Hills in the mist, of dots in four greys, as electronic paper shows pictures."""
     from PIL import Image, ImageDraw
@@ -694,12 +750,12 @@ DRAWN = {
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
     "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "riscos": _stone, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
     "irix_green": _speckled("#36866c"), "irix_plum": _wall, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
-    "synthwave": _sunset, "epaper": _etching,
+    "mother": _terrain, "magi": _honeycomb, "synthwave": _sunset, "epaper": _etching,
     "nord": _ridges, "solarized": _sun, "solarized_light": _sun, "catppuccin": _waves, "catppuccin_latte": _waves,
     "high_contrast": _half, "high_contrast_light": _half,
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG
-SOFT = (_tube, _rain, _hills, _aurora, _sunset)
+SOFT = (_tube, _rain, _hills, _aurora, _sunset, _terrain)
 
 
 def build(t: Theme) -> dict[str, bytes]:

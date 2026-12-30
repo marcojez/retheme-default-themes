@@ -215,6 +215,11 @@ SETS: dict[str, Callable[[], Files]] = {
     "Gruvbox dark": lambda: _gruvbox(dark=True),
     "Gruvbox light": lambda: _gruvbox(dark=False),
     "Synthwave": lambda: vectors.glowing("#ff5fb8", "#ffd319", "Synthwave", things="#2de2e6"),
+    "Mother": lambda: vectors.glowing("#5fe39c", "#ffb84a", "Mother", things="#7cc4e8"),
+    "Magi": lambda: vectors.tiles(
+        "Magi (retheme)", "Black and red cells with orange lines around them", dict.fromkeys(_NAMES, "#26100a"),
+        dict.fromkeys(_NAMES, "#ffa24a"), folder=("#8c2616", "#e04430"), page=("#ffb468", "#ffdcb4"), ink="#120200", light="#ffa24a",
+        dark=True, edge="#ffa24a", width=1.3),
     "Electronic paper": lambda: vectors.tiles(
         "Electronic paper (retheme)", "Greys with thin dark lines around them", dict.fromkeys(_NAMES, "#f8f7f2"),
         dict.fromkeys(_NAMES, "#2c2c2a"), folder=("#c4c3bb", "#e0dfd8"), page=("#f8f7f2", "#c4c3bb"), ink="#2c2c2a", light="#2c2c2a",

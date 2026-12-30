@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>53 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
+  <b>55 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
 </p>
 
 <p align="center">
@@ -39,11 +39,11 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 53 in the gallery →](docs/gallery.md)**
+**[See all 55 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
-| Films and series | `grid` `digital_rain` `lcars` |
+| Films and series | `grid` `digital_rain` `lcars` `mother` `magi` |
 | Modern | `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `epaper` `high_contrast` `high_contrast_light` |
 | Home computers | `amiga` `apple2` `apple2_amber` `atari_st` `c64` `macintosh` `macos9` `zx81` `zx_spectrum` |
 | Windows, OS/2 and BeOS | `win31` `win95` `winxp` `winvista` `win7` `os2_warp` `beos` |
@@ -72,7 +72,7 @@ licences:
 | What | In | Licence | Share | Change | Sell |
 |---|---|---|:---:|:---:|:---:|
 | Fonts W95FA, Topaz, C64, ZX81, Antonio, VT323, Sans | most themes | OFL 1.1 ([1](src/default_themes/data/fonts/LICENSE-OFL-1.1.txt), [2](src/default_themes/data/sans/LICENSE.txt)) | ✅ | ✅ under the same licence | only together with software |
-| Font Iosevka | `grid` `digital_rain` `lcars` `win7` `winvista` `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` | [OFL 1.1](src/default_themes/data/iosevka/LICENSE.txt) | ✅ | ✅ under the same licence | only together with software |
+| Font Iosevka | `grid` `digital_rain` `lcars` `win7` `winvista` `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `magi` | [OFL 1.1](src/default_themes/data/iosevka/LICENSE.txt) | ✅ | ✅ under the same licence | only together with software |
 | Font VGA | Windows and DOS themes | [CC BY-SA 4.0](src/default_themes/data/fonts/LICENSE-CC-BY-SA-4.0.txt) | ✅ | ✅ under the same licence | ✅ |
 | Fonts Atari, Go | `atari_st`, CDE and `plan9` | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
 | Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` `macos9` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |
@@ -86,6 +86,8 @@ licences:
 | Font Swiss, also slanted | `nextstep` `smalltalk`, IRIX | [Adobe's and DEC's own](src/default_themes/data/swiss/LICENSE.txt), like MIT | ✅ | ✅ | ✅ |
 | Font Screen, by [SGI](https://build.opensuse.org/package/show/openSUSE:Factory/sgi-bitmap-fonts) | IRIX | [MIT](src/default_themes/data/screen/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font Vdu, from [RISC OS](https://gitlab.riscosopen.org/RiscOS/Sources/Kernel) | `riscos` | [Apache 2.0](src/default_themes/data/vdu/LICENSE.txt), by Acorn | ✅ | ✅ saying what was changed | ✅ |
+| Font Wide Slab, from [Kelly Slab](https://github.com/google/fonts/tree/main/ofl/kellyslab) | `mother` | [OFL 1.1](src/default_themes/data/slab/LICENSE.txt) | ✅ | ✅ under the same licence and another name | only together with software |
+| Fonts [Kode Mono](https://github.com/isaozler/kode-mono) and [Archivo Narrow](https://github.com/Omnibus-Type/ArchivoNarrow) | `mother`; `magi` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
 | Font Merlin, made from [Workplace Sans](https://altsan.org/creative/fonts/workplace/) | `os2_warp` | [OFL 1.1](src/default_themes/data/merlin/LICENSE.txt) | ✅ | ✅ under another name | only together with software |
 | Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp` `macos9` `nextstep` `smalltalk`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
 | Icons drawn for retheme | most themes; in `win95` `winxp` `winvista` `win7` `atari_st` and CDE only some | [MIT](LICENSE) | ✅ | ✅ | ✅ |
