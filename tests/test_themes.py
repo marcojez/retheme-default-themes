@@ -208,7 +208,10 @@ def test_global_theme_and_settings_agree(t):
 @each
 def test_folders_are_not_too_large_for_the_letters(t):
     """The old systems showed 32 pixels with capitals of 9; pictures made of pixels have no size in between."""
-    icons = package.dolphin(t)["IconsMode"]
+    views = package.dolphin(t)
+    icons = views["IconsMode"]
+    for name in ("CompactMode", "DetailsMode"):  # by itself, Dolphin has 48 there
+        assert set(views[name].values()) == {"22" if icons["PreviewSize"] == "48" else "16"}
     size = int(icons["PreviewSize"])
     assert icons["IconSize"] == icons["PreviewSize"] and size in (32, 48, 64)
     if t.id != "amiga":
