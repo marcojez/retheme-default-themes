@@ -324,6 +324,62 @@ def _groove(t: Theme) -> Image.Image:
     return im.resize((W, H), Image.Resampling.BOX)
 
 
+def _ridges(t: Theme) -> Image.Image:
+    """Mountains in the dark, each row nearer and darker, below a pale moon: Nord's cold blues."""
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (2 * W, 2 * H), rgb(mix(t.bg, t.accent, 0.3)))
+    d, rand = ImageDraw.Draw(im), random.Random(5)
+    d.ellipse((round(1.42 * W), round(0.26 * H), round(1.42 * W) + 330, round(0.26 * H) + 330), fill=rgb("#d8dee9"))
+    layers = (("#5e81ac", 0.35), ("#5e81ac", 0.62), ("#4c566a", 0.3), ("#434c5e", 0.2), ("#3b4252", 0.1), ("#2e3440", 0.0))
+    for i, (colour, share) in enumerate(layers):
+        base, high = (0.95 + 0.17 * i) * H, (0.36 - 0.035 * i) * H
+        points = [(x * 2 * W / 256, 0.0) for x in range(257)]
+        heights = [0.0] * 257
+        heights[0], heights[256] = rand.uniform(-0.4, 0.4), rand.uniform(-0.4, 0.4)
+        step, rough = 256, 1.0
+        while step > 1:  # each middle is moved a little, and less with every halving
+            for x in range(step // 2, 256, step):
+                heights[x] = (heights[x - step // 2] + heights[x + step // 2]) / 2 + rand.uniform(-rough, rough) * 0.62
+            step, rough = step // 2, rough * 0.52
+        line = [(x, base - h * high) for (x, _), h in zip(points, heights, strict=True)]
+        d.polygon([*line, (2 * W, 2 * H), (0, 2 * H)], fill=rgb(mix(colour, t.bg, share)))
+    return im.resize((W, H), Image.Resampling.BOX)
+
+
+def _sun(t: Theme) -> Image.Image:
+    """A sun in rings, in Solarized's own order of colours."""
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (2 * W, 2 * H), rgb(t.desktop))
+    d, x, y = ImageDraw.Draw(im), round(1.5 * W), round(1.18 * H)
+    rings = ("#6c71c4", "#268bd2", "#2aa198", "#859900", "#b58900", "#cb4b16", "#dc322f")
+    for i, colour in enumerate(rings):
+        r = round((1.02 - 0.125 * i) * H)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=rgb(mix(colour, t.desktop, 0.12)))
+        r -= round(0.075 * H)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=rgb(t.desktop))
+    return im.resize((W, H), Image.Resampling.BOX)
+
+
+def _waves(t: Theme) -> Image.Image:
+    """Soft waves in Catppuccin's colours, like milk in coffee."""
+    from PIL import Image, ImageDraw
+
+    colours = ("#b4befe", "#cba6f7", "#f5c2e7", "#eba0ac", "#fab387", "#f9e2af")
+    if t.id == "catppuccin_latte":
+        colours = ("#7287fd", "#8839ef", "#ea76cb", "#e64553", "#fe640b", "#df8e1d")
+    im = Image.new("RGB", (2 * W, 2 * H), rgb(t.desktop))
+    d = ImageDraw.Draw(im)
+    for i, colour in enumerate((*colours, t.bg)):
+        line = []
+        for x in range(0, 2 * W + 16, 16):
+            v = x / (2 * W)
+            line.append((x, (1.02 + 0.13 * i + 0.17 * math.sin(4.4 * v + 0.33 * i + 0.4) + 0.05 * math.sin(9.7 * v + 0.8 * i) - 0.32 * v) * H))
+        d.polygon([*line, (2 * W, 2 * H), (0, 2 * H)], fill=rgb(mix(colour, t.desktop, 0.2 if i < len(colours) else 0)))
+    return im.resize((W, H), Image.Resampling.BOX)
+
+
 def _half(t: Theme) -> Image.Image:
     """The sign for contrast, away from the icons."""
     from PIL import Image, ImageDraw
@@ -557,6 +613,7 @@ DRAWN = {
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
     "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "riscos": _stone, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
     "irix_green": _speckled("#36866c"), "irix_plum": _wall, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
+    "nord": _ridges, "solarized": _sun, "solarized_light": _sun, "catppuccin": _waves, "catppuccin_latte": _waves,
     "high_contrast": _half, "high_contrast_light": _half,
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG
