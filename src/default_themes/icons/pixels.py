@@ -1,0 +1,126 @@
+"""Pictures made of characters, and the SVG files made of them.
+
+``data/icons/*.txt`` has a heading for each picture, its name and size, and a line for each row. A look
+says what the characters are painted with: a colour, one that follows the colour scheme (``TEXT``,
+``BACK``), or two that alternate.
+"""
+
+from __future__ import annotations
+
+import functools
+from collections.abc import Mapping
+from typing import TYPE_CHECKING
+
+from default_themes import icons
+
+if TYPE_CHECKING:
+    from PIL import Image
+
+Picture = tuple[str, ...]
+#: what the characters are painted with
+Look = Mapping[str, "str | tuple[str, str]"]
+TEXT, BACK = "text", "back"
+#: how KDE's programs find the parts of a picture that take the colours of the text and what is behind it
+_CLASSES = {TEXT: ("ColorScheme-Text", "#000000"), BACK: ("ColorScheme-Background", "#ffffff")}
+
+#: the sixteen colours of VGA
+VGA = {"#": "#000000", "o": "#ffffff", "-": "#c0c0c0", "=": "#808080", "y": "#ffff00", "Y": "#808000",
+       "b": "#0000ff", "B": "#000080", "c": "#00ffff", "C": "#008080", "r": "#ff0000", "R": "#800000",
+       "g": "#00ff00", "G": "#008000", "m": "#ff00ff", "M": "#800080"}  # fmt: skip
+#: the same in one colour, on whatever is behind: dark ones are drawn, light ones not, others half
+INK: Look = {
+    **dict.fromkeys("#BRGM=", TEXT), **dict.fromkeys("bCrY", (BACK, TEXT)), **dict.fromkeys("o-ycgm", BACK),
+}  # fmt: skip
+
+
+@functools.cache
+def pictures(file: str) -> dict[tuple[str, int], Picture]:
+    """Name and size -> the picture."""
+    out: dict[tuple[str, int], Picture] = {}
+    for block in icons.data(file).split("\n\n")[1:]:
+        heading, *rows = block.strip("\n").split("\n")
+        name, size = heading.split()
+        if len(rows) != int(size) or any(len(row) != int(size) for row in rows):
+            raise ValueError(f"{file}: {heading} has another size")
+        out[name, int(size)] = tuple(rows)
+    return out
+
+
+@functools.cache
+def lines() -> tuple[dict[str, Picture], dict[str, str]]:
+    """The line icons made of Breeze's, as actions/16/edit-copy, and which others are the same."""
+    drawn, same = {}, {}
+    for line in icons.data("breeze.txt").splitlines():
+        name, _, rest = line.partition(" ")
+        if rest.startswith("= "):
+            same[name] = rest[2:]
+            continue
+        size = int(name.split("/")[1])
+        step = (size + 3) // 4
+        rows = (int(rest[i : i + step], 16) for i in range(0, len(rest), step))
+        drawn[name] = tuple(f"{row:0{size}b}".replace("0", ".").replace("1", "#") for row in rows)
+    return drawn, same
+
+
+@functools.cache
+def sign(name: str, size: int) -> dict[tuple[int, int], str]:
+    """Only what is on our usual folder, to put it on others."""
+    own, bare = pictures("pixels.txt")[name, size], pictures("pixels.txt")["folder", size]
+    inside = range(1, size - 1)
+    changed = {(x, y) for y in range(size) for x in range(size) if own[y][x] != bare[y][x]}
+    # the folder has white dots, so some of what is white on the sign is the same
+    white = {(x, y) for y in inside for x in inside if own[y][x] == "o"
+             and {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)} <= changed}  # fmt: skip
+    return {(x, y): own[y][x] for x, y in changed | white}
+
+
+#: rows of colours, with how opaque they are after a slash if not fully; None: nothing there
+Grid = list[list["str | None"]]
+
+
+def painted(picture: Picture, look: Look) -> Grid:
+    return [[_paint(look, character, x, y) for x, character in enumerate(row)] for y, row in enumerate(picture)]
+
+
+def _paint(look: Look, character: str, x: int, y: int) -> str | None:
+    if character == ".":
+        return None
+    paint = look[character]
+    return paint if isinstance(paint, str) else paint[(x + y) % 2]
+
+
+def of_image(image: Image.Image) -> Grid:
+    pixels = image.convert("RGBA")
+    return [[_colour(pixels.getpixel((x, y))) for x in range(image.width)] for y in range(image.height)]
+
+
+def _colour(pixel: tuple[int, int, int, int]) -> str | None:
+    red, green, blue, opaque = pixel
+    if opaque < 8:
+        return None
+    return f"#{red:02x}{green:02x}{blue:02x}" + (f"/{opaque / 255:.2f}" if opaque < 250 else "")
+
+
+def svg(grid: Grid, pad: int = 0) -> bytes:
+    """The picture as a file, with this much space around it."""
+    runs: dict[str, list[str]] = {}
+    for y, row in enumerate(grid):
+        x = 0
+        while x < len(row):
+            end = x + 1
+            while end < len(row) and row[end] == row[x]:
+                end += 1
+            if paint := row[x]:
+                runs.setdefault(paint, []).append(f"M{x} {y}h{end - x}v1h{x - end}z")
+            x = end
+    whole = len(grid) + 2 * pad
+    used = [c for c in _CLASSES if c in runs]
+    style = "".join(f".{_CLASSES[c][0]}{{color:{_CLASSES[c][1]}}}" for c in used)
+    parts = [f'<style type="text/css" id="current-color-scheme">{style}</style>'] if used else []
+    for paint, run in runs.items():
+        colour, _, opaque = paint.partition("/")
+        fill = f'class="{_CLASSES[paint][0]}" fill="currentColor"' if paint in _CLASSES else f'fill="{colour}"'
+        parts.append(f'<path {fill}{f' fill-opacity="{opaque}"' if opaque else ""} d="{"".join(run)}"/>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{whole}" height="{whole}" '
+            f'viewBox="{-pad} {-pad} {whole} {whole}" shape-rendering="crispEdges">'
+            f'{"".join(parts)}</svg>\n').encode()  # fmt: skip

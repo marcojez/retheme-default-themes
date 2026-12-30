@@ -18,8 +18,8 @@ as "(old)": looks saved earlier refer to them.
 colours for Kate and VS Code, and `draw/package.py` every setting, by file and key. All themes set the
 same keys; there is a test for it.
 
-`extras.py` adds what others made and the themes need: icons, pointers and complete fonts. Those are not
-part of a theme's version.
+`icons/` makes the [icon sets](icons.md), and `extras.py` adds what others made: pointers, complete fonts and
+some icons. All those are not part of a theme's version, but our icon sets have one of their own in their name.
 
 ## Seen while testing (Plasma 6.7)
 

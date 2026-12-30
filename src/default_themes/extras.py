@@ -1,12 +1,13 @@
-"""What the themes need besides their own files: icon sets, pointers and complete fonts by others.
+"""What the themes need besides their own files: icon sets, pointers and complete fonts, most by others.
 
-They go into the packs unchanged, each with its licence, and are not part of a theme's version. Each
-source is pinned: by its commit, which git checks, or by a checksum. They are fetched once and kept
-in ``.cache``.
+They go into the packs, each with its licence, and are not part of a theme's version. Our own icon sets
+and those that we change are made by ``icons``, from sources that are listed here too. Each source is
+pinned: by its commit, which git checks, or by a checksum. They are fetched once and kept in ``.cache``.
 """
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import os
 import shutil
@@ -17,6 +18,8 @@ from collections.abc import Callable
 from importlib import resources
 from pathlib import Path
 
+from default_themes import icons
+from default_themes.icons.sets import SETS
 from default_themes.theme import IOSEVKA, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
@@ -25,6 +28,11 @@ ICONS = "data/icons"
 FONTS = "data/fonts"
 WE10X = ("https://github.com/yeyushengfan258/We10X-icon-theme", "0f52ff2dce554146f8f76ab2c7a5968fd773400d")
 OXYGEN = ("https://github.com/KDE/oxygen", "953a891ff8b14efcd26d6fe5b30563459134cca9")
+BREEZE = ("https://github.com/KDE/breeze-icons", "a806a2dbc75b9d7d089c2d0053bc5db46a31340a")
+CHICAGO95 = ("https://github.com/grassmunk/Chicago95", "5da19b8b1e2a886ebf6628403023d5fac3acc3ee")
+WINFILE = ("https://github.com/microsoft/winfile", "b25c3426d88858b7612cc25fedfbe63d4649e305")
+CDE = ("https://github.com/cdesktopenv/cde", "d35c607e3a722201c6cd3213491a9483d40ef13e")
+NSCDE = ("https://github.com/NsCDE/NsCDE", "2d26bbece7e9c0dbee31bfe23ebfc1e1c88792bd")
 DEJAVU = ("https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/"
           "dejavu-fonts-ttf-2.37.zip", "7576310b219e04159d35ff61dd4a4ec4cdba4f35c00e002a136f00e96a908b0a")  # fmt: skip
 IBM3270 = ("https://github.com/rbanffy/3270font/releases/download/v3.0.1/3270_fonts_d916271.zip",
@@ -99,6 +107,34 @@ def _we10x(out: Path) -> None:
             path.unlink()
 
 
+def breeze() -> Path:
+    """Plasma's own icons, of which ``tools/build_icons.py`` makes pixels."""
+    folders = (f"/icons/{kind}/{size}/" for kind in ("actions", "status", "devices", "places", "apps",
+               "emblems", "categories", "preferences", "mimetypes") for size in (16, 22, 32, 64))  # fmt: skip
+    return _checkout(BREEZE, *folders, "/COPYING-ICONS", "/COPYING.LIB")
+
+
+def winfile() -> Path:
+    """Windows File Manager as Microsoft published it, with the pictures it always had."""
+    return _checkout(WINFILE, "/src/*.bmp", "/src/*.ico", "/LICENSE")
+
+
+def chicago95() -> Path:
+    """The icons of Chicago95, of which ``icons/chicago95.py`` makes a set for KDE."""
+    return _checkout(CHICAGO95, "/Icons/Chicago95/", "/CREDITS") / "Icons/Chicago95"
+
+
+def cde() -> Path:
+    """The original icons of CDE, of which ``icons/cde.py`` makes a set for each palette."""
+    return _checkout(CDE, "/cde/programs/icons/*.pm", "/cde/COPYING") / "cde/programs/icons"
+
+
+def nscde() -> Path:
+    """What NsCDE adds to them for programs of today."""
+    sizes = (f"/xdg/icons/NsCDE/{size}x{size}/" for size in (16, 22, 24, 32, 48))
+    return _checkout(NSCDE, *sizes, "/COPYING") / "xdg/icons/NsCDE"
+
+
 def _kde_classic(out: Path) -> None:
     top = _checkout(OXYGEN, "/cursors/KDE_Classic/", "/cursors/LICENSE")
     shutil.copytree(top / "cursors/KDE_Classic", out, symlinks=True)
@@ -154,7 +190,10 @@ def contents(t: Theme) -> dict[str, Path]:
     """Portable names, and the folders with what goes there."""
     out = {}
     for name in names(t):
-        place, make = KINDS[name]
+        if name in SETS:
+            place, make = f"{ICONS}/{icons.folder(name)}", functools.partial(icons.make, name)
+        else:
+            place, make = KINDS[name]
         folder = CACHE / "made" / Path(place).name
         shutil.rmtree(folder, ignore_errors=True)
         folder.parent.mkdir(parents=True, exist_ok=True)

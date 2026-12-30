@@ -24,3 +24,5 @@ jobs:
             fontconfig libegl1 libgl1 libglib2.0-0 libxkbcommon0 libdbus-1-3
           pip install -r requirements.txt pytest fonttools PyQt6
       - run: python -m pytest -rs
+      - name: Pack some themes with icons that are downloaded, as a release does
+        run: python tools/build.py win95 cde_grass winxp

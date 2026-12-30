@@ -2,6 +2,16 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30
+
+- New icons, in the manner of the systems themselves. The other themes will follow.
+  - `macintosh`: one-bit icons as in System 7, drawn for it.
+  - `win31`: sixteen colours as in Program Manager, with the small folders, files and drives of the original
+    File Manager.
+  - `win95`: those of Chicago95.
+  - `cde_solaris`, `cde_broica`, `cde_savannah`, `cde_desert`, `cde_orchid` and `cde_grass`: the original icons
+    of CDE, in the colours of each palette.
+
 ## 2026.12.29.2
 
 - `grid`, `digital_rain`, `lcars`, `winvista` and `win7` bring their own font, cut down from Iosevka. It

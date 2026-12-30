@@ -1,0 +1,112 @@
+"""Putting an icon theme together from several sources: the first to bring an icon wins."""
+
+from __future__ import annotations
+
+import io
+from collections.abc import Callable, Iterable
+
+from default_themes.icons import Files, Link, data, names, pixels
+
+#: sizes, and what they are made of: a picture of 16 or 32 pixels, with space around it
+SIZES = {16: (16, 0), 22: (16, 3), 24: (16, 4), 32: (32, 0), 48: (32, 8)}
+CONTEXTS = {"actions": "Actions", "apps": "Applications", "categories": "Categories", "devices": "Devices",
+            "emblems": "Emblems", "mimetypes": "MimeTypes", "places": "Places", "preferences": "Categories",
+            "status": "Status"}  # fmt: skip
+
+_CREDITS = """{title}: icons for a theme of retheme
+https://github.com/marcojez/retheme-default-themes
+
+{parts}
+"""
+OURS = """Pictures of folders, files, devices, programs and messages were drawn for retheme and are under the MIT
+licence (LICENSE)."""
+LINES = """Line icons of one colour (actions, status, emblems and others at 16, 22 and 24 pixels) are KDE's Breeze
+icons, made into pixels: Copyright (C) 2014 Uri Herrera <uri_herrera@nitrux.in> and others, under the GNU Lesser
+General Public License, version 3 or later (COPYING-ICONS, COPYING.LIB).
+https://invent.kde.org/frameworks/breeze-icons"""
+
+
+class Shelf:
+    def __init__(self) -> None:
+        self.files: Files = {}
+        #: size, kind and name of an icon -> its file's name
+        self.at: dict[tuple[int, str, str], str] = {}
+        self._same: dict[int, int] = {}
+
+    def put(self, size: int, kind: str, name: str, content: bytes, end: str = ".svg") -> None:
+        if (size, kind, name) not in self.at:
+            self.at[size, kind, name] = file = name + end
+            self.files[f"{size}/{kind}/{file}"] = content
+
+    def link(self, size: int, kind: str, name: str, other: str, target: str) -> None:
+        """``name`` is the same as ``target``, of the kind ``other``, if that is here."""
+        file = self.at.get((size, other, target))
+        if file and (size, kind, name) not in self.at:
+            end = file[len(target) :]
+            self.at[size, kind, name] = name + end
+            self.files[f"{size}/{kind}/{name}{end}"] = Link(file if kind == other else f"../{other}/{file}")
+
+    def fill(self, draw: Callable[[str, int], bytes | None]) -> None:
+        """What programs ask for and is not here yet. ``draw``: by the picture's name and the size."""
+        for size in SIZES:
+            for kind, shown in names.shown().items():
+                for picture, wanted in shown.items():
+                    missing = [n for n in wanted if (size, kind, n) not in self.at]
+                    if missing and (content := draw(picture, size)):
+                        first, *others = missing
+                        self.put(size, kind, first, content)
+                        for other in others:
+                            self.link(size, kind, other, kind, first)
+
+    def lines(self) -> None:
+        """The line icons for what has no picture."""
+        for size in SIZES:  # Dolphin shows it among the places
+            self.link(size, "actions", "folder-open-recent", "places", "folder-recent")
+        drawn, same = pixels.lines()
+        for size, base, pad in ((16, 16, 0), (22, 22, 0), (24, 22, 1)):
+            for name, picture in drawn.items():
+                kind, own, file = name.split("/")
+                if own == str(base) and (size, kind, file) not in self.at:
+                    self.put(size, kind, file, pixels.svg(pixels.painted(picture, {"#": pixels.TEXT}), pad))
+            for name, end in same.items():
+                (kind, own, file), (other, theirs, target) = name.split("/"), end.split("/")
+                if own == theirs == str(base):
+                    self.link(size, kind, file, other, target)
+
+    def enlarge(self, size: int, larger: int) -> None:
+        """Pictures as they are, but as a drawing, so that their pixels stay sharp when enlarged."""
+        from PIL import Image
+
+        for (own, kind, name), file in list(self.at.items()):
+            if own == size:
+                content = self.files[f"{size}/{kind}/{file}"]
+                if isinstance(content, Link):
+                    folder, _, target = content.rpartition("/")
+                    other = folder.removeprefix("../") or kind
+                    content = self.files[f"{size}/{other}/{target}"]
+                    self.link(larger, kind, name, other, target.rpartition(".")[0])
+                if file.endswith(".png") and isinstance(content, bytes):
+                    content = pixels.svg(pixels.of_image(Image.open(io.BytesIO(content))))
+                self.put(larger, kind, name, content)
+
+    def same(self, size: int, *larger: int) -> None:
+        """These sizes have the same files, as multiples."""
+        for other in larger:
+            self._same[other] = size
+            self.files[str(other)] = Link(str(size))
+
+    def finish(self, title: str, comment: str, credits: Iterable[str], licences: Iterable[str] = ()) -> Files:
+        """The files, with what the theme is about and whose they are."""
+        folders = {(size, kind) for size, kind, _ in self.at}
+        folders |= {(other, kind) for other, size in self._same.items() for own, kind in folders if own == size}
+        order = sorted(folders)
+        lines = ["[Icon Theme]", f"Name={title}", f"Comment={comment}", "Inherits=breeze,hicolor", "Example=folder",
+                 "FollowsColorScheme=true", "DesktopDefault=48", "ToolbarDefault=22", "MainToolbarDefault=22",
+                 "SmallDefault=16", "PanelDefault=48", "DialogDefault=32",
+                 "Directories=" + ",".join(f"{size}/{kind}" for size, kind in order)]  # fmt: skip
+        for size, kind in order:
+            lines += ["", f"[{size}/{kind}]", f"Size={size}", f"Context={CONTEXTS[kind]}", "Type=Fixed"]
+        about = {"index.theme": "\n".join(lines) + "\n",
+                 "CREDITS.txt": _CREDITS.format(title=title, parts="\n\n".join(credits))}  # fmt: skip
+        about |= {name: data(name) for name in ("LICENSE", "COPYING-ICONS", "COPYING.LIB", *licences)}
+        return self.files | {name: text.encode() for name, text in about.items()}

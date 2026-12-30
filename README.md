@@ -12,7 +12,7 @@ These are the default themes of [retheme](https://github.com/marcojez/retheme), 
 them:
 
 ```sh
-retheme install --all        # all of them, 60 MB
+retheme install --all        # all of them, 75 MB
 retheme install macintosh    # or just one
 retheme macintosh            # switch to it
 retheme undo                 # and back
@@ -78,7 +78,13 @@ licences:
 | **Font PR Number 3** | `apple2` `apple2_amber` `zx81` | [Kreative Free Use](src/default_themes/data/fonts/LICENSE-Kreative-FreeUse.txt) | ✅ free of charge | ❌ | ❌ |
 | Font [IBM 3270](https://github.com/rbanffy/3270font) | `ibm3270` | BSD 3-clause and others, in the pack | ✅ | ✅ | ✅ |
 | Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
-| Icons [We10X](https://github.com/yeyushengfan258/We10X-icon-theme) | Windows themes | GPL 3 | ✅ | ✅ under the same licence | ✅ |
+| Icons drawn for retheme | `macintosh` `win31`, some in `win95` and CDE | [MIT](LICENSE) | ✅ | ✅ | ✅ |
+| Icons of [File Manager](https://github.com/microsoft/winfile) | `win31` | MIT, by Microsoft | ✅ | ✅ | ✅ |
+| Icons of [CDE](https://sourceforge.net/projects/cdesktopenv/) | CDE | CC BY-SA 3.0, by The Open Group | ✅ | ✅ under the same licence | ✅ |
+| Icons of [NsCDE](https://github.com/NsCDE/NsCDE) | CDE | GPL 3 | ✅ | ✅ under the same licence | ✅ |
+| **Icons of [Chicago95](https://github.com/grassmunk/Chicago95)** | `win95` | GPL 3 / MIT, as that project states; it does not say where the pictures come from | see left | see left | see left |
+| Line icons of [Breeze](https://invent.kde.org/frameworks/breeze-icons), as pixels | `macintosh` `win31` `win95`, CDE | LGPL 3 | ✅ | ✅ under the same licence | ✅ |
+| Icons [We10X](https://github.com/yeyushengfan258/We10X-icon-theme) | `winxp` `winvista` `win7` | GPL 3 | ✅ | ✅ under the same licence | ✅ |
 | Pointer [KDE Classic](https://github.com/KDE/oxygen/tree/master/cursors) | Windows themes | LGPL 3 | ✅ | ✅ under the same licence | ✅ |
 
 In practice:

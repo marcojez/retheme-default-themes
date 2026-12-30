@@ -33,7 +33,8 @@ def test_a_theme_can_be_stored_and_only_has_files_of_its_own(home):
         v, _ = store.put(make.version(t, content), content)
         assert store.damage(v) == [] and all(archive.OWN.fullmatch(n) for n in v.assets)
         lacks = [x.text for x in store.missing(store.follow(v)[0], {})]
-        assert not [x for x in lacks if "etheme" in x and not x.startswith("font")]
+        packed = f"icon theme “{t.icons}” is not installed"  # extras.py adds that, and the fonts
+        assert not [x for x in lacks if "etheme" in x and not x.startswith("font") and x != packed]
         for path in (p for p in v.folder.rglob("*") if p.is_file() and p.name != "theme.json"):
             assert b"@VERSION@" not in path.read_bytes() and "@VERSION@" not in str(path)
 
