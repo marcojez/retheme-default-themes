@@ -10,5 +10,5 @@ if heading not in lines:
 rest = lines[lines.index(heading) + 1 :]
 end = next((i for i, line in enumerate(rest) if line.startswith("## ")), len(rest))
 print("\n".join(rest[:end]).strip())
-print("\nWith [retheme](https://github.com/marcojez/retheme) 0.3 or newer: `retheme install` for all of "
-      "them, `retheme install NAME` for one, `retheme update` for newer versions.")
+print("\nWith [retheme](https://github.com/marcojez/retheme) 0.4 or newer: `retheme install --all` for all "
+      "of them, `retheme install NAME` for one, `retheme update` for newer versions.")
