@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import itertools
 import math
 import random
 from typing import TYPE_CHECKING
@@ -435,6 +436,264 @@ def _sunset(t: Theme) -> Image.Image:
     return ImageChops.screen(im, lit)
 
 
+BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+
+
+def _four_colours(t: Theme) -> Image.Image:
+    """The same sun as a graphics card of 1981 would show it: 320 by 180 dots in four colours, and the shades between them
+    made of dots in turns."""
+    from PIL import Image, ImageDraw
+
+    w, h, horizon, r, rand = 320, 180, 112, 50, random.Random(4)
+    cx, cy = w // 2, horizon - 34
+    black, cyan, magenta, white = (rgb(c) for c in (t.bg, t.accent2, t.accent, t.text))
+    im = Image.new("RGB", (w, h), black)
+    px, d = im.load(), ImageDraw.Draw(im)
+
+    def dot(x: int, y: int, amount: float) -> bool:
+        return amount * 16 > BAYER[y % 4][x % 4] + 0.5
+
+    for _ in range(90):
+        px[rand.randrange(w), rand.randrange(horizon - 30)] = rand.choice((white, white, cyan, magenta))
+    for y in range(40, horizon):  # the sky gets lit towards the horizon
+        for x in range(w):
+            if dot(x, y, ((y - 40) / (horizon - 40)) ** 2 * 0.55):
+                px[x, y] = magenta
+    for y in range(cy - r - 2, horizon):
+        for x in range(cx - r - 3, cx + r + 4):
+            far, band = math.hypot(x + 0.5 - cx, y + 0.5 - cy), y - cy + 4
+            if far <= r + 2.5:
+                gap = band > 0 and band % 9 < 1 + band // 9
+                lit = 1 - (y - cy + r) / (2 * r) * 1.9
+                px[x, y] = black if far > r or gap else white if dot(x, y, lit) else magenta
+    tops = []
+    for i in range(w // 8 + 2):  # mountains, lower in the middle
+        high = 4 + 34 * min(1.0, abs(i * 8 - cx) / 130) ** 1.3
+        tops.append(horizon - high * (rand.uniform(0.45, 1.0) if i % 2 else rand.uniform(0.1, 0.5)))
+    for x in range(w):
+        i, part = x // 8, x % 8 / 8
+        top = round(tops[i] * (1 - part) + tops[i + 1] * part)
+        for y in range(top, horizon):
+            px[x, y] = cyan if y < top + 2 or dot(x, y, (y - top) / 60) else black
+    below = h - horizon
+    d.rectangle((0, horizon, w, h), fill=black)
+    for i in range(-40, 41):
+        d.line((cx + i * 5.2, horizon + 4, cx + i * 30, h), fill=magenta)
+    z, last = 1.0, h + 9
+    while below / z > 3:
+        y = horizon + round(below / z)
+        if last - y > 1:
+            d.line((0, y, w, y), fill=cyan)
+            last = y
+        z *= 1.24
+    d.rectangle((0, horizon + 1, w, horizon + 3), fill=black)  # where the lines run into each other
+    d.line((0, horizon, w, horizon), fill=white)
+    return im.resize((W, H), Image.Resampling.NEAREST)
+
+
+def _sky(stops: list[tuple[float, str]], high: int) -> Image.Image:
+    """From top to bottom, as wide as the screen."""
+    from PIL import Image
+
+    column = Image.new("RGB", (1, high))
+    for y in range(high):
+        v = y / (high - 1)
+        for (a, one), (b, two) in itertools.pairwise(stops):
+            if a <= v <= b:
+                column.putpixel((0, y), rgb(mix(one, two, (v - a) / (b - a))))
+                break
+    return column.resize((W, high))
+
+
+def _disc(r: int, stops: list[tuple[float, str]], gaps: tuple[float, float, int] | None = None) -> tuple[Image.Image, Image.Image]:
+    """A sun and its outline; with ``gaps`` (where they begin, how far apart, the first one's height) it has stripes."""
+    from PIL import Image, ImageDraw
+
+    mask = Image.new("L", (4 * r, 4 * r), 0)
+    d = ImageDraw.Draw(mask)
+    d.ellipse((0, 0, 4 * r - 1, 4 * r - 1), fill=255)
+    if gaps:
+        y, gap = round(gaps[0] * r), gaps[2]
+        while y < 4 * r:
+            d.rectangle((0, y, 4 * r, y + gap), fill=0)
+            y, gap = y + round(gaps[1] * r) + gap, round(gap * 1.4)
+    return _sky(stops, 2 * r).crop((0, 0, 2 * r, 2 * r)), mask.resize((2 * r, 2 * r), Image.Resampling.BOX)
+
+
+def _palm(d: ImageDraw.ImageDraw, x: float, y: float, high: float, lean: float, rand: random.Random) -> None:
+    """The outline of a palm: a bent stem, and leaves that hang."""
+    left, right = [], []
+    for i in range(31):
+        v = i / 30
+        at, wide = x + lean * v ** 1.8, high * (0.032 - 0.018 * v)
+        left.append((at - wide, y - high * v))
+        right.append((at + wide, y - high * v))
+    d.polygon(left + right[::-1], fill=255)
+    for angle in (-168, -140, -112, -78, -46, -14, 12, 168):
+        a, long = math.radians(angle + rand.uniform(-7, 7)), high * rand.uniform(0.40, 0.5)
+        way = 1 if math.cos(a) >= 0 else -1
+        spine = [(x + lean + math.cos(a) * long * v, y - high + math.sin(a) * long * v * 0.75 + long * 0.62 * v**2.1)
+                 for v in (i / 24 for i in range(25))]  # fmt: skip
+        for i, (one, two) in enumerate(itertools.pairwise(spine), 1):
+            v = i / 24
+            leaf = long * 0.30 * math.sin(math.pi * min(1, v * 0.93 + 0.07)) ** 0.7
+            d.line([one, two], fill=255, width=max(3, round(high * 0.016 * (1 - v) + 3)))
+            for down in (0.35, 1.0):
+                d.polygon([one, two, (two[0] + way * leaf * (0.2 - 0.25 * down), two[1] + leaf * down)], fill=255)
+            d.polygon([one, two, (two[0] + way * leaf * 0.35, two[1] - leaf * 0.28)], fill=255)
+
+
+def _coast(t: Theme) -> Image.Image:
+    """The sun sets into the sea, between palms."""
+    from PIL import Image, ImageDraw, ImageFilter
+
+    horizon, cx, r, rand = round(H * 0.66), W // 2, round(H * 0.27), random.Random(11)
+    cy = horizon - round(r * 0.55)
+    im = Image.new("RGB", (W, H), rgb(t.desktop))
+    im.paste(_sky([(0, t.desktop), (0.45, "#5a1a52"), (0.72, "#c0375f"), (0.9, t.accent), (1, "#ffc066")], horizon), (0, 0))
+    halo = Image.new("L", (W // 8, H // 8), 0)
+    ImageDraw.Draw(halo).ellipse([v / 8 for v in (cx - r * 1.25, cy - r * 1.25, cx + r * 1.25, cy + r * 1.25)], fill=130)
+    halo = halo.filter(ImageFilter.GaussianBlur(30)).resize((W, H), Image.Resampling.BICUBIC)
+    im = Image.composite(Image.new("RGB", (W, H), "#ffb050"), im, halo)
+    disc, mask = _disc(r, [(0, "#fff0a0"), (0.45, "#ffc24a"), (1, "#ff5a6a")])
+    im.paste(disc, (cx - r, cy - r), mask)
+    im.paste(_sky([(0, "#8a2a5c"), (0.25, "#4a1850"), (1, mix(t.desktop, BLACK, 0.25))], H - horizon), (0, horizon))
+    d, y = ImageDraw.Draw(im), horizon + 4.0
+    while y < H:  # its light on the waves, in pieces that get larger
+        v = (y - horizon) / (H - horizon)
+        high = 3 + 13 * v
+        ink = rgb(mix(mix("#ffc66a", "#ff5a6a", min(1, v * 1.5)), "#4a1850", 0.1 + 0.62 * v))
+        for _ in range(5):
+            half, at = r * (0.5 + 0.75 * v) * rand.uniform(0.15, 0.62), cx + rand.gauss(0, r * (0.18 + 0.32 * v))
+            d.rounded_rectangle((at - half, y, at + half, y + high * 0.62), high / 3, fill=ink)
+        y += high * 1.35
+    d.rectangle((0, horizon - 2, W, horizon + 2), fill=rgb("#ffd58a"))
+    land = Image.new("L", (W * 2, H * 2), 0)  # twice as large, for smooth edges
+    d = ImageDraw.Draw(land)
+    for x0, x1, high in ((0, 0.56, 0.14), (1, 0.60, 0.11)):
+        shore = [(2 * W * (x0 + (x1 - x0) * i / 30), 2 * H * (1 - high * (1 - (i / 30) ** 1.7)) + rand.uniform(-6, 6)) for i in range(31)]
+        d.polygon([(2 * W * x0, 2 * H), *shore, (2 * W * x1, 2 * H)], fill=255)
+    for x, y, high, lean in ((0.10, 0.90, 0.62, 0.05), (0.195, 0.92, 0.47, -0.03), (0.90, 0.95, 0.55, -0.055)):
+        _palm(d, x * 2 * W, y * 2 * H, high * 2 * H, lean * 2 * W, rand)
+    im.paste(rgb("#14060f"), (0, 0), land.resize((W, H), Image.Resampling.BOX))
+    return im
+
+
+def _city(t: Theme) -> Image.Image:
+    """A city at night at the end of a road, its houses drawn with tubes of light."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+    horizon, cx, rand = round(H * 0.62), W // 2, random.Random(21)
+    im = Image.new("RGB", (W, H), rgb(t.desktop))
+    im.paste(_sky([(0, mix(t.desktop, BLACK, 0.35)), (0.5, t.desktop), (0.82, "#1c2a6a"), (1, "#5a3fc0")], horizon), (0, 0))
+    d = ImageDraw.Draw(im)
+    for _ in range(230):
+        x, y, k = rand.randrange(W), rand.randrange(round(horizon * 0.75)), rand.choice((3, 3, 5, 7))
+        d.ellipse((x, y, x + k, y + k), fill=rgb(mix(t.desktop, WHITE, rand.uniform(0.35, 0.95))))
+    light = Image.new("RGB", (W, H), BLACK)  # what shines, on its own, to be blurred
+    g, r = ImageDraw.Draw(light), round(H * 0.085)
+    disc, mask = _disc(r, [(0, "#f2f8ff"), (1, "#8fb4ee")])
+    im.paste(disc, (round(W * 0.76) - r, round(H * 0.17) - r), mask)
+    light.paste(rgb("#1c3466"), (round(W * 0.76) - r, round(H * 0.17) - r), mask)
+    rows = (("#141a45", 0.12, 0.30, 0.10), ("#0b0f2c", 0.06, 0.38, 0.22))
+    for row, (body, low, high, lit) in enumerate(rows):  # those behind first
+        x = -60
+        while x < W:
+            wide = rand.randrange(170, 430)
+            middle = 1 - min(1, abs(x + wide / 2 - cx) / (W * 0.55))
+            tall = H * rand.uniform(low, low + (high - low) * (0.35 + 0.65 * middle))
+            top, end = horizon - tall, x + wide
+            d.rectangle((x, top, end, horizon), fill=rgb(body))
+            line = rgb(rand.choice((t.accent, t.accent2)) if row else "#3a4bb0")
+            edges = [(x, top, end, top + 5), (x, top, x + 5, horizon), (end - 5, top, end, horizon)]
+            if row and rand.random() < 0.5:
+                edges.append((x + wide / 2 - 4, top - tall * 0.22, x + wide / 2 + 4, top))
+            for edge in edges:
+                g.rectangle(edge, fill=line)
+            lamp = rand.choice(("#ffd98a", "#9fe8ff", "#ff9fe0"))
+            for wy in range(round(top) + 40, horizon - 34, 54):
+                for wx in range(x + 34, x + wide - 44, 50):
+                    if rand.random() < lit:
+                        d.rectangle((wx, wy, wx + 22, wy + 28), fill=rgb(mix(body, lamp, rand.uniform(0.45, 1))))
+            x += wide + rand.randrange(-30, 70)
+        if not row:  # the lights of the houses behind end where those in front begin
+            im = ImageChops.screen(im, light.filter(ImageFilter.GaussianBlur(3)))
+            d, light = ImageDraw.Draw(im), Image.new("RGB", (W, H), BLACK)
+            g = ImageDraw.Draw(light)
+    below = H - horizon
+
+    def at(side: float, z: float) -> tuple[float, float]:
+        """A point on the ground: ``z`` is 0 at the horizon and 1 at the lower edge."""
+        return cx + side * W * (0.004 + 0.62 * z), horizon + below * z
+
+    d.rectangle((0, horizon, W, H), fill=rgb(mix(t.desktop, BLACK, 0.4)))
+    d.polygon([at(-1, 0), at(1, 0), at(1, 1), at(-1, 1)], fill=rgb("#0a0c1e"))
+    z = 1.0
+    while z < 30:
+        v, y = 1 / z, horizon + below / z
+        ink, high = rgb(mix(BLACK, "#4a5cf0", 0.25 + 0.5 * v)), max(3, 9 * v)
+        if at(-1, v)[0] > 0:
+            g.rectangle((0, y, at(-1, v)[0], y + high), fill=ink)
+            g.rectangle((at(1, v)[0], y, W, y + high), fill=ink)
+        z *= 1.25
+    for side, colour in ((-1, t.accent), (1, t.accent2)):
+        x, y = at(side, 1)
+        g.polygon([at(side, 0), (x - 22, y), (x + 22, y)], fill=rgb(colour))
+    z = 0.02
+    while z < 1:
+        (x0, y0), (x1, y1) = at(0, z), at(0, min(1, z * 1.15))
+        g.polygon([(x0 - 26 * z, y0), (x0 + 26 * z, y0), (x1 + 30 * z, y1), (x1 - 30 * z, y1)], fill=rgb("#e8f4ff"))
+        z *= 1.32
+    g.rectangle((0, horizon - 2, W, horizon + 1), fill=rgb(t.accent))
+    return ImageChops.screen(im, ImageChops.screen(light, light.filter(ImageFilter.GaussianBlur(12))))
+
+
+def _pastel(t: Theme) -> Image.Image:
+    """A pale sun over a chequered floor, clouds, and what is left of a column."""
+    from PIL import Image, ImageDraw, ImageFilter
+
+    horizon, cx, cy, r, rand = round(H * 0.64), round(W * 0.62), round(H * 0.36), round(H * 0.25), random.Random(5)
+    im = Image.new("RGB", (W, H), rgb("#ffe3d0"))
+    im.paste(_sky([(0, "#8fd8ea"), (0.45, "#cdbff0"), (0.8, "#f9c2e2"), (1, "#ffe3d0")], horizon), (0, 0))
+    disc, mask = _disc(r, [(0, "#fff3b8"), (0.5, "#ffb7c9"), (1, "#ff86c0")], (2.0, 0.24, 12))
+    im.paste(disc, (cx - r, cy - r), mask)
+    cloud = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(cloud)
+    for x, y, k in ((0.30, 0.50, 1.0), (0.83, 0.54, 1.2), (0.60, 0.585, 0.8), (0.05, 0.58, 0.9)):
+        for _ in range(12):
+            q, bx, by = rand.uniform(50, 145) * k, x * W + rand.gauss(0, 240 * k), y * H - rand.uniform(0, 68 * k)
+            d.ellipse((bx - q * 1.6, by - q, bx + q * 1.6, by + q), fill=255)
+        d.rectangle((x * W - 900 * k, y * H + 30, x * W + 900 * k, y * H + 240 * k), fill=0)  # flat below
+    im.paste(rgb("#fffafd"), (0, 0), cloud.filter(ImageFilter.GaussianBlur(13)).point(lambda v: round(v * 0.86)))
+    below = H - horizon
+    floor, z, row = Image.new("RGB", (W * 2, below * 2), WHITE), 1.0, 0
+    d = ImageDraw.Draw(floor)
+    while z < 40:
+        near, far, v = 2 * below / z, 2 * below / (z * 1.16), 1 / z
+        d.rectangle((0, far, W * 2, near), fill=rgb(mix("#fbe6f5", "#fff6fb", v)))
+        for i in range(-70 + row % 2, 70, 2):
+            corners = [(2 * cx + k * 430 / q, y) for k, q, y in ((i, z * 1.16, far), (i + 1, z * 1.16, far), (i + 1, z, near), (i, z, near))]
+            d.polygon(corners, fill=rgb(mix("#e3a9dc", "#b58be6", v)))
+        z, row = z * 1.16, row + 1
+    fade = Image.new("L", (1, below))
+    for y in range(below):
+        fade.putpixel((0, y), round(255 * min(1, 0.1 + 1.6 * y / below)))
+    im.paste(floor.resize((W, below), Image.Resampling.BOX), (0, horizon), fade.resize((W, below)))
+    column = Image.new("RGBA", (900, 1800), (0, 0, 0, 0))
+    d = ImageDraw.Draw(column)
+    for y0, y1, wider in ((1540, 1610, 40), (1610, 1720, 90)):
+        for x in range(200 - wider, 700 + wider):
+            v = (x - 200 + wider) / (500 + 2 * wider)
+            d.line((x, y0, x, y1), fill=(*rgb(mix(WHITE, "#b79ad3", v**1.2)), 255))
+    for x in range(200, 700):  # fluted, lit from the left, broken off at the top
+        v = (x - 200) / 500
+        shade = mix(mix(WHITE, "#c9a9dd", v**1.3), "#a98cc8", 0.32 * (1 - abs(math.sin(v * math.pi * 7))))
+        d.line((x, 330 + 60 * math.sin(v * 9) * (0.4 + v) - 90 * v, x, 1560), fill=(*rgb(shade), 255))
+    column = column.resize((round(H * 0.346), round(H * 0.692)), Image.Resampling.LANCZOS)
+    im.paste(column, (round(W * 0.14), round(H * 0.28)), column)
+    return im
+
+
 def _terrain(t: Theme) -> Image.Image:
     """Land as an instrument of 1979 would show it: rows of lines, each hiding what is behind it, and a blue scale."""
     from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -750,7 +1009,8 @@ DRAWN = {
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
     "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "riscos": _stone, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
     "irix_green": _speckled("#36866c"), "irix_plum": _wall, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
-    "mother": _terrain, "magi": _honeycomb, "synthwave": _sunset, "epaper": _etching,
+    "mother": _terrain, "magi": _honeycomb, "synthwave": _sunset, "synthwave_sunset": _coast, "synthwave_night": _city, "synthwave_cga": _four_colours, "vaporwave": _pastel,
+    "geos": _tiles(("#.", ".#"), 0.56), "apple2_geos": _tiles(("#.", "#.", ".#", ".#"), 0.62, cell=4), "epaper": _etching,
     "nord": _ridges, "solarized": _sun, "solarized_light": _sun, "catppuccin": _waves, "catppuccin_latte": _waves,
     "high_contrast": _half, "high_contrast_light": _half,
 }  # fmt: skip

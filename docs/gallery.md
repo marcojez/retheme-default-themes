@@ -18,15 +18,16 @@ keeps those that are already on the taskbar.
 |---|---|---|---|
 | ![Gruvbox dark](../src/default_themes/data/previews/gruvbox.png)<br>`gruvbox` | ![Gruvbox light](../src/default_themes/data/previews/gruvbox_light.png)<br>`gruvbox_light` | ![Nord](../src/default_themes/data/previews/nord.png)<br>`nord` | ![Solarized dark](../src/default_themes/data/previews/solarized.png)<br>`solarized` |
 | ![Solarized light](../src/default_themes/data/previews/solarized_light.png)<br>`solarized_light` | ![Catppuccin Mocha](../src/default_themes/data/previews/catppuccin.png)<br>`catppuccin` | ![Catppuccin Latte](../src/default_themes/data/previews/catppuccin_latte.png)<br>`catppuccin_latte` | ![Synthwave](../src/default_themes/data/previews/synthwave.png)<br>`synthwave` |
+| ![Synthwave, sunset](../src/default_themes/data/previews/synthwave_sunset.png)<br>`synthwave_sunset` | ![Synthwave, night](../src/default_themes/data/previews/synthwave_night.png)<br>`synthwave_night` | ![Synthwave, CGA](../src/default_themes/data/previews/synthwave_cga.png)<br>`synthwave_cga` | ![Vaporwave](../src/default_themes/data/previews/vaporwave.png)<br>`vaporwave` |
 | ![Electronic paper](../src/default_themes/data/previews/epaper.png)<br>`epaper` | ![High contrast](../src/default_themes/data/previews/high_contrast.png)<br>`high_contrast` | ![High contrast, light](../src/default_themes/data/previews/high_contrast_light.png)<br>`high_contrast_light` |  |
 
 ## Home computers
 
 | | | | |
 |---|---|---|---|
-| ![Workbench 1.3-inspired](../src/default_themes/data/previews/amiga.png)<br>`amiga` | ![Apple II-inspired](../src/default_themes/data/previews/apple2.png)<br>`apple2` | ![Apple II-inspired, amber](../src/default_themes/data/previews/apple2_amber.png)<br>`apple2_amber` | ![GEM-inspired](../src/default_themes/data/previews/atari_st.png)<br>`atari_st` |
-| ![Commodore 64-inspired](../src/default_themes/data/previews/c64.png)<br>`c64` | ![System 7-inspired](../src/default_themes/data/previews/macintosh.png)<br>`macintosh` | ![Mac OS 9-inspired](../src/default_themes/data/previews/macos9.png)<br>`macos9` | ![ZX81-inspired](../src/default_themes/data/previews/zx81.png)<br>`zx81` |
-| ![ZX Spectrum-inspired](../src/default_themes/data/previews/zx_spectrum.png)<br>`zx_spectrum` |  |  |  |
+| ![Workbench 1.3-inspired](../src/default_themes/data/previews/amiga.png)<br>`amiga` | ![Apple II-inspired](../src/default_themes/data/previews/apple2.png)<br>`apple2` | ![Apple II-inspired, amber](../src/default_themes/data/previews/apple2_amber.png)<br>`apple2_amber` | ![GEOS-inspired, Apple II](../src/default_themes/data/previews/apple2_geos.png)<br>`apple2_geos` |
+| ![GEM-inspired](../src/default_themes/data/previews/atari_st.png)<br>`atari_st` | ![Commodore 64-inspired](../src/default_themes/data/previews/c64.png)<br>`c64` | ![GEOS-inspired](../src/default_themes/data/previews/geos.png)<br>`geos` | ![System 7-inspired](../src/default_themes/data/previews/macintosh.png)<br>`macintosh` |
+| ![Mac OS 9-inspired](../src/default_themes/data/previews/macos9.png)<br>`macos9` | ![ZX81-inspired](../src/default_themes/data/previews/zx81.png)<br>`zx81` | ![ZX Spectrum-inspired](../src/default_themes/data/previews/zx_spectrum.png)<br>`zx_spectrum` |  |
 
 ## Windows, OS/2 and BeOS
 

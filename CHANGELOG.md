@@ -2,6 +2,18 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31
+
+- Two new themes inspired by GEOS, the desktop with windows for computers with 8 bits: `geos` as on the Commodore 64, dark grey on
+  light grey, and `apple2_geos` as on the Apple II, black on white. Lines beside the titles, boxes from edge to edge in the title
+  bars, a menu in the upper left corner, and an icon strip in the lower right one.
+- Four new relatives of `synthwave`:
+  - `synthwave_sunset`: orange and pink, and the sun going down behind palms.
+  - `synthwave_night`: blue and pink, and a city of lights at the end of a road.
+  - `synthwave_cga`: only cyan, magenta, white and black, as on a graphics card of 1981, with a desktop in large dots.
+  - `vaporwave`: the windows of 1995 in lilac and pink, over a floor of tiles and a column.
+- `win95`: the sign for cancelling can be seen on the logout screen.
+
 ## 2026.12.30.25
 
 These need retheme 0.8 or later; `retheme update` gets both.

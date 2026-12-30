@@ -283,6 +283,74 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#4df0a8", "warn": "#ffd319", "bad": "#ff7070", "info": "#2de2e6"},
     },
+    "synthwave_sunset": {
+        "title": "Synthwave, sunset", "group": "Modern", "after": "synthwave", "rounding": 3.0,
+        "palette": {
+            "bg": "#2a1026", "bar": "#1d0a1c", "frame": "#371633", "text": "#ffeede", "dim": "#c79ba6",
+            "accent": "#ff7a3c", "accent2": "#ffd166", "border": "#c2476a", "button": "#4a1d3f", "popup": "#230d20", "desktop": "#1a0a24",
+            "title": "#7a2348", "select": 0.45, "caption": "#2a1026", "caption_text": "#c79ba6",
+            "highlight": "#ff7a3c", "highlight_text": "#1d0a10", "lists": "#2a1026", "section": "#371633",
+            "hover": "#63284f", "title_text": "#ffffff",
+        },
+        "states": {"good": "#8fe388", "warn": "#ffd166", "bad": "#ff7b7b", "info": "#6fd0e8"},
+    },
+    "synthwave_night": {
+        "title": "Synthwave, night", "group": "Modern", "after": "synthwave_sunset", "rounding": 3.0,
+        "palette": {
+            "bg": "#0e1438", "bar": "#090d28", "frame": "#141c4c", "text": "#e6f0ff", "dim": "#8fa0d6",
+            "accent": "#35c8ff", "accent2": "#ff4fd8", "border": "#3a62d8", "button": "#1c2866", "popup": "#0b1030", "desktop": "#0c1236",
+            "title": "#1c3a9c", "select": 0.45, "caption": "#0e1438", "caption_text": "#8fa0d6",
+            "highlight": "#35c8ff", "highlight_text": "#06122a", "lists": "#0e1438", "section": "#141c4c",
+            "hover": "#283a8c", "title_text": "#ffffff",
+        },
+        "states": {"good": "#4df0a8", "warn": "#ffd319", "bad": "#ff7a8a", "info": "#35c8ff"},
+    },
+    "synthwave_cga": {
+        "title": "Synthwave, CGA", "group": "Modern", "after": "synthwave_night", "rounding": 0.0,
+        # the four colours of a graphics card of 1981, and the darker three that it had instead
+        "palette": {
+            "bg": "#000000", "bar": "#000000", "frame": "#000000", "text": "#ffffff", "dim": "#aaaaaa",
+            "accent": "#ff55ff", "accent2": "#55ffff", "border": "#55ffff", "button": "#000000", "popup": "#000000", "desktop": "#000000",
+            "title": "#000000", "select": 0.45, "caption": "#000000", "caption_text": "#aaaaaa",
+            "highlight": "#ff55ff", "highlight_text": "#000000", "lists": "#000000", "section": "#000000",
+            "hover": "#aa00aa", "title_text": "#ffffff",
+        },
+        "states": {"good": "#55ffff", "warn": "#ffffff", "bad": "#ff55ff", "info": "#55ffff"},
+    },
+    "vaporwave": {
+        "title": "Vaporwave", "group": "Modern", "after": "synthwave_cga", "rounding": 0.0,
+        "palette": {
+            "bg": "#e4d3f2", "bar": "#e4d3f2", "frame": "#fffaff", "text": "#2b1742", "dim": "#6d588a",
+            "accent": "#b43c9c", "accent2": "#157f90", "border": "#8a6bb0", "button": "#e4d3f2", "popup": "#e4d3f2", "desktop": "#f3e4fa",
+            "title": "#b43c9c", "select": 0.4, "caption": "#8f7fb4", "caption_text": "#ffffff",
+            "highlight": "#b43c9c", "highlight_text": "#ffffff", "lists": "#fffaff", "section": "#e4d3f2",
+            "hover": "#f0e2fa", "title_text": "#ffffff",
+        },
+        "states": {"good": "#1f7a4c", "warn": "#8a5a00", "bad": "#c02a5a", "info": "#157f90"},
+    },
+    "geos": {
+        "title": "GEOS-inspired", "group": "Retro", "after": "c64", "rounding": 0.0,
+        # two of the C64's sixteen colours; the darker grey is a little darker here, to be read more easily
+        "palette": {
+            "bg": "#c0c0c0", "bar": "#c0c0c0", "frame": "#c0c0c0", "text": "#484848", "dim": "#686868",
+            "accent": "#484848", "border": "#484848", "button": "#c0c0c0", "popup": "#c0c0c0", "desktop": "#c0c0c0",
+            "title": "#c0c0c0", "select": 0.2, "caption": "#c0c0c0", "caption_text": "#4c4c4c",
+            "highlight": "#484848", "highlight_text": "#c0c0c0", "lists": "#c0c0c0", "section": "#c0c0c0",
+            "hover": "#b0b0b0", "title_text": "#484848",
+        },
+        "states": {"good": "#1c5a26", "warn": "#6a4400", "bad": "#8c1c14", "info": "#2c2ca8"},
+    },
+    "apple2_geos": {
+        "title": "GEOS-inspired, Apple II", "group": "Retro", "after": "apple2_amber", "rounding": 0.0,
+        "palette": {
+            "bg": "#ffffff", "bar": "#ffffff", "frame": "#ffffff", "text": "#000000", "dim": "#6e6e6e",
+            "accent": "#000000", "border": "#000000", "button": "#ffffff", "popup": "#ffffff", "desktop": "#ffffff",
+            "title": "#ffffff", "select": 0.2, "caption": "#ffffff", "caption_text": "#6e6e6e",
+            "highlight": "#000000", "highlight_text": "#ffffff", "lists": "#ffffff", "section": "#ffffff",
+            "hover": "#e4e4e4", "title_text": "#000000",
+        },
+        "states": {"good": "#2e6e37", "warn": "#7a5a12", "bad": "#b03930", "info": "#3355aa"},
+    },
     "epaper": {
         "title": "Electronic paper", "group": "Modern", "after": "synthwave", "rounding": 2.0,
         # greys as on a reader for books; only errors and the like have a little colour

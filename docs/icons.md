@@ -8,7 +8,8 @@ others; `extras.py` fetches those.
 | Macintosh | `macintosh` | our pictures in one colour, some of them only for it |
 | Gruvbox dark, Gruvbox light | `gruvbox`; `gruvbox_light` | the line signs on plain folders, pages and tiles in the palette's colours (`vectors.tiles`) |
 | Nord, Solarized dark, Solarized light, Catppuccin Mocha, Catppuccin Latte | the themes of these names | the same shapes in the colours of these palettes; where a palette is pale, the signs on its tiles are dark |
-| Synthwave | `synthwave` | glowing lines as in `grid`, pink for folders and files, cyan for the rest |
+| Synthwave, Synthwave Sunset, Synthwave Night | the themes of these names | glowing lines as in `grid`, pink, orange or blue for folders and files, another colour for the rest |
+| CGA | `synthwave_cga` | our pictures in cyan, magenta and white, folders magenta |
 | Mother | `mother` | the same lines, green for folders and files, pale blue for the rest |
 | Magi | `magi` | the plain shapes in black and red, with orange lines around them |
 | Electronic paper | `epaper` | the plain shapes in greys, with thin dark lines around them |
@@ -23,7 +24,7 @@ others; `extras.py` fetches those.
 | IRIX dark | `irix_teal` `irix_green` `irix_plum` | the same, and white signs in menus and tool bars |
 | RISC OS | `riscos` | our usual pictures in its sixteen colours, with its light blue folder (`riscos.txt`) |
 | Windows 3.1 | `win31` | our pictures in 16 colours, and the small ones of Microsoft's own File Manager |
-| Windows 95 | `win95` | [Chicago95](https://github.com/grassmunk/Chicago95), without the logos |
+| Windows 95 | `win95` `vaporwave` | [Chicago95](https://github.com/grassmunk/Chicago95), without the logos |
 | OS2 Warp | `os2_warp` | our usual pictures, with folders at an angle and a shredder of its own (`os2.txt`) |
 | CDE … | the six CDE themes | the original icons of CDE in each palette's colours, and NsCDE's for newer things |
 | BeOS | `beos` | [Haiku's](https://github.com/darealshinji/haiku-icons), without its trademarks; special folders have a small icon on the plain one |
@@ -31,6 +32,7 @@ others; `extras.py` fetches those.
 | Workbench | `amiga` | our pictures in four colours, with drawers and disks of its own |
 | DOS, DOS Shell | `norton` `turbo_pascal` `symantec`; `dosshell` | our pictures in 16 colours, on dark or light |
 | Commodore 64, Apple II, ZX81, Terminal | `c64`; `apple2` `apple2_amber`; `zx81`; `amber` `ibm3270` `digital_rain` | our pictures in one colour, some with their own computers and drives |
+| GEOS | `geos` `apple2_geos` | our pictures in one colour, with its folders, disks and waste basket (`geos.txt`) |
 | ZX Spectrum | `zx_spectrum` | our pictures, with two colours for each block of 8 by 8 (`spectrum.py`) |
 | Grid, Starship | `grid`; `lcars` | our pictures made of lines (`lines.txt`, `vectors.py`): glowing, or on blocks |
 | Windows XP, Windows 7 | `winxp`; `winvista` `win7` | KDE's Oxygen, without the logos, and our own folders, drives and bin (`windows.py`) |

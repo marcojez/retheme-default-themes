@@ -43,6 +43,12 @@ _TELETEXT: Look = {
 }  # fmt: skip
 
 
+#: what a CGA card had at once: cyan lines, and magenta for what stands out
+_CGA: Look = {
+    **dict.fromkeys("#bBcCgG", "#55ffff"), **dict.fromkeys("o-", "#ffffff"), **dict.fromkeys("yYrRmM", "#ff55ff"), "=": ("#55ffff", "#000000"),
+}  # fmt: skip
+
+
 def _teletext(picture: Picture) -> Grid:
     """What is mostly blue would be too dark on black, so its lines are cyan."""
     drawn = "".join(picture).replace(".", "")
@@ -215,6 +221,10 @@ SETS: dict[str, Callable[[], Files]] = {
     "Gruvbox dark": lambda: _gruvbox(dark=True),
     "Gruvbox light": lambda: _gruvbox(dark=False),
     "Synthwave": lambda: vectors.glowing("#ff5fb8", "#ffd319", "Synthwave", things="#2de2e6"),
+    "Synthwave Sunset": lambda: vectors.glowing("#ff8a4a", "#ff5a7a", "Synthwave Sunset", things="#ffd166"),
+    "Synthwave Night": lambda: vectors.glowing("#35c8ff", "#ffd319", "Synthwave Night", things="#ff6fdf"),
+    "CGA": lambda: pixel("CGA (retheme)", "Cyan, magenta and white on black", _CGA, "floppies.txt", folders="m", dark=True),
+    "GEOS": lambda: pixel("GEOS (retheme)", "One colour, in the manner of GEOS", pixels.INK, "geos.txt"),
     "Mother": lambda: vectors.glowing("#5fe39c", "#ffb84a", "Mother", things="#7cc4e8"),
     "Magi": lambda: vectors.tiles(
         "Magi (retheme)", "Black and red cells with orange lines around them", dict.fromkeys(_NAMES, "#26100a"),

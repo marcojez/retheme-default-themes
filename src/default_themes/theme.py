@@ -332,6 +332,24 @@ def _known(name: str, terminal: tuple[str, str], ansi: tuple[str, ...]) -> Recip
                   terminal=terminal, ansi=ansi, needs=(PLEX, IOSEVKA))  # fmt: skip
 
 
+def _neon(name: str, back: str, text: str) -> Recipe:
+    return Recipe(name, relief="outline", ui=Font(PLEX, 10), title=Font(PLEX, 10), mono=Font(IOSEVKA, 10), icons=name.replace(",", "").title(),
+                  terminal=(back, text), needs=(PLEX, IOSEVKA))  # fmt: skip
+
+
+#: cyan, magenta, white and black, and the darker ones that can be read on it
+_CGA = (
+    "#000000", "#ff55ff", "#55ffff", "#ffffff", "#00aaaa", "#ff55ff", "#55ffff", "#aaaaaa",
+    "#aaaaaa", "#ff55ff", "#55ffff", "#ffffff", "#55ffff", "#ff55ff", "#55ffff", "#ffffff",
+)  # fmt: skip
+
+
+def _geos(name: str, buttons: tuple[str, str], terminal: tuple[str, str]) -> Recipe:
+    return Recipe(name, relief="geos", ui=Font(OPERATOR, pixels=16, weight=700), title=Font(OPERATOR, pixels=16, weight=700),
+                  mono=Font(OPERATOR_MONO, pixels=16), icons="GEOS", terminal=terminal, tooltip=terminal, needs=(OPERATOR, OPERATOR_MONO),
+                  buttons=buttons)  # fmt: skip
+
+
 #: each at least 7 to 1 on the background, but for the first, which is like it
 _CLEAR_DARK = (
     "#000000", "#ff8a80", "#5ff58a", "#ffd700", "#8ab8ff", "#ff9cf5", "#6ff0ff", "#e0e0e0",
@@ -407,6 +425,8 @@ RECIPES: dict[str, Recipe] = {
               "#9a9a9a", "#ff0000", "#00ff00", "#ffff00", "#6e6eff", "#ff00ff", "#00ffff", "#ffffff"),
     ),
     # ---- home computers
+    "geos": _geos("GEOS-inspired", ("", "IAX"), ("#c0c0c0", "#303030")),
+    "apple2_geos": _geos("GEOS-inspired, Apple II", ("A", "IX"), ("#ffffff", "#000000")),
     "c64": Recipe(
         "Commodore 64-inspired", relief="outline", ui=_pixel("C64 Narrow"), title=_pixel("C64"),
         mono=_pixel("C64"), icons="Commodore 64", ansi=_C64_COLOURS,
@@ -528,6 +548,13 @@ RECIPES: dict[str, Recipe] = {
     "catppuccin_latte": _known("Catppuccin Latte", ("#eff1f5", "#4c4f69"), _LATTE),
     "synthwave": Recipe("Synthwave", relief="outline", ui=Font(PLEX, 10), title=Font(PLEX, 10), mono=Font(IOSEVKA, 10),
                         icons="Synthwave", terminal=("#140a26", "#f3e3ff"), needs=(PLEX, IOSEVKA)),
+    "synthwave_sunset": _neon("Synthwave, sunset", "#1d0a1c", "#ffeede"),
+    "synthwave_night": _neon("Synthwave, night", "#090d28", "#e6f0ff"),
+    "synthwave_cga": Recipe("Synthwave, CGA", relief="cga", ui=_VGA, title=_VGA, mono=_VGA, icons="CGA", terminal=("#000000", "#ffffff"),
+                            ansi=_CGA, tooltip=("#000000", "#ffffff"), fonts=_files("VGA")),
+    # windows as on the covers of that music
+    "vaporwave": Recipe("Vaporwave", relief="win95", ui=_pixel("W95FA"), title=_pixel("W95FA", weight=700), mono=_VGA, icons="Windows 95",
+                        cursors="KDE_Classic", terminal=("#2b1742", "#fbe9ff"), tooltip=("#fff6d8", "#2b1742"), fonts=_files("W95FA", "W95FA-Bold", "VGA")),
     "epaper": Recipe("Electronic paper", relief="paper", ui=Font(PLEX_SERIF, 10), title=Font(PLEX_SERIF, 10), mono=Font(PLEX_MONO, 10),
                      icons="Electronic paper", terminal=("#f8f7f2", "#1e1e1c"), needs=(PLEX_SERIF, PLEX_MONO)),
     "high_contrast": _clear("High contrast", ("#000000", "#ffffff"), _CLEAR_DARK, tooltip=("#000000", "#ffffff"),

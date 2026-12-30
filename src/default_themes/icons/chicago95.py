@@ -65,6 +65,10 @@ _SAME = {
 }  # fmt: skip
 
 
+#: black, and the logout screen shows them on black: KDE's lines are used there, which it gives a colour
+_BLACK = {"dialog-cancel", "button_cancel"}
+
+
 def _source() -> Path:
     from default_themes import extras
 
@@ -99,6 +103,8 @@ def build() -> Files:
                 for file in sorted((top / folder / str(size)).glob("*.png")):
                     name = file.stem
                     if (folder, name) in barred or _OTHERS.fullmatch(name) or (size, kind, name) in shelf.at:
+                        continue
+                    if size > 16 and name in _BLACK:
                         continue
                     if kind not in ("actions", "status", "emblems") and name not in wanted[kind]:
                         continue

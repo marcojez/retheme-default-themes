@@ -970,6 +970,66 @@ _STAR_MARKS = {
 }  # fmt: skip
 
 
+def _geos(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """GEOS: lines on both sides of the title, and boxes from edge to edge; the one that closes has a bar in it. Lines are
+    two pixels thick, as all was drawn in dots of that size."""
+    size, ink = 18, t.border
+    marks = {y: "#" for y in range(size) if y % 4 > 1 and y < size - 2}
+    pale = mix(t.title, ink, 0.25)
+    f = Frame(top=size + 4, side=2, bottom=2, title=size, edge=(2, 2), button=(26, size), gap=0, align="Center", title_side=6,
+              rows=(tuple(pale if y in marks else t.title for y in range(size)), (t.caption,) * size),
+              lines=Lines((_pattern(size, marks), _pattern(size, {})), (ink, ink), 2))  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, ink)
+        _rows(c, 2, 2, w - 4, f.rows[not active])
+        c.rect(2, f.top, w - 4, h - f.top - 2, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        w, down = f.button[0], state.startswith("pressed")
+        colour = t.dim if state.startswith("deact") or "inactive" in state else ink
+        paper, mark = (colour, t.title) if down else (t.hover if state.startswith("hover") else t.title, colour)
+        c.rect(0, 0, w, size, colour)
+        c.rect(2, 0, w - 4, size, paper)
+        _centred(c, _GEOS_MARKS.get(name) or GLYPHS[name], w, size, mark)
+
+    return f, draw, button
+
+
+_GEOS_MARKS = {
+    "close": ("############",) * 6,
+    "minimize": ("............",) * 4 + ("############",) * 2,
+    "maximize": ("....##....", "...####...", "..######..", ".########.", "##########", "....##....", "....##....", "....##....", "....##....", "....##...."),
+    "restore": ("....##....", "....##....", "....##....", "....##....", "....##....", "##########", ".########.", "..######..", "...####...", "....##...."),
+}  # fmt: skip
+
+
+def _cga(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Four colours: every other dot beside the title is magenta, two pixels large, and behind other windows a few are cyan."""
+    size, line = 22, t.border
+    f = Frame(top=size + 4, side=2, bottom=2, title=size, edge=(2, 2), button=(22, size), gap=0, align="Center", title_side=0,
+              rows=((mix(t.title, t.accent, 0.35),) * size, (t.caption,) * size),
+              lines=Lines((("##..", "##..", "..##", "..##") * 5 + ("##..", "##.."), ("....", "....", "##......", "##......") * 5 + ("....", "....")),
+                          (t.accent, t.hover), 2))  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        colour = line if active else mix(line, BLACK, 0.4)
+        c.rect(0, 0, w, h, colour)
+        _rows(c, 2, 2, w - 4, f.rows[not active])
+        c.rect(2, f.top, w - 4, h - f.top - 2, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        paper, ink = t.title, t.title_text if "inactive" not in state else t.caption_text
+        if state.startswith("pressed"):
+            paper, ink = t.title_text, BLACK
+        elif state.startswith("hover"):
+            paper, ink = t.accent if name == "close" else line, BLACK
+        c.rect(0, 0, 22, size, paper)
+        _centred(c, GLYPHS[name], 22, size, ink)
+
+    return f, draw, button
+
+
 _WORDS = {"close": "Del", "minimize": "Hide", "maximize": "Full", "restore": "Back"}
 
 
@@ -1236,6 +1296,6 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
     "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "instrument": _instrument, "cells": _cells, "contrast": _contrast,
-    "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
+    "geos": _geos, "cga": _cga, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip
