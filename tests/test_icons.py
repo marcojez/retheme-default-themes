@@ -13,7 +13,7 @@ from default_themes.icons.shelf import ANY, SIZES
 from default_themes.theme import themes
 
 #: what these are made of is downloaded; without that they are only checked when they are packed
-_NEEDS = {"Windows 95": (extras.CHICAGO95,), "CDE": (extras.CDE, extras.NSCDE), "BeOS": (extras.HAIKU,)}
+_NEEDS = {"Windows 95": (extras.CHICAGO95,), "CDE": (extras.CDE, extras.NSCDE), "BeOS": (extras.HAIKU, extras.BREEZE)}
 OWN = [name for name in SETS if not any(name.startswith(n) for n in _NEEDS)]
 
 
@@ -57,12 +57,24 @@ def test_the_index_has_every_folder(built):
 def test_programs_find_what_they_ask_for(built):
     _, files = built
     have = {f.rpartition(".")[0] for f in files}
-    for size in SIZES if any(f.startswith("32/") for f in files) else (ANY,):
+    for size in SIZES if any(f.startswith("48/") for f in files) else (ANY,):
         for kind, shown in names.shown().items():
             for wanted in shown.values():
                 assert all(f"{size}/{kind}/{n}" in have for n in wanted), (size, kind)
         if size < 32:  # others get them from Breeze
             assert {f"{size}/actions/{n}" for n in ("edit-copy", "go-previous", "document-save")} <= have
+
+
+def test_nothing_is_taken_for_something_else(built):
+    """KDE shortens audio-volume-muted until this theme has something, and only then asks Breeze."""
+    _, files = built
+    have: dict[str, set[str]] = {}
+    for path in files:
+        if path.count("/") == 2:
+            _, kind, file = path.split("/")
+            have.setdefault(file.rpartition(".")[0], set()).add(kind)
+    breeze = {(kind, name) for drawn in pixels.lines() for kind, _, name in (n.split("/") for n in drawn)}
+    assert not {name for kind, name in breeze if names.mistaken(name, kind, have)}
 
 
 def test_whose_they_are(built):

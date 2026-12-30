@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 from collections.abc import Callable, Iterable, Mapping
+from pathlib import Path
 
 from default_themes.icons import Files, Link, data, names, pixels
 
@@ -26,6 +27,9 @@ LINES = """Line icons of one colour (actions, status, emblems and others at 16, 
 icons, made into pixels: Copyright (C) 2014 Uri Herrera <uri_herrera@nitrux.in> and others, under the GNU Lesser
 General Public License, version 3 or later (COPYING-ICONS, COPYING.LIB).
 https://invent.kde.org/frameworks/breeze-icons"""
+BREEZE = """Some icons for toolbars and the system tray are those of KDE's Breeze: Copyright (C) 2014 Uri Herrera
+<uri_herrera@nitrux.in> and others, under the GNU Lesser General Public License, version 3 or later (COPYING-ICONS,
+COPYING.LIB). https://invent.kde.org/frameworks/breeze-icons"""
 #: the texts of these
 LICENCES = ("LICENSE", "COPYING-ICONS", "COPYING.LIB")
 
@@ -76,6 +80,29 @@ class Shelf:
                 (kind, own, file), (other, theirs, target) = name.split("/"), end.split("/")
                 if own == theirs == str(base):
                     self.link(size, kind, file, other, target)
+
+    def exact(self, breeze: Path) -> None:
+        """Breeze's own icons, for names that KDE would otherwise shorten to those of something else here."""
+        before = -1
+        while before != len(self.at):  # what is added may be taken for other things in turn
+            before = len(self.at)
+            have: dict[str, set[str]] = {}
+            for _, kind, name in self.at:
+                have.setdefault(name, set()).add(kind)
+            for size in (16, 22, 32):
+                for kind in CONTEXTS:
+                    self._add_exact(breeze / "icons" / kind / str(size), size, kind, have)
+
+    def _add_exact(self, folder: Path, size: int, kind: str, have: dict[str, set[str]]) -> None:
+        first: dict[bytes, str] = {}
+        for file in sorted(folder.glob("*.svg")):
+            if file.is_file() and names.mistaken(file.stem, kind, have):
+                content = file.read_bytes()
+                if content in first:
+                    self.link(size, kind, file.stem, kind, first[content])
+                else:
+                    first[content] = file.stem
+                    self.put(size, kind, file.stem, content)
 
     def enlarge(self, size: int, larger: int) -> None:
         """Pictures as they are, but as a drawing, so that their pixels stay sharp when enlarged."""

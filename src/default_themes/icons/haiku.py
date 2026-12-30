@@ -6,7 +6,7 @@ import functools
 import re
 
 from default_themes.icons import Files, names
-from default_themes.icons.shelf import ANY, Shelf
+from default_themes.icons.shelf import ANY, BREEZE, LICENCES, Shelf
 
 CREDITS = """The pictures are those of Haiku: Copyright (c) 2007-2026 Haiku, Inc., under the MIT licence (LICENSE-Haiku), some
 of them put on others here. Those with its trademarks were left out.
@@ -34,7 +34,7 @@ _SAME = {
     "archive": "File_Archive", "package": "Misc_Box", "sheet": "File_Spreadsheet_Open", "slides": "File_Chart",
     "database": "App_DiskUsage", "font": "Prefs_Fonts", "program": "App_Generic", "key": "Overlay_padlock",
     "unknown": "File_Generic", "mail": "File_Mail", "calendar": "File_Task", "contact": "File_Person",
-    "files": "App_Tracker", "settings": "Prefs_Devices", "terminal": "App_Terminal", "editor": "App_StyledEdit",
+    "files": "App_Tracker", "settings": "Folder_prefs", "terminal": "App_Terminal", "editor": "App_StyledEdit",
     "calculator": "App_Calculator", "viewer": "App_ShowImage", "reader": "App_Magnify", "browser": "App_NetSurf",
     "software": "App_PackageInstaller", "monitor": "App_Pulse", "help": "Alert_Idea", "clock": "App_Clock",
     "music": "App_CDPlayer", "player": "App_MediaPlayer", "screenshot": "App_Screenshot", "usage": "App_DiskUsage",
@@ -93,8 +93,9 @@ def build() -> Files:
             shelf.put(ANY, "places", name + end, picture("App_Deskbar"))
     shelf.fill(lambda name, _: picture(_SAME[name]), (ANY,))
     shelf.link(ANY, "actions", "folder-open-recent", "places", "folder-recent")
+    shelf.exact(extras.breeze())
     licence = {"LICENSE-Haiku": (top / "LICENSE").read_bytes()}
-    return shelf.finish("BeOS (retheme)", "Haiku's icons for KDE", (CREDITS,), licences=(), others=licence)
+    return shelf.finish("BeOS (retheme)", "Haiku's icons for KDE", (CREDITS, BREEZE), LICENCES[1:], licence)
 
 
 _SPACE = re.compile(r">\s+<|\s{2,}|\n")

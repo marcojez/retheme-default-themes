@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import functools
 import re
+from collections.abc import Collection, Iterator, Mapping
 
 from default_themes import icons
 
@@ -149,6 +150,29 @@ def known() -> dict[str, tuple[str, ...]]:
         kind, _, name = line.partition(" ")
         out.setdefault(kind, []).append(name)
     return {kind: tuple(names) for kind, names in out.items()}
+
+
+#: words that KDE takes for the first half of a file type
+_MEDIA = {"text", "application", "image", "audio", "inode", "video", "message", "model", "multipart"}
+#: kinds that may stand in for each other
+_ALIKE = {"categories": "apps", "preferences": "apps"}
+
+
+def shortened(name: str) -> Iterator[str]:
+    """What KDE tries next in the same theme, before it asks the ones that this inherits from."""
+    while (cut := name.rfind("-")) > 1:
+        name = name[:cut].removesuffix("-x")
+        yield name
+    if name in _MEDIA:
+        yield f"{name}-x-generic"
+
+
+def mistaken(name: str, kind: str, have: Mapping[str, Collection[str]]) -> bool:
+    """Whether a theme with these names, and their kinds, would show something else for this one."""
+    if name in have:
+        return False
+    found = next((n for n in shortened(name) if n in have), None)
+    return found is not None and _ALIKE.get(kind, kind) not in {_ALIKE.get(k, k) for k in have[found]}
 
 
 @functools.cache
