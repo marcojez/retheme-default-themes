@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>45 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
+  <b>46 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 45 in the gallery →](docs/gallery.md)**
+**[See all 46 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
@@ -49,7 +49,7 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
 | Windows, OS/2 and BeOS | `win31` `win95` `winxp` `winvista` `win7` `os2_warp` `beos` |
 | DOS programs | `dosshell` `norton` `symantec` `turbo_pascal` |
 | Terminals and television | `amber` `ibm3270` `teletext` |
-| Workstations | `xerox_star` `smalltalk` `nextstep` `plan9`, IRIX: `irix` `irix_lavender` `irix_teal` `irix_green` `irix_plum`, CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
+| Workstations | `xerox_star` `smalltalk` `nextstep` `riscos` `plan9`, IRIX: `irix` `irix_lavender` `irix_teal` `irix_green` `irix_plum`, CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
 
 ## What is here
 
@@ -85,6 +85,7 @@ licences:
 | Font Operator, from [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) | `xerox_star` | [public domain (CC0)](src/default_themes/data/operator/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font Swiss, also slanted | `nextstep` `smalltalk`, IRIX | [Adobe's and DEC's own](src/default_themes/data/swiss/LICENSE.txt), like MIT | ✅ | ✅ | ✅ |
 | Font Screen, by [SGI](https://build.opensuse.org/package/show/openSUSE:Factory/sgi-bitmap-fonts) | IRIX | [MIT](src/default_themes/data/screen/LICENSE.txt) | ✅ | ✅ | ✅ |
+| Font Vdu, from [RISC OS](https://gitlab.riscosopen.org/RiscOS/Sources/Kernel) | `riscos` | [Apache 2.0](src/default_themes/data/vdu/LICENSE.txt), by Acorn | ✅ | ✅ saying what was changed | ✅ |
 | Font Merlin, made from [Workplace Sans](https://altsan.org/creative/fonts/workplace/) | `os2_warp` | [OFL 1.1](src/default_themes/data/merlin/LICENSE.txt) | ✅ | ✅ under another name | only together with software |
 | Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp` `macos9` `nextstep` `smalltalk`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
 | Icons drawn for retheme | most themes; in `win95` `winxp` `winvista` `win7` `atari_st` and CDE only some | [MIT](LICENSE) | ✅ | ✅ | ✅ |

@@ -293,6 +293,19 @@ def _keys(t: Theme, skin: Skin, height: int) -> Picture:
     return 4 * size + 9 + 16, draw
 
 
+def _sixteen(t: Theme, skin: Skin, height: int) -> Picture:
+    """The sixteen colours of RISC OS in a square, as on its icon bar."""
+    colours = ("#f0f0f0", "#d0d0d0", "#b0b0b0", "#909090", "#707070", "#505050", "#303030", "#000000",
+               "#004090", "#e0e000", "#00c000", "#d00000", "#e0e0b0", "#508000", "#f0b000", "#00b0f0")  # fmt: skip
+    cell = 7
+
+    def draw(c: Canvas) -> None:
+        for i, colour in enumerate(colours):
+            c.rect(9 + i % 4 * cell, (height - 4 * cell) // 2 + i // 4 * cell, cell, cell, colour)
+
+    return 4 * cell + 18, draw
+
+
 def _cube(t: Theme, skin: Skin, height: int) -> Picture:
     """The first tile of the Dock: a black cube."""
 
@@ -315,8 +328,11 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
     "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "acme": _plain("New", 8, 13), "teletext": _keys,
-    "flat": _stripes, "contrast": _contrast,
+    "slab": _sixteen, "flat": _stripes, "contrast": _contrast,
 }  # fmt: skip
+
+
+ICONS = (16, 22, 32, 48, 64)
 
 
 def draw(t: Theme, height: int) -> str | None:
@@ -328,5 +344,7 @@ def draw(t: Theme, height: int) -> str | None:
     # at the side it gets as wide as the bar, and its letters with it: draw it in that width
     height = min(height, 64) if t.recipe.relief in ("lcars", "next") else height
     long, paint = make(t, skin_for(t), height)
+    if long == height and height not in ICONS:  # Plasma shows a square one as small as the next size of icons
+        long, paint = make(t, skin_for(t), height := max(n for n in ICONS if n < height))
     size = (height, long) if upright else (long, height)
     return Sheet().single(*size, paint)

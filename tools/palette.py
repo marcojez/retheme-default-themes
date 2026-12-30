@@ -81,6 +81,18 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#006400", "warn": "#6b4a00", "bad": "#a00000", "info": "#0000aa"},
     },
+    "riscos": {
+        "title": "RISC OS-inspired", "group": "Retro", "after": "beos", "rounding": 0.0,
+        # its sixteen colours, measured in screenshots of 3.5
+        "palette": {
+            "bg": "#d0d0d0", "bar": "#d0d0d0", "frame": "#f0f0f0", "text": "#000000", "dim": "#505050",
+            "accent": "#004090", "border": "#707070", "button": "#d0d0d0", "popup": "#f0f0f0", "desktop": "#909090",
+            "title": "#e0e0b0", "select": 0.4, "caption": "#d0d0d0", "caption_text": "#000000",
+            "highlight": "#000000", "highlight_text": "#f0f0f0", "lists": "#d0d0d0", "section": "#d0d0d0",
+            "hover": "#e0e0b0", "title_text": "#000000",
+        },
+        "states": {"good": "#2f5500", "warn": "#6b4a00", "bad": "#a00000", "info": "#004090"},
+    },
     "irix": {
         "title": "IRIX-inspired", "group": "Retro", "after": "nextstep", "rounding": 0.0,
         # measured in screenshots of IRIX 6.5

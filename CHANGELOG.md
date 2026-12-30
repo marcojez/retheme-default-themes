@@ -2,6 +2,13 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.20
+
+- New theme `riscos`, inspired by RISC OS 3.5 on Acorn's computers, in its sixteen colours: slabs with a light and a dark side,
+  titles on marble that is cream where one types, black behind what is chosen in menus, a desktop of rough stone, and the
+  icon bar with the menu at its right end. The letters are Acorn's own, from the source of RISC OS, which is open today.
+- `nextstep`: the cube at the top of the Dock is sharp.
+
 ## 2026.12.30.19
 
 - Four more colour schemes of IRIX, with the colours of screenshots: `irix_lavender`, `irix_teal`, `irix_green` and `irix_plum`,

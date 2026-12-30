@@ -76,8 +76,8 @@ def for_dolphin(t: Theme, skin: Skin) -> Skin:
     """The skin with selected rows that suit Dolphin, which writes selected names in the usual
     text colour. Breeze's folders, in the highlight colour, must not vanish there either."""
     folders = t.highlight if t.recipe.icons.startswith("breeze") else None
-    # OS/2's grey would be just light enough for names, but not for the paler sizes and dates next to them
-    least = 7.5 if t.recipe.relief == "presenter" else 4.5
+    # OS/2's and RISC OS's grey would be just light enough for names, but not for the paler sizes and dates next to them
+    least = 7.5 if t.recipe.relief in ("presenter", "slab") else 4.5
 
     def suits(back: str) -> bool:
         return contrast(t.text, back) >= least and (not folders or contrast(folders, back) >= 1.5)

@@ -27,6 +27,7 @@ a power of two, because FreeType rounds others to 1/64 of a pixel off.
 from __future__ import annotations
 
 import shutil
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -189,6 +190,16 @@ SCREEN = tuple(
            bold=style == "Bold")
     for style, file in (("Regular", "Scr15.bdf"), ("Bold", "ScrB14.bdf")))  # fmt: skip
 
+ACORN = "VduFontL1.txt"
+#: Every row twice, as on RISC OS's screens of 640 by 480
+VDU = (
+    Pixels("RethemeVdu-Regular.ttf", "Retheme Vdu", Notice(
+        "Copyright 1996 Acorn Computers Ltd. The system font of RISC OS (Kernel, s/vdu/vdufontl1). Changed for retheme: outlines "
+        "instead of bitmaps, every row twice, another name." + _UNSCII, "Apache License, Version 2.0, see LICENSE.txt",
+        "http://www.apache.org/licenses/LICENSE-2.0"),
+        Source(ACORN, scale=(1, 2)), 14, 2, (_narrow(_FILL_8, below=1),), columns=8, skip=_BLOCKS),
+)  # fmt: skip
+
 #: Its author reserves the name "Workplace Sans" for unchanged copies
 _MERLIN_NOTICE = Notice(
     "Copyright (c) 2003-2019, Alexander Taylor (http://www.altsan.org), with Reserved Font Name Workplace Sans. Changed for "
@@ -280,6 +291,8 @@ def read(s: Source) -> dict[int, tuple[Cells, int]]:
         return {c: (scaled(p), w * sx) for c, (p, w) in read_hex(SOURCES / s.file, s.below).items()}
     if s.file.endswith(".bdf"):
         return {c: (scaled(p), w * sx) for c, (p, w) in read_bdf(SOURCES / s.file).items()}
+    if s.file == ACORN:
+        return {c: (scaled(p), w * sx) for c, (p, w) in read_acorn(SOURCES / s.file).items()}
     font = TTFont(SOURCES / s.file)
     glyphs, out, done = font.getGlyphSet(), {}, {}
     better = {}
@@ -338,6 +351,24 @@ def read_bdf(file: Path) -> dict[int, tuple[Cells, int]]:
         if wanted(code):
             out[code] = ({(left + x, below + high - 1 - y) for y, row in enumerate(rows) for x in range(wide)
                           if int(row, 16) >> (4 * len(row) - 1 - x) & 1}, width)  # fmt: skip
+    return out
+
+
+def read_acorn(file: Path) -> dict[int, tuple[Cells, int]]:
+    """RISC OS's own source: eight bytes for each character from 32 to 255, and its name, from which those between 127
+    and 160 get their codes. The last row is below the baseline."""
+    out = {}
+    lines = [line for line in file.read_text("latin-1").splitlines() if line.strip().startswith("= &")]
+    for code, line in enumerate(lines, 32):
+        digits, _, about = line.partition(";")
+        rows = [int(v, 16) for v in digits.replace("=", "").replace("&", "").split(",")]
+        if 126 < code < 160:
+            try:
+                code = ord(unicodedata.lookup(about.partition('"')[2].rstrip('" ').upper()))
+            except KeyError:
+                continue
+        if wanted(code):
+            out[code] = ({(x, 6 - y) for y, row in enumerate(rows) for x in range(8) if row >> (7 - x) & 1}, 8)
     return out
 
 
@@ -509,6 +540,10 @@ def main() -> None:
     beside.mkdir(exist_ok=True)
     fonts |= {f"../screen/{b.out}": build(b) for b in SCREEN}
     shutil.copyfile(SOURCES / "LICENSE-SGI-screen-fonts.txt", beside / "LICENSE.txt")
+    beside = OUT.parent / "vdu"
+    beside.mkdir(exist_ok=True)
+    fonts |= {f"../vdu/{b.out}": build(b) for b in VDU}
+    shutil.copyfile(SOURCES / "LICENSE-Apache-2.0.txt", beside / "LICENSE.txt")
     beside = OUT.parent / "merlin"
     beside.mkdir(exist_ok=True)
     fonts |= {f"../merlin/{b.out}": build(b) for b in MERLIN}

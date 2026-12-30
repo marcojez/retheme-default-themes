@@ -6,6 +6,7 @@ Each returns the sizes, a function that draws a whole window frame, and one for 
 from __future__ import annotations
 
 import math
+import random
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from itertools import pairwise
@@ -67,6 +68,7 @@ class Frame:
     corner: int = 0  # how much wider a round corner is than the sides: what is between corners is repeated
     tab: bool = False  # the title in one as wide as itself, nothing beside it; only with ``lines``
     pill: int = 0  # how far the title's box is from the bar's edges, with a line around it; only with ``lines``
+    through: bool = False  # the pattern goes on behind the title; only with ``lines``
     notches: int = 0  # how far those of the bar below are from the corners; only with ``lines``
 
 
@@ -150,6 +152,55 @@ def _presenter(t: Theme) -> tuple[Frame, Draw, Callable]:
             _centred(c, GLYPHS[name], cell, high, ink)
 
     return f, draw, button
+
+
+def _marble(wide: int, high: int, share: float, seed: int) -> tuple[str, ...]:
+    """Rows of spots in small flocks, that go on at the other end; the first row is white."""
+    rand = random.Random(seed)
+    near = [[sum(rand.random() for _ in range(2)) for _ in range(wide)] for _ in range(high)]
+    soft = [[2 * near[y][x] + near[y][(x + 1) % wide] + near[y][x - 1] + near[y - 1][x] + near[(y + 1) % high][x] for x in range(wide)]
+            for y in range(high)]
+    limit = sorted(v for row in soft for v in row)[int((1 - share) * wide * high)]
+    return ("o" * wide, *("".join("#" if v > limit else "." for v in row) for row in soft[1:]))
+
+
+def _slab(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """RISC OS 3.5: a black line around slabs, the title on marble, which is cream where one types."""
+    wide, high, dark = 18, 17, t.border
+    rows = _marble(96, high, 0.55, 35)
+    f = Frame(top=high + 3, side=2, bottom=2, title=high, edge=(1, 2), button=(wide, high), gap=1, align="Center", title_side=-1,
+              lines=Lines((rows, rows), (mix(t.title, BLACK, 0.12), "#b0b0b0"), 2), through=True)  # fmt: skip
+    f = replace(f, rows=tuple((*(colour,) * high, dark, BLACK) for colour in (t.title, t.caption)))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, BLACK)
+        c.rect(1, 1, w - 2, h - 2, t.bg)
+        _rows(c, 1, 1, w - 2, f.rows[not active])
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        face = t.hover if "inactive" not in state else "#b0b0b0"
+        if state.startswith("hover"):
+            face = mix(face, WHITE, 0.45)
+        down, ink = state.startswith("pressed"), mix(face, BLACK, 0.2 if state.startswith("deact") else 0.6)
+        lit, low = ("#f0f0f0", mix(face, BLACK, 0.45))[:: -1 if down else 1]
+        c.rect(0, 0, wide, high, face)
+        _rings(c, 0, 0, wide, high, ((lit, low),))
+        c.rect(0 if name != "close" else wide - 1, 0, 1, high, BLACK)
+        marks = _SLAB_MARKS.get(name) or GLYPHS[name]
+        x, y = (wide - len(marks[0])) // 2, (high - len(marks)) // 2
+        c.bitmap(marks, x + 1, y + 1, mix(face, WHITE, 0.8))
+        c.bitmap(marks, x, y, ink)
+
+    return f, draw, button
+
+
+#: engraved: a dark line, and a light one a pixel further
+_SLAB_MARKS = {
+    "close": ("#.......#", ".#.....#.", "..#...#..", "...#.#...", "....#....", "...#.#...", "..#...#..", ".#.....#.", "#.......#"),
+    "minimize": (".......",) * 5 + ("#######", "#.....#", "#######"),
+    "maximize": ("#######", *("#.....#",) * 5, "#######"),
+    "restore": ("######...", "#....#...", "#..######", "#..#....#", "####....#", "...#....#", "...######"),
+}  # fmt: skip
 
 
 def _outline(t: Theme) -> tuple[Frame, Draw, Callable]:
@@ -1061,7 +1112,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "acme": _acme, "teletext": _teletext, "flat": _flat, "contrast": _contrast,
+    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "contrast": _contrast,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

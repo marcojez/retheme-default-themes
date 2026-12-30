@@ -207,6 +207,75 @@ def presenter(t: Theme) -> Skin:
         scroll_button=slab, panel=panel, progress_block=None)  # fmt: skip
 
 
+# ------------------------------------------------------------------ RISC OS
+
+_SLAB_RADIO = ("....####....", "..########..", ".##########.", ".##########.", *("############",) * 4, ".##########.", ".##########.",
+               "..########..", "....####....")  # fmt: skip
+
+
+def riscos(t: Theme) -> Skin:
+    """RISC OS 3.5: slabs with a light and a dark side, two pixels each, fields and menus with a black line."""
+    skin, face, dark, light = win95(t), t.button, t.border, "#f0f0f0"
+    line, edge, sunk = ((BLACK, BLACK),), ((light, dark),) * 2, ((dark, light),) * 2
+    up, lit, held = Box(face, edge, 3), Box(t.hover, edge, 3), Box(mix(t.hover, BLACK, 0.12), sunk, 3)
+    grey = "#b0b0b0"
+    slab = Box(grey, ((mix(grey, WHITE, 0.6), dark),), 3)
+    chosen, field = Box(t.highlight), Box(t.frame, line, 2)
+    boxes = {
+        **skin.boxes, "button": states(up, lit, held, held), "tool": states(Box(t.bar, (), 3), lit, held, held),
+        "field": states(field), "common": states(Box(t.bg, ((dark, light),), 2)),
+        "group": states(Box(t.bg, ((grey, light), (grey, light), (light, grey), (light, grey)), 5)),
+        "tab": states(Box(mix(face, BLACK, 0.12), edge, 4), lit, None, up), "tabframe": states(Box(t.bg, edge, 3)),
+        "item": states(Box(t.view, (), 1), Box(t.hover, (), 1), Box(t.highlight, (), 1), Box("#303030", (), 1)),
+        "menu": states(Box(t.popup, line, 2)), "menuitem": states(chosen), "menubaritem": states(chosen),
+        "header": states(up, lit, held), "toolbar": states(Box(t.bar)), "tooltip": states(Box(t.recipe.tooltip[0], line, 2)),
+        "thumb": states(slab, Box(t.hover, ((WHITE, dark),), 3), Box(t.hover, ((WHITE, dark),), 3)),
+        "groove": states(Box(dark, line, 1)), "slider": states(Box(dark, line, 1)),
+        "progress": states(field), "bar": states(Box("#d00000", line, 1)),
+    }  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        down = mark == "checked" or state == "pressed"
+        draw_box(c, 0, 0, 13, 13, Box(face, sunk if down else edge, 2))
+        ink = dark if state == "disabled" else BLACK
+        if mark == "checked":
+            c.bitmap(_TICK, 3, 3, ink)
+        elif mark == "tristate":
+            c.rect(4, 5, 5, 3, ink)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        low, high = (dark, light) if on or state == "pressed" else (light, dark)
+        for y, row in enumerate(_SLAB_RADIO):
+            for x, dot in enumerate(row):
+                if dot == "#":
+                    c.rect(x, y, 1, 1, low if x + y < 9 else high if x + y > 13 else face)
+        for y, row in enumerate(_SLAB_RADIO[2:-2]):
+            c.rect(2 + (len(row) - len(row.strip("."))) // 2, 2 + y, 8 - (len(row) - len(row.strip("."))), 1, face)
+        if on:
+            c.rect(4, 4, 4, 4, dark if state == "disabled" else BLACK)
+
+    def arrow(c: Canvas, way: str, state: str) -> None:
+        """A triangle engraved in a slab."""
+        down = state == "pressed"
+        draw_box(c, 0, 0, 16, 16, Box(t.hover if state in ("focused", "pressed") else grey, ((dark, WHITE) if down else (WHITE, dark),), 2))
+        turn = {
+            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 16 - y),
+            "left": lambda x, y: (y, x), "right": lambda x, y: (16 - y, x),
+        }[way]  # fmt: skip
+        c.polygon([turn(*p) for p in ((8, 3), (13, 13), (3, 13))], mix(grey, BLACK, 0.2 if state == "disabled" else 0.55))
+        c.polygon([turn(*p) for p in ((8, 6), (11.5, 12), (4.5, 12))], mix(grey, WHITE, 0.25))
+
+    black = text_colours(t.text, t.highlight_text)
+    panel = {
+        "panel": Box(t.bar, line, 1), "popup": Box(t.popup, line, 2), "tooltip": skin.panel["tooltip"], "normal": Box(t.bar, (), 3),
+        "hover": Box(t.hover, edge, 3), "focus": Box(t.hover, sunk, 3), "minimized": Box(t.bar, (), 3), "attention": Box("#f0b000", edge, 3),
+        "progress": Box("#00b0f0", edge, 3),
+    }  # fmt: skip
+    return replace(
+        skin, boxes=boxes, text={**skin.text, "MenuItem": black, "MenuBarItem": black}, check=check, radio=radio,
+        scroll_draw=arrow, panel=panel, progress_block=None)  # fmt: skip
+
+
 # ------------------------------------------------------------------ Windows 3.1
 
 _CROSS = ("#.......#", ".#.....#.", "..#...#..", "...#.#...", "....#....", "...#.#...", "..#...#..",
@@ -824,6 +893,6 @@ def nextstep(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "win95": win95, "presenter": presenter, "win31": win31, "motif": motif, "beos": beos, "indigo": indigo, "platinum": platinum,
+    "win95": win95, "presenter": presenter, "slab": riscos, "win31": win31, "motif": motif, "beos": beos, "indigo": indigo, "platinum": platinum,
     "next": nextstep,
 }  # fmt: skip

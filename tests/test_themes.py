@@ -11,7 +11,7 @@ from PIL import ImageFont
 
 from default_themes import make
 from default_themes.draw import (
-    aurorae, colorscheme, decoration, editors, konsole, kvantum, package, panels, plasmastyle, start,
+    aurorae, colorscheme, decoration, editors, fontconfig, konsole, kvantum, package, panels, plasmastyle, start,
 )  # fmt: skip
 from default_themes.draw.skins import for_dolphin, skin_for
 from default_themes.draw.titlebars import FAMILIES
@@ -178,7 +178,8 @@ def test_titles_do_not_lie_on_lines(t):
         assert contrast(paper, text) >= 4.5
     for rows in lines.rows:
         assert len(rows) == int(look["title"])
-        assert all(EDGE % len(row) == 0 for row in rows)  # or the repeated pieces do not match
+        wide = max(EDGE, len(rows[0]))  # of the piece that is repeated
+        assert all(wide % len(row) == 0 for row in rows)  # or the pieces do not match
     assert "#" in "".join(lines.rows[0]) or {"notches", "line"} & set(look)
 
 
@@ -186,7 +187,7 @@ def test_titles_do_not_lie_on_lines(t):
 def test_title_bars_leave_room_around_the_text(t):
     """The pixel fonts are 14 to 16 pixels high; bars copied from the originals are exempt."""
     f = FAMILIES[t.recipe.relief](t)[0]
-    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32, "presenter": 26}
+    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32, "presenter": 26, "slab": 20}
     small = {"teletext": 24}  # its letters are only 14 pixels high
     assert f.top >= (copied | small).get(t.recipe.relief, 26)
 
@@ -333,6 +334,21 @@ def test_irix_has_the_colours_of_its_other_schemes():
         t = themes()[f"irix_{name}"]
         assert [t.bg, t.title, t.view, t.text] == colours, name
         assert ansi_colours(t) == ansi_colours(themes()["irix"])  # the terminal is the same in all of them
+
+
+def test_pixel_fonts_have_a_rule():
+    """Without one, they are smoothed like all others: a grey row above or below the letters."""
+    known = fontconfig.PIXEL_FONTS | fontconfig.LATER
+    for t in themes().values():
+        for font in (t.recipe.ui, t.recipe.title, t.recipe.mono, t.recipe.menu):
+            assert not font or not font.pixels or known.get(font.family) == font.pixels, (t.id, font)
+
+
+def test_risc_os_has_its_sixteen_colours():
+    t = themes()["riscos"]
+    assert (t.bg, t.paper, t.title, t.desktop, t.frame) == ("#d0d0d0", "#f0f0f0", "#e0e0b0", "#909090", "#f0f0f0")
+    assert t.recipe.ui.family == t.recipe.mono.family == "Retheme Vdu"
+    assert "transparent" in decoration.build(t)["contents/ui/main.qml"]  # the title is on the marble itself
 
 
 def test_os2_has_the_colours_of_its_screenshots():

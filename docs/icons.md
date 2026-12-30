@@ -16,6 +16,7 @@ others; `extras.py` fetches those.
 | NeXTSTEP | `nextstep` | our pictures in four greys, with its own folders, Recycler and monitor (`nextstep.txt`). At 48 pixels KDE's Oxygen in the same greys, shaded with every other pixel (`greys.py`) |
 | IRIX | `irix` `irix_lavender` | our line signs, tilted by a third, with a side, a shadow and every other pixel grey (`tilted.py`), 48 and 32 pixels large; a bin on wheels instead of the usual one. In lists our usual pictures, with white folders |
 | IRIX dark | `irix_teal` `irix_green` `irix_plum` | the same, and white signs in menus and tool bars |
+| RISC OS | `riscos` | our usual pictures in its sixteen colours, with its light blue folder (`riscos.txt`) |
 | Windows 3.1 | `win31` | our pictures in 16 colours, and the small ones of Microsoft's own File Manager |
 | Windows 95 | `win95` | [Chicago95](https://github.com/grassmunk/Chicago95), without the logos |
 | OS2 Warp | `os2_warp` | our usual pictures, with folders at an angle and a shredder of its own (`os2.txt`) |

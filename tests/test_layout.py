@@ -58,6 +58,14 @@ def test_pictures_are_as_high_as_plasma_shows_them():
             assert ET.fromstring(text).get("viewBox").endswith(f" {panels.inside(bar.size)}"), t.id
 
 
+def test_square_pictures_have_the_size_of_an_icon():
+    """Plasma rounds them down to one, which blurs them; others are as high as the bar allows."""
+    for t in themes().values():
+        for text in panels.build(t).values():
+            wide, high = map(float, ET.fromstring(text).get("viewBox").split()[2:])
+            assert wide != high or high in start.ICONS, t.id
+
+
 def test_text_in_pixels():
     assert start.pixels("]", "PRNumber3.ttf", 16) and all(
         set(row) <= {"#", "."} for row in start.pixels("Start", "Retheme-W95FA-Bold.ttf", 16))  # fmt: skip
