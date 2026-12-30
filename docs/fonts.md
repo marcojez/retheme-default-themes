@@ -18,7 +18,7 @@ screen fonts of Helvetica), their [slanted ones](../src/default_themes/data/slan
 [System](../src/default_themes/data/system/README.md) (`win31`: titles and menus, from Wine),
 [Wide Slab](../src/default_themes/data/slab/README.md) (`mother`: Kelly Slab, made wider as the film did with another font),
 [Merlin](../src/default_themes/data/merlin/README.md) (`os2_warp`: Workplace Sans, drawn after WarpSans by Alexander Taylor),
-[Operator](../src/default_themes/data/operator/README.md) (`xerox_star`: thin letters on 16 pixels) and
+[Operator](../src/default_themes/data/operator/README.md) (`xerox_star`, and bold in `geos`: thin letters on 16 pixels) and
 [Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`: unchanged, in the public domain) are in
 [folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry
 the licences of the fonts above: another one there makes a new version of each. For the same reason the rule for how a

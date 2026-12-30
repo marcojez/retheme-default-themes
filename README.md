@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>55 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
+  <b>61 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
 </p>
 
 <p align="center">
@@ -39,13 +39,13 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 55 in the gallery →](docs/gallery.md)**
+**[See all 61 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
 | Films and series | `grid` `digital_rain` `lcars` `mother` `magi` |
-| Modern | `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `epaper` `high_contrast` `high_contrast_light` |
-| Home computers | `amiga` `apple2` `apple2_amber` `atari_st` `c64` `macintosh` `macos9` `zx81` `zx_spectrum` |
+| Modern | `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `synthwave_sunset` `synthwave_night` `synthwave_cga` `vaporwave` `epaper` `high_contrast` `high_contrast_light` |
+| Home computers | `amiga` `apple2` `apple2_amber` `apple2_geos` `atari_st` `c64` `geos` `macintosh` `macos9` `zx81` `zx_spectrum` |
 | Windows, OS/2 and BeOS | `win31` `win95` `winxp` `winvista` `win7` `os2_warp` `beos` |
 | DOS programs | `dosshell` `norton` `symantec` `turbo_pascal` |
 | Terminals and television | `amber` `ibm3270` `teletext` |
@@ -72,17 +72,17 @@ licences:
 | What | In | Licence | Share | Change | Sell |
 |---|---|---|:---:|:---:|:---:|
 | Fonts W95FA, Topaz, C64, ZX81, Antonio, VT323, Sans | most themes | OFL 1.1 ([1](src/default_themes/data/fonts/LICENSE-OFL-1.1.txt), [2](src/default_themes/data/sans/LICENSE.txt)) | ✅ | ✅ under the same licence | only together with software |
-| Font Iosevka | `grid` `digital_rain` `lcars` `win7` `winvista` `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `magi` | [OFL 1.1](src/default_themes/data/iosevka/LICENSE.txt) | ✅ | ✅ under the same licence | only together with software |
-| Font VGA | Windows and DOS themes | [CC BY-SA 4.0](src/default_themes/data/fonts/LICENSE-CC-BY-SA-4.0.txt) | ✅ | ✅ under the same licence | ✅ |
+| Font Iosevka | `grid` `digital_rain` `lcars` `win7` `winvista` `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `synthwave_sunset` `synthwave_night` `magi` | [OFL 1.1](src/default_themes/data/iosevka/LICENSE.txt) | ✅ | ✅ under the same licence | only together with software |
+| Font VGA | Windows and DOS themes, `synthwave_cga` and `vaporwave` | [CC BY-SA 4.0](src/default_themes/data/fonts/LICENSE-CC-BY-SA-4.0.txt) | ✅ | ✅ under the same licence | ✅ |
 | Fonts Atari, Go | `atari_st`, CDE and `plan9` | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
 | Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` `macos9` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |
 | **Font PR Number 3** | `apple2` `apple2_amber` `zx81` | [Kreative Free Use](src/default_themes/data/fonts/LICENSE-Kreative-FreeUse.txt) | ✅ free of charge | ❌ | ❌ |
 | Font [IBM 3270](https://github.com/rbanffy/3270font) | `ibm3270` | BSD 3-clause and others, in the pack | ✅ | ✅ | ✅ |
 | Font [Bedstead](https://bjh21.me.uk/bedstead/) | `teletext` | [public domain (CC0)](src/default_themes/data/bedstead/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font [Go Mono](https://go.dev/blog/go-fonts) | `plan9` | BSD 3-clause, in the pack | ✅ | ✅ | ✅ |
-| Fonts [IBM Plex](https://github.com/IBM/plex) Sans, Serif and Mono | `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave`, Serif and Mono: `epaper` | OFL 1.1, in the pack | ✅ | ✅ under another name | only together with software |
+| Fonts [IBM Plex](https://github.com/IBM/plex) Sans, Serif and Mono | `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `synthwave_sunset` `synthwave_night`, Serif and Mono: `epaper` | OFL 1.1, in the pack | ✅ | ✅ under another name | only together with software |
 | Fonts [Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible-next) Next and Mono | `high_contrast` `high_contrast_light` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
-| Font Operator, from [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) | `xerox_star` | [public domain (CC0)](src/default_themes/data/operator/LICENSE.txt) | ✅ | ✅ | ✅ |
+| Font Operator, from [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) | `xerox_star` `geos` `apple2_geos` | [public domain (CC0)](src/default_themes/data/operator/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font Swiss, also slanted | `nextstep` `smalltalk`, IRIX | [Adobe's and DEC's own](src/default_themes/data/swiss/LICENSE.txt), like MIT | ✅ | ✅ | ✅ |
 | Font Screen, by [SGI](https://build.opensuse.org/package/show/openSUSE:Factory/sgi-bitmap-fonts) | IRIX | [MIT](src/default_themes/data/screen/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font Vdu, from [RISC OS](https://gitlab.riscosopen.org/RiscOS/Sources/Kernel) | `riscos` | [Apache 2.0](src/default_themes/data/vdu/LICENSE.txt), by Acorn | ✅ | ✅ saying what was changed | ✅ |
@@ -91,13 +91,13 @@ licences:
 | Fonts [Kode Mono](https://github.com/isaozler/kode-mono) and [Archivo Narrow](https://github.com/Omnibus-Type/ArchivoNarrow) | `mother`; `magi` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
 | Font Merlin, made from [Workplace Sans](https://altsan.org/creative/fonts/workplace/) | `os2_warp` | [OFL 1.1](src/default_themes/data/merlin/LICENSE.txt) | ✅ | ✅ under another name | only together with software |
 | Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp` `macos9` `nextstep` `smalltalk`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
-| Icons drawn for retheme | most themes; in `win95` `winxp` `winvista` `win7` `atari_st` and CDE only some | [MIT](LICENSE) | ✅ | ✅ | ✅ |
+| Icons drawn for retheme | most themes; in `win95` `vaporwave` `winxp` `winvista` `win7` `atari_st` and CDE only some | [MIT](LICENSE) | ✅ | ✅ | ✅ |
 | Icons of [File Manager](https://github.com/microsoft/winfile) | `win31` | MIT, by Microsoft | ✅ | ✅ | ✅ |
 | Icons of [EmuTOS](https://emutos.sourceforge.io) | `atari_st` | GPL 2 or later | ✅ | ✅ under the same licence | ✅ |
 | Icons of [Haiku](https://github.com/haiku/haiku/tree/master/data/artwork) | `beos` | MIT, without those with its trademarks | ✅ | ✅ | ✅ |
 | Icons of [CDE](https://sourceforge.net/projects/cdesktopenv/) | CDE | CC BY-SA 3.0, by The Open Group | ✅ | ✅ under the same licence | ✅ |
 | Icons of [NsCDE](https://github.com/NsCDE/NsCDE) | CDE | GPL 3 | ✅ | ✅ under the same licence | ✅ |
-| **Icons of [Chicago95](https://github.com/grassmunk/Chicago95)** | `win95` | GPL 3 / MIT, as that project states; it does not say where the pictures come from | see left | see left | see left |
+| **Icons of [Chicago95](https://github.com/grassmunk/Chicago95)** | `win95` `vaporwave` | GPL 3 / MIT, as that project states; it does not say where the pictures come from | see left | see left | see left |
 | Line icons of [Breeze](https://invent.kde.org/frameworks/breeze-icons), as pixels | all with pixel icons | LGPL 3 | ✅ | ✅ under the same licence | ✅ |
 | Icons of [Oxygen](https://github.com/KDE/oxygen-icons) | `winxp` `winvista` `win7` `nextstep` | LGPL 3 | ✅ | ✅ under the same licence | ✅ |
 | Pointer [KDE Classic](https://github.com/KDE/oxygen/tree/master/cursors) | Windows themes | LGPL 3 | ✅ | ✅ under the same licence | ✅ |

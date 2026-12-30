@@ -9,7 +9,7 @@ from default_themes.draw.skins import Skin, skin_for
 from default_themes.draw.skins_bevel import bevel
 from default_themes.colour import WHITE, legible, mix
 from default_themes.svg import Box, Canvas, Sheet, draw_box
-from default_themes.theme import MERLIN, SLANTED, SWISS, Font, Theme, shell_theme
+from default_themes.theme import Font, MERLIN, OPERATOR, SLANTED, SWISS, Theme, shell_theme
 
 FILE = "retheme/start.svg"
 
@@ -46,6 +46,8 @@ def _file(font: Font) -> str:
     if font.family in (SWISS, SLANTED):
         kind = ("swiss/RethemeSwiss", "slanted/RethemeSwissSlanted")[font.family == SLANTED]
         return f"../{kind}-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
+    if font.family == OPERATOR:
+        return f"../operator/RethemeOperator-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
     name = font.family.removeprefix("Retheme ").replace(" ", "-")
     if name == "PR-Number-3":
         return "PRNumber3.ttf"
@@ -320,6 +322,38 @@ def _sunset(t: Theme, skin: Skin, height: int) -> Picture:
     return 39, draw
 
 
+def _dots(t: Theme, skin: Skin, height: int) -> Picture:
+    """The same half of a sun in three colours: white dots in the upper half, more of them towards the top."""
+    rows = ((8, 6), (4, 14), (2, 18), (2, 18), (0, 22), (0, 22), None, (0, 22), (0, 22), None, (0, 22))
+
+    def draw(c: Canvas) -> None:
+        top = (height - len(rows) - 4) // 2
+        for i, row in enumerate(rows):
+            if row:
+                c.rect(8 + row[0], top + i, row[1], 1, t.accent)
+        for i in range(5):
+            c.bitmap(("".join("#" if (x + i) % (i + 1 if i < 2 else 2 * (i - 1)) == 0 else "." for x in range(rows[i][1])),), 8 + rows[i][0], top + i, t.text)
+        c.rect(5, top + len(rows) + 2, 28, 2, t.accent2)
+
+    return 38, draw
+
+
+def _skyline(t: Theme, skin: Skin, height: int) -> Picture:
+    """Four houses in outline over a line of light."""
+    houses = ((0, 5, 6), (5, 11, 7), (11, 8, 6), (16, 13, 6))
+
+    def draw(c: Canvas) -> None:
+        low = (height + 14) // 2
+        for i, (x, high, wide) in enumerate(houses):
+            line = t.accent if i % 2 else t.accent2
+            c.rect(8 + x, low - high, wide, high, line)
+            c.rect(9 + x, low - high + 1, wide - 2, high - 1, skin.panel["panel"].fill)
+            c.rect(11 + x, low - high + 3, 1, 1, t.states["warn"])
+        c.rect(5, low, 28, 1, t.accent2)
+
+    return 38, draw
+
+
 #: where an instrument points
 _AIM = (
     "####.........####", "#...............#", "#.......#.......#", "#.......#.......#", ".................", "....###...###....",
@@ -369,7 +403,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
     "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "acme": _plain("New", 8, 13), "teletext": _keys,
-    "slab": _sixteen, "synthwave": _sunset, "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "flat": _stripes, "contrast": _contrast,
+    "slab": _sixteen, "synthwave": _sunset, "synthwave_sunset": _sunset, "synthwave_night": _skyline, "cga": _dots, "geos": _plain("geos", down=2), "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "flat": _stripes, "contrast": _contrast,
 }  # fmt: skip
 
 

@@ -88,7 +88,9 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "dos": _MENU_AND_STATUS, "tab": _taskbar(30), "teletext": _taskbar(34),
     "flat": (Bar("top", 30, "start pager tasks tray clock"),), "contrast": _taskbar(48), "paper": _taskbar(34), "instrument": _STATUS,
     "cells": (Bar("top", 36, "start tasks tray clock"),),
-    "outline": _STATUS, "zx81": _STATUS, "spectrum": _STATUS,
+    # the menus in a box in the corner, only as wide as they are, and at the bottom what else was on the desktop
+    "geos": (Bar("top", 28, "start menus", align="start"), Bar("bottom", 36, "icons tray clock", align="end")),
+    "outline": _STATUS, "cga": _STATUS, "zx81": _STATUS, "spectrum": _STATUS,
     "grid": (Bar("bottom", 50, "start gap icons gap tray clock"),),
 }  # fmt: skip
 

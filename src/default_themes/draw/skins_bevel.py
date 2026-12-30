@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import replace
 
 from default_themes.draw.skins import Skin, states, text_colours
-from default_themes.colour import BLACK, WHITE, legible, mix
+from default_themes.colour import BLACK, WHITE, legible, mix, rgb
 from default_themes.svg import Box, Canvas, draw_box
 from default_themes.theme import Theme, tooltip_colours
 
@@ -30,6 +30,7 @@ def win95(t: Theme) -> Skin:
     face, text = t.button, t.text
     light, soft = WHITE, mix(face, WHITE, 0.5)
     shadow, dark = mix(face, BLACK, 1 / 3), BLACK
+    grey = len(set(rgb(t.bg))) == 1
     up = ((light, dark), (soft, shadow))
     down = ((shadow, light), (dark, soft))
     window = ((soft, dark), (light, shadow))  # popups and window frames
@@ -52,7 +53,7 @@ def win95(t: Theme) -> Skin:
         "tab": states(Box(face, up, 4)),
         "tabframe": states(Box(t.bg, up, 3)),
         "item": states(Box(t.view, (), 1), Box(t.hover, (), 1), Box(t.highlight, (), 1),
-                       Box(shadow, (), 1)),
+                       Box(shadow if grey else mix(t.bg, t.highlight, 0.35), (), 1)),
         "menu": states(Box(t.popup, window, 3)),
         "menuitem": states(select),
         "menubar": states(flat),
@@ -110,7 +111,7 @@ def win95(t: Theme) -> Skin:
         boxes,
         text={
             "PanelButtonCommand": text_colours(text),
-            "ItemView": text_colours(text, text, t.highlight_text),
+            "ItemView": text_colours(text, text, t.highlight_text, None if grey else text),
             "MenuItem": on_select,
             "MenuBarItem": on_select,
             "ToolTip": text_colours(tip_text),

@@ -383,6 +383,77 @@ def gem(t: Theme) -> Skin:
     return one_bit(t, thick_focus=1)
 
 
+def geos(t: Theme) -> Skin:
+    """Lines of two pixels, as wide as all dots were."""
+    return one_bit(t, width=2)
+
+
+def cga(t: Theme) -> Skin:
+    """Only cyan, magenta, white and black: a shade between them would be another colour."""
+    from dataclasses import replace
+
+    skin = one_bit(t, width=2)
+    cyan, hot, white, black, low = t.accent2, t.accent, t.text, t.bg, t.hover
+
+    def box(fill: str, line: str = cyan, n: int = 3) -> Box:
+        return Box(fill, ((line, line),) * 2, n)
+
+    plain, on = Box(black), Box(hot)
+    boxes = skin.boxes | {
+        "button": states(box(black), box(black, white), box(white, white), box(hot, hot)),
+        "tool": states(box(black), box(black, white), box(white, white), box(hot, hot)),
+        "field": states(box(black), box(black, hot)), "common": states(box(black)), "group": states(box(black, low, 4)),
+        "tabframe": states(box(black)), "menu": states(box(black)),
+        "tab": states(box(black, low, 4), box(black, white, 4), box(hot, hot, 4), box(hot, hot, 4)),
+        "item": states(Box(black, (), 1), Box(low, (), 1), Box(hot, (), 1), Box(low, (), 1)),
+        "menuitem": states(on), "menubaritem": states(on), "menubar": states(plain), "toolbar": states(plain), "dock": states(plain),
+        "header": states(Box(black, ((black, cyan),), 2), Box(low, ((low, cyan),), 2), Box(hot, ((hot, cyan),), 2)),
+        "thumb": states(Box(cyan), Box(white), Box(hot)), "groove": states(box(black, low, 2)),
+        "slider": states(box(black, cyan, 2)), "progress": states(box(black, cyan, 2)), "bar": states(on),
+    }
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        line = t.dim if state == "disabled" else white if state in ("focused", "pressed") else cyan
+        c.rect(0, 0, 14, 14, line)
+        c.rect(2, 2, 10, 10, black)
+        if mark == "checked":
+            c.rect(4, 4, 6, 6, t.dim if state == "disabled" else hot)
+        elif mark == "tristate":
+            c.rect(4, 6, 6, 2, t.dim if state == "disabled" else hot)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        line = t.dim if state == "disabled" else white if state in ("focused", "pressed") else cyan
+        c.circle(7, 7, 7, line)
+        c.circle(7, 7, 5, black)
+        if on:
+            c.circle(7, 7, 3, t.dim if state == "disabled" else hot)
+
+    def handle(c: Canvas, state: str) -> None:
+        c.rect(1, 0, 10, 18, {"disabled": t.dim, "focused": white, "pressed": white}.get(state, hot))
+
+    def arrow(c: Canvas, way: str, state: str) -> None:
+        from default_themes.draw.kvantum import ARROWS
+
+        rows = ARROWS[way]
+        c.rect(0, 0, 16, 16, white if state == "pressed" else black)
+        c.bitmap(rows, (16 - max(map(len, rows))) // 2, (16 - len(rows)) // 2, {"pressed": black, "disabled": t.dim}.get(state, cyan))
+
+    inks = {"normal": cyan, "focused": white, "pressed": black, "disabled": t.dim}
+    chosen = text_colours(white, black)
+    return replace(
+        skin, boxes=boxes, check=check, radio=radio, handle=handle, scroll_draw=arrow, arrow=inks, flat_arrow=inks | {"pressed": hot}, header_line=cyan,
+        text=skin.text | {
+            "PanelButtonCommand": text_colours(white, white, black, black), "Tab": text_colours(t.dim, white, black, black),
+            "ItemView": text_colours(white, white, black, white), "MenuItem": chosen, "MenuBarItem": chosen,
+            "HeaderSection": text_colours(cyan, white, black),
+        },
+        panel={
+            "panel": box(black), "popup": box(black, cyan, 4), "tooltip": box(black, hot), "normal": box(black, low), "hover": box(black, white),
+            "focus": box(black, hot), "minimized": box(black, black), "attention": box(low, hot), "progress": Box(low, (), 3),
+        },
+    )  # fmt: skip
+
+
 def zx81(t: Theme) -> Skin:
     return one_bit(t, width=2)
 
@@ -846,6 +917,6 @@ def clear(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "contrast": clear,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "cga": cga, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "contrast": clear,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip
