@@ -248,6 +248,29 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#40a02b", "warn": "#df8e1d", "bad": "#d20f39", "info": "#1e66f5"},
     },
+    "synthwave": {
+        "title": "Synthwave", "group": "Modern", "after": "catppuccin_latte", "rounding": 3.0,
+        "palette": {
+            "bg": "#1c1033", "bar": "#140a26", "frame": "#251543", "text": "#f3e3ff", "dim": "#ad93cc",
+            "accent": "#ff4fae", "accent2": "#2de2e6", "border": "#b43d9a", "button": "#321c56", "popup": "#170c2b", "desktop": "#120822",
+            "title": "#43186a", "select": 0.45, "caption": "#1c1033", "caption_text": "#ad93cc",
+            "highlight": "#ff4fae", "highlight_text": "#1a0820", "lists": "#1c1033", "section": "#251543",
+            "hover": "#47286f", "title_text": "#ffffff",
+        },
+        "states": {"good": "#4df0a8", "warn": "#ffd319", "bad": "#ff7070", "info": "#2de2e6"},
+    },
+    "epaper": {
+        "title": "Electronic paper", "group": "Modern", "after": "synthwave", "rounding": 2.0,
+        # greys as on a reader for books; only errors and the like have a little colour
+        "palette": {
+            "bg": "#f0efe9", "bar": "#f0efe9", "frame": "#f8f7f2", "text": "#1e1e1c", "dim": "#5a5a56",
+            "accent": "#1e1e1c", "border": "#a3a29b", "button": "#e6e5de", "popup": "#f8f7f2", "desktop": "#e6e5de",
+            "title": "#f0efe9", "select": 0.2, "caption": "#f0efe9", "caption_text": "#6e6d67",
+            "highlight": "#2c2c2a", "highlight_text": "#f8f7f2", "lists": "#f0efe9", "section": "#e6e5de",
+            "hover": "#d9d8d0", "title_text": "#1e1e1c",
+        },
+        "states": {"good": "#35583a", "warn": "#6b5118", "bad": "#7c2f2a", "info": "#2f4f6e"},
+    },
     "high_contrast": {
         "title": "High contrast", "group": "Modern", "after": "gruvbox_light", "rounding": 3.0,
         "palette": {

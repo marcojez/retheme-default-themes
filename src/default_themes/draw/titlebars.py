@@ -760,6 +760,28 @@ def _flat(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+def _sheet(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """A sheet with a thin line around it and no shadow; the active one is black, with a thick line below the title."""
+    f = Frame(top=29, side=1, bottom=1, title=20, edge=(5, 4), button=(20, 20), gap=3, align="Center", title_side=5)
+    f = replace(f, rows=((*(t.title,) * 27, *(t.accent,) * 2), (*(t.caption,) * 28, t.border)))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, t.accent if active else t.border)
+        _rows(c, 1, 1, w - 2, f.rows[not active][1:])
+        c.rect(1, f.top, w - 2, h - f.top - 1, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        ink = t.caption_text if "inactive" in state else t.title_text
+        if state.startswith(("hover", "pressed")):  # turned round, as on a reader
+            c.rect(1, 1, 18, 18, t.dim if state.startswith("pressed") else t.highlight)
+            ink = t.highlight_text
+        elif state.startswith("deact"):
+            ink = mix(ink, t.caption, 0.6)
+        _centred(c, GLYPHS[name], 20, 20, ink)
+
+    return f, draw, button
+
+
 _CLEAR_MARKS = {
     "close": ("##........##", "###......###", ".###....###.", "..###..###..", "...######...", "....####....",
               "....####....", "...######...", "..###..###..", ".###....###.", "###......###", "##........##"),
@@ -1112,7 +1134,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "contrast": _contrast,
+    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "contrast": _contrast,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

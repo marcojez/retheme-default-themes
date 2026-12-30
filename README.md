@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>51 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
+  <b>53 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
 </p>
 
 <p align="center">
@@ -39,12 +39,12 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 51 in the gallery →](docs/gallery.md)**
+**[See all 53 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
 | Films and series | `grid` `digital_rain` `lcars` |
-| Modern | `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `high_contrast` `high_contrast_light` |
+| Modern | `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `epaper` `high_contrast` `high_contrast_light` |
 | Home computers | `amiga` `apple2` `apple2_amber` `atari_st` `c64` `macintosh` `macos9` `zx81` `zx_spectrum` |
 | Windows, OS/2 and BeOS | `win31` `win95` `winxp` `winvista` `win7` `os2_warp` `beos` |
 | DOS programs | `dosshell` `norton` `symantec` `turbo_pascal` |
@@ -72,7 +72,7 @@ licences:
 | What | In | Licence | Share | Change | Sell |
 |---|---|---|:---:|:---:|:---:|
 | Fonts W95FA, Topaz, C64, ZX81, Antonio, VT323, Sans | most themes | OFL 1.1 ([1](src/default_themes/data/fonts/LICENSE-OFL-1.1.txt), [2](src/default_themes/data/sans/LICENSE.txt)) | ✅ | ✅ under the same licence | only together with software |
-| Font Iosevka | `grid` `digital_rain` `lcars` `win7` `winvista` `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` | [OFL 1.1](src/default_themes/data/iosevka/LICENSE.txt) | ✅ | ✅ under the same licence | only together with software |
+| Font Iosevka | `grid` `digital_rain` `lcars` `win7` `winvista` `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` | [OFL 1.1](src/default_themes/data/iosevka/LICENSE.txt) | ✅ | ✅ under the same licence | only together with software |
 | Font VGA | Windows and DOS themes | [CC BY-SA 4.0](src/default_themes/data/fonts/LICENSE-CC-BY-SA-4.0.txt) | ✅ | ✅ under the same licence | ✅ |
 | Fonts Atari, Go | `atari_st`, CDE and `plan9` | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
 | Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` `macos9` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |
@@ -80,7 +80,7 @@ licences:
 | Font [IBM 3270](https://github.com/rbanffy/3270font) | `ibm3270` | BSD 3-clause and others, in the pack | ✅ | ✅ | ✅ |
 | Font [Bedstead](https://bjh21.me.uk/bedstead/) | `teletext` | [public domain (CC0)](src/default_themes/data/bedstead/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font [Go Mono](https://go.dev/blog/go-fonts) | `plan9` | BSD 3-clause, in the pack | ✅ | ✅ | ✅ |
-| Font [IBM Plex Sans](https://github.com/IBM/plex) | `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` | OFL 1.1, in the pack | ✅ | ✅ under another name | only together with software |
+| Fonts [IBM Plex](https://github.com/IBM/plex) Sans, Serif and Mono | `gruvbox` `gruvbox_light` `nord` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave`, Serif and Mono: `epaper` | OFL 1.1, in the pack | ✅ | ✅ under another name | only together with software |
 | Fonts [Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible-next) Next and Mono | `high_contrast` `high_contrast_light` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
 | Font Operator, from [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) | `xerox_star` | [public domain (CC0)](src/default_themes/data/operator/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font Swiss, also slanted | `nextstep` `smalltalk`, IRIX | [Adobe's and DEC's own](src/default_themes/data/swiss/LICENSE.txt), like MIT | ✅ | ✅ | ✅ |

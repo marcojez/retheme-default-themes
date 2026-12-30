@@ -203,6 +203,7 @@ _FALLBACK = {
 #: Iosevka Term, cut down to 450 kB a file; ``extras.py`` packs it
 IOSEVKA = "Retheme Iosevka"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
+PLEX_SERIF, PLEX_MONO = "IBM Plex Serif", "IBM Plex Mono"
 VDU = "Retheme Vdu"  # RISC OS's
 MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin", "Retheme Screen", "Retheme Sans Bold"
 SWISS, SLANTED = "Retheme Swiss", "Retheme Swiss Slanted"
@@ -518,6 +519,10 @@ RECIPES: dict[str, Recipe] = {
     "solarized_light": _known("Solarized light", ("#fdf6e3", "#586e75"), _SOLARIZED_LIGHT),
     "catppuccin": _known("Catppuccin Mocha", ("#1e1e2e", "#cdd6f4"), _MOCHA),
     "catppuccin_latte": _known("Catppuccin Latte", ("#eff1f5", "#4c4f69"), _LATTE),
+    "synthwave": Recipe("Synthwave", relief="outline", ui=Font(PLEX, 10), title=Font(PLEX, 10), mono=Font(IOSEVKA, 10),
+                        icons="Synthwave", terminal=("#140a26", "#f3e3ff"), needs=(PLEX, IOSEVKA)),
+    "epaper": Recipe("Electronic paper", relief="paper", ui=Font(PLEX_SERIF, 10), title=Font(PLEX_SERIF, 10), mono=Font(PLEX_MONO, 10),
+                     icons="Electronic paper", terminal=("#f8f7f2", "#1e1e1c"), needs=(PLEX_SERIF, PLEX_MONO)),
     "high_contrast": _clear("High contrast", ("#000000", "#ffffff"), _CLEAR_DARK, tooltip=("#000000", "#ffffff"),
                             cursors="Breeze_Light"),
     "high_contrast_light": _clear("High contrast, light", ("#ffffff", "#000000"), _CLEAR_LIGHT, tooltip=("#ffffff", "#000000")),

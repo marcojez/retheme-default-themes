@@ -8,6 +8,8 @@ others; `extras.py` fetches those.
 | Macintosh | `macintosh` | our pictures in one colour, some of them only for it |
 | Gruvbox dark, Gruvbox light | `gruvbox`; `gruvbox_light` | the line signs on plain folders, pages and tiles in the palette's colours (`vectors.tiles`) |
 | Nord, Solarized dark, Solarized light, Catppuccin Mocha, Catppuccin Latte | the themes of these names | the same shapes in the colours of these palettes; where a palette is pale, the signs on its tiles are dark |
+| Synthwave | `synthwave` | glowing lines as in `grid`, pink for folders and files, cyan for the rest |
+| Electronic paper | `epaper` | the plain shapes in greys, with thin dark lines around them |
 | High contrast, High contrast light | `high_contrast`; `high_contrast_light` | the same with a black line around every shape, light tiles or dark ones; small signs in the text's colour (`edge` in `vectors.tiles`) |
 | Teletext | `teletext` | our pictures in teletext's eight colours, blue lines or cyan ones |
 | Plan 9 | `plan9` | the same as for the Xerox Star in Plan 9's pale colours, 32 pixels large (`vectors.pale`); the system itself had no icons |

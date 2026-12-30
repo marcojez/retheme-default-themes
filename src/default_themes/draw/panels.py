@@ -86,7 +86,7 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "star": (Bar("top", 26, "tasks tray clock start"),),
     "acme": (Bar("top", 26, "start tasks tray clock"),),  # acme's first line
     "dos": _MENU_AND_STATUS, "tab": _taskbar(30), "teletext": _taskbar(34),
-    "flat": (Bar("top", 30, "start pager tasks tray clock"),), "contrast": _taskbar(48),
+    "flat": (Bar("top", 30, "start pager tasks tray clock"),), "contrast": _taskbar(48), "paper": _taskbar(34),
     "outline": _STATUS, "zx81": _STATUS, "spectrum": _STATUS,
     "grid": (Bar("bottom", 50, "start gap icons gap tray clock"),),
 }  # fmt: skip

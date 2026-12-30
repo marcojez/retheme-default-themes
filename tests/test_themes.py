@@ -285,6 +285,7 @@ def test_nextstep_has_files_on_grey_and_documents_on_white():
 
 #: How much of a font's size a capital has, for those that are not in this repository
 CAPITALS = {"DejaVu Sans": 0.729, "DejaVu Sans Condensed": 0.729, "DejaVu Sans Mono": 0.729, "IBM Plex Sans": 0.698, "Go Mono": 0.723,
+            "IBM Plex Serif": 0.698, "IBM Plex Mono": 0.698,
             "Atkinson Hyperlegible Next": 0.668, "Atkinson Hyperlegible Mono": 0.668, "IBM 3270": 0.594}  # fmt: skip
 
 
