@@ -29,7 +29,10 @@ mimes/application-vnd.oasis.opendocument.presentation-template mimes/application
 mimes/application-vnd.oasis.opendocument.spreadsheet-template mimes/application-vnd.oasis.opendocument.text-template
 mimes/application-vnd.oasis.opendocument.formula mimes/application-x-java mimes/application-x-ms-dos-executable
 mimes/application-x-ms-shortcut mimes/application-x-mswinurl apps/acroread apps/chromium apps/firefox apps/dragonplayer
-apps/elisa apps/juk apps/amarok apps/gmusicbrowser apps/com.visualstudio.code actions/find-location""".split()
+apps/elisa apps/juk apps/amarok apps/gmusicbrowser apps/com.visualstudio.code actions/find-location
+mimes/application-vnd.ms-access apps/google-chrome apps/org.mozilla.firefox apps/firefox_2 apps/libreoffice-startcenter apps/libreoffice-main
+apps/libreoffice-writer apps/libreoffice-calc apps/libreoffice-impress apps/libreoffice-draw apps/libreoffice-base
+apps/libreoffice-math""".split()
 #: icons of others that are of no use here, and names from before there were any rules for them
 _OTHERS = re.compile(r"(gnome|gtk|stock|xfce|xfsm|novell|redhat|suse)[-_].*|.*\.(icon|old)|start-here.*|distributor.*")
 #: our picture -> theirs of the same thing, for names that they do not have
@@ -50,6 +53,7 @@ _SAME = {
     "archive": "mimes/application-gzip", "package": "mimes/application-x-deb", "program": "mimes/application-x-executable",
     "key": "mimes/application-pgp", "contact": "mimes/x-office-address-book", "text": "mimes/text-plain",
     "script": "mimes/application-x-javascript", "image": "mimes/application-vnd.oasis.opendocument.drawing",
+    "drawing": "mimes/application-vnd.oasis.opendocument.drawing",
     "font": "apps/preferences-desktop-font", "files": "apps/system-file-manager", "settings": "apps/preferences-system",
     "terminal": "apps/utilities-terminal", "editor": "apps/accessories-text-editor",
     "calculator": "apps/accessories-calculator", "browser": "apps/internet-web-browser", "software": "apps/plasmadiscover",

@@ -38,9 +38,20 @@ others; `extras.py` fetches those.
 All pixel sets have Breeze's line icons, made into pixels, for toolbars, menus and the system tray where there is nothing
 better, and fall back to Breeze itself for the rest.
 
-Other programs keep their own icons, but for two that stand out on many taskbars: Edge has the set's picture for a
-browser, and VS Code a window with the brackets of code (`studio`). These are signs for what they do, drawn like the
-rest of the set. Never draw or copy a logo.
+Other programs keep their own icons, but for some that are on many taskbars. These have signs for what they do, drawn
+like the rest of the set. Never draw or copy a logo; CDE, NsCDE and Chicago95 have some among their pictures, which
+`_OURS` in `cde.py` and `_LOGOS` in `chicago95.py` keep out.
+
+| Program | Sign |
+|---|---|
+| Edge | a globe (`browser`) |
+| Firefox | a globe with a pointer (`browser-pointer`) |
+| Chrome, Chromium | a globe in a window (`browser-window`) |
+| VS Code | a window with the brackets of code (`studio`) |
+| LibreOffice | two pages (`office`), or what each program makes: a text, a table, slides, a drawing, a database, an equation |
+
+Browsers have three signs so that they can be told apart where there is more than one. A program that names a file instead
+of an icon, as Firefox does when it is installed as a snap, keeps that: no icon set is asked for it.
 
 ## How they work
 

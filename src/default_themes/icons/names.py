@@ -100,8 +100,9 @@ RULES: dict[str, tuple[tuple[str, str], ...]] = {
     ),
 }  # fmt: skip
 
-#: programs of KDE and things that every desktop has. Those of others keep their own faces, but for two that stand
-#: out on many taskbars: these get a picture of what they are for, not one that looks like their logo
+#: programs of KDE and things that every desktop has. Those of others keep their own faces, but for some that are on
+#: many taskbars: these get a picture of what they are for, not one that looks like their logo. Browsers have three, so
+#: that they can be told apart
 APPS: dict[str, str] = {
     "files": "system-file-manager org.kde.dolphin dolphin file-manager",
     "settings": "preferences-system systemsettings org.kde.systemsettings breeze-settings",
@@ -114,6 +115,18 @@ APPS: dict[str, str] = {
     "browser": "internet-web-browser konqueror org.kde.konqueror web-browser microsoft-edge com.microsoft.Edge",
     "studio": "vscode code visual-studio-code com.visualstudio.code com.visualstudio.code-oss code-oss vscodium codium "
               "com.vscodium.codium",
+    "browser-pointer": "firefox firefox-esr firefox-developer-edition firefoxdeveloperedition firefox-nightly "
+                       "org.mozilla.firefox org.mozilla.FirefoxNightly",
+    "browser-window": "google-chrome google-chrome-stable google-chrome-beta google-chrome-unstable com.google.Chrome "
+                      "com.google.ChromeDev chromium chromium-browser org.chromium.Chromium",
+    "office": "libreoffice-startcenter libreoffice-main libreoffice org.libreoffice.LibreOffice "
+              "org.libreoffice.LibreOffice.startcenter",
+    "letter": "libreoffice-writer org.libreoffice.LibreOffice.writer",
+    "sheet": "libreoffice-calc org.libreoffice.LibreOffice.calc",
+    "slides": "libreoffice-impress org.libreoffice.LibreOffice.impress",
+    "drawing": "libreoffice-draw org.libreoffice.LibreOffice.draw",
+    "database": "libreoffice-base org.libreoffice.LibreOffice.base",
+    "equation": "libreoffice-math org.libreoffice.LibreOffice.math",
     "software": "plasmadiscover org.kde.discover muondiscover kubuntu-manage-software system-software-install "
                 "system-software-update",
     "monitor": "utilities-system-monitor org.kde.plasma-systemmonitor ksysguardd utilities-energy-monitor",

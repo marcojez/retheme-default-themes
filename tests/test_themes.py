@@ -5,6 +5,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from importlib import resources
+from pathlib import Path
 
 import pytest
 from PIL import ImageFont
@@ -350,6 +351,12 @@ def test_pixel_fonts_have_a_rule():
     for t in themes().values():
         for font in (t.recipe.ui, t.recipe.title, t.recipe.mono, t.recipe.menu):
             assert not font or not font.pixels or known.get(font.family) == font.pixels, (t.id, font)
+
+
+def test_the_readme_counts_the_themes():
+    """So does the description of the repository on GitHub, which no test sees."""
+    readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+    assert set(re.findall(r"(\d+) looks|See all (\d+)", readme)) == {(str(len(themes())), ""), ("", str(len(themes())))}
 
 
 def test_titles_have_no_icon_on_a_bright_bar():

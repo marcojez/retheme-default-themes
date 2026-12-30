@@ -5,9 +5,11 @@ import re
 import xml.etree.ElementTree as ET
 
 import pytest
+from PIL import Image
 
 from default_themes import extras, icons
-from default_themes.icons import Link, greys, names, pixels, platinum, spectrum
+from default_themes.colour import contrast
+from default_themes.icons import Link, greys, names, pixels, platinum, spectrum, vectors
 from default_themes.icons.sets import SETS
 from default_themes.icons.shelf import ANY, LINES
 from default_themes.theme import themes
@@ -84,6 +86,49 @@ def test_nothing_is_taken_for_something_else(built):
     assert not {name for kind, name in breeze if names.mistaken(name, kind, have)}
 
 
+def _shown(files, name: str, size: int) -> bytes:
+    """What a program gets for its icon."""
+    path = next(f for f in files if re.fullmatch(rf"({size}|{ANY})/apps/{re.escape(name)}\.(svg|png)", f))
+    while isinstance(files[path], Link):
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(path), files[path]))
+    return files[path]
+
+
+def test_browsers_can_be_told_apart(built):
+    _, files = built
+    for size in (16, 32):
+        assert len({_shown(files, name, size) for name in ("microsoft-edge", "firefox", "google-chrome")}) == 3, size
+
+
+def test_no_logos_of_others(built):
+    """Of OpenOffice, Office and the browsers, which NsCDE and Chicago95 have at some sizes."""
+    name, files = built
+    there = {"CDE": (extras.NSCDE, "xdg/icons/NsCDE/{0}x{0}/apps/{1}.png", "xdg/icons/NsCDE/{0}x{0}/mimetypes/{1}.png"),
+             "Windows": (extras.CHICAGO95, "Icons/Chicago95/apps/{0}/{1}.png", "Icons/Chicago95/mimes/{0}/{1}.png")}  # fmt: skip
+    if name.split()[0] not in there or name == "Windows 3.1":
+        return
+    (_, commit), *places = there[name.split()[0]]
+    logos = ("libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-draw libreoffice-base libreoffice-math firefox "
+             "google-chrome chromium libreoffice-database application-vnd.oasis.opendocument.presentation").split()  # fmt: skip
+    have = {content: path for path, content in files.items() if isinstance(content, bytes)}
+    for size in (16, 32):
+        for logo in logos:
+            for place in places:
+                file = extras.CACHE / commit / place.format(size, logo)
+                if file.is_file():
+                    drawn = pixels.svg(pixels.of_image(Image.open(file)))
+                    assert file.read_bytes() not in have and drawn not in have, (logo, size)
+
+
+def test_signs_on_pages_are_seen(built):
+    name, files = built
+    for path, content in files.items():
+        if isinstance(content, bytes) and path.startswith("32/mimetypes/") and vectors._SHEET.encode() in content:
+            page = re.search(rb'fill="(#[0-9a-f]{6})"', content)[1].decode()
+            for sign in re.findall(rb'fill="none" stroke="(#[0-9a-f]{6})"', content):
+                assert contrast(page, sign.decode()) >= 3, (name, path)
+
+
 def test_whose_they_are(built):
     _, files = built
     named = set(re.findall(r"\b(?:LICENSE|COPYING)[\w.-]*\b", files["CREDITS.txt"].decode()))
@@ -136,6 +181,14 @@ def test_the_spectrum_has_two_colours_in_each_block():
             for left in range(0, len(grid), 8):
                 block = {c for row in grid[top : top + 8] for c in row[left : left + 8] if c}
                 assert len(block) <= 2, name
+
+
+def test_the_spectrum_shows_what_is_on_pages():
+    known = pixels.pictures("pixels.txt")
+    for size in (16, 32):
+        page = spectrum.painted(known["document", size])
+        for name in ("letter", "sheet", "slides", "drawing", "equation"):
+            assert sum(a != b for a, b in zip(sum(spectrum.painted(known[name, size]), []), sum(page, []), strict=True)) >= size / 2, name
 
 
 def test_themes_name_sets_that_exist():

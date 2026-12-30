@@ -11,6 +11,7 @@ _COLOURS = {"#": "#000000", "=": "#000000", "o": "#ffffff", "-": "#ffffff", "y":
             "b": "#0000ff", "B": "#0000d7", "c": "#00ffff", "C": "#00d7d7", "r": "#ff0000", "R": "#d70000",
             "g": "#00ff00", "G": "#00d700", "m": "#ff00ff", "M": "#d700d7"}  # fmt: skip
 _INK, _PAPER = _COLOURS["#"], _COLOURS["o"]
+_DARK = set("bBrRGmMC")
 
 
 def painted(picture: Picture) -> Grid:
@@ -28,6 +29,8 @@ def painted(picture: Picture) -> Grid:
             clear = sum(c == "." for _, _, c in block)
             for x, y, character in block:
                 if character != "." and _COLOURS[character] == ink:
+                    out[y][x] = ink
+                elif fill == _PAPER and character in _DARK:  # a sign on paper would be lost
                     out[y][x] = ink
                 elif fill and much >= 0.6 * clear:
                     out[y][x] = fill

@@ -34,6 +34,7 @@ _SAME = {
     "editor": "Fppenpd Dtpenpd", "calculator": "Dtcalc", "viewer": "Dtimage", "reader": "Dtmanvw", "browser": "SDtwebbr",
     "software": "Dtapps", "monitor": "Dtload", "help": "Fphelp Dthelp", "clock": "Dtclock", "music": "Dtaudio",
     "player": "Dtmpeg", "find": "Dtsrchnext", "paint": "Dtpaint", "lock": "Dtkey", "studio": "DtBldr",
+    "browser-pointer": "SDturlweb", "office": "DtOffice",
 }  # fmt: skip
 #: names that have their own
 _NAMED = {
@@ -49,8 +50,8 @@ _NAMED = {
     "application-x-object": "Dtbin", "application-octet-stream": "Dtbin", "image-gif": "Dtgif", "image-jpeg": "Dtjpegi",
     "image-tiff": "Dttif", "message-partial": "DtMdl", "application-x-tar": "Dtshar",
 }  # fmt: skip
-#: messages look better in one hand
-_OURS = {"error", "warning", "information", "question"}
+#: messages look better in one hand, and what NsCDE has for the others are logos
+_OURS = {"error", "warning", "information", "question", "slides", "database", "drawing", "equation", "browser-window"}
 
 
 def build(theme: str) -> Files:
@@ -127,6 +128,8 @@ def _add(shelf: Shelf, top: Path, own: set[str]) -> None:
              "mimetypes": "mimetypes", "apps": "apps", "categories": "categories"}  # fmt: skip
     ours = {n for table in names.shown().values() for picture in own if picture in table for n in table[picture]}
     for size in SIZES:
+        documents = (top / f"{size}x{size}/mimetypes").glob("*office*.png"), (top / f"{size}x{size}/mimetypes").glob("*oasis*.png")
+        logos = {file.read_bytes() for files in documents for file in files if file.is_file() and not file.name.startswith("x-")}
         for kind, table in kinds.items():
             first: dict[bytes, str] = {}
             for file in sorted((top / f"{size}x{size}" / kind).glob("*.png")):
@@ -138,6 +141,8 @@ def _add(shelf: Shelf, top: Path, own: set[str]) -> None:
                 if name.startswith("folder") and name != "folder-open":  # ours go with CDE's own folder
                     continue
                 content = file.read_bytes()
+                if content in logos:  # OpenOffice's gulls are on them
+                    continue
                 if content in first:
                     shelf.link(size, kind, name, kind, first[content])
                 elif Image.open(file).size == (size, size):

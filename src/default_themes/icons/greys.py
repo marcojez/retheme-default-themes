@@ -82,10 +82,32 @@ def _oxygen(name: str, size: int) -> Picture | None:
     return reduced(file, size) if file.is_file() else None
 
 
+_POINTER = """#..........
+##.........
+#o#........
+#oo#.......
+#ooo#......
+#oooo#.....
+#ooooo#....
+#oooooo#...
+#ooooooo#..
+#oooooooo#.
+#ooooooooo#
+#oooooo####
+#ooo#oo#...
+#oo#.#oo#..
+#o#..#oo#..
+##....#oo#.
+......#oo#.
+.......##..""".split("\n")
+
+
 def picture(name: str) -> Picture | None:
     own = pixels.pictures("nextstep.txt")
     if (name, SIZE) in own:
         return own[name, SIZE]
+    if name == "browser-pointer" and (globe := _oxygen(OXYGEN["browser"], SIZE)):
+        return pixels.onto(globe, {(x + 29, y + 27): c for y, row in enumerate(_POINTER) for x, c in enumerate(row) if c != "."})
     kind, _, special = name.partition("-")
     if kind == "folder" and (sign := _oxygen(_SIGNS[special], _SMALL)):
         start = SIZE - _SMALL - 1  # with a line around it

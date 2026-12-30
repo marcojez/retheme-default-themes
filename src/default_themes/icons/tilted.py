@@ -21,8 +21,9 @@ COLOURS: Look = {"#": "#000000", "o": "#ffffff", "-": "#adadad", "=": "#525252",
                  "t": "#729c9c", "b": "#5680ab", "y": "#ffff00", "g": "#5f9f5f"}  # fmt: skip
 _COLOUR = {
     "p": "sound music video player folder-music folder-videos headphones speaker microphone", "y": "warning key lock folder-locked mail letter folder-mail",
-    "r": "calendar error trash-full book reader folder-favorites paint", "g": "sheet battery monitor usage game folder-games calculator",
-    "b": "browser web network folder-remote help information question chat clock folder-recent wireless editor contact user folder-public",
+    "r": "slides drawing calendar error trash-full book reader folder-favorites paint", "g": "sheet battery monitor usage game folder-games calculator",
+    "b": "browser browser-pointer browser-window web network folder-remote help information question chat clock folder-recent "
+         "wireless editor contact user folder-public",
 }  # fmt: skip
 _OF = {name: colour for colour, names in _COLOUR.items() for name in names.split()}
 _FOLDER = "M3 27v-18l1-2h7l2 3h15l1 1v16z"
