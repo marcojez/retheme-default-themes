@@ -9,11 +9,15 @@ import pytest
 from default_themes import extras, icons
 from default_themes.icons import Link, names, pixels, spectrum
 from default_themes.icons.sets import SETS
-from default_themes.icons.shelf import ANY, SIZES
+from default_themes.icons.shelf import ANY, LINES
 from default_themes.theme import themes
 
 #: what these are made of is downloaded; without that they are only checked when they are packed
-_NEEDS = {"Windows 95": (extras.CHICAGO95,), "CDE": (extras.CDE, extras.NSCDE), "BeOS": (extras.HAIKU, extras.BREEZE)}
+_NEEDS = {
+    "Windows 95": (extras.CHICAGO95,), "CDE": (extras.CDE, extras.NSCDE), "BeOS": (extras.HAIKU, extras.BREEZE),
+    "Windows XP": (extras.OXYGEN_ICONS, extras.BREEZE), "Windows 7": (extras.OXYGEN_ICONS, extras.BREEZE),
+    "Grid": (extras.BREEZE,), "Starship": (extras.BREEZE,),
+}  # fmt: skip
 OWN = [name for name in SETS if not any(name.startswith(n) for n in _NEEDS)]
 
 
@@ -57,11 +61,14 @@ def test_the_index_has_every_folder(built):
 def test_programs_find_what_they_ask_for(built):
     _, files = built
     have = {f.rpartition(".")[0] for f in files}
-    for size in SIZES if any(f.startswith("48/") for f in files) else (ANY,):
+    sizes = {int(f.split("/")[0]) for f in have if f.endswith("/places/folder")}
+    assert sizes == {ANY} or sizes >= {16, 22, 32, 48}
+    for size in sizes:
         for kind, shown in names.shown().items():
-            for wanted in shown.values():
-                assert all(f"{size}/{kind}/{n}" in have for n in wanted), (size, kind)
-        if size < 32:  # others get them from Breeze
+            for picture, wanted in shown.items():
+                assert all(f"{size}/{kind}/{n}" in have for n in wanted), (size, kind, picture)
+    if LINES.encode() in files["CREDITS.txt"]:  # others get them from Breeze
+        for size in (16, 22, 24):
             assert {f"{size}/actions/{n}" for n in ("edit-copy", "go-previous", "document-save")} <= have
 
 

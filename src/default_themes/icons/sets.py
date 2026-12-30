@@ -5,7 +5,7 @@ from __future__ import annotations
 import functools
 from collections.abc import Callable, Mapping
 
-from default_themes.icons import Files, cde, chicago95, data, haiku, pixels, spectrum
+from default_themes.icons import Files, cde, chicago95, data, haiku, pixels, spectrum, vectors, windows
 from default_themes.icons.pixels import Grid, Look, Picture
 from default_themes.icons.shelf import LICENCES, LINES, OURS, SIZES, Shelf
 
@@ -100,6 +100,11 @@ SETS: dict[str, Callable[[], Files]] = {
     "Apple II": lambda: pixel(
         "Apple II (retheme)", "One colour on black", pixels.INK, "floppies.txt", "apple2.txt", dark=True),
     "Terminal": lambda: pixel("Terminal (retheme)", "One colour on black", pixels.INK, "floppies.txt", dark=True),
+    "Grid": lambda: vectors.glowing("#00d8ff", "#ff8a1c"),
+    "Starship": lambda: vectors.console(
+        folder="#ff9900", page="#ffcc99", device="#9999ff", program="#cc99cc", alarm="#dd6666", ink="#000000"),
+    "Windows XP": lambda: windows.build("xp", "Windows XP (retheme)"),
+    "Windows 7": lambda: windows.build("aero", "Windows 7 (retheme)"),
     "ZX81": lambda: pixel("ZX81 (retheme)", "Black on white", pixels.INK, "cassette.txt", "zx.txt"),
     "ZX Spectrum": lambda: pixel(
         "ZX Spectrum (retheme)", "Two colours in each block of 8 by 8", spectrum.painted, "cassette.txt", "zx.txt",

@@ -35,8 +35,11 @@ LICENCES = ("LICENSE", "COPYING-ICONS", "COPYING.LIB")
 
 
 class Shelf:
-    def __init__(self) -> None:
+    """``scalable``: the drawings in the folder ``ANY`` do for every size."""
+
+    def __init__(self, *, scalable: bool = False) -> None:
         self.files: Files = {}
+        self.scalable = scalable
         #: size, kind and name of an icon -> its file's name
         self.at: dict[tuple[int, str, str], str] = {}
         self._same: dict[int, int] = {}
@@ -62,7 +65,7 @@ class Shelf:
                     missing = [n for n in wanted if (size, kind, n) not in self.at]
                     if missing and (content := draw(picture, size)):
                         first, *others = missing
-                        self.put(size, kind, first, content)
+                        self.put(size, kind, first, content, ".png" if content.startswith(b"\x89PNG") else ".svg")
                         for other in others:
                             self.link(size, kind, other, kind, first)
 
@@ -140,7 +143,8 @@ class Shelf:
                  "SmallDefault=16", "PanelDefault=48", "DialogDefault=32",
                  "Directories=" + ",".join(f"{size}/{kind}" for size, kind in order)]  # fmt: skip
         for size, kind in order:
-            fits = ["Type=Fixed"] if self._same or size != ANY else ["Type=Scalable", "MinSize=8", "MaxSize=512"]
+            any_size = self.scalable and size == ANY
+            fits = ["Type=Scalable", "MinSize=8", "MaxSize=512"] if any_size else ["Type=Fixed"]
             lines += ["", f"[{size}/{kind}]", f"Size={size}", f"Context={CONTEXTS[kind]}", *fits]
         about = {"index.theme": "\n".join(lines) + "\n",
                  "CREDITS.txt": _CREDITS.format(title=title, parts="\n\n".join(credits))}  # fmt: skip
