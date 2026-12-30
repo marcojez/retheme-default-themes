@@ -94,16 +94,16 @@ def win95(t: Theme) -> Skin:
 
     def handle(c: Canvas, state: str) -> None:
         # a raised pointer: 11 along the groove, 21 across it
-        c.rect(0, 0, 11, 15, face)
-        c.polygon([(0, 15), (11, 15), (5.5, 21)], face)
-        c.rect(0, 0, 10, 1, light)
-        c.rect(0, 0, 1, 16, light)
-        c.rect(10, 0, 1, 16, dark)
-        c.rect(9, 1, 1, 15, shadow)
+        c.rect(0, 0, 15, 11, face)
+        c.polygon([(15, 0), (15, 11), (21, 5.5)], face)
+        c.rect(0, 0, 1, 10, light)
+        c.rect(0, 0, 16, 1, light)
+        c.rect(0, 10, 16, 1, dark)
+        c.rect(1, 9, 15, 1, shadow)
         for i in range(5):
-            c.rect(1 + i, 16 + i, 1, 1, light)
-            c.rect(9 - i, 16 + i, 1, 1, dark)
-            c.rect(8 - i, 16 + i, 1, 1, shadow) if i < 4 else None
+            c.rect(16 + i, 1 + i, 1, 1, light)
+            c.rect(16 + i, 9 - i, 1, 1, dark)
+            c.rect(16 + i, 8 - i, 1, 1, shadow) if i < 4 else None
 
     on_select = text_colours(text, t.highlight_text)
     return Skin(
@@ -132,6 +132,7 @@ def win95(t: Theme) -> Skin:
         check_size=13,
         handle=handle,
         handle_size=(11, 21),
+        handle_upright=True,
         scroll_width=16,
         scroll_button=Box(face, window, 3),
         arrow={"normal": BLACK, "focused": BLACK, "pressed": BLACK, "disabled": shadow},
@@ -326,9 +327,9 @@ def motif(t: Theme) -> Skin:
                 c.rect(6 - i, y, 2 * i + 1, 1, fill)
 
     def handle(c: Canvas, state: str) -> None:
-        draw_box(c, 0, 0, 24, 16, raised(face))
-        c.rect(11, 2, 1, 12, edges(face)[1])
-        c.rect(12, 2, 1, 12, edges(face)[0])
+        draw_box(c, 0, 0, 16, 24, raised(face))
+        c.rect(2, 11, 12, 1, edges(face)[1])
+        c.rect(2, 12, 12, 1, edges(face)[0])
 
     def arrow(c: Canvas, way: str, state: str) -> None:
         """A bevelled triangle lying in the trough."""
@@ -372,7 +373,7 @@ def motif(t: Theme) -> Skin:
             "scroll_arrows": True, "layout_spacing": 7, "layout_margin": 9,
             "menu_separator_height": 6, "vertical_spin_indicators": True, "tree_branch_line": True,
         },
-        check=check, radio=radio, check_size=14, handle=handle, handle_size=(24, 16),
+        check=check, radio=radio, check_size=14, handle=handle, handle_size=(24, 16), handle_upright=True,
         scroll_width=16, scroll_draw=arrow, arrow=inks, flat_arrow=inks, tab_lift=2,
         bevelled=True, boxed_tree=True,
         panel={

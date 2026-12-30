@@ -30,6 +30,9 @@ def test_built_in_panels(t):
     assert kinds.count("kicker") == kinds.count("systemtray") == 1
     assert {"digitalclock", "analogclock"} & set(kinds)
     assert {"taskmanager", "icontasks", "windowlist"} & set(kinds), "a way to every window"
+    for group, keys in have.items():  # a long title would take two lines, if the bar is high enough
+        if keys.get("plugin") == "org.kde.plasma.taskmanager":
+            assert have[f"{group}][Configuration][General"]["maxTextLines"] == "1"
     for top in tops:
         assert f"{layout.VIEW}][Panel {top.rpartition('[')[2]}" in views
     picture = panels.build(t)

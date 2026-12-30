@@ -353,15 +353,15 @@ def _pattern(height: int, rows: dict[int, str]) -> tuple[str, ...]:
     return tuple(rows.get(y, ".") for y in range(height))
 
 
-def _paper(t: Theme, *, line: int, stripes: str) -> tuple[Frame, Draw, Callable]:
+def _paper(t: Theme, *, line: int, stripes: str, size: int = 24) -> tuple[Frame, Draw, Callable]:
     """One-bit screens: a white bar with lines (Macintosh) or dots (GEM) on both sides of the
     title, black where it matters. Inactive bars are plain."""
-    ink, size = t.text, 24  # the buttons are as high as the bar
+    ink = t.text  # ``size``: the buttons are as high as the bar
     f = Frame(top=size + 2 * line, side=line, bottom=line, title=size, edge=(line, line),
               button=(size, size), align="Center",
               title_side=-line if stripes == "dots" else 3)  # fmt: skip
     grey = mix(t.title, ink, 0.3)
-    lined = {"lines": range(4, 21, 2), "dots": range(4, 20, 3), "": ()}[stripes]
+    lined = {"lines": range(4, size - 4, 2), "dots": range(4, 20, 3), "": ()}[stripes]
 
     def rows(active: bool) -> tuple[str, ...]:
         fill = t.title if active else t.caption
@@ -385,15 +385,16 @@ def _paper(t: Theme, *, line: int, stripes: str) -> tuple[Frame, Draw, Callable]
         down = state.startswith("pressed")
         lit = down or state.startswith("hover")
         if stripes == "lines":  # a Macintosh box, clear of the lines
-            c.rect(3, 3, 18, 18, paper)
-            _rings(c, 5, 5, 14, 14, ((colour, colour),))
+            box = size - 8
+            c.rect(2, 3, size - 4, size - 6, paper)
+            _rings(c, 4, 4, box, box, ((colour, colour),))
             if down:
-                c.rect(6, 6, 12, 12, colour)
+                c.rect(5, 5, box - 2, box - 2, colour)
             elif name in ("maximize", "restore"):
-                _rings(c, 5, 5, 9, 9, ((colour, colour),))
+                _rings(c, 4, 4, box * 2 // 3, box * 2 // 3, ((colour, colour),))
             elif name == "minimize":
-                c.rect(6, 10, 12, 1, colour)
-                c.rect(6, 13, 12, 1, colour)
+                c.rect(5, 4 + box // 2 - 1, box - 2, 1, colour)
+                c.rect(5, 4 + box // 2 + 1, box - 2, 1, colour)
             elif name != "close":
                 _centred(c, GLYPHS[name], size, size, colour)
             if lit and not down and name == "close":
@@ -420,7 +421,7 @@ _GEM_FULL = (".....##.....", "....####....", "...######...", "..########..", "..
 
 
 def _mac(t: Theme) -> tuple[Frame, Draw, Callable]:
-    return _paper(t, line=1, stripes="lines")
+    return _paper(t, line=1, stripes="lines", size=19)
 
 
 def _gem(t: Theme) -> tuple[Frame, Draw, Callable]:
@@ -434,10 +435,10 @@ def _zx81(t: Theme) -> tuple[Frame, Draw, Callable]:
 def _platinum(t: Theme) -> tuple[Frame, Draw, Callable]:
     """Mac OS 9: a grey frame with light and dark edges, six ridges on both sides of the title, and
     small sunken boxes. Windows behind are flat."""
-    size, dark = 22, mix(t.title, BLACK, 0.42)
+    size, dark = 18, mix(t.title, BLACK, 0.42)
     f = Frame(top=size + 4, side=6, bottom=6, title=size, edge=(2, 2), button=(19, size), align="Center",
               title_side=0)  # fmt: skip
-    ridges = range(5, 17, 2)
+    ridges = range(3, 15, 2)
 
     def rows(active: bool) -> tuple[str, ...]:
         fill = t.title if active else t.caption
@@ -463,7 +464,7 @@ def _platinum(t: Theme) -> tuple[Frame, Draw, Callable]:
     def button(c: Canvas, name: str, state: str) -> None:
         active = "inactive" not in state
         paper = t.title if active else t.caption
-        x, y, box = 3, 4, 13
+        x, y, box = 3, 2, 13
         c.rect(0, 0, f.button[0], size, paper)
         if not active and not state.startswith(("hover", "pressed")):
             _rings(c, x + 1, y + 1, box - 2, box - 2, ((mix(paper, BLACK, 0.3),) * 2,))

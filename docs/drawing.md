@@ -49,5 +49,10 @@ some icons. All those are not part of a theme's version, but our icon sets have 
   them sharp.
 - KDE draws the window buttons of GTK programs from the decoration in use. For QML ones, its own
   Plastik included, the pictures come out empty.
+- Dolphin's size for icons is only in `kdedefaults/dolphinrc`, so that a size chosen in Dolphin wins.
+- Task buttons and icons-only task managers show icons of 16, 22, 32 or 48 pixels, whichever fits into the bar
+  without the button's margins. Long titles wrap if there is room for two lines, unless `maxTextLines` is 1.
+- Kvantum wants the handle of a slider drawn as for an upright one (`Skin.handle_upright`), and turns it for
+  others. Drawn the other way, it is stretched.
 - Plasma's menu button only takes a picture that is not square as a plain path, not as `file://`. It
   keeps 4 px free around it.

@@ -2,6 +2,21 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.5
+
+Sizes, compared with those of the original systems:
+
+- Dolphin shows folders and files at 32 or 48 pixels, which suits the letters, instead of 64. If you have chosen a size
+  in Dolphin yourself, it stays. `amiga` keeps 64: the drawers of Workbench were that large.
+- Long titles in the task bar stay on one line.
+- `win95`, `winxp`, `winvista` and `win7`: lower task bars, and in the first three smaller icons in them.
+- `winxp`: smaller letters in title bars.
+- `macintosh` and `macos9`: title bars as low as they were.
+- `win95` and the CDE themes: the handles of sliders are no longer distorted.
+
+`retheme update` also gets retheme 0.5.2. With an older one, Dolphin keeps the size when you change to a theme that you
+saved yourself before.
+
 ## 2026.12.30.4
 
 - New theme `macos9`, inspired by Mac OS 9: grey windows with ridged title bars, lavender scroll bars and folders, a

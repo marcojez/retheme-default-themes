@@ -354,7 +354,7 @@ RECIPES: dict[str, Recipe] = {
     ),
     "winxp": Recipe(
         "Windows XP-inspired", relief="luna", ui=Font("DejaVu Sans Condensed", 10),
-        title=Font("DejaVu Sans Condensed", 11, 700), mono=_VGA, icons="Windows XP",
+        title=Font("DejaVu Sans Condensed", 10, 700), mono=_VGA, icons="Windows XP",
         cursors="KDE_Classic", terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS,
         tooltip=("#ffffe1", "#000000"), fonts=_files("VGA"), needs=("DejaVu Sans Condensed",),
         shell=("desktop", "caption_text"),
