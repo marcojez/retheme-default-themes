@@ -64,6 +64,7 @@ class Frame:
     #: the title area's rows from top to bottom, active and inactive, for maximised windows
     rows: tuple[tuple[str, ...], tuple[str, ...]] | None = None
     lines: Lines | None = None
+    corner: int = 0  # how much wider a round corner is than the sides: what is between corners is repeated
     tab: bool = False  # the title in one as wide as itself, nothing beside it; only with ``lines``
     notches: int = 0  # how far those of the bar below are from the corners; only with ``lines``
 
@@ -560,6 +561,39 @@ def _teletext(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+def _flat(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Modern and plain: a thin line, coloured around the active window, round upper corners and a soft shadow."""
+    pad, r = 18, 7
+    f = Frame(top=29, side=1, bottom=1, title=20, edge=(5, 4), button=(20, 20), gap=3, align="Center", pad=pad,
+              title_side=5, corner=r)  # fmt: skip
+    f = replace(f, rows=((t.title,) * 28 + (t.border,), (t.caption,) * 28 + (t.border,)))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        for i in range(pad):
+            a = (0.16 if active else 0.08) * ((i + 1) / pad) ** 2.4
+            for x, y, wide, high in ((i, i, w - 2 * i, 1), (i, h - 1 - i, w - 2 * i, 1), (i, i + 1, 1, h - 2 * i - 2),
+                                     (w - 1 - i, i + 1, 1, h - 2 * i - 2)):  # fmt: skip
+                c.rect(x, y, wide, high, BLACK, a)
+        x, y, fw, fh = pad, pad, w - 2 * pad, h - 2 * pad
+        line, bar = (t.accent, t.title) if active else (t.border, t.caption)
+        _rows(c, x, y, fw, (line,) * f.top, r)
+        c.rect(x, y + f.top, fw, fh - f.top, line)
+        _rows(c, x + 1, y + 1, fw - 2, (*(bar,) * (f.top - 2), t.border), r - 1)
+        c.rect(x + 1, y + f.top, fw - 2, fh - f.top - 1, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        ink = t.caption_text if "inactive" in state else t.title_text
+        if state.startswith(("hover", "pressed")):
+            fill = {"close": t.states["bad"], "minimize": t.states["warn"]}.get(name, t.states["good"])
+            c.circle(10, 10, 9, mix(fill, BLACK, 0.2) if state.startswith("pressed") else fill)
+            ink = legible(t.bg, fill)
+        elif state.startswith("deact"):
+            ink = mix(ink, t.caption, 0.6)
+        _centred(c, GLYPHS[name], 20, 20, ink)
+
+    return f, draw, button
+
+
 _TAB_MARKS = {
     "close": _NEXT_MARKS["close"], "restore": _NEXT_MARKS["restore"],
     "minimize": ("#########", "#########"), "maximize": ("#########", *("#.......#",) * 7, "#########"),
@@ -809,7 +843,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "win31": _win31, "motif": _motif, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum, "next": _next, "tab": _tab, "teletext": _teletext,
+    "platinum": _platinum, "next": _next, "tab": _tab, "teletext": _teletext, "flat": _flat,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

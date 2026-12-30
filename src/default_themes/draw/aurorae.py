@@ -22,7 +22,7 @@ def _pieces(sheet: Sheet, prefix: str, f: Frame, draw: Draw, active: bool) -> No
 
     Shapes are clipped to each piece by drawing every piece from the same function with
     its own offset and keeping only whole rectangles inside it (``Clip``)."""
-    side, top, bottom = f.side + f.pad, f.top + f.pad, f.bottom + f.pad
+    side, top, bottom = f.side + f.pad + f.corner, f.top + f.pad, f.bottom + f.pad
     w, h = 2 * side + EDGE, top + bottom + EDGE
     for name, x, y, pw, ph in (
         ("topleft", 0, 0, side, top), ("top", side, 0, EDGE, top),

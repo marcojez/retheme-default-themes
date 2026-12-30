@@ -192,6 +192,8 @@ IOSEVKA = "Retheme Iosevka"
 SWISS = "Retheme Swiss"
 #: The letters of television sets, in the public domain
 BEDSTEAD = "Bedstead"
+#: For modern themes; Open Font License
+PLEX = "IBM Plex Sans"
 _W95 = "Retheme W95FA"
 _VGA = Font("Retheme VGA", pixels=16)
 _VGA_COLOURS = (
@@ -251,6 +253,22 @@ def _aero(name: str) -> Recipe:
                   cursors="KDE_Classic", terminal=("#0c0c0c", "#cccccc"), fonts=_files("Sans"),
                   tooltip=("#ffffff", "#575757"), needs=(IOSEVKA,),
                   shell=("title", "caption_text"))  # fmt: skip
+
+
+_GRUVBOX_DARK = (
+    "#282828", "#cc241d", "#98971a", "#d79921", "#458588", "#b16286", "#689d6a", "#a89984",
+    "#928374", "#fb4934", "#b8bb26", "#fabd2f", "#83a598", "#d3869b", "#8ec07c", "#ebdbb2",
+)  # fmt: skip
+_GRUVBOX_LIGHT = (
+    "#fbf1c7", "#cc241d", "#98971a", "#d79921", "#458588", "#b16286", "#689d6a", "#7c6f64",
+    "#928374", "#9d0006", "#79740e", "#b57614", "#076678", "#8f3f71", "#427b58", "#3c3836",
+)  # fmt: skip
+
+
+def _gruvbox(name: str, terminal: tuple[str, str], ansi: tuple[str, ...]) -> Recipe:
+    """The terminal's sixteen colours are the palette's own, as its users expect."""
+    return Recipe(name, relief="flat", ui=Font(PLEX, 10), title=Font(PLEX, 10), mono=Font(IOSEVKA, 12), icons=name,
+                  terminal=terminal, ansi=ansi, needs=(PLEX, IOSEVKA))  # fmt: skip
 
 
 RECIPES: dict[str, Recipe] = {
@@ -389,6 +407,9 @@ RECIPES: dict[str, Recipe] = {
         mono=_TYPEWRITER, icons="Smalltalk", terminal=("#ffffff", "#000000"), tooltip=("#ffffff", "#000000"),
         needs=(SWISS, "DejaVu Sans Mono"), buttons=("X", "IA"),
     ),
+    # ---- modern
+    "gruvbox": _gruvbox("Gruvbox dark", ("#282828", "#ebdbb2"), _GRUVBOX_DARK),
+    "gruvbox_light": _gruvbox("Gruvbox light", ("#fbf1c7", "#3c3836"), _GRUVBOX_LIGHT),
 }  # fmt: skip
 
 

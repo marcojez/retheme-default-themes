@@ -43,7 +43,7 @@ def _file(size: int, body: str) -> bytes:
             f'viewBox="{start:g} {start:g} {whole:g} {whole:g}">{moved}</svg>\n').encode()  # fmt: skip
 
 
-def _set(draw: Callable[[str, int], str], title: str, comment: str) -> Files:
+def _set(draw: Callable[[str, int], str], title: str, comment: str, dark: bool = True) -> Files:
     from default_themes import extras
 
     shelf = Shelf()
@@ -52,7 +52,7 @@ def _set(draw: Callable[[str, int], str], title: str, comment: str) -> Files:
         shelf.link(size, "actions", "folder-open-recent", "places", "folder-recent")
     shelf.exact(extras.breeze())
     shelf.same(64, 96, 128, 256)
-    return shelf.finish(title, comment, (OURS, BREEZE), LICENCES, dark=True)
+    return shelf.finish(title, comment, (OURS, BREEZE), LICENCES, dark=dark)
 
 
 def glowing(colour: str, alarm: str) -> Files:
@@ -91,3 +91,51 @@ def console(folder: str, page: str, device: str, program: str, alarm: str, ink: 
                 'stroke-width="2.6" transform="translate(5.5 5) scale(.7)"/>')  # fmt: skip
 
     return _set(draw, "Starship console (retheme)", "Dark signs on pastel blocks")
+
+
+#: a folder's back and front, a page and its corner, and the tile that other things are on
+_BACK = "M3 8a3 3 0 0 1 3-3h6l3 3h11a3 3 0 0 1 3 3v8h-26z"
+_FRONT = "M3 12h26v12a3 3 0 0 1-3 3h-20a3 3 0 0 1-3-3z"
+_OPEN = "M8 14h23l-4 11a3 3 0 0 1-3 2h-20a1 1 0 0 1-1-1z"
+_SHEET = "M7 2h12l7 7v19a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2v-24a2 2 0 0 1 2-2z"
+_CORNER = "M19 2l7 7h-6a1 1 0 0 1-1-1z"
+_TILE = "M7 1h18a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6h-18a6 6 0 0 1-6-6v-18a6 6 0 0 1 6-6z"
+#: colour -> what has it; everything else is grey
+_KINDS = {
+    "red": "video error calendar player pad game trash-full", "orange": "archive package book reader software key",
+    "yellow": "lock find warning contact user files", "green": "sheet calculator monitor battery usage",
+    "aqua": "code script settings disk removable usb optical floppy card database", "purple": "sound music image viewer paint",
+    "blue": "desktop network computer laptop display browser web mail help information question chat wireless editor",
+}  # fmt: skip
+_COLOUR_OF = {name: colour for colour, names in _KINDS.items() for name in names.split()}
+
+
+def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], *, folder: tuple[str, str], page: tuple[str, str],
+          ink: str, light: str, dark: bool) -> Files:  # fmt: skip
+    """Folders and pages in plain colours, and light signs on coloured tiles. ``tile`` and ``line`` have the same names:
+    ``line`` is for small signs, which have no tile. ``folder``: back and front; ``page``: paper and corner."""
+
+    def draw(name: str, size: int) -> str:
+        text, colour = _lines()[name], _COLOUR_OF.get(name, "grey")
+
+        def sign(what: str, paint: str, width: float = 2, more: str = "") -> str:
+            return (f'<path d="{what}" fill="none" stroke="{paint}" stroke-width="{width:g}" stroke-linecap="round" '
+                    f'stroke-linejoin="round"{more}/>') if what else ""  # fmt: skip
+
+        if name == "folder-open":
+            return f'<path d="{_BACK}v8h-23z" fill="{folder[0]}"/><path d="{_OPEN}" fill="{folder[1]}"/>'
+        if text.startswith("@folder"):
+            return (f'<path d="{_BACK}" fill="{folder[0]}"/><path d="{_FRONT}" fill="{folder[1]}"/>'
+                    + sign(path(name, "@folder"), ink))  # fmt: skip
+        if text.startswith("@page"):
+            return (f'<path d="{_SHEET}" fill="{page[0]}"/><path d="{_CORNER}" fill="{page[1]}"/>'
+                    + sign(path(name, "@page"), (tile if dark else line)[colour]))  # fmt: skip
+        if size < 32:
+            return sign(path(name), line[colour])
+        if name == "terminal":
+            return f'<path d="{_TILE}" fill="{ink}"/>' + sign(path(name), line["green"] if dark else light, 2.6,
+                                                             ' transform="translate(5.5 5) scale(.7)"')  # fmt: skip
+        return (f'<path d="{_TILE}" fill="{tile[colour]}"/>'
+                + sign(path(name), light, 2.6, ' transform="translate(5.5 5) scale(.7)"'))  # fmt: skip
+
+    return _set(draw, title, comment, dark)

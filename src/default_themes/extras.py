@@ -20,7 +20,7 @@ from pathlib import Path
 
 from default_themes import icons
 from default_themes.icons.sets import SETS
-from default_themes.theme import BEDSTEAD, IOSEVKA, SWISS, Theme
+from default_themes.theme import BEDSTEAD, IOSEVKA, PLEX, SWISS, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -37,6 +37,7 @@ CDE = ("https://github.com/cdesktopenv/cde", "d35c607e3a722201c6cd3213491a9483d4
 NSCDE = ("https://github.com/NsCDE/NsCDE", "2d26bbece7e9c0dbee31bfe23ebfc1e1c88792bd")
 DEJAVU = ("https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/"
           "dejavu-fonts-ttf-2.37.zip", "7576310b219e04159d35ff61dd4a4ec4cdba4f35c00e002a136f00e96a908b0a")  # fmt: skip
+IBM_PLEX = ("https://github.com/IBM/plex", "63f350c122ddcf6d36be39d1a363bb623e45533a")
 IBM3270 = ("https://github.com/rbanffy/3270font/releases/download/v3.0.1/3270_fonts_d916271.zip",
            "623fb815b16d6c4940b5014a21c5474ef6cddb02c325d03f153341b676b4cffa")  # fmt: skip
 
@@ -141,6 +142,16 @@ def _dejavu(family: str) -> Callable[[Path], None]:
     return make
 
 
+def _plex(out: Path) -> None:
+    top = "packages/plex-sans"
+    files = [f"{top}/LICENSE.txt", *(f"{top}/fonts/complete/ttf/IBMPlexSans-{style}.ttf"
+                                     for style in ("Regular", "Bold", "Italic", "BoldItalic"))]  # fmt: skip
+    source = _checkout(IBM_PLEX, *files)
+    out.mkdir(parents=True)
+    for file in files:
+        shutil.copy(source / file, out)
+
+
 def _ibm3270(out: Path) -> None:
     out.mkdir(parents=True)
     with _archive(IBM3270) as z:
@@ -168,6 +179,7 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
     SWISS: (f"{FONTS}/RethemeSwiss", _ours("swiss")),
     BEDSTEAD: (f"{FONTS}/Bedstead", _ours("bedstead")),
+    PLEX: (f"{FONTS}/IBMPlexSans", _plex),
 }
 #: what comes with Plasma
 PLASMA = {"breeze", "breeze-dark", "breeze_cursors", "Breeze_Light"}

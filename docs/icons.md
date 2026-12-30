@@ -6,6 +6,7 @@ others; `extras.py` fetches those.
 | Set | For | Made of |
 |---|---|---|
 | Macintosh | `macintosh` | our pictures in one colour, some of them only for it |
+| Gruvbox dark, Gruvbox light | `gruvbox`; `gruvbox_light` | the line signs on plain folders, pages and tiles in the palette's colours (`vectors.tiles`) |
 | Teletext | `teletext` | our pictures in teletext's eight colours, blue lines or cyan ones |
 | Smalltalk | `smalltalk` | our pictures in one colour, with its upright screen; the system itself had no icons |
 | Mac OS 9 | `macos9` | our pictures in soft colours, with edges and shadows (`platinum.py`), and its own folders (`macos9.txt`) |

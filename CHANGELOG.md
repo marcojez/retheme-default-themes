@@ -2,6 +2,13 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.10
+
+- New themes `gruvbox` and `gruvbox_light`, the first modern ones: the dark and the light side of the popular palette by
+  Pavel Pertsev, for windows, icons, the terminal's sixteen colours, Kate and VS Code. A thin bar at the top, flat
+  widgets, and stripes as on a wall of the seventies. The terminal's colours are exactly the palette's, though some have
+  little contrast.
+
 ## 2026.12.30.9
 
 - New theme `teletext`, inspired by the pages in television sets: the eight pure colours on black, the letters of the

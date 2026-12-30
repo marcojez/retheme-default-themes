@@ -198,5 +198,11 @@
  },
  "teletext": {
   "77fb6e9df435fbf1f53dd17aae61572cc4f6e5b88bde2edc8214dad7ea46bc70": "2026.12.30.9"
+ },
+ "gruvbox": {
+  "b9c48f96b10780ee8aba24dc30d7f2fa299be94f7b37148363b761f628d80a07": "2026.12.30.10"
+ },
+ "gruvbox_light": {
+  "9da45e943539938d5a8f9e9f2be00bbd397754b5f98bd7c01cfb7c469cd4f21b": "2026.12.30.10"
  }
 }

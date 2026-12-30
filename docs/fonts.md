@@ -16,7 +16,7 @@ Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep` and 
 [folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry
 the licences of the fonts above: another one there makes a new version of each. For the same reason the rule for how a
 new pixel font is drawn goes into `LATER` in `draw/fontconfig.py`, not into `PIXEL_FONTS`. The same goes for fonts
-that are packed unchanged (DejaVu, IBM 3270); `extras.py` downloads those.
+that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans); `extras.py` downloads those.
 
 ## Adding or changing one
 

@@ -638,7 +638,68 @@ def teletext(t: Theme) -> Skin:
     return replace(skin, boxes=boxes, text=text, panel=panel, handle=handle)
 
 
+def flat(t: Theme) -> Skin:
+    """Plain areas with thin lines and round corners; what is under the mouse gets lighter, what has the focus gets a
+    coloured edge."""
+    skin, r, line, hot = outline(t), round(t.rounding), t.border, t.accent
+    n = r + 1
+
+    def box(fill: str, edge: str = "") -> Box:
+        return Box(fill, ((edge, edge),) if edge else (), n, r)
+
+    lit, faint = box(t.hover), mix(t.view, t.hover, 0.45)
+    knob = mix(t.hover, t.text, 0.25)
+    boxes = {
+        **skin.boxes,
+        "button": states(box(t.button, line), box(t.hover, line), box(t.hover, hot), box(t.hover, hot)),
+        "tool": states(Box(t.bar, (), n, r), lit, box(t.hover, hot), box(t.button, hot)),
+        "field": states(box(t.frame, line), box(t.frame, hot)), "common": states(box(t.bg, line)),
+        "group": states(box(t.bg, line)), "tabframe": states(box(t.bg, line)),
+        "tab": states(box(t.bg), box(faint), box(t.hover), box(t.section, line)),
+        "item": states(Box(t.view, (), n, r), box(faint), box(t.highlight), box(t.hover)),
+        "menu": states(box(t.popup, line)), "menuitem": states(box(t.highlight)), "menubaritem": states(box(t.highlight)),
+        "header": states(Box(t.heading, ((t.heading, line),), 2), Box(t.hover, ((t.hover, line),), 2)),
+        "thumb": states(box(t.hover), box(knob), box(hot)), "groove": states(Box(t.bg)),
+        "slider": states(Box(t.hover, (), 2, 2)), "progress": states(box(t.frame, line)), "bar": states(box(t.highlight)),
+    }  # fmt: skip
+    plain, chosen = text_colours(t.text), text_colours(t.text, t.text, t.highlight_text, t.text)
+    text = {
+        **skin.text, "PanelButtonCommand": plain, "PanelButtonTool": plain, "ToolbarButton": plain,
+        "Tab": text_colours(t.dim, t.text), "ItemView": chosen, "HeaderSection": text_colours(t.heading_text),
+    }  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        edge = {"focused": hot, "disabled": mix(line, t.bg, 0.4)}.get(state, t.dim)
+        full = {"disabled": mix(line, t.bg, 0.2)}.get(state, t.highlight)
+        c.rounded(0, 0, 14, 14, 3, full if mark in ("checked", "tristate") else edge)
+        if mark == "checked":
+            c.bitmap(("........##", ".......###", "......###.", "##...###..", "###.###...", ".#####....", "..###.....",
+                      "...#......"), 2, 3, t.highlight_text)  # fmt: skip
+        elif mark == "tristate":
+            c.rect(3, 6, 8, 2, t.highlight_text)
+        else:
+            c.rounded(1, 1, 12, 12, 2, t.frame)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        full = {"disabled": mix(line, t.bg, 0.2)}.get(state, t.highlight)
+        c.circle(7, 7, 7, full if on else {"focused": hot, "disabled": mix(line, t.bg, 0.4)}.get(state, t.dim))
+        c.circle(7, 7, 3 if on else 6, t.highlight_text if on else t.frame)
+
+    def handle(c: Canvas, state: str) -> None:
+        c.circle(7, 7, 7, {"disabled": line, "normal": t.highlight}.get(state, hot))
+
+    marks = {"normal": t.dim, "focused": t.text, "pressed": t.text, "disabled": mix(t.dim, t.bg, 0.5)}
+    panel = {
+        "panel": Box(t.bar, ((t.bar, line),), 2), "popup": Box(t.popup, ((line, line),), 5, r + 1),
+        "tooltip": skin.panel["tooltip"], "normal": Box(t.bar, (), n, r), "hover": lit, "focus": box(t.hover, hot),
+        "minimized": Box(t.bar, (), n, r), "attention": box(mix(t.bar, t.states["bad"], 0.5)),
+        "progress": box(mix(t.bar, t.highlight, 0.45)),
+    }  # fmt: skip
+    return replace(skin, boxes=boxes, text=text, check=check, radio=radio, handle=handle, handle_size=(14, 14),
+                   arrow=marks, flat_arrow=marks, header_line=line, panel=panel, radius=r)  # fmt: skip
+
+
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "teletext": teletext,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "teletext": teletext, "flat": flat,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip

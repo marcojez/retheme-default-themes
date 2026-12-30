@@ -56,6 +56,29 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#00ff00", "warn": "#ffff00", "bad": "#ff0000", "info": "#00ffff"},
     },
+    # Pavel Pertsev's colours (MIT licence), by the names in his gruvbox.vim
+    "gruvbox": {
+        "title": "Gruvbox dark", "group": "Modern", "after": "smalltalk", "rounding": 4.0,
+        "palette": {
+            "bg": "#282828", "bar": "#1d2021", "frame": "#1d2021", "text": "#ebdbb2", "dim": "#a89984",
+            "accent": "#fabd2f", "border": "#504945", "button": "#3c3836", "popup": "#32302f", "desktop": "#1d2021",
+            "title": "#3c3836", "select": 0.3, "caption": "#282828", "caption_text": "#a89984",
+            "highlight": "#d79921", "highlight_text": "#1d2021", "lists": "#282828", "section": "#3c3836",
+            "hover": "#504945", "title_text": "#fbf1c7",
+        },
+        "states": {"good": "#b8bb26", "warn": "#fabd2f", "bad": "#fb4934", "info": "#83a598"},
+    },
+    "gruvbox_light": {
+        "title": "Gruvbox light", "group": "Modern", "after": "gruvbox", "rounding": 4.0,
+        "palette": {
+            "bg": "#fbf1c7", "bar": "#f2e5bc", "frame": "#f9f5d7", "text": "#3c3836", "dim": "#665c54",
+            "accent": "#af3a03", "border": "#bdae93", "button": "#ebdbb2", "popup": "#f9f5d7", "desktop": "#f2e5bc",
+            "title": "#d5c4a1", "select": 0.3, "caption": "#ebdbb2", "caption_text": "#665c54",
+            "highlight": "#d79921", "highlight_text": "#1d2021", "lists": "#f9f5d7", "section": "#ebdbb2",
+            "hover": "#d5c4a1", "title_text": "#282828",
+        },
+        "states": {"good": "#79740e", "warn": "#b57614", "bad": "#9d0006", "info": "#076678"},
+    },
 }  # fmt: skip
 
 

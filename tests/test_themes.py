@@ -15,7 +15,7 @@ from default_themes.draw.titlebars import FAMILIES
 from default_themes.colour import contrast
 from default_themes.svg import EDGE
 from default_themes.theme import (
-    _VGA_COLOURS, _ZX_COLOURS, ansi_colours, terminal_colours, themes,
+    _GRUVBOX_DARK, _GRUVBOX_LIGHT, _VGA_COLOURS, _ZX_COLOURS, ansi_colours, terminal_colours, themes,
 )  # fmt: skip
 
 THEMES = list(themes().values())
@@ -67,7 +67,8 @@ def test_terminal_is_readable(t):
     assert contrast(text, back) >= (7 if t.recipe.terminal else 4.5)
     colours = ansi_colours(t)
     assert len(colours) == 16
-    if t.recipe.ansi not in (_VGA_COLOURS, _ZX_COLOURS):  # the machines' own, dark blue included
+    # the machines' own, dark blue included, and those of palettes that people know
+    if t.recipe.ansi not in (_VGA_COLOURS, _ZX_COLOURS, _GRUVBOX_DARK, _GRUVBOX_LIGHT):
         for c in colours[1:7] + colours[9:]:
             assert contrast(c, back) >= 4.5, c
     assert konsole.scheme(t).count("Color=") == 30
