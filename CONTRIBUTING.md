@@ -24,6 +24,8 @@ With a checkout of retheme, `PYTHONPATH=../retheme/src` does instead of installi
   pull request, merged as one commit.
 - **Look at it**, in a session of its own and never on a real desktop: `tools/previews.sh NAME`, which also
   makes the preview picture. GitHub cannot do this.
+- The banner and the animation in retheme's README are made of the previews: `tools/pictures.py`. If `macintosh`,
+  `winxp` or `lcars` look different now, run `tools/clip.sh` before it.
 - Run `tools/record_versions.py` last. It notes the hash of each theme that changed; a test compares them.
 - A theme's hash changes if any of its files or settings does. People then get a new version, and keep the
   old one next to it. So collect small changes to the same theme.
