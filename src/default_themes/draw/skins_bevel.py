@@ -455,7 +455,8 @@ def indigo(t: Theme) -> Skin:
     """IRIX: Motif in light grey, with deeper troughs, files on teal and what can be typed into on rose."""
     skin, face, ink = motif(t), t.button, t.text
     deep = ((mix(face, BLACK, 0.25), mix(face, WHITE, 0.75)), (mix(face, BLACK, 0.5), face), ("#2f2f2f", mix(face, BLACK, 0.25)))
-    slab, trough = "#999999", mix(face, BLACK, 0.08)
+    # scroll bars: darker than grey windows, in the other schemes like windows
+    slab, trough = t.caption if t.id == "irix" else face, mix(face, BLACK, 0.08)
 
     def up(fill: str, size: int = 3) -> Box:
         return Box(fill, bevel(fill), size)

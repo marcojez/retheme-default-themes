@@ -266,11 +266,11 @@ def test_folders_are_not_too_large_for_the_letters(t):
     views = package.dolphin(t)
     icons = views["IconsMode"]
     for name in ("CompactMode", "DetailsMode"):  # by itself, Dolphin has 48 there
-        assert set(views[name].values()) == {"22" if icons["PreviewSize"] == "48" and t.id not in ("nextstep", "irix") else "16"}
+        assert set(views[name].values()) == {"22" if icons["PreviewSize"] == "48" and t.recipe.relief not in ("next", "indigo") else "16"}
     size = int(icons["PreviewSize"])
     assert icons["IconSize"] == icons["PreviewSize"] and size in (32, 48, 64)
     if t.id not in ("amiga", "xerox_star"):  # those had 64
-        assert size <= 48 and (size == 32 or not t.recipe.ui.pixels or t.id in ("grid", "nextstep", "irix")), t.id
+        assert size <= 48 and (size == 32 or not t.recipe.ui.pixels or t.id == "grid" or t.recipe.relief in ("next", "indigo")), t.id
 
 
 def test_nextstep_has_files_on_grey_and_documents_on_white():
@@ -322,6 +322,17 @@ def test_irix_has_the_colours_of_its_screenshots():
     assert t.recipe.terminal == ("#000070", "#e6e6e6") and t.recipe.mono.family == "Retheme Screen"
     fonts = package.settings(t)["kdeglobals"]["General"]
     assert "Slanted" in fonts["menuFont"] and "Slanted" not in fonts["font"]
+
+
+def test_irix_has_the_colours_of_its_other_schemes():
+    """Windows, title, files, and white letters in all but the first."""
+    for name, *colours in (
+        ("lavender", "#95a5bd", "#b0bad7", "#86b0c9", "#000000"), ("teal", "#396375", "#0f7698", "#344e86", "#ffffff"),
+        ("green", "#5f7a80", "#44848c", "#636386", "#ffffff"), ("plum", "#8c697e", "#925279", "#637586", "#ffffff"),
+    ):  # fmt: skip
+        t = themes()[f"irix_{name}"]
+        assert [t.bg, t.title, t.view, t.text] == colours, name
+        assert ansi_colours(t) == ansi_colours(themes()["irix"])  # the terminal is the same in all of them
 
 
 def test_os2_has_the_colours_of_its_screenshots():

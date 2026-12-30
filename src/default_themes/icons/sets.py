@@ -45,6 +45,16 @@ def _teletext(picture: Picture) -> Grid:
     return pixels.painted(picture, {**_TELETEXT, "#": "#00ffff"} if lines else _TELETEXT)
 
 
+INDIGO: Look = FOUR_GREYS | {"y": "#ffff00", "b": "#5680ab", "c": "#729c9c", "g": "#5f9f5f", "m": "#8c398c", "r": "#c67373"}
+
+
+def _white_signs(picture: Picture) -> Grid:
+    """For windows with white text: things keep their black line around, but signs that are nothing else are white."""
+    drawn = "".join(picture).replace(".", "")
+    lines = drawn.count("#") + drawn.count("=") > 0.75 * len(drawn)
+    return pixels.painted(picture, INDIGO | {"#": "#ffffff", "=": "#d0d0d0"} if lines else INDIGO)
+
+
 def _gruvbox(*, dark: bool) -> Files:
     names = ("red", "orange", "yellow", "green", "aqua", "purple", "blue", "grey")
     neutral = ("#cc241d", "#d65d0e", "#d79921", "#98971a", "#689d6a", "#b16286", "#458588", "#7c6f64")
@@ -154,9 +164,10 @@ SETS: dict[str, Callable[[], Files]] = {
         signed=platinum.signed),
     "NeXTSTEP": _nextstep,
     "IRIX": lambda: pixel(
-        "IRIX (retheme)", "Seen from the side, with shadows, in the manner of IRIX", FOUR_GREYS | {
-            "y": "#ffff00", "b": "#5680ab", "c": "#729c9c", "g": "#5f9f5f", "m": "#8c398c", "r": "#c67373"},
-        folders="o", large=tilted.painted),
+        "IRIX (retheme)", "Seen from the side, with shadows, in the manner of IRIX", INDIGO, folders="o", large=tilted.painted),
+    "IRIX dark": lambda: pixel(
+        "IRIX, white signs (retheme)", "Seen from the side, with shadows, in the manner of IRIX", _white_signs,
+        folders="o", large=tilted.painted, dark=True),
     "Plan 9": lambda: vectors.pale(
         "Plan 9 (retheme)", "Pale colours with a line around, for a system that had no icons", folder=("#ffffaa", "#99994c"),
         page=("#ffffff", "#8888cc"), other=("#eaffff", "#55aaaa")),
