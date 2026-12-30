@@ -8,7 +8,7 @@ from collections.abc import Callable
 from default_themes.draw.skins import Skin, skin_for
 from default_themes.colour import WHITE, legible, mix
 from default_themes.svg import Canvas, Sheet, draw_box
-from default_themes.theme import Font, Theme, shell_theme
+from default_themes.theme import SWISS, Font, Theme, shell_theme
 
 FILE = "retheme/start.svg"
 
@@ -37,6 +37,8 @@ def pixels(text: str, file: str, size: int) -> tuple[str, ...]:
 
 def _file(font: Font) -> str:
     """The bundled font's file."""
+    if font.family == SWISS:
+        return f"../swiss/RethemeSwiss-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
     name = font.family.removeprefix("Retheme ").replace(" ", "-")
     if name == "PR-Number-3":
         return "PRNumber3.ttf"
@@ -255,7 +257,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "dos": _glyph(_LINES), "spectrum": _spectrum, "zx81": _cursor("K"),
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
-    "grid": _glyph(_CELL), "next": _cube,
+    "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"),
 }  # fmt: skip
 
 

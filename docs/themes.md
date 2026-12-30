@@ -42,7 +42,8 @@ fonts of the same nominal size differ too much.
 - Pictures made of pixels are drawn at 16, 32 and 64. At 48 they show the one of 32 with space around it, which suits
   tiles as in NeXTSTEP's Dock, but not a list of files.
 - Measure in screenshots at their original size. Many on the web are scaled down: there, only proportions count.
-  Projects that rebuild a system often have the exact numbers in their source (GNUstep and Window Maker for NeXTSTEP).
+  Projects that rebuild a system often have the exact numbers in their source (GNUstep and Window Maker for NeXTSTEP),
+  and some systems were published themselves (Smalltalk-80: its image and sources are on wolczko.com).
 - Do not fetch pictures from Wikipedia by script; it asks not to.
 - Sizes of icons are only defaults (`kdedefaults`).
 

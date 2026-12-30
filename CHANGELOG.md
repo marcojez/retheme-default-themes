@@ -2,6 +2,12 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.8
+
+- New theme `smalltalk`, inspired by Smalltalk-80, the system from Xerox PARC that overlapping windows and pop-up menus
+  come from: black and white, each title in a tab at the window's top left, on a desktop of grey dots. Sizes and lines
+  are those in its published source.
+
 ## 2026.12.30.7
 
 - New theme `nextstep`, inspired by NeXTSTEP: black title bars, chiselled greys, a bar for resizing below each window,

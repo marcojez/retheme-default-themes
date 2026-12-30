@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 
 from default_themes.draw.skins import Skin, states, text_colours
 from default_themes.colour import BLACK, WHITE, legible, mix
@@ -386,6 +387,18 @@ def zx81(t: Theme) -> Skin:
     return one_bit(t, width=2)
 
 
+def smalltalk(t: Theme) -> Skin:
+    """Lines of two pixels; menus have a heavier side, and scroll bars a grey mark on white."""
+    skin, ink = one_bit(t, width=2), t.border
+    grey = "#808080"  # every other pixel
+    menu = Box(t.popup, ((ink, ink), (t.popup, ink), (t.popup, ink)), 4)
+    boxes = {
+        **skin.boxes, "menu": states(menu), "groove": states(Box(t.view, ((ink, ink),), 2)),
+        "thumb": states(Box(grey, ((t.view, t.view),), 1), Box(mix(grey, BLACK, 0.3), ((t.view, t.view),), 1)),
+    }  # fmt: skip
+    return replace(skin, boxes=boxes, panel={**skin.panel, "popup": menu})
+
+
 # ------------------------------------------------------------------ text screens (DOS programs)
 
 
@@ -589,6 +602,6 @@ def workbench(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip

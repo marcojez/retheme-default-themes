@@ -13,7 +13,7 @@ from importlib import resources
 from default_themes import LICENCE
 from default_themes.colour import WHITE
 from default_themes.draw import aurorae
-from default_themes.draw.titlebars import FAMILIES, Lines
+from default_themes.draw.titlebars import FAMILIES, Frame, Lines
 from default_themes.svg import EDGE, Canvas, Sheet
 from default_themes.theme import Theme
 
@@ -56,6 +56,7 @@ def _look(t: Theme) -> str:
     f = FAMILIES[t.recipe.relief](t)[0]
     if f.lines is None or f.pad or f.close_width or f.button_top:
         raise ValueError(f"{t.id}: the decoration cannot draw such a frame")
+    code = "".join(_code(name, f) for name in CODE)
     values = {
         "side": f.side, "top": f.top, "bottom": f.bottom, "above": f.edge[0], "below": f.edge[1],
         "title": f.title, "buttonWidth": f.button[0], "buttonGap": f.gap,
@@ -63,10 +64,19 @@ def _look(t: Theme) -> str:
         "centred": f.align == "Center", "inset": f.lines.inset,
         "paper": (t.title, t.caption), "text": (t.title_text, t.caption_text),
     }  # fmt: skip
-    if f.notches:
-        values |= {"notches": f.notches, "notch": (t.border, WHITE)}
+    values |= {"notches": f.notches, "notch": (t.border, WHITE), "line": t.border}
+    values = {k: v for k, v in values.items() if f"theme.{k}" in code}
     body = "".join(f"    readonly property var {k}: {json.dumps(v)}\n" for k, v in values.items())
     return f"import QtQuick\n\n// colours: active, inactive\nQtObject {{\n{body}}}\n"
+
+
+def _code(name: str, f: Frame) -> str:
+    """The QML for such a frame."""
+    folder = resources.files("default_themes").joinpath("data/decoration")
+    if name == "main.qml" and f.tab:
+        name = "tab.qml"
+    text = folder.joinpath(name).read_text("utf-8")
+    return text.rstrip().removesuffix("}") + NOTCHES if name == "main.qml" and f.notches else text
 
 
 def _tiles(lines: Lines) -> str:
@@ -86,21 +96,17 @@ def _tiles(lines: Lines) -> str:
 
 def build(t: Theme) -> dict[str, str]:
     """File name -> contents; nothing for themes whose title bars are Aurorae's."""
-    lines = FAMILIES[t.recipe.relief](t)[0].lines
-    if lines is None:
+    f = FAMILIES[t.recipe.relief](t)[0]
+    if f.lines is None:
         return {}
     about = {"Id": t.asset, "Name": t.name, "Description": f"{t.name} title bars",
              "Authors": [{"Name": "retheme"}], "License": LICENCE, "Version": "1.0"}  # fmt: skip
     meta = {"KPackageStructure": "KWin/Decoration", "KPlugin": about}
-    code = resources.files("default_themes").joinpath("data/decoration")
-    out = {
+    return {
         "metadata.json": json.dumps(meta, indent=4) + "\n",
         "contents/ui/Look.qml": _look(t),
-        "contents/pictures/lines.svg": _tiles(lines),
-        **{f"contents/ui/{name}": code.joinpath(name).read_text("utf-8") for name in CODE},
+        "contents/pictures/lines.svg": _tiles(f.lines),
+        **{f"contents/ui/{name}": _code(name, f) for name in CODE},
         **{f"contents/pictures/{name}": text for name, text in aurorae.build(t).items()
            if name.endswith(".svg")},
     }  # fmt: skip
-    if FAMILIES[t.recipe.relief](t)[0].notches:
-        out["contents/ui/main.qml"] = out["contents/ui/main.qml"].rstrip().removesuffix("}") + NOTCHES
-    return out

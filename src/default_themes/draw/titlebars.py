@@ -64,6 +64,7 @@ class Frame:
     #: the title area's rows from top to bottom, active and inactive, for maximised windows
     rows: tuple[tuple[str, ...], tuple[str, ...]] | None = None
     lines: Lines | None = None
+    tab: bool = False  # the title in one as wide as itself, nothing beside it; only with ``lines``
     notches: int = 0  # how far those of the bar below are from the corners; only with ``lines``
 
 
@@ -534,6 +535,36 @@ def _next(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+_TAB_MARKS = {
+    "close": _NEXT_MARKS["close"], "restore": _NEXT_MARKS["restore"],
+    "minimize": ("#########", "#########"), "maximize": ("#########", *("#.......#",) * 7, "#########"),
+}  # fmt: skip
+
+
+def _tab(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Smalltalk-80: the title in a tab of 20 pixels with lines of two, black on the active window. Its windows had a
+    menu instead of buttons."""
+    size, line = 18, t.border
+    blank = _pattern(size, {})
+    f = Frame(top=size + 4, side=2, bottom=2, title=size, edge=(2, 2), button=(size, size), title_side=0,
+              text_gap=4, rows=((t.title,) * size, (t.caption,) * size), lines=Lines((blank, blank), (line, line), 2),
+              tab=True)  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, f.top - 2, w, h - f.top + 2, line)
+        c.rect(2, f.top, w - 4, h - f.top - 2, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        paper, ink = (t.caption, t.caption_text) if "inactive" in state else (t.title, t.title_text)
+        if state.startswith(("hover", "pressed")):
+            paper, ink = ink, paper
+        c.rect(0, 0, size, size, paper)
+        rows = _TAB_MARKS.get(name) or GLYPHS[name]
+        c.bitmap(rows, (size - max(map(len, rows))) // 2, (size - len(rows)) // 2, t.dim if state.startswith("deact") else ink)
+
+    return f, draw, button
+
+
 _DOS_MARKS = {
     "close": ("######",) * 6,
     "minimize": ("......", "......", "......", "######", ".####.", "..##.."),
@@ -753,7 +784,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "win31": _win31, "motif": _motif, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum, "next": _next,
+    "platinum": _platinum, "next": _next, "tab": _tab,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

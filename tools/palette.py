@@ -33,6 +33,17 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#1e5a27", "warn": "#6a4408", "bad": "#8a1c14", "info": "#24407e"},
     },
+    "smalltalk": {
+        "title": "Smalltalk-80-inspired", "group": "Retro", "after": "nextstep", "rounding": 0.0,
+        "palette": {
+            "bg": "#ffffff", "bar": "#ffffff", "frame": "#ffffff", "text": "#000000", "dim": "#6e6e6e",
+            "accent": "#000000", "border": "#000000", "button": "#ffffff", "popup": "#ffffff", "desktop": "#b0b0b0",
+            "title": "#000000", "select": 0.2, "caption": "#ffffff", "caption_text": "#000000",
+            "highlight": "#000000", "highlight_text": "#ffffff", "lists": "#ffffff", "section": "#ffffff",
+            "hover": "#e4e4e4", "title_text": "#ffffff",
+        },
+        "states": {"good": "#2e6e37", "warn": "#7a5a12", "bad": "#b03930", "info": "#3355aa"},
+    },
 }  # fmt: skip
 
 

@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>31 looks for KDE Plasma 6, inspired by old systems and films.</b>
+  <b>32 looks for KDE Plasma 6, inspired by old systems and films.</b>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 31 in the gallery →](docs/gallery.md)**
+**[See all 32 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
@@ -48,7 +48,7 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
 | Windows and BeOS | `win31` `win95` `winxp` `winvista` `win7` `beos` |
 | DOS programs | `dosshell` `norton` `symantec` `turbo_pascal` |
 | Terminals | `amber` `ibm3270` |
-| Unix workstations | `nextstep`, CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
+| Workstations | `smalltalk` `nextstep`, CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
 
 ## What is here
 
@@ -77,8 +77,8 @@ licences:
 | Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` `macos9` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |
 | **Font PR Number 3** | `apple2` `apple2_amber` `zx81` | [Kreative Free Use](src/default_themes/data/fonts/LICENSE-Kreative-FreeUse.txt) | ✅ free of charge | ❌ | ❌ |
 | Font [IBM 3270](https://github.com/rbanffy/3270font) | `ibm3270` | BSD 3-clause and others, in the pack | ✅ | ✅ | ✅ |
-| Font Swiss | `nextstep` | [Adobe's and DEC's own](src/default_themes/data/swiss/LICENSE.txt), like MIT | ✅ | ✅ | ✅ |
-| Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp` `macos9` `nextstep`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
+| Font Swiss | `nextstep` `smalltalk` | [Adobe's and DEC's own](src/default_themes/data/swiss/LICENSE.txt), like MIT | ✅ | ✅ | ✅ |
+| Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp` `macos9` `nextstep` `smalltalk`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
 | Icons drawn for retheme | most themes; in `win95` `winxp` `winvista` `win7` `atari_st` and CDE only some | [MIT](LICENSE) | ✅ | ✅ | ✅ |
 | Icons of [File Manager](https://github.com/microsoft/winfile) | `win31` | MIT, by Microsoft | ✅ | ✅ | ✅ |
 | Icons of [EmuTOS](https://emutos.sourceforge.io) | `atari_st` | GPL 2 or later | ✅ | ✅ under the same licence | ✅ |
