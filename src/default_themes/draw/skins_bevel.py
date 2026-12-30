@@ -1,8 +1,9 @@
-"""Skins with a light and a dark side: Windows 95 and 3.1, Motif (CDE), BeOS."""
+"""Skins with a light and a dark side: Windows 95 and 3.1, Motif (CDE), BeOS, Mac OS 9."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 
 from default_themes.draw.skins import Skin, states, text_colours
 from default_themes.colour import BLACK, WHITE, legible, mix
@@ -481,6 +482,121 @@ def beos(t: Theme) -> Skin:
     )  # fmt: skip
 
 
+# ------------------------------------------------------------------ Mac OS 9
+
+
+def platinum(t: Theme) -> Skin:
+    """Light and dark edges inside a black line. What one can move is lavender."""
+    face, text, r = t.button, t.text, round(t.rounding)
+    grey, shadow, trough = mix(face, BLACK, 0.45), mix(face, BLACK, 0.28), mix(face, BLACK, 0.22)
+    pale, deep = t.highlight, mix(t.highlight, t.accent, 0.5)
+    line, bevel = (BLACK, BLACK), (WHITE, shadow)
+
+    def up(fill: str, radius: int = r, around: tuple[str, str] = line) -> Box:
+        return Box(fill, (around, (mix(fill, WHITE, 0.9), mix(fill, BLACK, 0.28))), 3, radius)
+
+    held = Box(grey, (line, (mix(grey, BLACK, 0.4), mix(grey, WHITE, 0.25))), 3, r)
+    on = Box(mix(face, BLACK, 0.17), (line, (shadow, face)), 3, r)
+    thin = up(face, 0, (grey, grey))
+    field = Box(t.frame, ((shadow, WHITE), line), 3)
+    tip, tip_text = tooltip_colours(t)
+    boxes = {
+        "button": states(up(face), up(mix(face, WHITE, 0.35)), held, on),
+        "tool": states(thin, up(mix(face, WHITE, 0.35), 0, (grey, grey)),
+                       replace(held, radius=0), replace(on, radius=0)),
+        "field": states(field, field, Box(t.frame, ((deep, deep), line), 3)),
+        "common": states(Box(t.bg, ((shadow, WHITE), line), 2)),
+        "group": states(Box(t.bg, ((shadow, WHITE), (WHITE, shadow)), 4)),
+        "tab": states(Box(mix(face, BLACK, 0.14), (line, (face, shadow)), 4, 4),
+                      Box(mix(face, BLACK, 0.07), (line, (face, shadow)), 4, 4), None,
+                      Box(t.bg, (line, bevel), 4, 4)),
+        "tabframe": states(Box(t.bg, (line, bevel), 3)),
+        "item": states(Box(t.view, (), 1), Box(mix(t.view, pale, 0.4), (), 1), Box(pale, (), 1),
+                       Box(mix(t.view, BLACK, 0.13), (), 1)),
+        "menu": states(Box(t.popup, (line, bevel), 3)),
+        "menuitem": states(Box(t.accent)),
+        "menubar": states(Box(t.bar, (bevel,), 1)),
+        "menubaritem": states(Box(t.accent)),
+        "header": states(Box(face, (bevel,), 2), Box(mix(face, WHITE, 0.35), (bevel,), 2),
+                         Box(trough, ((grey, face),), 2)),
+        "tooltip": states(Box(tip, (line,), 3)),
+        "toolbar": states(Box(t.bg, (bevel,), 1)),
+        "dock": states(Box(t.bg)),
+        "titlebar": states(Box(t.caption), Box(t.title)),
+        "thumb": states(up(pale, 0), up(mix(pale, WHITE, 0.3), 0), up(mix(pale, t.accent, 0.3), 0)),
+        "groove": states(Box(trough, ((grey, face),), 1)),
+        "slider": states(Box(trough, ((shadow, WHITE), line), 2)),
+        "progress": states(Box(mix(face, WHITE, 0.4), (line,), 1)),
+        "bar": states(Box(deep, (), 1, shade=((0, mix(t.accent, WHITE, 0.3)), (0.35, mix(pale, WHITE, 0.3)),
+                                              (0.7, deep), (1, t.accent)))),
+        "splitter": states(Box(t.bg)),
+    }  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        ink = grey if state == "disabled" else BLACK
+        draw_box(c, 0, 0, 13, 13, Box(held.fill, ((ink, ink), held.rings[1]), 2) if state == "pressed" else
+                 Box(face, ((ink, ink), bevel), 2))  # fmt: skip
+        if mark == "checked":
+            c.bitmap(_TICK, 4, 4, shadow)
+            c.bitmap(_TICK, 3, 3, ink)
+        elif mark == "tristate":
+            c.rect(3, 5, 7, 2, ink)
+
+    def radio(c: Canvas, chosen: bool, state: str) -> None:
+        ink = grey if state == "disabled" else BLACK
+        fill = grey if state == "pressed" else face
+        c.circle(6.5, 6.5, 6.5, ink)
+        c.circle(6.5, 6.5, 5.5, mix(fill, BLACK, 0.28))
+        c.circle(6, 6, 5, mix(fill, WHITE, 0.9))
+        c.circle(6.5, 6.5, 4.5, fill)
+        if chosen:
+            c.circle(6.5, 6.5, 2.6, ink)
+
+    def ridges(c: Canvas, x: int, y: int, wide: int, many: int, fill: str) -> None:
+        for top in range(y, y + 2 * many, 2):
+            c.rect(x, top, wide, 1, mix(fill, WHITE, 0.8))
+            c.rect(x, top + 1, wide, 1, mix(fill, t.accent, 0.6))
+
+    def handle(c: Canvas, state: str) -> None:
+        # points at the scale
+        fill = {"focused": mix(pale, WHITE, 0.3), "pressed": mix(pale, t.accent, 0.3), "disabled": face}.get(state, pale)
+        for x in range(17):
+            cut = max(x - 9, 0)
+            c.rect(x, cut, 1, 15 - 2 * cut, BLACK)
+            if 0 < x < 16:
+                c.rect(x, cut + 1, 1, 13 - 2 * cut, mix(fill, BLACK, 0.28))
+                c.rect(x, cut + 1, 1, 12 - 2 * cut, mix(fill, WHITE, 0.9))
+                c.rect(x, cut + 2, 1, 11 - 2 * cut, fill) if x > 1 else None
+        ridges(c, 4, 4, 6, 4, fill)
+
+    def grip(c: Canvas, state: str) -> None:
+        # Kvantum turns it for bars that lie
+        ridges(c, 1, 0, 7, 4, mix(pale, t.accent, 0.3) if state == "pressed" else pale)
+
+    inks = {"normal": BLACK, "focused": BLACK, "pressed": BLACK, "disabled": grey}
+    chosen = text_colours(text, WHITE)
+    return Skin(
+        boxes,
+        text={
+            "PanelButtonCommand": text_colours(text, text, legible(text, grey), text),
+            "ItemView": text_colours(text), "MenuItem": chosen, "MenuBarItem": chosen,
+            "ToolTip": text_colours(tip_text), "TitleBar": text_colours(t.caption_text, t.title_text),
+        },
+        general={"scroll_arrows": True, "layout_spacing": 7, "layout_margin": 9, "menu_separator_height": 6,
+                 "vertical_spin_indicators": True},
+        check=check, radio=radio, check_size=13, handle=handle, handle_size=(15, 17), handle_upright=True,
+        grip=grip,
+        scroll_width=16, scroll_button=Box(face, (line, bevel), 3), arrow=inks, flat_arrow=inks,
+        bevelled=True, tab_lift=2,
+        panel={
+            "panel": Box(t.bar, ((WHITE, BLACK), (t.bar, shadow)), 2), "popup": Box(t.popup, (line, bevel), 4),
+            "tooltip": Box(tip, (line,), 2), "normal": thin, "hover": up(mix(face, WHITE, 0.35), 0, (grey, grey)),
+            "focus": Box(mix(face, BLACK, 0.2), ((grey, grey), (shadow, face)), 3), "minimized": Box(t.bar, ((shadow,) * 2,), 3),
+            "attention": up(pale, 0), "progress": up(pale, 0, (grey, grey)),
+        },
+    )  # fmt: skip
+
+
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "win95": win95, "win31": win31, "motif": motif, "beos": beos,
+    "win95": win95, "win31": win31, "motif": motif, "beos": beos, "platinum": platinum,
 }  # fmt: skip

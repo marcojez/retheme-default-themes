@@ -285,6 +285,29 @@ def _aurora(t: Theme) -> Image.Image:
     return ImageChops.screen(im, tint)
 
 
+def _embossed(t: Theme) -> Image.Image:
+    """Rows of small computers, pressed into the desktop's colour."""
+    from PIL import Image
+
+    from default_themes.draw.start import _COMPUTER
+
+    cell, wide, high = 4, 40, 40
+    tile = Image.new("RGB", (wide, high), rgb(t.desktop))
+    light, dark = rgb(mix(t.desktop, "#ffffff", 0.13)), rgb(mix(t.desktop, BLACK, 0.13))
+    for shift, colour in ((1, light), (0, dark)):
+        for left, top in ((3, 2), (3 + wide // 2, 2 + high // 2)):
+            for y, row in enumerate(_COMPUTER):
+                for x, pixel in enumerate(row):
+                    if pixel == "#":
+                        tile.putpixel(((left + x + shift) % wide, (top + y + shift) % high), colour)
+    tile = tile.resize((wide * cell, high * cell), Image.Resampling.NEAREST)
+    im = Image.new("RGB", (W, H))
+    for y in range(0, H, tile.height):
+        for x in range(0, W, tile.width):
+            im.paste(tile, (x, y))
+    return im
+
+
 # backdrops: weave, bricks, diamonds, dunes, petals, blades, shading of text screens
 _WEAVE = ("####....", "#..#....", "#..#....", "####....", "....####", "....#..#", "....#..#",
           "....####")  # fmt: skip
@@ -306,7 +329,7 @@ DRAWN = {
     "grid": _grid, "lcars": _lcars, "digital_rain": _rain, "amber": _tube, "ibm3270": _tube,
     "apple2": _tube, "apple2_amber": _tube, "c64": _ready, "zx81": _keyword,
     "zx_spectrum": _stripes, "winxp": _hills, "winvista": _aurora, "win7": _aurora,
-    "macintosh": _tiles(_CHECK, 0.07, cell=4), "cde_solaris": _tiles(_WEAVE, 0.1),
+    "macos9": _embossed, "macintosh": _tiles(_CHECK, 0.07, cell=4), "cde_solaris": _tiles(_WEAVE, 0.1),
     "cde_broica": _tiles(_BRICKS, 0.09), "cde_savannah": _tiles(_DIAMONDS, 0.08),
     "cde_desert": _tiles(_DUNES, 0.09), "cde_orchid": _tiles(_PETALS, 0.08, "#ffffff"),
     "cde_grass": _tiles(_BLADES, 0.1), "norton": _plain, "turbo_pascal": _tiles(_SHADE, 0.22,

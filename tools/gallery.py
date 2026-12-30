@@ -181,7 +181,8 @@ def main() -> None:
         os.environ["REAL_HOME"] = os.environ["HOME"]
         prepare(theme_id, home)
         env = {"HOME": tmp, "PATH": os.environ["PATH"], "QT_QPA_PLATFORM": "offscreen",
-               "RETHEME_GALLERY": "1", "LANG": "C.UTF-8"}  # fmt: skip
+               "RETHEME_GALLERY": "1", "LANG": "C.UTF-8",
+               "PYTHONPATH": os.pathsep.join(str(Path(p).resolve()) for p in sys.path if p)}  # fmt: skip
         subprocess.run([sys.executable, __file__, theme_id, str(Path(out).resolve())], env=env,
                        check=True, timeout=50)  # fmt: skip
 

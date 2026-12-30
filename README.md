@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>29 looks for KDE Plasma 6, inspired by old systems and films.</b>
+  <b>30 looks for KDE Plasma 6, inspired by old systems and films.</b>
 </p>
 
 <p align="center">
@@ -12,7 +12,7 @@ These are the default themes of [retheme](https://github.com/marcojez/retheme), 
 them:
 
 ```sh
-retheme install --all        # all of them, 103 MB
+retheme install --all        # all of them, 105 MB
 retheme install macintosh    # or just one
 retheme macintosh            # switch to it
 retheme undo                 # and back
@@ -39,12 +39,12 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 29 in the gallery →](docs/gallery.md)**
+**[See all 30 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
 | Films and series | `grid` `digital_rain` `lcars` |
-| Home computers | `amiga` `apple2` `apple2_amber` `atari_st` `c64` `macintosh` `zx81` `zx_spectrum` |
+| Home computers | `amiga` `apple2` `apple2_amber` `atari_st` `c64` `macintosh` `macos9` `zx81` `zx_spectrum` |
 | Windows and BeOS | `win31` `win95` `winxp` `winvista` `win7` `beos` |
 | DOS programs | `dosshell` `norton` `symantec` `turbo_pascal` |
 | Terminals | `amber` `ibm3270` |
@@ -74,10 +74,10 @@ licences:
 | Font Iosevka | `grid` `digital_rain` `lcars` `win7` `winvista` | [OFL 1.1](src/default_themes/data/iosevka/LICENSE.txt) | ✅ | ✅ under the same licence | only together with software |
 | Font VGA | Windows and DOS themes | [CC BY-SA 4.0](src/default_themes/data/fonts/LICENSE-CC-BY-SA-4.0.txt) | ✅ | ✅ under the same licence | ✅ |
 | Fonts Atari, Go | `atari_st`, CDE | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
-| Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |
+| Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` `macos9` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |
 | **Font PR Number 3** | `apple2` `apple2_amber` `zx81` | [Kreative Free Use](src/default_themes/data/fonts/LICENSE-Kreative-FreeUse.txt) | ✅ free of charge | ❌ | ❌ |
 | Font [IBM 3270](https://github.com/rbanffy/3270font) | `ibm3270` | BSD 3-clause and others, in the pack | ✅ | ✅ | ✅ |
-| Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
+| Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp` `macos9`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
 | Icons drawn for retheme | most themes; in `win95` `winxp` `winvista` `win7` `atari_st` and CDE only some | [MIT](LICENSE) | ✅ | ✅ | ✅ |
 | Icons of [File Manager](https://github.com/microsoft/winfile) | `win31` | MIT, by Microsoft | ✅ | ✅ | ✅ |
 | Icons of [EmuTOS](https://emutos.sourceforge.io) | `atari_st` | GPL 2 or later | ✅ | ✅ under the same licence | ✅ |

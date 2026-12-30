@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from default_themes import extras, icons
-from default_themes.icons import Link, names, pixels, spectrum
+from default_themes.icons import Link, names, pixels, platinum, spectrum
 from default_themes.icons.sets import SETS
 from default_themes.icons.shelf import ANY, LINES
 from default_themes.theme import themes
@@ -109,6 +109,13 @@ def test_there_is_a_picture_for_every_name():
 def test_pictures_have_known_colours(file):
     for name, picture in pixels.pictures(file).items():
         assert set("".join(picture)) <= {".", *pixels.VGA}, name
+
+
+def test_mac_os_9_can_paint_all_pictures():
+    for file in ("pixels.txt", "macos9.txt"):
+        for name, picture in pixels.pictures(file).items():
+            assert set("".join(picture)) <= {".", *platinum.COLOURS}, name
+            assert any(c and "/" in c for row in platinum.painted(picture) for c in row), name  # its shadow
 
 
 def test_the_spectrum_has_two_colours_in_each_block():

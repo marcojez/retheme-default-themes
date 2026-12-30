@@ -29,10 +29,12 @@ class Skin:
     check_size: int = 14
     handle: Callable[[Canvas, str], None] | None = None  # slider handle
     handle_size: tuple[int, int] = (11, 19)  # length along the groove, width across it
+    handle_upright: bool = False  # drawn as on an upright slider: Kvantum turns it for one that lies
     scroll_width: int = 14
     scroll_button: Box | None = None  # scroll bar arrow buttons
     arrow: dict[str, str] = field(default_factory=dict)  # by state
     flat_arrow: dict[str, str] = field(default_factory=dict)  # on the window itself
+    grip: Callable[[Canvas, str], None] | None = None  # ridges on the scroll bar's thumb, 9 by 9
     tab_lift: int = 0  # how much lower the tabs behind sit
     progress_block: tuple[int, int] | None = None  # block and gap, for segmented bars
     header_line: str | None = None  # between columns; None: the header's own frame does it

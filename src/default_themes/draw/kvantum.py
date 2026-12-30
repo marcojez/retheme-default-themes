@@ -162,6 +162,9 @@ def _indicators(sheet: Sheet, t: Theme, skin: Skin) -> None:
                     c.bitmap(rows, x + push, y + push, skin.arrow[state])
 
                 sheet.add(f"scrollarrow-{way}-{state}", w, w, draw)
+    if skin.grip:
+        for state in ("normal", "focused", "pressed", "disabled"):
+            sheet.add(f"grip-{state}", 9, 9, lambda c, k=state: skin.grip(c, k))
     size = skin.check_size
     for state in ("normal", "focused", "pressed", "disabled"):
         for mark, infix in (("", ""), ("checked", "-checked"), ("tristate", "-tristate")):
@@ -170,7 +173,7 @@ def _indicators(sheet: Sheet, t: Theme, skin: Skin) -> None:
         for on in (False, True):
             sheet.add(f"radio{'-checked' if on else ''}-{state}", size, size,
                       lambda c, o=on, k=state: skin.radio(c, o, k))  # fmt: skip
-        sheet.add(f"slidercursor-{state}", *skin.handle_size,
+        sheet.add(f"slidercursor-{state}", *skin.handle_size[:: -1 if skin.handle_upright else 1],
                   lambda c, k=state: skin.handle(c, k))  # fmt: skip
         close = skin.flat_arrow[state]
         sheet.add(f"tab-close-{state}", 10, 10, lambda c, k=close: _centred(c, CROSS, 10, 10, k))
@@ -388,7 +391,8 @@ def kvconfig(t: Theme, skin: Skin) -> str:
         "Scrollbar": {**base, **bare, "indicator.element": scroll, "indicator.size":
                       skin.scroll_width if arrows else ARROW_SIZE},
         "ScrollbarSlider": {**base, **_frame("scrollbarslider", b["thumb"]),
-                            "indicator.element": "none", "focusFrame": False},
+                            "indicator.element": "none", "focusFrame": False,
+                            **({"indicator.element": "grip", "indicator.size": 9} if skin.grip else {})},
         "ScrollbarGroove": {**base, **_frame("scrollbargroove", b["groove"])},
         "MenuItem": {**base, **_frame("menuitem", b["menuitem"]), **_margins(5, 2),
                      "indicator.element": "flat-arrow", "min_height": 0},

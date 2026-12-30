@@ -6,6 +6,7 @@ others; `extras.py` fetches those.
 | Set | For | Made of |
 |---|---|---|
 | Macintosh | `macintosh` | our pictures in one colour, some of them only for it |
+| Mac OS 9 | `macos9` | our pictures in soft colours, with edges and shadows (`platinum.py`), and its own folders (`macos9.txt`) |
 | Windows 3.1 | `win31` | our pictures in 16 colours, and the small ones of Microsoft's own File Manager |
 | Windows 95 | `win95` | [Chicago95](https://github.com/grassmunk/Chicago95), without the logos |
 | CDE … | the six CDE themes | the original icons of CDE in each palette's colours, and NsCDE's for newer things |
