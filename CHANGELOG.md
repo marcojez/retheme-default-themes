@@ -2,6 +2,13 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.18
+
+- `winvista` and `win7`: letters have the size of the originals, 9 points instead of 10.5, and a real bold. The font is still
+  the one that Microsoft gives away as a replacement for Segoe UI, which itself may not be passed on.
+- The terminal's letters are as high as all others in `winvista`, `win7`, `gruvbox`, `gruvbox_light`, `macos9`, `nextstep` and
+  `smalltalk`. They were a fifth larger, and two fifths in the Windows themes.
+
 ## 2026.12.30.17
 
 - New theme `os2_warp`, inspired by OS/2 Warp 4, with the colours, frames and buttons of its screenshots: titles in a trough

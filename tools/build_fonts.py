@@ -222,6 +222,8 @@ OUTLINE_FONTS = (
     Outlines("Retheme-Sans.ttf", "Retheme Sans", "Selawik.ttf"),
     Outlines("Retheme-VT323.ttf", "Retheme VT323", "VT323-Regular.ttf"),
 )
+#: Its bold came later, and has a folder of its own for the reason below
+SANS_BOLD = Outlines("Retheme-Sans-Bold.ttf", "Retheme Sans", "Selawik-Bold.ttf", 700)
 #: In a folder of its own: every theme has the licences of the fonts above, so a new one
 #: there would make new versions of them all.
 IOSEVKA = tuple(Outlines(f"RethemeIosevka-{style}.ttf", "Retheme Iosevka", f"IosevkaTerm-{style}.ttf", weight)
@@ -483,6 +485,14 @@ def main() -> None:
         # as in OS/2, so that lines are equally high however a program looks it up
         font["hhea"].ascent, font["hhea"].descent, font["hhea"].lineGap = 965, -285, 0
     shutil.copyfile(SOURCES / "LICENSE-Iosevka.txt", beside / "LICENSE.txt")
+    beside = OUT.parent / "sans"
+    beside.mkdir(exist_ok=True)
+    fonts["../sans/" + SANS_BOLD.out] = font = TTFont(SOURCES / SANS_BOLD.source)
+    rename(font, SANS_BOLD)
+    breakable(font)
+    _, _, licence = (SOURCES / "LICENSE-OFL-1.1.txt").read_text().partition("This Font Software is licensed")
+    whose = "Copyright 2015, Microsoft Corporation (www.microsoft.com), with Reserved Font Name Selawik."
+    (beside / "LICENSE.txt").write_text(f"{whose}\n\nThis Font Software is licensed{licence}")
     beside = OUT.parent / "swiss"
     beside.mkdir(exist_ok=True)
     fonts |= {f"../swiss/{b.out}": build(b) for b in SWISS}

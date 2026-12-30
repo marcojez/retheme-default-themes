@@ -203,7 +203,7 @@ _FALLBACK = {
 #: Iosevka Term, cut down to 450 kB a file; ``extras.py`` packs it
 IOSEVKA = "Retheme Iosevka"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
-MERLIN, SCREEN = "Retheme Merlin", "Retheme Screen"
+MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin", "Retheme Screen", "Retheme Sans Bold"
 SWISS, SLANTED = "Retheme Swiss", "Retheme Swiss Slanted"
 GO_MONO = "Go Mono"
 OPERATOR, OPERATOR_MONO = "Retheme Operator", "Retheme Operator Mono"
@@ -234,6 +234,8 @@ def _files(*names: str) -> tuple[str, ...]:
 
 _CONSOLE = Font(IOSEVKA, 12)
 _TYPEWRITER = Font("DejaVu Sans Mono", 11)
+#: next to letters of 9 pixels
+_SMALL_TYPEWRITER = Font("DejaVu Sans Mono", 10)
 #: The Commodore's colours in a terminal's order, lightened where its blue would hide them
 _C64_COLOURS = tuple(legible(c, "#40318d", 4.5) if i % 8 else c for i, c in enumerate((
     "#352879", "#c46c71", "#a9ff9f", "#edf171", "#7869c4", "#c879d4", "#75cec8", "#b2b2b2",
@@ -267,10 +269,10 @@ def _cde(name: str) -> Recipe:
 
 
 def _aero(name: str) -> Recipe:
-    font = Font("Retheme Sans", 10.5)
-    return Recipe(name, relief="aero", ui=font, title=font, mono=_CONSOLE, icons="Windows 7",
+    font = Font("Retheme Sans", 9)  # as Segoe UI in the originals
+    return Recipe(name, relief="aero", ui=font, title=font, mono=Font(IOSEVKA, 9.5), icons="Windows 7",
                   cursors="KDE_Classic", terminal=("#0c0c0c", "#cccccc"), fonts=_files("Sans"),
-                  tooltip=("#ffffff", "#575757"), needs=(IOSEVKA,),
+                  tooltip=("#ffffff", "#575757"), needs=(IOSEVKA, SANS_BOLD),
                   shell=("title", "caption_text"))  # fmt: skip
 
 
@@ -286,7 +288,7 @@ _GRUVBOX_LIGHT = (
 
 def _gruvbox(name: str, terminal: tuple[str, str], ansi: tuple[str, ...]) -> Recipe:
     """The terminal's sixteen colours are the palette's own, as its users expect."""
-    return Recipe(name, relief="flat", ui=Font(PLEX, 10), title=Font(PLEX, 10), mono=Font(IOSEVKA, 12), icons=name,
+    return Recipe(name, relief="flat", ui=Font(PLEX, 10), title=Font(PLEX, 10), mono=Font(IOSEVKA, 10), icons=name,
                   terminal=terminal, ansi=ansi, needs=(PLEX, IOSEVKA))  # fmt: skip
 
 
@@ -397,7 +399,7 @@ RECIPES: dict[str, Recipe] = {
     "macos9": Recipe(
         # Apple's Charcoal is not free; Chicago was the other font one could choose for the system
         "Mac OS 9-inspired", relief="platinum", ui=_pixel("Chicago", 14), title=_pixel("Chicago", 14),
-        mono=_TYPEWRITER, icons="Mac OS 9", tooltip=("#ffffcc", "#000000"), terminal=("#ffffff", "#000000"),
+        mono=_SMALL_TYPEWRITER, icons="Mac OS 9", tooltip=("#ffffcc", "#000000"), terminal=("#ffffff", "#000000"),
         fonts=_files("Chicago"), needs=("DejaVu Sans Mono",), buttons=("X", "AI"),
     ),
     # ---- DOS programs
@@ -435,13 +437,13 @@ RECIPES: dict[str, Recipe] = {
     "cde_grass": _cde("CDE Grass-inspired"),
     "nextstep": Recipe(
         "NeXTSTEP-inspired", relief="next", ui=Font(SWISS, pixels=16), title=Font(SWISS, pixels=16, weight=700),
-        mono=_TYPEWRITER, icons="NeXTSTEP", terminal=("#ffffff", "#000000"), tooltip=("#ffffff", "#000000"),
+        mono=_SMALL_TYPEWRITER, icons="NeXTSTEP", terminal=("#ffffff", "#000000"), tooltip=("#ffffff", "#000000"),
         needs=(SWISS, "DejaVu Sans Mono"), buttons=("I", "AX"),
     ),
     # its first text style was a Helvetica, too, with capitals a pixel lower
     "smalltalk": Recipe(
         "Smalltalk-80-inspired", relief="tab", ui=Font(SWISS, pixels=16), title=Font(SWISS, pixels=16),
-        mono=_TYPEWRITER, icons="Smalltalk", terminal=("#ffffff", "#000000"), tooltip=("#ffffff", "#000000"),
+        mono=_SMALL_TYPEWRITER, icons="Smalltalk", terminal=("#ffffff", "#000000"), tooltip=("#ffffff", "#000000"),
         needs=(SWISS, "DejaVu Sans Mono"), buttons=("X", "IA"),
     ),
     "os2_warp": Recipe(
