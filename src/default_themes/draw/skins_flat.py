@@ -601,7 +601,44 @@ def workbench(t: Theme) -> Skin:
     )  # fmt: skip
 
 
+def teletext(t: Theme) -> Skin:
+    """Blocks of pure colour on black: blue is what one can press, a cyan edge is under the mouse, a yellow one is
+    chosen. Edges, not blocks, since most of these have white icons."""
+    skin = dos(t)
+    blue, cyan, yellow, black = t.button, t.accent, t.highlight, t.bg
+    key = lambda n: (Box(blue, ((cyan, cyan),), n), Box(blue, ((yellow, yellow),), n), Box(black, ((yellow, yellow),), n))
+    edge = lambda colour, n=2: Box(black, ((colour, colour),), n)
+    boxes = {
+        **skin.boxes, "button": states(Box(blue, (), 4), *key(4)), "tool": states(Box(black, (), 3), *key(3)),
+        "field": states(edge(cyan), edge(yellow)), "common": states(edge(blue, 1)), "group": states(edge(blue, 4)),
+        "tab": states(Box(blue, (), 4), *key(4)), "tabframe": states(edge(yellow, 3)),
+        "item": states(Box(black, (), 1), edge(blue, 1), Box(blue, (), 1), Box(blue, (), 1)),
+        "menu": states(edge(cyan, 3)), "menuitem": states(Box(yellow)), "menubaritem": states(Box(yellow)),
+        "header": states(Box(black, ((black, blue),), 2), Box(blue, ((blue, blue),), 2), Box(yellow, ((yellow, yellow),), 2)),
+        "thumb": states(Box(blue), Box(cyan), Box(yellow)), "groove": states(edge(blue, 1)),
+        "slider": states(Box(blue, (), 2)), "progress": states(edge(blue)), "bar": states(Box("#00ff00")),
+    }  # fmt: skip
+    on = text_colours(t.text, t.text, yellow)
+    text = {
+        **skin.text, "PanelButtonCommand": on, "PanelButtonTool": on, "ToolbarButton": on, "Tab": on,
+        "MenuItem": text_colours(t.text, BLACK), "MenuBarItem": text_colours(t.text, BLACK),
+        "ItemView": text_colours(t.text, t.text, yellow, t.text),
+        "HeaderSection": text_colours("#00ff00", t.text, BLACK),
+    }  # fmt: skip
+    popup = edge(cyan, 4)
+    panel = {
+        "panel": Box(black, ((blue, black),), 2), "popup": popup, "tooltip": skin.panel["tooltip"],
+        "normal": Box(blue, (), 3), "hover": Box(blue, ((cyan, cyan),), 3), "focus": Box(black, ((yellow, yellow),), 3),
+        "minimized": edge(blue, 3), "attention": Box("#ff0000", (), 3), "progress": Box(blue, (), 3),
+    }  # fmt: skip
+
+    def handle(c: Canvas, state: str) -> None:
+        c.rect(0, 0, 9, 16, {"disabled": t.dim, "normal": cyan}.get(state, yellow))
+
+    return replace(skin, boxes=boxes, text=text, panel=panel, handle=handle)
+
+
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "dos": dos, "tab": smalltalk, "teletext": teletext,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip

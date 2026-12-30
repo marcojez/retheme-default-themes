@@ -2,6 +2,13 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.9
+
+- New theme `teletext`, inspired by the pages in television sets: the eight pure colours on black, the letters of the
+  chip that drew them, a remote control's coloured keys as buttons, and an index page on the desktop.
+- `c64`, `win95`, `zx81`, `zx_spectrum`: long window titles end before the buttons. They ran under them, because KWin
+  measures titles in the desktop's font.
+
 ## 2026.12.30.8
 
 - New theme `smalltalk`, inspired by Smalltalk-80, the system from Xerox PARC that overlapping windows and pop-up menus

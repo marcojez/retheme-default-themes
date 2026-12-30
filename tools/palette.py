@@ -44,6 +44,18 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#2e6e37", "warn": "#7a5a12", "bad": "#b03930", "info": "#3355aa"},
     },
+    "teletext": {
+        "title": "Teletext-inspired", "group": "Retro", "after": "ibm3270", "rounding": 0.0,
+        # the eight colours there were; only what is disabled has a ninth
+        "palette": {
+            "bg": "#000000", "bar": "#000000", "frame": "#000000", "text": "#ffffff", "dim": "#9a9a9a",
+            "accent": "#00ffff", "border": "#0000ff", "button": "#0000ff", "popup": "#000000", "desktop": "#000000",
+            "title": "#0000ff", "select": 0.3, "caption": "#000000", "caption_text": "#ffffff",
+            "highlight": "#ffff00", "highlight_text": "#000000", "lists": "#000000", "section": "#000000",
+            "hover": "#0000ff", "title_text": "#ffff00",
+        },
+        "states": {"good": "#00ff00", "warn": "#ffff00", "bad": "#ff0000", "info": "#00ffff"},
+    },
 }  # fmt: skip
 
 

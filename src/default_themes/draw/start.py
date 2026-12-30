@@ -35,6 +35,9 @@ def pixels(text: str, file: str, size: int) -> tuple[str, ...]:
                  for y in range(image.height))  # fmt: skip
 
 
+BEDSTEAD_FILE = "../bedstead/bedstead.otf"
+
+
 def _file(font: Font) -> str:
     """The bundled font's file."""
     if font.family == SWISS:
@@ -236,6 +239,17 @@ def _cursor(letter: str) -> Callable[[Theme, Skin, int], Picture]:
     return make
 
 
+def _keys(t: Theme, skin: Skin, height: int) -> Picture:
+    """The four coloured keys of a remote control."""
+    size = 9
+
+    def draw(c: Canvas) -> None:
+        for i, colour in enumerate(("#ff0000", "#00ff00", "#ffff00", "#00ffff")):
+            c.rect(8 + i * (size + 3), (height - size) // 2, size, size, colour)
+
+    return 4 * size + 9 + 16, draw
+
+
 def _cube(t: Theme, skin: Skin, height: int) -> Picture:
     """The first tile of the Dock: a black cube."""
 
@@ -257,7 +271,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "dos": _glyph(_LINES), "spectrum": _spectrum, "zx81": _cursor("K"),
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
-    "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"),
+    "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "teletext": _keys,
 }  # fmt: skip
 
 

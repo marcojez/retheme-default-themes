@@ -49,7 +49,9 @@ fonts of the same nominal size differ too much.
 
 Things that looked right at first and were not. `tools/looks.sh` shows most of them in one picture:
 
-- a title too long for its task button, or for its title bar;
+- a title too long for its task button, or for its title bar (`_wider` in `decoration.py`: KWin gets it wrong if the
+  title's font is the wider one);
+- white icons on something bright: a button under the mouse, the chosen tab;
 - Dolphin's three views, each with and without previews: they have six sizes of their own;
 - the handles of sliders, upright and lying;
 - a window that is maximised, and one that is not active;

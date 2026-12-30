@@ -535,6 +535,31 @@ def _next(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+#: as on a remote control
+_KEYS = {"close": "#ff0000", "maximize": "#00ff00", "restore": "#00ff00", "minimize": "#ffff00"}
+
+
+def _teletext(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """A headline: yellow on blue, and coloured keys. Of the eight colours, nothing in between."""
+    f = Frame(top=28, side=2, bottom=2, title=24, edge=(2, 2), button=(24, 24), gap=2, title_side=0, text_gap=8)
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, t.accent if active else t.border)
+        c.rect(2, 2, w - 4, 24, t.title if active else t.caption)
+        c.rect(2, 28, w - 4, h - 30, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        key, off = _KEYS.get(name, "#00ffff"), state.startswith("deact")
+        if state.startswith(("hover", "pressed")):
+            key = WHITE
+        full = "inactive" not in state or key == WHITE
+        c.rect(0, 0, 24, 24, key if full and not off else BLACK)
+        ink = t.dim if off else BLACK if full else key
+        _centred(c, GLYPHS[name], 24, 24, ink)
+
+    return f, draw, button
+
+
 _TAB_MARKS = {
     "close": _NEXT_MARKS["close"], "restore": _NEXT_MARKS["restore"],
     "minimize": ("#########", "#########"), "maximize": ("#########", *("#.......#",) * 7, "#########"),
@@ -784,7 +809,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "win31": _win31, "motif": _motif, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum, "next": _next, "tab": _tab,
+    "platinum": _platinum, "next": _next, "tab": _tab, "teletext": _teletext,
     "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

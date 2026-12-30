@@ -20,7 +20,7 @@ from pathlib import Path
 
 from default_themes import icons
 from default_themes.icons.sets import SETS
-from default_themes.theme import IOSEVKA, SWISS, Theme
+from default_themes.theme import BEDSTEAD, IOSEVKA, SWISS, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -149,7 +149,7 @@ def _ibm3270(out: Path) -> None:
 
 
 def _ours(name: str) -> Callable[[Path], None]:
-    """A folder of ``data`` with fonts that ``tools/build_fonts.py`` made, and their licence."""
+    """A folder of ``data`` with fonts, most of them made by ``tools/build_fonts.py``, and their licence."""
 
     def make(out: Path) -> None:
         with resources.as_file(resources.files("default_themes").joinpath(f"data/{name}")) as folder:
@@ -167,6 +167,7 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     "IBM 3270": (f"{FONTS}/IBM3270", _ibm3270),
     IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
     SWISS: (f"{FONTS}/RethemeSwiss", _ours("swiss")),
+    BEDSTEAD: (f"{FONTS}/Bedstead", _ours("bedstead")),
 }
 #: what comes with Plasma
 PLASMA = {"breeze", "breeze-dark", "breeze_cursors", "Breeze_Light"}

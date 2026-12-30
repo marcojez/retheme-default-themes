@@ -190,6 +190,8 @@ _FALLBACK = {
 IOSEVKA = "Retheme Iosevka"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
 SWISS = "Retheme Swiss"
+#: The letters of television sets, in the public domain
+BEDSTEAD = "Bedstead"
 _W95 = "Retheme W95FA"
 _VGA = Font("Retheme VGA", pixels=16)
 _VGA_COLOURS = (
@@ -299,6 +301,13 @@ RECIPES: dict[str, Recipe] = {
     "apple2": _crt("Apple II-inspired", _APPLE_II, _APPLE_II, "Apple II", fonts=("PRNumber3.ttf",)),
     "apple2_amber": _crt("Apple II-inspired, amber", _APPLE_II, _APPLE_II, "Apple II",
                          fonts=("PRNumber3.ttf",)),
+    "teletext": Recipe(
+        # at 20 pixels each of its dots is a whole number of them
+        "Teletext-inspired", relief="teletext", ui=Font(BEDSTEAD, 10.5), title=Font(BEDSTEAD, 15), mono=Font(BEDSTEAD, 15),
+        icons="Teletext", terminal=("#000000", "#ffffff"), tooltip=("#ffffff", "#000000"), needs=(BEDSTEAD,),
+        ansi=("#000000", "#ff0000", "#00ff00", "#ffff00", "#6e6eff", "#ff00ff", "#00ffff", "#ffffff",
+              "#9a9a9a", "#ff0000", "#00ff00", "#ffff00", "#6e6eff", "#ff00ff", "#00ffff", "#ffffff"),
+    ),
     # ---- home computers
     "c64": Recipe(
         "Commodore 64-inspired", relief="outline", ui=_pixel("C64 Narrow"), title=_pixel("C64"),
