@@ -2,6 +2,11 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.6
+
+- Dolphin's lists (the views Compact and Details) have small icons next to the text, too: 16 pixels as in the
+  original systems, or 22 in the themes with larger folders. If you have chosen a size there yourself, it stays.
+
 ## 2026.12.30.5
 
 Sizes, compared with those of the original systems:

@@ -26,10 +26,13 @@ FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "wor
 
 
 def dolphin(t: Theme) -> dict[str, dict[str, str]]:
-    """The size of its icons, also of those in the list of places."""
-    size = str(FOLDERS.get(t.id) or FOLDERS.get(t.recipe.relief, 32))
+    """The size of its icons: in each of its views, with and without previews, and in the list of places."""
+    size = FOLDERS.get(t.id) or FOLDERS.get(t.recipe.relief, 32)
+    row = 22 if size == 48 else 16  # in lists, where the old systems had 16
+    sizes = {"IconsMode": size, "CompactMode": row, "DetailsMode": row}
     places = "16" if t.id == "win95" else "22"  # sets of pixels have the picture of 16 there, too
-    return {"IconsMode": {"IconSize": size, "PreviewSize": size}, "PlacesPanel": {"IconSize": places}}
+    return {**{view: {"IconSize": str(n), "PreviewSize": str(n)} for view, n in sizes.items()},
+            "PlacesPanel": {"IconSize": places}}  # fmt: skip
 
 
 def defaults(t: Theme) -> dict[str, dict[str, dict[str, str]]]:
