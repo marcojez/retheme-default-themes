@@ -20,7 +20,7 @@ from pathlib import Path
 
 from default_themes import icons
 from default_themes.icons.sets import SETS
-from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, GO_MONO, IOSEVKA, OPERATOR, OPERATOR_MONO, PLEX, SWISS, Theme
+from default_themes.theme import ATKINSON, ATKINSON_MONO, BEDSTEAD, GO_MONO, IOSEVKA, OPERATOR, OPERATOR_MONO, PLEX, SLANTED, SWISS, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -192,6 +192,7 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     "IBM 3270": (f"{FONTS}/IBM3270", _ibm3270),
     IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
     SWISS: (f"{FONTS}/RethemeSwiss", _ours("swiss")),
+    SLANTED: (f"{FONTS}/RethemeSwissSlanted", _ours("slanted")),
     BEDSTEAD: (f"{FONTS}/Bedstead", _ours("bedstead")),
     GO_MONO: (f"{FONTS}/GoMono", _go_mono),
     OPERATOR: (f"{FONTS}/RethemeOperator", _ours("operator", without="*Mono*")),

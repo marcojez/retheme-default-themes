@@ -387,6 +387,75 @@ def motif(t: Theme) -> Skin:
     )  # fmt: skip
 
 
+# ------------------------------------------------------------------ IRIX
+
+
+def bevel(fill: str, down: bool = False) -> tuple[tuple[str, str], ...]:
+    """Two pixels, the outer one half as strong: 4Dwm had it of every other pixel there."""
+    light, dark = mix(fill, WHITE, 0.68), mix(fill, BLACK, 0.5)
+    rings = ((mix(fill, light, 0.75), dark), (mix(fill, light, 0.5), mix(fill, dark, 0.5)))
+    return tuple((b, a) for a, b in rings) if down else rings
+
+
+def indigo(t: Theme) -> Skin:
+    """IRIX: Motif in light grey, with deeper troughs, files on teal and what can be typed into on rose."""
+    skin, face, ink = motif(t), t.button, t.text
+    deep = ((mix(face, BLACK, 0.25), mix(face, WHITE, 0.75)), (mix(face, BLACK, 0.5), face), ("#2f2f2f", mix(face, BLACK, 0.25)))
+    slab, trough = "#999999", mix(face, BLACK, 0.08)
+
+    def up(fill: str, size: int = 3) -> Box:
+        return Box(fill, bevel(fill), size)
+
+    def well(fill: str, size: int = 4) -> Box:
+        return Box(fill, deep, size)
+
+    lit, held = up(t.hover), well(mix(face, BLACK, 0.12))
+    chosen = Box(t.highlight, (), 2)
+    boxes = {
+        **skin.boxes, "button": states(up(face), lit, held, held), "tool": states(Box(t.bar, (), 3), lit, held, held),
+        "field": states(well(t.frame)), "common": states(well(t.bg)),
+        "item": states(Box(t.view, (), 2), Box(mix(t.view, WHITE, 0.15), (), 2), chosen, Box(mix(t.highlight, t.view, 0.35), (), 2)),
+        "menu": states(up(t.popup)), "menuitem": states(up(t.hover)), "menubaritem": states(up(t.hover)),
+        "menubar": states(up(t.bar)), "toolbar": states(Box(t.bar)), "header": states(up(t.heading), lit),
+        "tab": states(up(mix(t.bg, BLACK, 0.12), 4), up(t.hover, 4), None, up(t.bg, 4)), "tabframe": states(up(t.bg)),
+        "thumb": states(up(slab), up(mix(slab, WHITE, 0.2)), up(mix(slab, WHITE, 0.2))), "groove": states(Box(trough, ((slab, slab),), 1)),
+        "progress": states(well(trough)), "bar": states(up(t.accent)), "slider": states(well(trough)),
+    }  # fmt: skip
+    plain = text_colours(ink)
+    text = {**skin.text, "PanelButtonCommand": plain, "PanelButtonTool": plain, "ToolbarButton": plain, "Tab": plain,
+            "MenuItem": plain, "MenuBarItem": plain, "ItemView": plain, "HeaderSection": plain}  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        faint = state == "disabled"
+        draw_box(c, 0, 1, 12, 12, Box(face, bevel(face, down=state == "pressed"), 2))
+        if mark == "checked":  # a red tick, larger than its box
+            for dx, colour in ((1, mix(face, BLACK, 0.4)), (0, mix("#c00000", face, 0.6 if faint else 0))):
+                c.bitmap(_MOTIF_TICK, 2 + dx, dx, colour)
+        elif mark == "tristate":
+            c.rect(3, 6, 6, 2, t.dim if faint else "#c00000")
+
+    def ridges(c: Canvas, state: str) -> None:
+        for y in (1, 4, 7):
+            c.rect(0, y, 9, 1, mix(slab, BLACK, 0.5))
+            c.rect(0, y + 1, 9, 1, mix(slab, WHITE, 0.5))
+
+    def arrow(c: Canvas, way: str, state: str) -> None:
+        """A dark triangle in a frame."""
+        draw_box(c, 0, 0, 16, 16, Box(slab, bevel(slab, down=state == "pressed"), 2))
+        turn = {
+            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 16 - y),
+            "left": lambda x, y: (y, x), "right": lambda x, y: (16 - y, x),
+        }[way]  # fmt: skip
+        c.polygon([turn(*p) for p in ((8, 4), (12, 12), (4, 12))], mix(slab, BLACK, 0.2 if state == "disabled" else 0.5))
+
+    panel = {
+        "panel": up(t.bar), "popup": up(t.popup, 4), "tooltip": skin.panel["tooltip"], "normal": up(t.bar), "hover": up(t.hover),
+        "focus": well(mix(t.bar, BLACK, 0.12)), "minimized": Box(t.bar, ((mix(t.bar, BLACK, 0.2),) * 2,), 3),
+        "attention": up(t.title), "progress": up(mix(t.bar, t.accent, 0.4)),
+    }  # fmt: skip
+    return replace(skin, boxes=boxes, text=text, check=check, grip=ridges, scroll_draw=arrow, panel=panel)
+
+
 # ------------------------------------------------------------------ BeOS
 
 
@@ -700,6 +769,6 @@ def nextstep(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "win95": win95, "win31": win31, "motif": motif, "beos": beos, "platinum": platinum,
+    "win95": win95, "win31": win31, "motif": motif, "beos": beos, "indigo": indigo, "platinum": platinum,
     "next": nextstep,
 }  # fmt: skip

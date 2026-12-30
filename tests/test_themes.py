@@ -8,7 +8,7 @@ import pytest
 
 from default_themes import make
 from default_themes.draw import (
-    aurorae, colorscheme, decoration, editors, konsole, kvantum, package, plasmastyle,
+    aurorae, colorscheme, decoration, editors, konsole, kvantum, package, panels, plasmastyle, start,
 )  # fmt: skip
 from default_themes.draw.skins import for_dolphin, skin_for
 from default_themes.draw.titlebars import FAMILIES
@@ -183,7 +183,7 @@ def test_titles_do_not_lie_on_lines(t):
 def test_title_bars_leave_room_around_the_text(t):
     """The pixel fonts are 14 to 16 pixels high; bars copied from the originals are exempt."""
     f = FAMILIES[t.recipe.relief](t)[0]
-    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22}
+    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32}
     small = {"teletext": 24}  # its letters are only 14 pixels high
     assert f.top >= (copied | small).get(t.recipe.relief, 26)
 
@@ -258,16 +258,16 @@ def test_global_theme_and_settings_agree(t):
 
 @each
 def test_folders_are_not_too_large_for_the_letters(t):
-    """The old systems showed 32 pixels with capitals of 9, but NeXTSTEP had 48. Pictures made of pixels have no size
+    """The old systems showed 32 pixels with capitals of 9, but NeXTSTEP and IRIX had 48. Pictures made of pixels have no size
     in between, unless they are drawn for it."""
     views = package.dolphin(t)
     icons = views["IconsMode"]
     for name in ("CompactMode", "DetailsMode"):  # by itself, Dolphin has 48 there
-        assert set(views[name].values()) == {"22" if icons["PreviewSize"] == "48" and t.id != "nextstep" else "16"}
+        assert set(views[name].values()) == {"22" if icons["PreviewSize"] == "48" and t.id not in ("nextstep", "irix") else "16"}
     size = int(icons["PreviewSize"])
     assert icons["IconSize"] == icons["PreviewSize"] and size in (32, 48, 64)
     if t.id not in ("amiga", "xerox_star"):  # those had 64
-        assert size <= 48 and (size == 32 or not t.recipe.ui.pixels or t.id in ("grid", "nextstep")), t.id
+        assert size <= 48 and (size == 32 or not t.recipe.ui.pixels or t.id in ("grid", "nextstep", "irix")), t.id
 
 
 def test_nextstep_has_files_on_grey_and_documents_on_white():
@@ -276,6 +276,23 @@ def test_nextstep_has_files_on_grey_and_documents_on_white():
     assert t.view == t.bg == "#aaaaaa" and t.paper == t.frame == "#ffffff"
     item = skin_for(t).boxes["item"]
     assert item["normal"].fill == t.view and item["pressed"].fill == "#ffffff"
+
+
+def test_irix_has_the_colours_of_its_screenshots():
+    t = themes()["irix"]
+    assert (t.desktop, t.bg, t.title, t.view, t.frame) == ("#4c719e", "#c1c1c1", "#a59f80", "#729c9c", "#b98e8e")
+    assert t.paper == "#ffffe7"  # what documents are on
+    fonts = package.settings(t)["kdeglobals"]["General"]
+    assert "Slanted" in fonts["menuFont"] and "Slanted" not in fonts["font"]
+
+
+def test_bars_at_the_side_have_letters_of_the_usual_size():
+    """Both the clock and the picture on the menu's button grow with the bar unless told not to."""
+    for name in ("irix", "beos"):
+        t = themes()[name]
+        clocks = [g for path, g in panels.settings(t)[panels.APPLETS].items() if "autoFontAndSize" in g]
+        assert clocks and all(g["autoFontAndSize"] == "false" for g in clocks)
+        assert f'viewBox="0 0 {panels.bars(t)[0].size - 2 * panels.MARGIN} ' in panels.build(t)[start.FILE]
 
 
 def test_the_star_has_its_titles_in_boxes():

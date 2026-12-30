@@ -2,6 +2,15 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.30.16
+
+- New theme `irix`, inspired by IRIX 6.5 on Silicon Graphics' workstations, in the colours of its screenshots: grey
+  windows in a sand-coloured frame with a cut near each corner, files on teal, documents on pale yellow, and old rose for
+  what you can type into. Menus and titles are in slanted bold letters. The panel is the Toolchest at the top left. Files
+  have tilted pictures with a shadow, drawn for this theme. Where the original had a bar for the window's menu, there is
+  a cross that closes the window. Kate takes KDE's own light colours, unless you choose the theme's in its settings.
+- `beos`: the word Menu and the clock in the panel have the size of the other letters.
+
 ## 2026.12.30.15
 
 - New theme `plan9`, inspired by Plan 9 from Bell Labs, with the colours in its published source: text on pale yellow,

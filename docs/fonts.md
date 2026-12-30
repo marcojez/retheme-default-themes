@@ -11,7 +11,8 @@ as they were, for title bars and terminals, and at half the width, for menus. Th
 small letters, so in its font they look like capitals; its theme's terminal therefore uses
 PR Number 3.
 
-Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep` and `smalltalk`: X.org's screen fonts of Helvetica),
+Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep`, `smalltalk` and `irix`: X.org's
+screen fonts of Helvetica), their [slanted ones](../src/default_themes/data/slanted/README.md) (`irix`: menus and titles),
 [Operator](../src/default_themes/data/operator/README.md) (`xerox_star`: thin letters on 16 pixels) and
 [Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`: unchanged, in the public domain) are in
 [folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry

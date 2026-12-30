@@ -25,7 +25,7 @@ PIXEL_FONTS = {"Retheme Chicago": 14, "PR Number 3": 16} | {
 }  # fmt: skip
 
 #: Later ones, with rules only in the themes that have them: one for all would make a new version of each
-LATER = {"Retheme Swiss": 16, "Retheme Operator": 16, "Retheme Operator Mono": 16}
+LATER = {"Retheme Swiss": 16, "Retheme Swiss Slanted": 16, "Retheme Operator": 16, "Retheme Operator Mono": 16}
 
 FILE = "99-retheme.conf"
 MULTIPLES = (1, 2, 3, 4)

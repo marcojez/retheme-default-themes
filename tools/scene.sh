@@ -27,7 +27,10 @@ const spots = {konsole: [84, 60, 720, 380], dolphin: [560, 230, 740, 480]};
 for (const w of workspace.windowList())
   for (const [name, [x, y, width, height]] of Object.entries(spots))
     if (w.resourceClass.toString().includes(name)) {
-      w.frameGeometry = {x, y, width, height};
+      // beside a panel at the side, not under it
+      const free = workspace.clientArea(KWin.MaximizeArea, w), end = free.x + free.width;
+      const at = Math.min(Math.max(x, free.x > 0 ? free.x + 10 : 0), end < 1366 ? end - width - 10 : 1366);
+      w.frameGeometry = {x: at, y, width, height};
       if (name == "dolphin") workspace.activeWindow = w;  // in front, whichever came last
     }
 J

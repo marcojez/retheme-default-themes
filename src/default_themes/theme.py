@@ -48,6 +48,8 @@ class Recipe:
         shell: Palette entries for Plasma's own background and text, where panels had a colour
             of their own; unset: the palette's.
         buttons: Title bar buttons left and right (M menu, I minimize, A maximize, X close).
+        menu: The font of menus, if not the interface's.
+        paper: What documents are written on, if not on the same as lists.
     """
 
     name: str
@@ -65,6 +67,8 @@ class Recipe:
     refer: dict[str, str] = field(default_factory=dict)
     shell: tuple[str, str] | None = None
     buttons: tuple[str, str] = ("M", "IAX")
+    menu: Font | None = None
+    paper: str = ""
 
 
 @dataclass(frozen=True)
@@ -147,7 +151,7 @@ class Theme:
     @property
     def paper(self) -> str:
         """Documents in editors."""
-        return self.frame if self.recipe.relief == "next" else self.view
+        return self.recipe.paper or (self.frame if self.recipe.relief == "next" else self.view)
 
     @property
     def title_text(self) -> str:
@@ -199,7 +203,7 @@ _FALLBACK = {
 #: Iosevka Term, cut down to 450 kB a file; ``extras.py`` packs it
 IOSEVKA = "Retheme Iosevka"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
-SWISS = "Retheme Swiss"
+SWISS, SLANTED = "Retheme Swiss", "Retheme Swiss Slanted"
 GO_MONO = "Go Mono"
 OPERATOR, OPERATOR_MONO = "Retheme Operator", "Retheme Operator Mono"
 #: The letters of television sets, in the public domain
@@ -438,6 +442,12 @@ RECIPES: dict[str, Recipe] = {
         "Smalltalk-80-inspired", relief="tab", ui=Font(SWISS, pixels=16), title=Font(SWISS, pixels=16),
         mono=_TYPEWRITER, icons="Smalltalk", terminal=("#ffffff", "#000000"), tooltip=("#ffffff", "#000000"),
         needs=(SWISS, "DejaVu Sans Mono"), buttons=("X", "IA"),
+    ),
+    "irix": Recipe(
+        "IRIX-inspired", relief="indigo", ui=Font(SWISS, pixels=16), title=Font(SLANTED, weight=700, pixels=16),
+        menu=Font(SLANTED, weight=700, pixels=16), mono=_TYPEWRITER, icons="IRIX", paper="#ffffe7",
+        terminal=("#ffffe7", "#000000"), tooltip=("#ffffbf", "#000000"), needs=(SWISS, SLANTED, "DejaVu Sans Mono"),
+        buttons=("X", "IA"),
     ),
     "xerox_star": Recipe(
         "Xerox Star-inspired", relief="star", ui=Font(OPERATOR, pixels=16), title=Font(OPERATOR, pixels=16),

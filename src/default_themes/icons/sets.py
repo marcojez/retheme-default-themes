@@ -5,7 +5,7 @@ from __future__ import annotations
 import functools
 from collections.abc import Callable, Mapping
 
-from default_themes.icons import Files, cde, chicago95, data, greys, haiku, pixels, platinum, spectrum, vectors, windows
+from default_themes.icons import Files, cde, chicago95, data, greys, haiku, pixels, platinum, spectrum, tilted, vectors, windows
 from default_themes.icons.pixels import Grid, Look, Picture
 from default_themes.icons.shelf import LICENCES, LINES, OURS, SIZES, Shelf
 
@@ -70,14 +70,14 @@ def _clear(*, dark: bool) -> Files:
 def pixel(
     title: str, comment: str, look: Look | Callable[[Picture], Grid], *own: str, credits: tuple[str, ...] = (OURS, LINES),
     folders: str = "", down: Mapping[int, int] | None = None, signed: Callable[[Picture, str, int], Picture] | None = None,
-    dark: bool = False, others: Mapping[str, bytes] | None = None, large: Callable[[str, Look], Grid | None] | None = None,
+    dark: bool = False, others: Mapping[str, bytes] | None = None, large: Callable[[str, Look, int], Grid | None] | None = None,
 ) -> Files:  # fmt: skip
     """A set made of our pictures, in the colours of ``look``, and of line icons in that of the text.
 
     ``own``: files with pictures that this set has instead of the usual ones, or of line icons by their names. If
     there is a folder among them, our signs are put on it (on ``folder-plain`` if there is one), this much
     further ``down`` for each size, or by ``signed``. ``folders``: the one colour of the usual folders.
-    ``large``: gives pictures of 48 by 48; else those of 32 have space around them.
+    ``large``: gives pictures of 48 by 48, where those of 32 would have space around them, and perhaps of 32.
     """
     drawn: dict[tuple[str, int], Picture] = dict(pixels.pictures("pixels.txt"))
     signs = [name for name, size in drawn if name.startswith("folder-") and name != "folder-open" and size == 32]
@@ -97,7 +97,7 @@ def pixel(
     drawn |= theirs
 
     def draw(picture: str, size: int) -> bytes:
-        if size == 48 and large and (grid := large(picture, look)):
+        if size in (32, 48) and large and (grid := large(picture, look, size)):
             return pixels.svg(grid)
         base, pad = SIZES[size]
         picked = drawn[picture, base]
@@ -150,6 +150,10 @@ SETS: dict[str, Callable[[], Files]] = {
         "Mac OS 9 (retheme)", "Soft colours and edges, in the manner of Mac OS 9", platinum.painted, "macos9.txt",
         signed=platinum.signed),
     "NeXTSTEP": _nextstep,
+    "IRIX": lambda: pixel(
+        "IRIX (retheme)", "Seen from the side, with shadows, in the manner of IRIX", FOUR_GREYS | {
+            "y": "#ffff00", "b": "#5680ab", "c": "#729c9c", "g": "#5f9f5f", "m": "#8c398c", "r": "#c67373"},
+        folders="o", large=tilted.painted),
     "Plan 9": lambda: vectors.pale(
         "Plan 9 (retheme)", "Pale colours with a line around, for a system that had no icons", folder=("#ffffaa", "#99994c"),
         page=("#ffffff", "#8888cc"), other=("#eaffff", "#55aaaa")),
