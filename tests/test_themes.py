@@ -442,7 +442,7 @@ def test_irix_has_the_colours_of_its_screenshots():
     t = themes()["irix"]
     assert (t.desktop, t.bg, t.title, t.view, t.frame) == ("#4c719e", "#c1c1c1", "#a59f80", "#729c9c", "#b98e8e")
     assert t.paper == "#ffffe7"  # what documents are on
-    assert t.recipe.terminal == ("#000070", "#e6e6e6") and t.recipe.mono.family == "Retheme Screen"
+    assert t.recipe.terminal == ("#000070", "#e6e6e6") and t.recipe.mono.family == "Retheme Screen 2"
     fonts = package.settings(t)["kdeglobals"]["General"]
     assert "Slanted" in fonts["menuFont"] and "Slanted" not in fonts["font"]
 

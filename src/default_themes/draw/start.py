@@ -9,7 +9,7 @@ from default_themes.draw.skins import Skin, skin_for
 from default_themes.draw.skins_bevel import bevel
 from default_themes.colour import WHITE, legible, mix
 from default_themes.svg import Box, Canvas, Sheet, draw_box
-from default_themes.theme import BEDSTEAD, CGA, Font, MDA, MERLIN, MSX, OPERATOR, SLANTED, SWISS, Theme, shell_theme
+from default_themes.theme import APPLE, BEDSTEAD, CGA, Font, MDA, MERLIN, MSX, OPERATOR, SLANTED, SWISS, Theme, shell_theme
 
 FILE = "retheme/start.svg"
 
@@ -36,17 +36,17 @@ def pixels(text: str, file: str, size: int) -> tuple[str, ...]:
                  for y in range(image.height))  # fmt: skip
 
 
-BEDSTEAD_FILE = "../bedstead/bedstead.otf"
+BEDSTEAD_FILE = "../bedstead/RethemeBedstead-Regular.otf"
 
 
 def _file(font: Font) -> str:
     """The bundled font's file."""
     if font.family == MERLIN:
-        return f"../merlin/RethemeMerlin-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
+        return f"../merlin/RethemeMerlin2-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
     if font.family in (SWISS, SLANTED):
-        kind = ("swiss/RethemeSwiss2", "slanted/RethemeSwissSlanted")[font.family == SLANTED]
+        kind = ("swiss/RethemeSwiss3", "slanted/RethemeSwissSlanted2")[font.family == SLANTED]
         return f"../{kind}-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
-    if font.family in (CGA, MDA, MSX):
+    if font.family in (APPLE, CGA, MDA, MSX):
         name = font.family.split()[-1]
         return f"../{name.lower()}/Retheme{name.capitalize()}-Regular.ttf"
     if font.family == BEDSTEAD:
@@ -54,8 +54,6 @@ def _file(font: Font) -> str:
     if font.family == OPERATOR:
         return f"../operator/RethemeOperator-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
     name = font.family.removeprefix("Retheme ").replace(" ", "-")
-    if name == "PR-Number-3":
-        return "PRNumber3.ttf"
     bold = "-Bold" if font.weight >= 700 and name == "W95FA" else ""
     return f"Retheme-{name}{bold}.ttf"
 

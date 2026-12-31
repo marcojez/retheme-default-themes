@@ -17,13 +17,10 @@ font it was made from. Credits and licences are also inside the font files.
 | `Retheme-Go.ttf` | [Go](https://go.dev/blog/go-fonts) by Bigelow & Holmes | [BSD 3-clause](LICENSE-Go-fonts.txt) |
 | `Retheme-Spectrum.ttf`, `Retheme-Spectrum-Narrow.ttf` | [ZX Spectrum](https://github.com/jfsebastian/zx-spectrum-unicode-font) by Jorge Ferrer | [public domain](LICENSE-Unlicense.txt) |
 | `Retheme-Chicago.ttf` | [ChicagoFLF](https://fontlibrary.org/en/font/chicagoflf) by Robin Casady; + Unscii | [public domain](LICENSE-ChicagoFLF.txt) |
-| `PRNumber3.ttf` | PR Number 3 by Rebecca Bettencourt, Kreative Software; an exact copy | [Kreative Free Use 1.2f](LICENSE-Kreative-FreeUse.txt) |
 
 "+" names the font that characters missing from the first one come from. Both of these are in the
 public domain: [Unscii](https://github.com/viznut/unscii) by viznut, and the ZX Spectrum font.
 
-All but PR Number 3 were changed and renamed: pixel fonts have their outlines drawn anew and
-missing characters added, the others are subsets.
-
-**PR Number 3 is not under an open licence.** It may be used and given away free of charge, with
-its licence and credit to Kreative Software, but not sold or changed.
+All of them were changed and renamed: pixel fonts have their outlines drawn anew and
+missing characters added, the others are subsets. Letters with accents or cedillas that were
+higher or lower than a line are a little shorter.

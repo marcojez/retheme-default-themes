@@ -21,7 +21,7 @@ from pathlib import Path
 from default_themes import icons
 from default_themes.draw.fontconfig import BLANK, LOOSE
 from default_themes.icons.sets import SETS
-from default_themes.theme import ARCHIVO, ATKINSON, ATKINSON_MONO, BEDSTEAD, CGA, GO_MONO, IOSEVKA, KODE, MDA, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, SYSTEM, VDU, WIDE_SLAB, Theme
+from default_themes.theme import APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BEDSTEAD, CGA, GO_MONO, IOSEVKA, KODE, MDA, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, SYSTEM, VDU, WIDE_SLAB, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -196,23 +196,24 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     "DejaVu Sans Mono": (f"{FONTS}/DejaVuSansMono", _dejavu("DejaVuSansMono")),
     "DejaVu Sans Condensed": (f"{FONTS}/DejaVuSansCondensed", _dejavu("DejaVuSansCondensed")),
     "IBM 3270": (f"{FONTS}/IBM3270", _ibm3270),
-    IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
-    SWISS: (f"{FONTS}/RethemeSwiss2", _ours("swiss")),
-    SANS_BOLD: (f"{FONTS}/RethemeSansBold", _ours("sans")),
-    WIDE_SLAB: (f"{FONTS}/RethemeWideSlab2", _ours("slab")),
+    IOSEVKA: (f"{FONTS}/RethemeIosevka2", _ours("iosevka")),
+    SWISS: (f"{FONTS}/RethemeSwiss3", _ours("swiss")),
+    SANS_BOLD: (f"{FONTS}/RethemeSansBold2", _ours("sans")),
+    WIDE_SLAB: (f"{FONTS}/RethemeWideSlab3", _ours("slab")),
     KODE: (f"{FONTS}/KodeMono", _styles(KODE_MONO, "OFL.txt", "fonts/ttf/KodeMono", ("Regular", "Bold"))),
     ARCHIVO: (f"{FONTS}/ArchivoNarrow", _styles(ARCHIVO_NARROW, "OFL.txt", "fonts/ttf/ArchivoNarrow",
                                                 ("Regular", "Medium", "Bold", "Italic", "BoldItalic"))),
     BLANK: (f"{FONTS}/RethemeBlank", _ours("blank")),
+    APPLE: (f"{FONTS}/RethemeApple", _ours("apple")),
     CGA: (f"{FONTS}/RethemeCga", _ours("cga")),
     MDA: (f"{FONTS}/RethemeMda", _ours("mda")),
     MSX: (f"{FONTS}/RethemeMsx", _ours("msx")),
     VDU: (f"{FONTS}/RethemeVdu2", _ours("vdu")),
-    SYSTEM: (f"{FONTS}/RethemeSystem", _ours("system")),
-    SCREEN: (f"{FONTS}/RethemeScreen", _ours("screen")),
-    MERLIN: (f"{FONTS}/RethemeMerlin", _ours("merlin")),
-    SLANTED: (f"{FONTS}/RethemeSwissSlanted", _ours("slanted")),
-    BEDSTEAD: (f"{FONTS}/Bedstead", _ours("bedstead")),
+    SYSTEM: (f"{FONTS}/RethemeSystem2", _ours("system")),
+    SCREEN: (f"{FONTS}/RethemeScreen2", _ours("screen")),
+    MERLIN: (f"{FONTS}/RethemeMerlin2", _ours("merlin")),
+    SLANTED: (f"{FONTS}/RethemeSwissSlanted2", _ours("slanted")),
+    BEDSTEAD: (f"{FONTS}/RethemeBedstead", _ours("bedstead")),
     GO_MONO: (f"{FONTS}/GoMono", _go_mono),
     OPERATOR: (f"{FONTS}/RethemeOperator", _ours("operator", without="*Mono*")),
     OPERATOR_MONO: (f"{FONTS}/RethemeOperatorMono", _ours("operator", without="RethemeOperator-*")),

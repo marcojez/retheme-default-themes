@@ -32,8 +32,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.t2CharStringPen import T2CharStringPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 
@@ -85,6 +87,7 @@ class Outlines:
     family: str
     source: str
     weight: int = 400
+    fit: tuple[float, float] = (0, 0)  # as high above the line and as low below it as letters may be, see ``fit``
 
 
 _VGA = Source("PxPlus_IBM_VGA_9x16.ttf")
@@ -161,13 +164,13 @@ _SWISS_NOTICE = Notice(
     "https://gitlab.freedesktop.org/xorg/font/adobe-75dpi")  # fmt: skip
 #: In a folder of their own, for the same reason as Iosevka below
 SWISS = tuple(
-    Pixels(f"RethemeSwiss2-{style}.ttf", "Retheme Swiss 2", _SWISS_NOTICE, Source(file), 13, 3, (_FILL,), bold=style == "Bold",
+    Pixels(f"RethemeSwiss3-{style}.ttf", "Retheme Swiss 3", _SWISS_NOTICE, Source(file), 13, 3, (_FILL,), bold=style == "Bold",
            skip=_BLOCKS)
     for style, file in (("Regular", "helvR12.bdf"), ("Bold", "helvB12.bdf")))  # fmt: skip
 
 #: The slanted ones have a name of their own: retheme leaves a folder of fonts alone that is there already
 SLANTED = tuple(
-    Pixels(f"RethemeSwissSlanted-{style}.ttf", "Retheme Swiss Slanted", _SWISS_NOTICE, Source(file), 13, 3, (_FILL,),
+    Pixels(f"RethemeSwissSlanted2-{style}.ttf", "Retheme Swiss Slanted 2", _SWISS_NOTICE, Source(file), 13, 3, (_FILL,),
            bold=style == "Bold", skip=_BLOCKS)
     for style, file in (("Regular", "helvO12.bdf"), ("Bold", "helvBO12.bdf")))  # fmt: skip
 
@@ -187,7 +190,7 @@ _SCREEN_NOTICE = Notice(
     "https://opensource.org/license/mit")  # fmt: skip
 #: The bold one of 15 pixels is a column wider; this one has the same cells
 SCREEN = tuple(
-    Pixels(f"RethemeScreen-{style}.ttf", "Retheme Screen", _SCREEN_NOTICE, Source(file), 11, 4, (_FILL,), columns=8,
+    Pixels(f"RethemeScreen2-{style}.ttf", "Retheme Screen 2", _SCREEN_NOTICE, Source(file), 11, 4, (_FILL,), columns=8,
            bold=style == "Bold")
     for style, file in (("Regular", "Scr15.bdf"), ("Bold", "ScrB14.bdf")))  # fmt: skip
 
@@ -217,6 +220,13 @@ MDA = (
     Pixels("RethemeMda-Regular.ttf", "Retheme MDA", Notice("PxPlus IBM MDA by VileR, " + _INT10H, *_BY_SA),
            Source("PxPlus_IBM_MDA.ttf"), 11, 3, columns=9, skip=_BLOCKS),
 )  # fmt: skip
+APPLE = "apple2.txt"
+APPLE_II = (
+    Pixels("RethemeApple-Regular.ttf", "Retheme Apple", Notice(
+        "The characters of the Apple IIe, drawn as text for retheme-default-themes, every row twice." + _UNSCII,
+        "MIT License, see LICENSE.txt", "https://opensource.org/license/mit"),
+        Source(APPLE, scale=(1, 2)), 14, 2, (_narrow(_FILL_8, below=1),), columns=7, skip=_BLOCKS, room=2),
+)  # fmt: skip
 MSX = (
     Pixels("RethemeMsx-Regular.ttf", "Retheme MSX", Notice(
         "The characters of C-BIOS. Changed for retheme: outlines instead of bitmaps, every row twice, another name." + _UNSCII
@@ -226,7 +236,7 @@ MSX = (
         _narrow("cbios-8.hex", below=1), 14, 2, (_narrow(_FILL_8, below=1),), columns=7, skip=_BLOCKS, room=2),
 )  # fmt: skip
 SYSTEM = (
-    Pixels("RethemeSystem-Regular.ttf", "Retheme System", Notice(
+    Pixels("RethemeSystem2-Regular.ttf", "Retheme System 2", Notice(
         "Copyright (C) 2004 Huw D M Davies, Dmitry Timoshkov. The font System of Wine (fonts/system.sfd). Changed for retheme: "
         "outlines instead of bitmaps, fewer characters, another name." + _UNSCII,
         "GNU Lesser General Public License, version 2.1 or later, see LICENSE.txt",
@@ -235,14 +245,14 @@ SYSTEM = (
 )  # fmt: skip
 
 #: Its author reserves the names "Kelly" and "Kelly Slab"
-WIDE_SLAB = Outlines("RethemeWideSlab2-Regular.ttf", "Retheme Wide Slab 2", "KellySlab-Regular.ttf")
+WIDE_SLAB = Outlines("RethemeWideSlab3-Regular.ttf", "Retheme Wide Slab 3", "KellySlab-Regular.ttf", 400, (0.88, 0.25))
 
 #: Its author reserves the name "Workplace Sans" for unchanged copies
 _MERLIN_NOTICE = Notice(
     "Copyright (c) 2003-2019, Alexander Taylor (http://www.altsan.org), with Reserved Font Name Workplace Sans. Changed for "
     "retheme: outlines made of its bitmaps for 15 pixels, another name." + _UNSCII, *_OFL)  # fmt: skip
 MERLIN = tuple(
-    Pixels(f"RethemeMerlin-{style}.ttf", "Retheme Merlin", _MERLIN_NOTICE, Source(file), 12, 3, (_FILL,), bold=style == "Bold",
+    Pixels(f"RethemeMerlin2-{style}.ttf", "Retheme Merlin 2", _MERLIN_NOTICE, Source(file), 12, 3, (_FILL,), bold=style == "Bold",
            skip=_BLOCKS)
     for style, file in (("Regular", "wpsu-15.bdf"), ("Bold", "wpsub-15.bdf")))  # fmt: skip
 
@@ -266,16 +276,26 @@ CORRECTED = {
 
 #: Selawik's licence reserves its name for unchanged copies, so no part of ours may contain it
 OUTLINE_FONTS = (
-    Outlines("Retheme-Antonio.ttf", "Retheme Antonio", "Antonio-Medium.ttf", 500),
-    Outlines("Retheme-Go.ttf", "Retheme Go", "Go-Regular.ttf"),
-    Outlines("Retheme-Sans.ttf", "Retheme Sans", "Selawik.ttf"),
-    Outlines("Retheme-VT323.ttf", "Retheme VT323", "VT323-Regular.ttf"),
+    Outlines("Retheme-Antonio.ttf", "Retheme Antonio", "Antonio-Medium.ttf", 500, (1.12, 0.17)),
+    Outlines("Retheme-Go.ttf", "Retheme Go", "Go-Regular.ttf", 400, (0.89, 0.2)),
+    Outlines("Retheme-Sans.ttf", "Retheme Sans 2", "Selawik.ttf", 400, (0.95, 0.235)),
+    Outlines("Retheme-VT323.ttf", "Retheme VT323", "VT323-Regular.ttf", 400, (0.75, 0.2)),
 )
 #: Its bold came later, and has a folder of its own for the reason below
-SANS_BOLD = Outlines("Retheme-Sans-Bold.ttf", "Retheme Sans", "Selawik-Bold.ttf", 700)
+SANS_BOLD = Outlines("Retheme-Sans-2-Bold.ttf", "Retheme Sans 2", "Selawik-Bold.ttf", 700, (0.95, 0.235))
+TELETEXT = Outlines("RethemeBedstead-Regular.otf", "Retheme Bedstead", "bedstead.otf")
+#: Letters that Bedstead lacks. With this few dots, a breve looks like the caron of another letter
+SAME = dict(zip("ĂăĔĕĬĭŎŏŬŭĺ", "ǍǎĚěǏǐǑǒǓǔí"))
+#: The others are made of parts of its letters: outlines by their number, the last ones moved to the right by so much
+PARTS = {
+    "Ğ": ("Ġ1", "Ǔ0"), "ğ": ("ġ1", "ġ2", "Ǔ0"), "Ő": ("Ö2", "Ö3", "í0-100", "í0+100"), "ő": ("ö2", "ö3", "í0-100", "í0+100"),
+    "Ű": ("Ü2", "í0-100", "í0+100"), "ű": ("ü2", "í0-100", "í0+100"), "Ĥ": ("#...#/#####/#...#/#...#", "Û0"), "ĥ": ("ḧ0", "Û0+100"),
+    "Ũ": ("Ü2", "õ0"), "ũ": ("ü2", "õ0"), "Ŝ": (".####/#..../.###./....#/####.", "Û0"), "ŝ": (".####/##.../...##/####.", "Û0"),
+    "Ĺ": ("#..../#..../#..../#..../#####", "í0"),
+}  # fmt: skip
 #: In a folder of its own: every theme has the licences of the fonts above, so a new one
 #: there would make new versions of them all.
-IOSEVKA = tuple(Outlines(f"RethemeIosevka-{style}.ttf", "Retheme Iosevka", f"IosevkaTerm-{style}.ttf", weight)
+IOSEVKA = tuple(Outlines(f"RethemeIosevka2-{style}.ttf", "Retheme Iosevka 2", f"IosevkaTerm-{style}.ttf", weight, (0.93, 0.25))
                 for style, weight in (("Light", 300), ("Regular", 400), ("Bold", 700)))  # fmt: skip
 
 
@@ -298,6 +318,51 @@ def rename(font: TTFont, b: Outlines) -> None:
     font["head"].macStyle = int(b.weight == 700)
 
 
+def complete(font: TTFont) -> None:
+    """Give Bedstead the letters it lacks, and the invisible characters."""
+    glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
+    cff = font["CFF "].cff
+    top = cff.topDictIndex[0]
+    order, wide = font.getGlyphOrder(), font["hmtx"][cmap[ord("o")]][0]
+
+    def add(code: int, pieces: list[list[tuple[int, int]]], width: int) -> None:
+        name, pen = f"uni{code:04X}", T2CharStringPen(width, None)
+        for points in pieces:
+            pen.moveTo(points[0])
+            for point in points[1:]:
+                pen.lineTo(point)
+            pen.closePath()
+        top.CharStrings.charStringsIndex.append(pen.getCharString(top.Private, cff.GlobalSubrs))
+        top.CharStrings.charStrings[name] = len(top.CharStrings.charStringsIndex) - 1
+        order.append(name)  # which is also the font's own list, ``top.charset``
+        if top.charset is not order:
+            top.charset.append(name)
+        font["hmtx"][name] = width, min((x for points in pieces for x, _ in points), default=0)
+        for table in font["cmap"].tables:
+            if table.isUnicode():
+                table.cmap[code] = name
+
+    for ch, parts in PARTS.items():
+        pieces = []
+        for part in parts:
+            if "/" in part:  # dots, as in our own drawings
+                rows = part.split("/")
+                cells = {(x + 1, len(rows) - 1 - y) for y, row in enumerate(rows) for x, dot in enumerate(row) if dot == "#"}
+                pieces += [[(x * 100, y * 100) for x, y in points] for points in outlines(cells)]
+            else:
+                shape = contours(glyphs, cmap[ord(part[0])], TELETEXT.source)[int(part[1])]
+                pieces.append([(round(x) + int(part[2:] or 0), round(y)) for x, y in shape])
+        add(ord(ch), pieces, wide)
+    for code in INVISIBLE:
+        if code not in cmap:
+            add(code, [], 0)
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            table.cmap |= {ord(ch): cmap[ord(like)] for ch, like in SAME.items()}
+    font.setGlyphOrder(order)
+    cff.fontNames[0] = top.FullName = top.FamilyName = TELETEXT.family.replace(" ", "")
+
+
 def stretch(font: TTFont, times: float) -> None:
     """Letters and the space between them get wider, and their height stays."""
     for name in font.getGlyphOrder():
@@ -316,6 +381,30 @@ def stretch(font: TTFont, times: float) -> None:
         table.kernTable = {pair: round(v * times) for pair, v in table.kernTable.items() if abs(v) < 1000}
     font["OS/2"].xAvgCharWidth = round(font["OS/2"].xAvgCharWidth * times)
     del font["FFTM"]
+
+
+def romanian(font: TTFont) -> None:
+    """Ţ and ţ, put together from the font's own T and cedilla. With a comma, Ș and Ț have codes of their own."""
+    cmap = font.getBestCmap()
+    glyphs, mark = font.getGlyphSet(), cmap[0xB8]
+    middle = {}
+    for name in (cmap[ord("T")], cmap[ord("t")], mark):
+        pen = BoundsPen(glyphs)
+        glyphs[name].draw(pen)
+        middle[name] = (pen.bounds[0] + pen.bounds[2]) // 2
+    new = {}
+    for code, name in ((0x162, cmap[ord("T")]), (0x163, cmap[ord("t")])):
+        pen = TTGlyphPen(font["glyf"])
+        pen.addComponent(name, (1, 0, 0, 1, 0, 0))
+        pen.addComponent(mark, (1, 0, 0, 1, round(middle[name] - middle[mark]), 80))  # so that they touch
+        new[code] = f"uni{code:04X}"
+        font.setGlyphOrder([*font.getGlyphOrder(), new[code]])
+        font["glyf"][new[code]] = pen.glyph()
+        font["glyf"][new[code]].recalcBounds(font["glyf"])
+        font["hmtx"][new[code]] = font["hmtx"][name]
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            table.cmap |= new | {0x218: cmap[0x15E], 0x219: cmap[0x15F], 0x21A: new[0x162], 0x21B: new[0x163]}
 
 
 def breakable(font: TTFont) -> None:
@@ -365,6 +454,8 @@ def read(s: Source) -> dict[int, tuple[Cells, int]]:
 
     if s.file.endswith(".hex"):
         return {c: (scaled(p), w * sx) for c, (p, w) in read_hex(SOURCES / s.file, s.below).items()}
+    if s.file == APPLE:
+        return {c: (scaled(p), w * sx) for c, (p, w) in read_dots(SOURCES / s.file).items()}
     if s.file.endswith(".bdf"):
         return {c: (scaled(p), w * sx) for c, (p, w) in read_bdf(SOURCES / s.file).items()}
     if s.file == ACORN:
@@ -468,6 +559,83 @@ def read_acorn(file: Path) -> dict[int, tuple[Cells, int]]:
     return out
 
 
+def read_dots(file: Path) -> dict[int, tuple[Cells, int]]:
+    """Our own drawings: see the head of the file. Letters with accents are put together from both."""
+    drawn = {}
+    for line in file.read_text(encoding="utf-8").splitlines():
+        name, *rows = line.split(" ")
+        if rows and all(set(row) <= {"#", "."} for row in rows):
+            drawn[chr(int(name[2:], 16)) if name.startswith("U+") else name] = {
+                (x + (len(row) == 5), 6 - y) for y, row in enumerate(rows) for x, dot in enumerate(row) if dot == "#"}
+    marks = {ch: drawn.pop(ch) for ch in list(drawn) if unicodedata.combining(ch)}
+    out = {ord(ch): (cells, 7) for ch, cells in drawn.items()}
+    for code in range(0xC0, 0x250):
+        base, *accents = unicodedata.normalize("NFD", chr(code))
+        letter = drawn.get({"i": "ı"}.get(base, base))
+        if code in out or not accents or not letter or not set(accents) <= set(marks) or base == "j":
+            continue
+        for mark in accents:
+            if unicodedata.combining(mark) <= 220:  # below it
+                letter = letter | {(x, -1) for x, _ in marks[mark]}
+            else:
+                letter = shorter(letter, max(y for _, y in letter) - 5)
+                up = max(y for _, y in letter) + 1 - 5
+                letter = letter | {(x, y + up) for x, y in marks[mark]}
+        out[code] = letter, 7
+    return out
+
+
+def shorter(cells: Cells, rows: int) -> Cells:
+    """A letter without this many of its rows, those that are like the one below them first. Screen fonts have always made
+    room for accents in this way."""
+    for _ in range(rows):
+        row = {y: frozenset(x for x, at in cells if at == y) for y in range(max(y for _, y in cells) + 1)}
+        same = [y for y in row if y and row[y] == row[y - 1]]
+        run = {y: sum(all(row[k] == row[y] for k in range(min(y, z), max(y, z) + 1)) for z in row) for y in same}
+        y = max(same, key=lambda y: (run[y], y), default=max((y for y in row if not row[y]), default=1))
+        cells = {(x, at - (at > y)) for x, at in cells if at != y}
+    return cells
+
+
+def fitted(cells: Cells, above: int, below: int) -> Cells:
+    """A letter that is not higher or lower than a line. Labels are exactly that high, and cut off the rest."""
+    if cells and (more := max(y for _, y in cells) + 1 - above) > 0:
+        cells = {c for c in cells if c[1] < 0} | shorter({c for c in cells if c[1] >= 0}, more)
+    if cells and (more := -min(y for _, y in cells) - below) > 0:  # the rows right below the line go
+        cells = {(x, y + (more if y < 0 else 0)) for x, y in cells if not -more <= y < 0}
+    return cells
+
+
+def fit(font: TTFont, above: float, below: float) -> None:
+    """The same for outlines: letters that reach further than this, in parts of the font's size, get as much lower or shorter."""
+    glyphs, em = font.getGlyphSet(), font["head"].unitsPerEm
+    done = {}
+    for code, name in font.getBestCmap().items():
+        if not is_letter(code) or code < 128 or name in done:
+            continue
+        pen = DecomposingRecordingPen(glyphs)
+        glyphs[name].draw(pen)
+        points = [pt for _, args in pen.value for pt in args if pt]
+        top, foot = max((y for _, y in points), default=0) / em, min((y for _, y in points), default=0) / em
+        up, down = min(1, above / top) if top > 0 else 1, min(1, -below / foot) if foot < 0 else 1
+        if (up, down) == (1, 1):
+            continue
+        out = TTGlyphPen(None)
+        for step, args in pen.value:
+            getattr(out, step)(*((round(x), round(y * (up if y > 0 else down))) if pt else None
+                                 for pt in args for x, y in [pt or (0, 0)]))
+        done[name] = out.glyph()
+    for name, glyph in done.items():
+        font["glyf"][name] = glyph
+        glyph.recalcBounds(font["glyf"])
+        font["hmtx"][name] = font["hmtx"][name][0], getattr(glyph, "xMin", 0)
+
+
+def is_letter(code: int) -> bool:
+    """Of Europe's alphabets, and accents of their own."""
+    return (unicodedata.category(chr(code))[0] == "L" or code in (0xA8, 0xAF, 0xB4, 0xB8)) and (code < 0x530 or 0x1E00 <= code < 0x2000)
+
+
 def sample(contours: list[list[tuple[float, float]]], px: float) -> Cells:
     out: Cells = set()
     walls = []  # vertical edges: column, rows covered, direction
@@ -523,6 +691,9 @@ def outlines(filled: Cells) -> list[list[tuple[int, int]]]:
 
 def build(b: Pixels) -> TTFont:
     chars = read(b.source)
+    for code, like in ((0x218, 0x15E), (0x219, 0x15F), (0x21A, 0x162), (0x21B, 0x163)):  # Romanian's, with a comma
+        if code not in chars and like in chars:
+            chars[code] = chars[like]
     own = len(chars)
     for other in b.fill:
         for code, char in read(other).items():
@@ -538,6 +709,9 @@ def build(b: Pixels) -> TTFont:
             capital = chr(code).upper()
             if len(capital) == 1 and ord(capital) in chars and code != 0xB5:  # but µ is no Μ
                 chars[code] = chars[ord(capital)]
+    for code, (cells, width) in chars.items():
+        if is_letter(code):
+            chars[code] = fitted(cells, b.ascent + b.room, b.descent), width
     for code in INVISIBLE:
         chars.setdefault(code, (set(), 0))
     order, cmap, strings, widths, bounds = [".notdef"], {}, {}, {}, {}
@@ -592,22 +766,25 @@ def build(b: Pixels) -> TTFont:
     return fb.font
 
 
-#: Copied as it is, with its licence, which forbids any change or another name
-VERBATIM = ("PRNumber3.ttf", "LICENSE-Kreative-FreeUse.txt")
-
-
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     fonts = {b.out: build(b) for b in PIXEL_FONTS}
     for o in OUTLINE_FONTS:
         fonts[o.out] = font = TTFont(SOURCES / o.source)
         rename(font, o)
+        if o.family == "Retheme Antonio":
+            romanian(font)
+        fit(font, *o.fit)
+        if o.family == "Retheme Antonio":  # says that it goes down by 0.14, and letters with a cedilla went down by 0.3
+            font["hhea"].descent = font["OS/2"].sTypoDescender = round(-0.2 * font["head"].unitsPerEm)
+            font["OS/2"].usWinDescent = -font["hhea"].descent
         breakable(font)
     beside = OUT.parent / "iosevka"
     beside.mkdir(exist_ok=True)
     for o in IOSEVKA:
         fonts[f"../iosevka/{o.out}"] = font = TTFont(SOURCES / o.source)
         rename(font, o)
+        fit(font, *o.fit)
         breakable(font)
         # as in OS/2, so that lines are equally high however a program looks it up
         font["hhea"].ascent, font["hhea"].descent, font["hhea"].lineGap = 965, -285, 0
@@ -616,6 +793,7 @@ def main() -> None:
     beside.mkdir(exist_ok=True)
     fonts["../sans/" + SANS_BOLD.out] = font = TTFont(SOURCES / SANS_BOLD.source)
     rename(font, SANS_BOLD)
+    fit(font, *SANS_BOLD.fit)
     breakable(font)
     _, _, licence = (SOURCES / "LICENSE-OFL-1.1.txt").read_text().partition("This Font Software is licensed")
     whose = "Copyright 2015, Microsoft Corporation (www.microsoft.com), with Reserved Font Name Selawik."
@@ -625,6 +803,7 @@ def main() -> None:
     fonts["../slab/" + WIDE_SLAB.out] = font = TTFont(SOURCES / WIDE_SLAB.source)
     rename(font, WIDE_SLAB)
     stretch(font, 1.4)
+    fit(font, *WIDE_SLAB.fit)
     # Its p goes down as far as the font says it does. At 13 pixels that is rounded to one row less
     font["hhea"].descent = font["OS/2"].sTypoDescender = -290
     font["OS/2"].usWinDescent = 290
@@ -655,11 +834,15 @@ def main() -> None:
     beside.mkdir(exist_ok=True)
     fonts |= {f"../system/{b.out}": build(b) for b in SYSTEM}
     shutil.copyfile(SOURCES / "LICENSE-LGPL-2.1.txt", beside / "LICENSE.txt")
-    for kind, made, file in (("cga", CGA, "LICENSE-CC-BY-SA-4.0.txt"), ("mda", MDA, "LICENSE-CC-BY-SA-4.0.txt"), ("msx", MSX, "LICENSE-C-BIOS.txt")):
+    for kind, made, file in (("cga", CGA, "LICENSE-CC-BY-SA-4.0.txt"), ("mda", MDA, "LICENSE-CC-BY-SA-4.0.txt"), ("msx", MSX, "LICENSE-C-BIOS.txt"),
+                             ("apple", APPLE_II, "../../LICENSE")):  # fmt: skip
         beside = OUT.parent / kind
         beside.mkdir(exist_ok=True)
         fonts |= {f"../{kind}/{b.out}": build(b) for b in made}
         shutil.copyfile(SOURCES / file, beside / "LICENSE.txt")
+    fonts["../bedstead/" + TELETEXT.out] = font = TTFont(SOURCES / TELETEXT.source)
+    complete(font)
+    rename(font, TELETEXT)
     beside = OUT.parent / "blank"
     beside.mkdir(exist_ok=True)
     fonts["../blank/RethemeBlank-Regular.ttf"] = blank()
@@ -674,8 +857,6 @@ def main() -> None:
         font["head"].created = font["head"].modified = 3_800_000_000  # the same file every time
         font.recalcTimestamp = False
         font.save(OUT / name)
-    for name in VERBATIM:
-        shutil.copyfile(SOURCES / name, OUT / name)
 
 
 if __name__ == "__main__":

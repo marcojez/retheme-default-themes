@@ -2,6 +2,16 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31.6
+
+- Letters with accents, rings or cedillas are complete in narrow labels, such as those in status bars. In 32 themes some were
+  cut off, most often in `os2_warp`, `apple2` and `lcars`. This goes for all of Europe's languages that use Latin letters.
+- `apple2`, `apple2_amber` and the terminal of `zx81` have a new font, drawn for retheme. English text looks the same as before.
+  Letters such as č, ę and ő, which came from another font, now look like the others, and lines are 2 pixels higher.
+  Bold text is no longer thicker, which had filled letters such as m; the computer had no bold letters either.
+- `teletext` and `minitel`: letters such as ő, ű, ğ and ă look like the others, too.
+- The one font that nobody was allowed to change or sell, PR Number 3, is no longer in the themes.
+
 ## 2026.12.31.5
 
 - `mother`: the letter p is complete in narrow labels, such as those in status bars.
