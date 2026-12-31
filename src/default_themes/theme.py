@@ -212,21 +212,21 @@ _FALLBACK = {
 }
 
 #: Iosevka Term, cut down to 450 kB a file; ``extras.py`` packs it
-IOSEVKA = "Retheme Iosevka"
+IOSEVKA = "Retheme Iosevka 2"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
-WIDE_SLAB, KODE, ARCHIVO = "Retheme Wide Slab 2", "Kode Mono", "Archivo Narrow"
+WIDE_SLAB, KODE, ARCHIVO = "Retheme Wide Slab 3", "Kode Mono", "Archivo Narrow"
 PLEX_SERIF, PLEX_MONO = "IBM Plex Serif", "IBM Plex Mono"
 VDU = "Retheme Vdu 2"  # RISC OS's
 SYSTEM = "Retheme System"  # Windows 3.1's
 #: IBM's first two graphics cards, and MSX
 CGA, MDA, MSX = "Retheme CGA", "Retheme MDA", "Retheme MSX"
-MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin", "Retheme Screen", "Retheme Sans Bold"
+MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin 2", "Retheme Screen 2", "Retheme Sans 2 Bold"
 #: With a number since they changed: a font that is on a computer already is never replaced
-SWISS, SLANTED = "Retheme Swiss 2", "Retheme Swiss Slanted"
+SWISS, SLANTED = "Retheme Swiss 3", "Retheme Swiss Slanted 2"
 GO_MONO = "Go Mono"
 OPERATOR, OPERATOR_MONO = "Retheme Operator", "Retheme Operator Mono"
 #: The letters of television sets, in the public domain
-BEDSTEAD = "Bedstead"
+BEDSTEAD = "Retheme Bedstead"
 #: For modern themes; Open Font License
 PLEX = "IBM Plex Sans"
 #: Made by the Braille Institute so that no letter is taken for another; Open Font License
@@ -242,8 +242,8 @@ def _pixel(name: str, size: int = 16, weight: int = 400) -> Font:
     return Font(f"Retheme {name}", pixels=size, weight=weight)
 
 
-#: Not changed or renamed in any way: its licence does not allow it
-_APPLE_II = Font("PR Number 3", pixels=16)
+APPLE = "Retheme Apple"  # drawn for retheme: ``tools/fonts/apple2.txt``
+_APPLE_II = Font(APPLE, pixels=16)
 
 
 def _files(*names: str) -> tuple[str, ...]:
@@ -305,7 +305,7 @@ def _cde(name: str) -> Recipe:
 
 
 def _aero(name: str) -> Recipe:
-    font = Font("Retheme Sans", 9)  # as Segoe UI in the originals
+    font = Font("Retheme Sans 2", 9)  # as Segoe UI in the originals
     return Recipe(name, relief="aero", ui=font, title=font, mono=Font(IOSEVKA, 9.5), icons="Windows 7",
                   cursors="KDE_Classic", terminal=("#0c0c0c", "#cccccc"), fonts=_files("Sans"),
                   tooltip=("#ffffff", "#575757"), needs=(IOSEVKA, SANS_BOLD),
@@ -451,9 +451,9 @@ RECIPES: dict[str, Recipe] = {
                   fonts=_files("VT323")),
     "ibm3270": _crt("Green screen", Font("IBM 3270", 13), Font("IBM 3270", 13),
                     needs=("IBM 3270",)),
-    "apple2": _crt("Apple II-inspired", _APPLE_II, _APPLE_II, "Apple II", fonts=("PRNumber3.ttf",)),
+    "apple2": _crt("Apple II-inspired", _APPLE_II, _APPLE_II, "Apple II", needs=(APPLE,)),
     "apple2_amber": _crt("Apple II-inspired, amber", _APPLE_II, _APPLE_II, "Apple II",
-                         fonts=("PRNumber3.ttf",)),
+                         needs=(APPLE,)),
     "teletext": Recipe(
         # in the terminal it is 15 pixels high, which makes its characters a whole number of them wide
         "Teletext-inspired", relief="teletext", ui=Font(BEDSTEAD, 10.5), title=Font(BEDSTEAD, 10.5), mono=Font(BEDSTEAD, 11.25),
@@ -471,7 +471,7 @@ RECIPES: dict[str, Recipe] = {
     ),
     "zx81": Recipe(
         "ZX81-inspired", relief="zx81", ui=_pixel("ZX81 Narrow"), title=_pixel("ZX81"),
-        mono=_APPLE_II, icons="ZX81", fonts=(*_files("ZX81", "ZX81-Narrow"), "PRNumber3.ttf"),
+        mono=_APPLE_II, icons="ZX81", fonts=_files("ZX81", "ZX81-Narrow"), needs=(APPLE,),
     ),
     "zx_spectrum": Recipe(
         "ZX Spectrum-inspired", relief="spectrum", ui=_pixel("Spectrum Narrow"),

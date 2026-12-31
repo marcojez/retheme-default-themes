@@ -33,17 +33,6 @@ def draw(file: str, size: int, text: str) -> Image.Image:
     return image
 
 
-#: draws overlapping boxes, and must not be changed
-AS_IT_IS = "PRNumber3.ttf"
-OURS = [p for p in PIXEL if p[0] != AS_IT_IS]
-
-
-def test_the_font_that_must_not_be_changed_keeps_its_name():
-    """A changed copy would have to be renamed."""
-    assert FAMILY[AS_IT_IS] == "PR Number 3"
-    assert (SOURCES / AS_IT_IS).read_bytes() == (FONTS / AS_IT_IS).read_bytes()
-
-
 #: what a font's own licence field starts with, and the file with the full text
 LICENCES = {
     "This Font Software is licensed under the SIL Open Font License, Version 1.1":
@@ -56,7 +45,7 @@ LICENCES = {
 }
 
 
-@pytest.mark.parametrize("file", sorted(set(FAMILY) - {AS_IT_IS}))
+@pytest.mark.parametrize("file", sorted(FAMILY))
 def test_fonts_say_whose_they_are_and_may_be_passed_on(file):
     ttf = pytest.importorskip("fontTools.ttLib").TTFont(str(FONTS / file))
     says = {n.nameID: n.toUnicode() for n in ttf["name"].names}
@@ -75,7 +64,7 @@ def test_fonts_have_the_characters_of_their_users():
     """In the same style: from elsewhere they would be smoothed, and of another size."""
     ttlib = pytest.importorskip("fontTools.ttLib")
     text = "àèéìòùÀÈÉÌÒÙçñöüßąęłőžşğ€…–—“”„‘’«»•·×°→← Ελλάδα" + "".join(map(chr, range(33, 127)))
-    for file, _ in OURS:
+    for file, _ in PIXEL:
         has = ttlib.TTFont(str(FONTS / file)).getBestCmap()
         assert not [c for c in text if ord(c) not in has], file
 
@@ -83,8 +72,7 @@ def test_fonts_have_the_characters_of_their_users():
 def test_fonts_have_what_dolphin_puts_into_names():
     """KStringHandler::preProcessWrap says with them where a line may end. Taken from another font, they make lines higher."""
     ttlib = pytest.importorskip("fontTools.ttLib")
-    unchanged = {AS_IT_IS, "bedstead.otf"}  # these get them from Retheme Blank
-    files = [f for f in Path(str(FONTS)).parent.glob("*/*.[ot]tf") if f.name not in unchanged]
+    files = [*Path(str(FONTS)).parent.glob("*/*.[ot]tf")]
     assert len(files) > 20
     for file in files:
         assert {0x200B, 0x2060} <= set(ttlib.TTFont(file).getBestCmap()), file.name
@@ -92,30 +80,31 @@ def test_fonts_have_what_dolphin_puts_into_names():
 
 #: fonts in folders of their own, as they are: none of them reaches anybody who has a file of this name
 RELEASED = {
-    "Retheme-Sans-Bold.ttf": "b5274b8bc42d",
+    "Retheme-Sans-2-Bold.ttf": "22d283cef61f",
+    "RethemeApple-Regular.ttf": "3fc684c62a1e",
+    "RethemeBedstead-Regular.otf": "45160048c648",
     "RethemeBlank-Regular.ttf": "d9b442a0ee93",
     "RethemeCga-Regular.ttf": "cf5f3f86b241",
-    "RethemeIosevka-Bold.ttf": "d7f33f7643cf",
-    "RethemeIosevka-Light.ttf": "689be8779918",
-    "RethemeIosevka-Regular.ttf": "9a5a141e5c26",
+    "RethemeIosevka2-Bold.ttf": "dd631db4618c",
+    "RethemeIosevka2-Light.ttf": "2e51fbd2c39b",
+    "RethemeIosevka2-Regular.ttf": "4f1bd23246eb",
     "RethemeMda-Regular.ttf": "22dd7c21b6d5",
-    "RethemeMerlin-Bold.ttf": "d81aae486c95",
-    "RethemeMerlin-Regular.ttf": "6269a0bd1dc7",
+    "RethemeMerlin2-Bold.ttf": "7bd94593dc06",
+    "RethemeMerlin2-Regular.ttf": "48ab1a0f37f2",
     "RethemeMsx-Regular.ttf": "fc48d199f4e8",
     "RethemeOperator-Bold.ttf": "9f0fa91bdbd0",
     "RethemeOperator-Regular.ttf": "064dbb7d5955",
     "RethemeOperatorMono-Bold.ttf": "aef95ae0f1b7",
     "RethemeOperatorMono-Regular.ttf": "5999fb0579d9",
-    "RethemeScreen-Bold.ttf": "992366e601f5",
-    "RethemeScreen-Regular.ttf": "41c071b46b1b",
-    "RethemeSwiss2-Bold.ttf": "b3fb0d4557b0",
-    "RethemeSwiss2-Regular.ttf": "655a083112ee",
-    "RethemeSwissSlanted-Bold.ttf": "a25d41c2da4a",
-    "RethemeSwissSlanted-Regular.ttf": "a213da48633b",
+    "RethemeScreen2-Bold.ttf": "3fba3a07df04",
+    "RethemeScreen2-Regular.ttf": "db2008452ddb",
+    "RethemeSwiss3-Bold.ttf": "b960e6c49a58",
+    "RethemeSwiss3-Regular.ttf": "a24ef463cdc3",
+    "RethemeSwissSlanted2-Bold.ttf": "1509176385e2",
+    "RethemeSwissSlanted2-Regular.ttf": "fe6320d3fbf6",
     "RethemeSystem-Regular.ttf": "a53310788b57",
     "RethemeVdu2-Regular.ttf": "628702fd66ec",
-    "RethemeWideSlab2-Regular.ttf": "eabb8c5bd5c4",
-    "bedstead.otf": "9473c5671c70",
+    "RethemeWideSlab3-Regular.ttf": "fa3b852ad7d9",
 }
 
 
@@ -132,7 +121,7 @@ def test_capitals_have_room_above_them():
     for file in Path(str(FONTS)).parent.glob("*/*.[ot]tf"):
         font = ttlib.TTFont(file)
         family = font["name"].getDebugName(16) or font["name"].getDebugName(1)
-        if family in used and file.name != AS_IT_IS:
+        if family in used:
             seen.add(family)
             assert font["hhea"].ascent - font["OS/2"].sCapHeight >= font["head"].unitsPerEm / 8, file.name
     assert len(seen) > 12
@@ -155,12 +144,23 @@ def test_every_font_in_use_has_them_or_gets_them():
         assert (fontconfig.BLANK in extras.names(t)) == bool(loose), t.id
 
 
+def test_apple_and_teletext_have_all_letters_of_europe():
+    """From another font they would be smoothed, and higher than a line. The two are drawn or completed here."""
+    ttlib = pytest.importorskip("fontTools.ttLib")
+    data = Path(str(FONTS)).parent
+    for file in ("apple/RethemeApple-Regular.ttf", "bedstead/RethemeBedstead-Regular.otf"):
+        has = ttlib.TTFont(data / file).getBestCmap()
+        assert not [chr(c) for c in EUROPE if c not in has], file
+    drawn = [line.split(" ") for line in (SOURCES / "apple2.txt").read_text(encoding="utf-8").splitlines()]
+    assert {name for name, *_ in drawn} >= set(map(chr, range(33, 127)))
+
+
 LINES = """
 from PyQt6.QtGui import QFont, QFontInfo, QTextLayout
 from PyQt6.QtWidgets import QApplication
 
 app = QApplication([])
-for family in ("PR Number 3", "Bedstead"):
+for family in ("Bedstead",):
     font, heights = QFont(family), []
     font.setPixelSize(16)
     assert QFontInfo(font).family() == family
@@ -175,13 +175,14 @@ for family in ("PR Number 3", "Bedstead"):
 """
 
 
-def test_lines_of_names_are_as_high_as_others(home):
+def test_lines_of_names_are_as_high_as_others(home, monkeypatch):
     """In Qt, for fonts that lack Dolphin's invisible characters."""
     pytest.importorskip("PyQt6")
     folder = paths.data() / "fonts"
     folder.mkdir(parents=True, exist_ok=True)
     data = Path(str(FONTS)).parent
-    for file in (FONTS / AS_IT_IS, data / "bedstead/bedstead.otf", data / "blank/RethemeBlank-Regular.ttf"):
+    monkeypatch.setattr(fontconfig, "LOOSE", {"Bedstead"})  # as its author published it, which no theme uses
+    for file in (SOURCES / "bedstead.otf", data / "blank/RethemeBlank-Regular.ttf"):
         (folder / Path(str(file)).name).write_bytes(Path(str(file)).read_bytes())
     conf = home / ".config/fontconfig/conf.d" / fontconfig.FILE
     conf.parent.mkdir(parents=True, exist_ok=True)
@@ -198,12 +199,12 @@ from PyQt6.QtGui import QFont, QFontInfo, QFontMetrics, QImage, QPainter
 from PyQt6.QtWidgets import QApplication
 
 app = QApplication([])
-for description in json.loads(sys.argv[1]):
+for description, letters in json.loads(sys.argv[1]).items():
     font = QFont()
     font.fromString(description)
     assert QFontInfo(font).family() == font.family(), font.family()
     metrics = QFontMetrics(font)
-    for letter in map(chr, range(33, 127)):
+    for letter in letters:
         image = QImage(80, 120, QImage.Format.Format_Grayscale8)
         image.fill(255)
         painter = QPainter(image)
@@ -217,20 +218,25 @@ for description in json.loads(sys.argv[1]):
 """
 
 
+#: of all languages that are written with Latin letters in Europe
+EUROPE = [c for c in (*range(33, 127), *range(0xA1, 0x180), *range(0x218, 0x21C)) if c != 0xAD]
+
+
 def test_letters_fit_into_a_line(home):
-    """What reaches out of it is cut off in labels, which are exactly one line high."""
+    """What reaches out of it is cut off in labels, which are exactly one line high: accents above, cedillas below."""
     ttlib = pytest.importorskip("fontTools.ttLib")
     pytest.importorskip("PyQt6")
-    folder, ours = paths.data() / "fonts", set()
+    folder, ours = paths.data() / "fonts", {}
     folder.mkdir(parents=True, exist_ok=True)
     for file in Path(str(FONTS)).parent.glob("*/*.[ot]tf"):
         (folder / file.name).write_bytes(file.read_bytes())
-        name = ttlib.TTFont(file)["name"]
-        ours.add(name.getDebugName(16) or name.getDebugName(1))
+        font = ttlib.TTFont(file)
+        family = font["name"].getDebugName(16) or font["name"].getDebugName(1)
+        ours[family] = "".join(chr(c) for c in EUROPE if c in font.getBestCmap())
     conf = home / ".config/fontconfig/conf.d" / fontconfig.FILE
     conf.parent.mkdir(parents=True, exist_ok=True)
     conf.write_text(fontconfig.rule())
-    used = sorted({t.recipe.ui.kde() for t in themes().values() if t.recipe.ui.family in ours})
+    used = {t.recipe.ui.kde(): ours[t.recipe.ui.family] for t in themes().values() if t.recipe.ui.family in ours}
     run = subprocess.run([sys.executable, "-c", DEPTH, json.dumps(used)], capture_output=True, text=True, timeout=60,
                          env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})  # fmt: skip
     assert run.returncode == 0, run.stderr
@@ -263,7 +269,7 @@ def test_letters_are_not_torn_at_any_size(file, native):
             assert image.crop((left, y, right, y + 1)).getbbox(), f"blank row at {size} px"
 
 
-@pytest.mark.parametrize(("file", "native"), OURS)
+@pytest.mark.parametrize(("file", "native"), PIXEL)
 def test_double_size_is_the_same_picture(file, native):
     """Nothing is moved: neither letters nor accents."""
     for text in ("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", "0123456789",

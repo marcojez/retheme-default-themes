@@ -2,14 +2,14 @@
 
 `tools/build_fonts.py` makes the bundled fonts from those in `tools/fonts`. Who
 made them and their licences are in the [list next to the files](../src/default_themes/data/fonts/README.md).
-All but one are changed, and renamed "Retheme …" so that they never stand in for a complete font
+All are changed, and renamed "Retheme …" so that they never stand in for a complete font
 of the same name: pixel fonts get missing characters from a second font, and their rows of
 rectangles become outlines that hinting leaves alone.
 
 The fonts of the home computers with 8x8 characters (Commodore 64, ZX Spectrum, ZX81) come twice:
 as they were, for title bars and terminals, and at half the width, for menus. The ZX81 had no
 small letters, so in its font they look like capitals; its theme's terminal therefore uses
-PR Number 3.
+the Apple II's.
 
 Iosevka and [Swiss](../src/default_themes/data/swiss/README.md) (`nextstep`, `smalltalk` and `irix`: X.org's
 screen fonts of Helvetica), their [slanted ones](../src/default_themes/data/slanted/README.md) (`irix`: menus and titles),
@@ -21,7 +21,8 @@ screen fonts of Helvetica), their [slanted ones](../src/default_themes/data/slan
 [Operator](../src/default_themes/data/operator/README.md) (`xerox_star`, and bold in `geos`: thin letters on 16 pixels),
 [CGA](../src/default_themes/data/cga/README.md) (`amstrad_cpc`: IBM's letters are nearly the same as Amstrad's, whose fonts by others name no licence),
 [MDA](../src/default_themes/data/mda/README.md) (`ibm5151`), [MSX](../src/default_themes/data/msx/README.md) (`msx`: from C-BIOS, a free BIOS for it) and
-[Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`, `minitel`: unchanged, in the public domain) are in
+[Apple](../src/default_themes/data/apple/README.md) (`apple2`, and the terminal of `zx81`: drawn by us as text, `tools/fonts/apple2.txt`) and
+[Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`, `minitel`: in the public domain, with a few more letters) are in
 [folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry
 the licences of the fonts above: another one there makes a new version of each. The same goes for fonts
 that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegible, Go Mono); `extras.py` downloads those.
@@ -34,10 +35,14 @@ that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegibl
 - **Reserved names.** Some OFL fonts reserve their name for unchanged copies; ours may then not
   contain it. That is why the font made from Selawik is called "Retheme Sans".
 - **A new name for each change.** The fonts in `data/fonts` belong to a theme's version. Those in folders of their own do not: retheme
-  leaves them alone where they are installed. When one of them changes, give it another number, as in "Retheme Swiss 2", in
+  leaves them alone where they are installed. When one of them changes, give it another number, as in "Retheme Swiss 3", in
   its file, its family and its folder in `extras.py`.
 - **Room above the capitals.** Two rows at least at 16 pixels, or they are cut off where a button is low. Letters that fill
   their 8 rows get them from `room`, without becoming smaller.
+- **Letters fit into a line.** Labels are exactly one line high and cut off the rest, such as the ring of Å or the cedilla of ş.
+  Letters of pixel fonts that are too high lose rows (`fitted`), as screen fonts have always done it; those of outline fonts are
+  made lower down to the limits in `Outlines.fit`. Hinting can move an accent by a pixel, so measure at the theme's own size:
+  `test_letters_fit_into_a_line` does, for all of Europe's Latin letters.
 - **One rule for all.** How pixel fonts are drawn is in `99-retheme.conf`, of which there is only one on a computer: the theme that was
   installed or updated last puts its own there, also while another is in use. So it is the same in all themes, with every font in
   `PIXEL_FONTS` and `LOOSE`. A new font there makes a new version of each theme; do not leave it out to avoid that.
@@ -47,8 +52,9 @@ that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegibl
   font in `fontconfig.LOOSE`; a test says when one is missing there.
 - **Credits.** Give the font a `Notice` in `build_fonts.py`, and add it to the list above and, if
   it is under the OFL, to the top of `LICENSE-OFL-1.1.txt`. The tests check all three.
-- **PR Number 3** (Apple II, the ZX81's terminal) is an exact copy, because its licence forbids
-  changing or renaming it, also in private. Do not run it through the tool.
+- **PR Number 3**, an Apple II font by Kreative Software, was in the themes until 2026.12.31.5. Its licence forbids any change, so
+  its faults could not be corrected. Take no such font again: ours has the same dots, as both follow the computer's own characters,
+  and its accents are complete.
 - **Charcoal**, the system font of Mac OS 9, is Apple's, and Virtue, the usual stand-in, may be used but nobody says that
   it may be passed on. `macos9` therefore has Chicago, which was a choice in that system, too.
 - **Plan 9's fonts** (Pelm, Lucida) are Bigelow & Holmes's, although its source is under the MIT licence. `plan9` has the Go

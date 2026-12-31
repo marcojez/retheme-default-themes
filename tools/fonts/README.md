@@ -29,7 +29,8 @@
 | `WineSystem.ttf` | System by Huw D M Davies and Dmitry Timoshkov, `fonts/system.ttf` of [Wine](https://github.com/wine-mirror/wine/tree/master/fonts) at commit ecc050b; its source is `system.sfd` there | the name of the file | [LGPL 2.1](LICENSE-LGPL-2.1.txt) or later |
 | `KellySlab-Regular.ttf` | [Kelly Slab](https://github.com/google/fonts/tree/3b3849b44a947a1e30359f254abd983e3cdc6a10/ofl/kellyslab) by Denis Masharov | none | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `wpsu-15.bdf`, `wpsub-15.bdf` | [Workplace Sans](https://altsan.org/creative/fonts/workplace/) 1.04 by Alexander Taylor, from `wpsu_src_104.zip` | nothing | [OFL 1.1](LICENSE-OFL-1.1.txt) |
-| `PRNumber3.ttf` | PR Number 3 by Rebecca Bettencourt, Kreative Software | nothing: it may not be changed | [Kreative Free Use 1.2f](LICENSE-Kreative-FreeUse.txt) |
+| `apple2.txt` | our own drawing of the Apple IIe's characters, with accents | – | [MIT](../../LICENSE) |
+| `bedstead.otf` | [Bedstead](https://bjh21.me.uk/bedstead/) 3.261 by Ben Harris | nothing | [public domain (CC0)](../../src/default_themes/data/bedstead/LICENSE.txt) |
 
 *Redrawn*: every pixel became a square of its own, for the same characters as in a *subset*:
 Latin, Greek, punctuation, arrows, maths and boxes. Subsets also lost their hinting.
