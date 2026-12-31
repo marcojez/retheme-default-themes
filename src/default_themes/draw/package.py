@@ -4,28 +4,36 @@ from __future__ import annotations
 
 import hashlib
 import json
+from importlib import resources
 
 from retheme import paths
 from default_themes import LICENCE
-from default_themes.draw import colorscheme, decoration, editors
+from default_themes.draw import colorscheme, decoration, editors, wallpaper
 from default_themes.theme import Theme
 
 SPLASH = "org.kde.breeze.desktop"
+#: themes with one of their own, from ``data/splash``
+SPLASHES = {"wopr"}
 #: programs with Kate's editor and its status bar, by the name they give Qt (``kvantum.build_editor``)
 EDITORS = "kate,kwrite,kdevelop,kile"
 #: how Alt+Tab shows the windows, by relief or by name: a row of icons, a list, ...
 SWITCHERS = {
     "win95": "big_icons", "win31": "big_icons", "luna": "big_icons", "winvista": "flipswitch",
     "win7": "thumbnail_grid", "beos": "big_icons", "motif": "big_icons", "next": "big_icons", "indigo": "big_icons", "lcars": "sidebar",
-    "grid": "coverswitch", "synthwave": "coverswitch", "synthwave_sunset": "coverswitch", "synthwave_night": "coverswitch", "cga": "big_icons", "screen": "big_icons", "geos": "big_icons", "ensemble": "big_icons", "mousedesk": "big_icons", "instrument": "sidebar", "flat": "thumbnail_grid", "contrast": "big_icons",
+    "grid": "coverswitch", "synthwave": "coverswitch", "synthwave_sunset": "coverswitch", "synthwave_night": "coverswitch", "cga": "big_icons", "screen": "big_icons", "geos": "big_icons", "ensemble": "big_icons", "mousedesk": "big_icons", "instrument": "sidebar", "warroom": "sidebar", "flat": "thumbnail_grid", "contrast": "big_icons",
 }  # fmt: skip
 
 
 #: How large Dolphin shows folders and files, by relief or by name: 32 pixels unless it is here. The old
 #: systems had 32, with capitals of 9 or 10 pixels as here; but NeXTSTEP had 48 and the Star 64, and Workbench's drawers
 #: were as wide as five of its high letters. Pictures made of pixels have to be 32 or 64, or have a drawing of their own.
-FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "flat": 48, "synthwave": 48, "synthwave_sunset": 48, "synthwave_night": 48, "instrument": 48, "cells": 48, "paper": 48, "contrast": 48, "next": 48, "indigo": 48, "geos": 48, "ensemble": 48,
+FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "flat": 48, "synthwave": 48, "synthwave_sunset": 48, "synthwave_night": 48, "instrument": 48, "warroom": 48, "cells": 48, "paper": 48, "contrast": 48, "next": 48, "indigo": 48, "geos": 48, "ensemble": 48,
            "workbench": 64, "star": 64}
+
+
+def splash(t: Theme) -> str:
+    """What is shown while Plasma starts."""
+    return t.package if t.id in SPLASHES else SPLASH
 
 
 def dolphin(t: Theme) -> dict[str, dict[str, str]]:
@@ -50,7 +58,7 @@ def defaults(t: Theme) -> dict[str, dict[str, dict[str, str]]]:
         },
         # only here: whoever has chosen a size in Dolphin keeps it
         "dolphinrc": dolphin(t),
-        "ksplashrc": {"KSplash": {"Engine": "KSplashQML", "Theme": SPLASH}},
+        "ksplashrc": {"KSplash": {"Engine": "KSplashQML", "Theme": splash(t)}},
         "kwinrc": {
             "org.kde.kdecoration2": {
                 "NoPlugin": "false", **decoration.choice(t),
@@ -97,10 +105,10 @@ def settings(t: Theme) -> dict[str, dict[str, dict[str, str | None]]]:
         "kscreenlockerrc": {
             "Greeter": {"WallpaperPlugin": "org.kde.image"},
             "Greeter][Wallpaper][org.kde.image][General": {
-                "Image": f"file://{paths.data() / 'wallpapers' / t.asset}/"},
+                "Image": f"file://{paths.data() / 'wallpapers' / t.asset}/{wallpaper.LOCK if t.id in wallpaper.LOCKED else ''}"},
         },
         "plasmarc": {"Theme": {"name": t.asset}},
-        "ksplashrc": {"KSplash": {"Engine": "KSplashQML", "Theme": SPLASH}},
+        "ksplashrc": {"KSplash": {"Engine": "KSplashQML", "Theme": splash(t)}},
         "Kvantum/kvantum.kvconfig": {
             "General": {"theme": t.asset}, "Applications": {t.dolphin: "dolphin", t.editor: EDITORS},
         },
@@ -132,5 +140,8 @@ def build(t: Theme) -> dict[str, str]:
     for file, groups in defaults(t).items():
         for group, keys in groups.items():
             lines.append(f"[{file}][{group}]\n" + "".join(f"{k}={v}\n" for k, v in keys.items()))
-    return {"metadata.json": json.dumps(meta, indent=4) + "\n", "contents/defaults":
-            "\n".join(lines)}  # fmt: skip
+    files = {"metadata.json": json.dumps(meta, indent=4) + "\n", "contents/defaults": "\n".join(lines)}
+    if t.id in SPLASHES:
+        code = resources.files("default_themes").joinpath(f"data/splash/{t.id}.qml").read_text(encoding="utf-8")
+        files["contents/splash/Splash.qml"] = code
+    return files

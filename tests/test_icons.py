@@ -110,7 +110,7 @@ def test_browsers_can_be_told_apart(built):
 
 
 def test_no_logos_of_others(built):
-    """Of OpenOffice, Office and the browsers, which NsCDE and Chicago95 have at some sizes."""
+    """Of OpenOffice, Office, Windows and the browsers, which NsCDE and Chicago95 have at some sizes."""
     name, files = built
     there = {"CDE": (extras.NSCDE, "xdg/icons/NsCDE/{0}x{0}/apps/{1}.png", "xdg/icons/NsCDE/{0}x{0}/mimetypes/{1}.png"),
              "Windows": (extras.CHICAGO95, "Icons/Chicago95/apps/{0}/{1}.png", "Icons/Chicago95/mimes/{0}/{1}.png")}  # fmt: skip
@@ -118,7 +118,8 @@ def test_no_logos_of_others(built):
         return
     (_, commit), *places = there[name.split()[0]]
     logos = ("libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-draw libreoffice-base libreoffice-math firefox "
-             "google-chrome chromium libreoffice-database application-vnd.oasis.opendocument.presentation").split()  # fmt: skip
+             "google-chrome chromium libreoffice-database application-vnd.oasis.opendocument.presentation "
+             "application-x-flash-video system-log-out system-switch-user").split()  # fmt: skip
     have = {content: path for path, content in files.items() if isinstance(content, bytes)}
     for size in (16, 32):
         for logo in logos:

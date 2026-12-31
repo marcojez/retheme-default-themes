@@ -56,8 +56,8 @@ def _set(draw: Callable[[str, int], str], title: str, comment: str, dark: bool =
     return shelf.finish(title, comment, (OURS, BREEZE), LICENCES, dark=dark)
 
 
-def glowing(colour: str, alarm: str, name: str = "Grid", things: str = "") -> Files:
-    """``things``: for what is neither a folder nor a page, where that has another colour."""
+def glowing(colour: str, alarm: str, name: str = "Grid", things: str = "", pages: str = "", devices: str = "") -> Files:
+    """``things``: for what is neither a folder nor a page, where that has another colour; ``pages`` and ``devices`` too."""
     title = name
 
     def draw(name: str, size: int) -> str:
@@ -67,6 +67,10 @@ def glowing(colour: str, alarm: str, name: str = "Grid", things: str = "") -> Fi
                         (*((t, f' stroke-opacity="{o}"') for t, o in halo), (1, "")))  # fmt: skip
         files = not things or name == "folder-open" or _lines()[name].startswith(("@folder", "@page"))
         paint = alarm if name in ("error", "warning") else colour if files else things
+        if pages and _lines()[name].startswith("@page"):
+            paint = pages
+        elif devices and name in _DEVICES:
+            paint = devices
         return f'<g fill="none" stroke="{paint}" stroke-linecap="round" stroke-linejoin="round">{lines}</g>'
 
     return _set(draw, f"{title} (retheme)", "Glowing lines")

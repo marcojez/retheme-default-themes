@@ -7,7 +7,9 @@
    `draw/skins_bevel.py`, `skins_flat.py` or `skins_glossy.py`, the title bar in
    `draw/titlebars.py` (give its `Frame` `Lines` if they should stop at the title; `own=True` is for what Aurorae cannot do:
    a box with the window's menu, a tab, buttons that hang from the edge, a shadow, round corners). Wallpapers
-   go by theme (`DRAWN` in `draw/wallpaper.py`; a plain colour otherwise).
+   go by theme (`DRAWN` in `draw/wallpaper.py`; a plain colour otherwise). A theme can also have another picture on the
+   lock screen (`LOCKED`, with nothing in the upper 28 %, where the clock is) and a start screen of its own (`SPLASHES` in
+   `draw/package.py`, and its QML in `data/splash`).
 3. Its panels are in `draw/panels.py`, by theme or relief; a picture for the start button goes into
    `draw/start.py`.
 4. For a font that is not bundled yet, add it to `tools/build_fonts.py`, run that, and read

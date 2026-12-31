@@ -7,6 +7,7 @@ pinned: by its commit, which git checks, or by a checksum. They are fetched once
 
 from __future__ import annotations
 
+import fcntl
 import functools
 import hashlib
 import os
@@ -22,7 +23,7 @@ from default_themes import icons
 from default_themes.draw.fontconfig import BLANK, LOOSE
 from default_themes.icons.sets import SETS
 from default_themes.theme import (
-    APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BAY, BEDSTEAD, CAMPUS, CAMPUS_QUAD, CAMPUS_SLIM, CGA, GO_MONO, IBM3270, IOSEVKA,
+    APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BAY, BEAM, BEDSTEAD, CAMPUS, CAMPUS_QUAD, CAMPUS_SLIM, CGA, GO_MONO, IBM3270, IOSEVKA,
     KODE, MDA_TALL, MERLIN, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, PRAIRIE, SANS_BOLD, SCREEN,
     SLANTED, SWISS, SYSTEM, VDU, VGA_TALL, WIDE_SLAB, Theme,
 )  # fmt: skip
@@ -60,18 +61,21 @@ def _checkout(source: tuple[str, str], *folders: str) -> Path:
         env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
         subprocess.run(["git", "-C", str(where), *args], check=True, env=env)
 
-    if not target.is_dir():
-        work = CACHE / f"{commit}.part"
-        shutil.rmtree(work, ignore_errors=True)
-        work.mkdir(parents=True)
-        git(work, "init", "-q")
-        git(work, "remote", "add", "origin", address)
-        git(work, "sparse-checkout", "set", "--no-cone", *folders)
-        git(work, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit)
-        git(work, "-c", "advice.detachedHead=false", "checkout", "-q", commit)
-        work.rename(target)
-    elif more := [f for f in folders if f[0] != "/" and not (target / f).exists()]:  # another font of the same project
-        git(target, "sparse-checkout", "add", *(f"/{f}" for f in more))
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with (CACHE / f"{commit}.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # sets are made at the same time, and some need the same repository
+        if not target.is_dir():
+            work = CACHE / f"{commit}.part"
+            shutil.rmtree(work, ignore_errors=True)
+            work.mkdir(parents=True)
+            git(work, "init", "-q")
+            git(work, "remote", "add", "origin", address)
+            git(work, "sparse-checkout", "set", "--no-cone", *folders)
+            git(work, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", commit)
+            git(work, "-c", "advice.detachedHead=false", "checkout", "-q", commit)
+            work.rename(target)
+        elif more := [f for f in folders if f[0] != "/" and not (target / f).exists()]:  # another font of the same project
+            git(target, "sparse-checkout", "add", *(f"/{f}" for f in more))
     return target
 
 
@@ -220,6 +224,7 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     SCREEN: (f"{FONTS}/RethemeScreen3", _ours("screen")),
     MERLIN: (f"{FONTS}/RethemeMerlin3", _ours("merlin")),
     SLANTED: (f"{FONTS}/RethemeSwissSlanted3", _ours("slanted")),
+    BEAM: (f"{FONTS}/RethemeBeam", _ours("beam")),
     BEDSTEAD: (f"{FONTS}/RethemeBedstead", _ours("bedstead")),
     GO_MONO: (f"{FONTS}/GoMono", _go_mono),
     OPERATOR: (f"{FONTS}/RethemeOperator2", _ours("operator", without="*Mono*")),

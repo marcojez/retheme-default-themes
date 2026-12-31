@@ -367,6 +367,8 @@ SETS: dict[str, Callable[[], Files]] = {
     "GEOS": lambda: pixel("GEOS (retheme)", "One colour and large dots, in the manner of GEOS", pixels.INK, "geos.txt", large=chunky.painted),
     "GeoWorks": _ensemble,
     "Mother": lambda: vectors.glowing("#5fe39c", "#ffb84a", "Mother", things="#7cc4e8"),
+    # the colours of the maps: blue, white, green, amber and red
+    "WOPR": lambda: vectors.glowing("#4ad2fe", "#ff5a46", "WOPR", things="#52e981", pages="#d9d9ed", devices="#ffa040"),
     "Magi": lambda: vectors.tiles(
         "Magi (retheme)", "Black and red cells with orange lines around them", dict.fromkeys(_NAMES, "#26100a"),
         dict.fromkeys(_NAMES, "#ffa24a"), folder=("#8c2616", "#e04430"), page=("#ffb468", "#ffdcb4"), ink="#120200", light="#ffa24a",

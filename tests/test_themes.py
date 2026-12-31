@@ -13,7 +13,7 @@ from PIL import ImageFont
 
 from default_themes import make
 from default_themes.draw import (
-    aurorae, colorscheme, decoration, editors, fontconfig, konsole, kvantum, package, panels, plasmastyle, start,
+    aurorae, colorscheme, decoration, editors, fontconfig, konsole, kvantum, package, panels, plasmastyle, start, wallpaper,
 )  # fmt: skip
 from default_themes.draw.skins import for_dolphin, skin_for
 from default_themes.draw.titlebars import FAMILIES
@@ -354,6 +354,41 @@ def test_plasma_style(t):
         if name.endswith(".svg"):
             drawn = ids(text)
             assert any(i == "center" or i.endswith("-center") for i in drawn), name
+
+
+@each
+def test_frames_lie_on_the_edge_of_what_they_go_around(t):
+    """Plasma lays these frames as far outside of a field or button as their margins say."""
+    files = plasmastyle.build(t)
+    for name, inside, around in (("lineedit", "base", ("hover", "focus", "focusframe")),
+                                 ("button", "normal", ("hover", "focus", "toolbutton-focus", "shadow"))):  # fmt: skip
+        found = {e.get("id"): e for e in ET.fromstring(files[f"widgets/{name}.svg"]).iter() if e.get("id")}
+
+        def margin(state: str, found=found) -> float:
+            return float(next(iter(found[f"{state}-hint-left-margin"])).get("width"))
+
+        assert margin(inside) >= 4
+        assert all(margin(state) < 0.01 for state in around)
+
+
+def test_start_screens():
+    folder = resources.files("default_themes").joinpath("data/splash")
+    assert {f.name for f in folder.iterdir()} == {f"{name}.qml" for name in package.SPLASHES}
+    for name in package.SPLASHES:
+        t = themes()[name]
+        code = package.build(t)["contents/splash/Splash.qml"]
+        assert set(re.findall(r'font.family: "([^"]+)"', code)) <= set(t.families)
+        assert package.settings(t)["ksplashrc"]["KSplash"]["Theme"] == t.package
+
+
+@pytest.mark.parametrize("name", wallpaper.LOCKED)
+def test_the_clock_of_the_lock_screen_has_room(name):
+    """Plasma puts it and the date into the upper 28 % of the screen, whatever its size."""
+    t = themes()[name]
+    picture = wallpaper.LOCKED[name](t).convert("L")
+    assert max(high for _, high in [picture.crop((960, 0, 2880, 610)).getextrema()]) < 60
+    image = package.settings(t)["kscreenlockerrc"]["Greeter][Wallpaper][org.kde.image][General"]["Image"]
+    assert image.endswith(f"/{wallpaper.LOCK}")
 
 
 @each

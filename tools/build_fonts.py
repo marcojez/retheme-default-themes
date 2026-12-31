@@ -26,6 +26,7 @@ a power of two, because FreeType rounds others to 1/64 of a pixel off.
 
 from __future__ import annotations
 
+import re
 import shutil
 import struct
 import unicodedata
@@ -46,6 +47,8 @@ OUT = ROOT / "src" / "default_themes" / "data" / "fonts"
 SOURCES = ROOT / "tools" / "fonts"
 PIXEL = 64  # font units
 Cells = set[tuple[int, int]]  # (column, row), rows counted up from the baseline
+Contours = list[list[tuple[float, float]]]
+Strokes = list[tuple[tuple[float, float], ...]]
 
 
 @dataclass(frozen=True)
@@ -267,6 +270,11 @@ APPLE_II = (
         "MIT License, see LICENSE.txt", "https://opensource.org/license/mit"),
         Source(APPLE, scale=(1, 2)), 14, 2, (_narrow(_FILL_8, below=1),), columns=7, skip=_BLOCKS, room=2),
 )  # fmt: skip
+#: Strokes instead of pixels, see ``read_beams``
+BEAM = Pixels("RethemeBeam-Regular.ttf", "Retheme Beam", Notice(
+        "Letters in the manner of vector displays of about 1980, drawn as strokes for retheme-default-themes." + _UNSCII,
+        "MIT License, see LICENSE.txt", "https://opensource.org/license/mit"),
+        Source("beams.txt"), 12, 4, (_narrow(_FILL_8, below=1),), columns=7, skip=_BLOCKS, room=1)  # fmt: skip
 MSX = (
     Pixels("RethemeMsx2-Regular.ttf", "Retheme MSX 2", Notice(
         "The characters of C-BIOS. Changed for retheme: outlines instead of bitmaps, every row twice, another name." + _UNSCII
@@ -1116,27 +1124,39 @@ def build(b: Pixels) -> TTFont:
             chars[code] = fitted(cells, b.ascent + b.room, b.descent), width
     for code in INVISIBLE:
         chars.setdefault(code, (set(), 0))
+    print(f"{b.out}: {len(chars)} characters, {len(chars) - own} filled in")
+    letters = [max(y for _, y in chars[ord(c)][0]) + 1 for c in "xH"]
+    return assemble(b, {code: squares(cells, width, b.columns) for code, (cells, width) in chars.items()}, letters)
+
+
+def squares(cells: Cells, width: int, columns: int) -> tuple[Contours, int]:
+    """The outlines of a character made of pixels."""
+    if columns and width != columns:  # centred in the terminal's cell
+        shift = max(0, columns - width) // 2
+        cells, width = {(x + shift, y) for x, y in cells}, columns
+    return outlines(cells) if cells else [], width
+
+
+def assemble(b: Pixels, chars: dict[int, tuple[Contours, int]], letters: list[int]) -> TTFont:
+    """A font file of these outlines, one unit a pixel. ``letters``: the height of small ones and of capitals."""
     order, cmap, strings, widths, bounds = [".notdef"], {}, {}, {}, {}
     box = {(x, y) for x in range(1, 6) for y in range(9)}
-    shapes = {".notdef": (box - {(x, y) for x in range(2, 5) for y in range(1, 8)}, 7)}
-    for code, (cells, width) in sorted(chars.items()):
+    shapes = {".notdef": squares(box - {(x, y) for x in range(2, 5) for y in range(1, 8)}, 7, b.columns)}
+    for code, char in sorted(chars.items()):
         name = f"u{code:04X}"
         order.append(name)
         cmap[code] = name
-        shapes[name] = (cells, width)
-    for name, (cells, width) in shapes.items():
-        if b.columns and width != b.columns:  # centred in the terminal's cell
-            shift = max(0, b.columns - width) // 2
-            cells, width = {(x + shift, y) for x, y in cells}, b.columns
+        shapes[name] = char
+    for name, (contours, width) in shapes.items():
         pen = T2CharStringPen(width * PIXEL, None)
-        for points in outlines(cells) if cells else ():
+        for points in contours:
             pen.moveTo((points[0][0] * PIXEL, points[0][1] * PIXEL))
             for x, y in points[1:]:
                 pen.lineTo((x * PIXEL, y * PIXEL))
             pen.closePath()
         strings[name] = pen.getCharString()
         widths[name] = width * PIXEL
-        bounds[name] = min((x for x, _ in cells), default=0) * PIXEL
+        bounds[name] = round(min((x for points in contours for x, _ in points), default=0) * PIXEL)
     fb = FontBuilder((b.ascent + b.descent) * PIXEL, isTTF=False)
     fb.setupGlyphOrder(order)
     fb.setupCharacterMap(cmap)
@@ -1151,7 +1171,6 @@ def build(b: Pixels) -> TTFont:
     notice = {0: b.notice.copyright, 13: b.notice.licence, 14: b.notice.url}
     for key, value in (label | notice).items():
         fb.font["name"].setName(value, key, 3, 1, 0x409)
-    letters = [max(y for _, y in chars[ord(c)][0]) + 1 for c in "xH"]
     fb.setupOS2(
         sTypoAscender=up, sTypoDescender=-down, sTypoLineGap=0, usWinAscent=up, usWinDescent=down,
         usWeightClass=700 if b.bold else 400, fsSelection=0b100000 if b.bold else 0b1000000,
@@ -1164,8 +1183,100 @@ def build(b: Pixels) -> TTFont:
     fb.font["head"].macStyle = int(b.bold)
     fb.setupPost(keepGlyphNames=False, isFixedPitch=int(bool(b.columns)),
                  underlinePosition=-PIXEL, underlineThickness=PIXEL)  # fmt: skip
-    print(f"{b.out}: {len(chars)} characters, {len(chars) - own} filled in")
     return fb.font
+
+
+def read_beams(file: Path) -> tuple[dict[int, Strokes], dict[str, Strokes]]:
+    """The characters and the accents that are drawn as strokes: see the head of the file."""
+    drawn: dict[str, Strokes] = {}
+    for line in file.read_text(encoding="utf-8").splitlines():
+        name, _, what = line.partition(" ")
+        if not what or line.startswith("# ") and not re.match(r"[-\d.]+,", what):  # a remark, not the character #
+            continue
+        name = chr(int(name[2:], 16)) if name.startswith("U+") else name
+        if what.startswith("= "):
+            drawn[name] = drawn[what[2:]]
+            continue
+        strokes = []
+        for stroke in what.removeprefix("+ ").split("|"):
+            if stroke in drawn and not stroke.isdigit():
+                strokes += drawn[stroke]
+            else:
+                strokes.append(tuple(tuple(float(n) for n in at.split(",")) for at in stroke.split(" ")))
+        drawn[name] = strokes
+    marks = {name: drawn.pop(name) for name in list(drawn) if unicodedata.combining(name)}
+    for small in "вгджзиклмнптцчшщъыьэюяґљњџ":  # as capitals, two thirds as high
+        drawn.setdefault(small, [_small(stroke) for stroke in drawn[small.upper()]])
+    chars = {ord(name): strokes for name, strokes in drawn.items()}
+    for code in (*range(0xC0, 0x250), *range(0x386, 0x3CF), *range(0x400, 0x460), *range(0x1E80, 0x1E86), 0x1EF2, 0x1EF3):
+        base, *accents = unicodedata.normalize("NFD", chr(code))
+        letter = {"i": "ı", "і": "ı"}.get(base, base)
+        if code in chars or not accents or letter not in drawn or not set(accents) <= set(marks):
+            continue
+        strokes = list(drawn[letter]) if base != "j" else drawn["j"][:1]
+        top = max(y for stroke in drawn[letter if base != "j" else "ı"] for _, y in stroke)
+        if chr(code) in "ďťľĽ":
+            strokes.append(((5, 9.4), (4.6, 7.6)) if base != "l" else ((3.8, 9.4), (3.4, 7.6)))
+        elif chr(code) == "ģ":  # whose comma is above it, as it goes below the line itself
+            strokes.append(((1.6, 8), (2.4, 9.8)))
+        elif accents == ["\u0301"] and "Α" <= base <= "Ω":  # beside it
+            strokes.append(((-0.6, 9.4), (-1, 7.8)))
+        elif accents == ["\u0308", "\u0301"]:
+            strokes += [((0, 8), (0, 9)), ((4, 8), (4, 9)), ((1.6, 8), (2.5, 9.4))]
+        else:
+            for mark in accents:
+                below = unicodedata.combining(mark) <= 220
+                right = -0.8 if mark == "\u0328" and base in "iI" else 0.5 if base in "dhkbHKB" and not below else 0
+                strokes += [tuple((x + right, y if below else y + top + 2) for x, y in stroke) for stroke in marks[mark]]
+        chars[code] = strokes
+    return chars, marks
+
+
+def _small(stroke: tuple[tuple[float, float], ...]) -> tuple[tuple[float, float], ...]:
+    """Level lines stay in the middle of a pixel."""
+    level = {y for (_, y), (_, z) in zip(stroke, stroke[1:]) if y == z}
+    return tuple((x, y if y < 0 else round(y * 2 / 3) if y in level else y * 2 / 3) for x, y in stroke)
+
+
+def beam(strokes: Strokes, thick: float = 1.0) -> Contours:
+    """The outline of strokes: straight ends, and one shape where they cross. Every character starts a pixel from the left."""
+    import pathops
+
+    path = pathops.Path()
+    pen = path.getPen()
+    for stroke in strokes:
+        points = [(x + 1.5, y + 0.5) for x, y in stroke]
+        if len(points) == 1:  # a dot
+            points.append((points[0][0], points[0][1] + 0.001))
+        pen.moveTo(points[0])
+        for point in points[1:]:
+            pen.lineTo(point)
+        (pen.closePath if len(points) > 2 and points[0] == points[-1] else pen.endPath)()
+    path.stroke(thick, pathops.LineCap.SQUARE_CAP, pathops.LineJoin.MITER_JOIN, 1.7)
+    path.simplify(fix_winding=True, keep_starting_points=False)
+    out = []
+    for contour in path.contours:
+        points = [at[-1] for verb, at in contour.segments if at]
+        out.append([(round(x, 2), round(y, 2)) for x, y in points])
+    return [points[:-1] if points[0] == points[-1] else points for points in out]
+
+
+def build_beams(b: Pixels) -> TTFont:
+    """A font of strokes, and pixels of another for characters it lacks."""
+    strokes, _ = read_beams(SOURCES / b.source.file)
+    chars = {code: (beam(what), b.columns) for code, what in strokes.items()}
+    own = len(chars)
+    for other in b.fill:
+        for code, (cells, width) in read(other).items():
+            if code not in chars and not any(lo <= code <= hi for lo, hi in b.skip):
+                cells = fitted(cells, b.ascent + b.room, b.descent) if is_letter(code) else cells
+                chars[code] = squares(cells, width, b.columns)
+    for code in (0x20, 0xA0):
+        chars[code] = ([], b.columns)
+    for code in INVISIBLE:
+        chars[code] = ([], b.columns)
+    print(f"{b.out}: {len(chars)} characters, {len(chars) - own} filled in")
+    return assemble(b, chars, [7, 10])
 
 
 def main() -> None:
@@ -1249,6 +1360,10 @@ def main() -> None:
         beside.mkdir(exist_ok=True)
         fonts |= {f"../{kind}/{b.out}": build(b) for b in made}
         shutil.copyfile(SOURCES / file, beside / "LICENSE.txt")
+    beside = OUT.parent / "beam"
+    beside.mkdir(exist_ok=True)
+    fonts[f"../beam/{BEAM.out}"] = build_beams(BEAM)
+    shutil.copyfile(OUT.parents[3] / "LICENSE", beside / "LICENSE.txt")
     for kind, made in GEOS.items():
         beside = OUT.parent / kind
         beside.mkdir(exist_ok=True)

@@ -6,6 +6,7 @@ Everything not drawn here falls back to Breeze's shapes in the theme's colours.
 from __future__ import annotations
 
 import json
+from collections.abc import Container
 from dataclasses import replace
 
 from default_themes import LICENCE
@@ -17,9 +18,12 @@ from default_themes.svg import EDGE, Box, Canvas, Sheet
 from default_themes.theme import Theme, shell_theme
 
 TASKS = ("normal", "hover", "focus", "minimized", "attention", "progress")
+#: Frames that Plasma lays around a field or button, as far outside as their margins say: right on its edge, as in Breeze
+AROUND = {"hover", "focus", "focusframe", "shadow", "toolbutton-focus"}
+NOTHING = 0.001  # without any it takes the frame's own width
 
 
-def _hints(sheet: Sheet, margin: int, prefix: str = "") -> None:
+def _hints(sheet: Sheet, margin: float, prefix: str = "") -> None:
     p = f"{prefix}-" if prefix else ""
     for side, w, h in (("top", EDGE, margin), ("bottom", EDGE, margin), ("left", margin, EDGE),
                        ("right", margin, EDGE)):  # fmt: skip
@@ -50,11 +54,11 @@ def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = 
     return sheet.text()
 
 
-def _states(boxes: dict[str, Box], margin: int) -> str:
+def _states(boxes: dict[str, Box], margin: int, around: Container[str] = ()) -> str:
     sheet = Sheet()
     for state, box in boxes.items():
         sheet.frame(state, box, centre=f"{state}-center")
-        _hints(sheet, margin, state)
+        _hints(sheet, NOTHING if state in around else margin, state)
     return sheet.text()
 
 
@@ -143,6 +147,6 @@ def build(t: Theme) -> dict[str, str]:
         "widgets/background.svg": _surface(looks["popup"], 8),
         "widgets/tasks.svg": _states(tasks, inset + 2),
         **({"widgets/menubaritem.svg": _menus(shell, len(looks["panel"].rings))} if skin_for(t).dots else {}),
-        **{f"widgets/{name}.svg": _states(boxes, 6)
+        **{f"widgets/{name}.svg": _states(boxes, 6, AROUND if name != "viewitem" else ())
            for name, boxes in _controls(shell, skin_for(shell)).items()},
     }

@@ -848,6 +848,50 @@ def _cells(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+#: signs of maps: a bomber that goes down, a place and a target
+_MAP = {
+    "minimize": ("#############", "##.........##", ".##.......##.", "..##.....##..", "...##...##...", "....##.##....", ".....###.....", "......#......"),
+    "maximize": ("###########", *("#.........#",) * 9, "###########"),
+    "restore": (".....#.....", "....#.#....", "...#...#...", "..#.....#..", ".#.......#.", "#.........#", ".#.......#.", "..#.....#..", "...#...#...", "....#.#....", ".....#....."),
+    "close": ("....#####....", "..##.....##..", ".#.........#.", ".#.#.....#.#.", "#...#...#...#", "#....#.#....#", "#.....#.....#",
+              "#....#.#....#", "#...#...#...#", ".#.#.....#.#.", ".#.........#.", "..##.....##..", "....#####...."),
+}  # fmt: skip
+
+
+def _war_room(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """The bright frame of the largest screen, with a blue glow around it; the others have a thin blue line."""
+    pad = 16
+    f = Frame(top=30, side=3, bottom=3, title=20, edge=(6, 4), button=(22, 20), gap=4, align="Left", pad=pad, title_side=5, text_gap=8)
+    f = replace(f, rows=((*(t.title,) * 29, t.border), (*(t.caption,) * 29, mix(t.border, t.bg, 0.45))))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        strength = 0.5 if active else 0.1
+        for i in range(pad):
+            a = strength * ((i + 1) / pad) ** 2.4
+            c.rect(i, i, w - 2 * i, 1, t.border, a)
+            c.rect(i, h - 1 - i, w - 2 * i, 1, t.border, a)
+            c.rect(i, i + 1, 1, h - 2 * i - 2, t.border, a)
+            c.rect(w - 1 - i, i + 1, 1, h - 2 * i - 2, t.border, a)
+        x, y, fw, fh = pad, pad, w - 2 * pad, h - 2 * pad
+        thick, line = (2, t.text) if active else (1, t.border)
+        c.rect(x, y, fw, fh, line)
+        c.rect(x + thick, y + thick, fw - 2 * thick, fh - 2 * thick, t.bg)
+        c.rect(x + thick, y + thick, fw - 2 * thick, f.top - thick, t.border if active else mix(t.border, t.bg, 0.45))
+        c.rect(x + thick, y + thick, fw - 2 * thick, f.top - thick - 1, t.title if active else t.caption)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        paint = {"minimize": t.accent, "maximize": t.states["good"], "restore": t.states["good"], "close": t.states["bad"]}.get(name, t.text)
+        ink = mix(paint, t.caption, 0.35) if "inactive" in state else paint
+        if state.startswith(("hover", "pressed")):
+            c.rect(0, 0, 22, 20, WHITE if state.startswith("pressed") else paint)
+            ink = legible(t.bg, paint)
+        elif state.startswith("deact"):
+            ink = mix(paint, t.caption, 0.65)
+        _centred(c, _MAP.get(name) or GLYPHS[name], 22, 20, ink)
+
+    return f, draw, button
+
+
 def _sheet(t: Theme) -> tuple[Frame, Draw, Callable]:
     """A sheet with a thin line around it and no shadow; the active one is black, with a thick line below the title."""
     f = Frame(top=29, side=1, bottom=1, title=20, edge=(5, 4), button=(20, 20), gap=3, align="Center", title_side=5)
@@ -1387,7 +1431,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "instrument": _instrument, "cells": _cells, "contrast": _contrast,
+    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "instrument": _instrument, "cells": _cells, "warroom": _war_room, "contrast": _contrast,
     "geos": _geos, "ensemble": _ensemble, "mousedesk": _mousedesk, "cga": _cga, "screen": _screen, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

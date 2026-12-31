@@ -87,6 +87,7 @@ RELEASED = {
     "RethemeApple2-Regular.ttf": "20edcbba6fd4",
     "RethemeBay-Regular.ttf": "f2c9244aa40b",
     "RethemeBedstead-Regular.otf": "45160048c648",
+    "RethemeBeam-Regular.ttf": "e423bae3cd34",
     "RethemeBlank-Regular.ttf": "d9b442a0ee93",
     "RethemeCampus-Bold.ttf": "03bf5ec2d0e3",
     "RethemeCampus-Regular.ttf": "46e7851c529b",

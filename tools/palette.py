@@ -189,6 +189,19 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#7cc45e", "warn": "#ffd04a", "bad": "#ff6a50", "info": "#8fd0c4"},
     },
+    "wopr": {
+        "title": "WOPR (WarGames-inspired)", "group": "Film", "after": "magi", "rounding": 0.0,
+        # measured in stills: pale lavender letters and frames with a blue glow around them, blue lines, yellow headings,
+        # and the green, amber and red of the maps
+        "palette": {
+            "bg": "#05070f", "bar": "#03050b", "frame": "#090e1e", "text": "#d9d9ed", "dim": "#8da3d6",
+            "accent": "#4ad2fe", "accent2": "#ffa040", "border": "#2f66c4", "button": "#0b1430", "popup": "#070b17", "desktop": "#05070f",
+            "title": "#0c1736", "select": 0.35, "caption": "#05070f", "caption_text": "#8da3d6",
+            "highlight": "#1f5cc0", "highlight_text": "#ffffff", "lists": "#05070f", "section": "#0a1128",
+            "hover": "#14295a", "title_text": "#f6eaa8", "heading_text": "#f6eaa8",
+        },
+        "states": {"good": "#52e981", "warn": "#fadb70", "bad": "#ff5a46", "info": "#4ad2fe"},
+    },
     "gruvbox": {
         "title": "Gruvbox dark", "group": "Modern", "after": "smalltalk", "rounding": 4.0,
         "palette": {
@@ -629,7 +642,7 @@ def entry(name: str, about: dict, font: dict) -> dict:
             "caption_text": p["caption_text"], "highlight": h, "highlight_hovered": mix(h, WHITE, 0.12),
             "highlight_active": mix(h, WHITE, 0.22), "highlight_text": towards, "highlight_dim": mix(h, p["lists"], 0.6),
             "heading": p["bg"], "heading_hovered": p["hover"], "heading_active": mix(p["frame"], p["section"], 0.7),
-            "heading_text": p["text"], "list_bg": p["lists"],
+            "heading_text": p.get("heading_text", p["text"]), "list_bg": p["lists"],
         },
         "states": about["states"],
     }  # fmt: skip
