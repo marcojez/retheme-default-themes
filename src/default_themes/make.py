@@ -51,11 +51,11 @@ def files(t: Theme) -> dict[str, bytes]:
 def fonts(t: Theme) -> dict[str, bytes]:
     """What several themes share: fonts with their licences and credits, and the rule for
     how they are drawn."""
-    later = [name for name in t.recipe.needs if name in fontconfig.LATER]
-    loose = [name for name in t.families if name in fontconfig.LOOSE]
-    rule = {f"config/fontconfig/conf.d/{fontconfig.FILE}": fontconfig.rule(later=later, loose=loose).encode()}
+    if not t.recipe.fonts and not set(t.families) & (fontconfig.PIXEL_FONTS.keys() | fontconfig.LOOSE):
+        return {}
+    rule = {f"config/fontconfig/conf.d/{fontconfig.FILE}": fontconfig.rule().encode()}
     if not t.recipe.fonts:
-        return rule if later or loose else {}
+        return rule
     source = resources.files("default_themes").joinpath("data/fonts")
     texts = sorted(f.name for f in source.iterdir() if f.name.endswith((".txt", ".md")))
     out = {f"data/fonts/retheme/{name}": source.joinpath(name).read_bytes()

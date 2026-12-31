@@ -16,18 +16,15 @@ from __future__ import annotations
 from collections.abc import Sequence
 from xml.sax.saxutils import escape
 
-#: The pixel fonts and the size that fits their grid; matched by name, so one rule serves
-#: every theme.
-PIXEL_FONTS = {"Retheme Chicago": 14, "PR Number 3": 16} | {
-    f"Retheme {name}": 16 for name in (
-        "W95FA", "VGA", "Atari", "Topaz", "C64", "C64 Narrow", "Spectrum", "Spectrum Narrow",
-        "ZX81", "ZX81 Narrow")
+#: The pixel fonts and the size that fits their grid. Matched by name, and all of them in the file of every theme: there is
+#: only one place for it, and whichever theme is installed or updated last puts its own there, also while another is in use.
+PIXEL_FONTS = {"PR Number 3": 16} | {
+    f"Retheme {name}": size for size, names in {
+        14: ("Chicago", "MDA"), 15: ("Merlin", "Screen"),
+        16: ("W95FA", "VGA", "Atari", "Topaz", "C64", "C64 Narrow", "Spectrum", "Spectrum Narrow", "ZX81", "ZX81 Narrow",
+             "Swiss 2", "Swiss Slanted", "Operator", "Operator Mono", "Vdu 2", "System", "CGA", "MSX"),
+    }.items() for name in names
 }  # fmt: skip
-
-#: Later ones, with rules only in the themes that have them: one for all would make a new version of each
-LATER = {"Retheme Swiss 2": 16, "Retheme Swiss Slanted": 16, "Retheme Operator": 16, "Retheme Operator Mono": 16,
-         "Retheme Merlin": 15, "Retheme Screen": 15, "Retheme Vdu 2": 16, "Retheme System": 16,
-         "Retheme CGA": 16, "Retheme MDA": 14, "Retheme MSX": 16}  # fmt: skip
 
 #: A font with nothing but the invisible characters that Dolphin puts into names (``tools/build_fonts.py``)
 BLANK = "Retheme Blank"
@@ -47,8 +44,8 @@ def _match(tests: str, **edits: str) -> str:
     return f'  <match target="font">\n{tests}{lines}  </match>\n'
 
 
-def rule(folders: Sequence[str] = (), later: Sequence[str] = (), loose: Sequence[str] = ()) -> str:
-    """The file, with the rules for these fonts of ``LATER`` and of ``LOOSE``."""
+def rule(folders: Sequence[str] = ()) -> str:
+    """The file: the same for every theme."""
     out = [
         '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n',
         "  <!-- written by retheme: how its pixel fonts are drawn. fonts.conf comes first,\n"
@@ -56,7 +53,7 @@ def rule(folders: Sequence[str] = (), later: Sequence[str] = (), loose: Sequence
         '  <include ignore_missing="yes" prefix="xdg">fontconfig/fonts.conf</include>\n',
         *(f"  <dir>{escape(d)}</dir>\n" for d in folders),
     ]
-    for family, pixels in (PIXEL_FONTS | {name: LATER[name] for name in later}).items():
+    for family, pixels in PIXEL_FONTS.items():
         name = f'    <test name="family"><string>{escape(family)}</string></test>\n'
         out.append(_match(
             name, antialias="<bool>true</bool>", rgba="<const>none</const>",
@@ -71,7 +68,7 @@ def rule(folders: Sequence[str] = (), later: Sequence[str] = (), loose: Sequence
     out += (
         f'  <match target="pattern">\n    <test name="family" qual="any"><string>{escape(family)}</string></test>\n'
         f'    <edit name="family" mode="append" binding="same"><string>{BLANK}</string></edit>\n  </match>\n'
-        for family in loose
+        for family in sorted(LOOSE)
     )
     out.append("</fontconfig>\n")
     return "".join(out)
