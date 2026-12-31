@@ -466,7 +466,7 @@ def test_modern_themes_have_lists_like_windows(t):
 
 def test_pixel_fonts_have_a_rule():
     """Without one, they are smoothed like all others: a grey row above or below the letters."""
-    known = fontconfig.PIXEL_FONTS | fontconfig.LATER
+    known = fontconfig.PIXEL_FONTS
     for t in themes().values():
         for font in (t.recipe.ui, t.recipe.title, t.recipe.mono, t.recipe.menu):
             assert not font or not font.pixels or known.get(font.family) == font.pixels, (t.id, font)

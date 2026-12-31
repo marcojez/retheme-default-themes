@@ -2,6 +2,11 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31.4
+
+- Installing or updating themes no longer changes how the letters of the theme in use are drawn. Until now, the newer pixel fonts
+  could become soft, and lines in Dolphin loose, until the theme was loaded again.
+
 ## 2026.12.31.3
 
 - Kate's status bar shows its letters completely in all themes, such as the underscore in `en_US`. In 49 of them it cut off one to

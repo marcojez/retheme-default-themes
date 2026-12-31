@@ -23,8 +23,7 @@ screen fonts of Helvetica), their [slanted ones](../src/default_themes/data/slan
 [MDA](../src/default_themes/data/mda/README.md) (`ibm5151`), [MSX](../src/default_themes/data/msx/README.md) (`msx`: from C-BIOS, a free BIOS for it) and
 [Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`, `minitel`: unchanged, in the public domain) are in
 [folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry
-the licences of the fonts above: another one there makes a new version of each. For the same reason the rule for how a
-new pixel font is drawn goes into `LATER` in `draw/fontconfig.py`, not into `PIXEL_FONTS`. The same goes for fonts
+the licences of the fonts above: another one there makes a new version of each. The same goes for fonts
 that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegible, Go Mono); `extras.py` downloads those.
 
 ## Adding or changing one
@@ -39,6 +38,9 @@ that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegibl
   its file, its family and its folder in `extras.py`.
 - **Room above the capitals.** Two rows at least at 16 pixels, or they are cut off where a button is low. Letters that fill
   their 8 rows get them from `room`, without becoming smaller.
+- **One rule for all.** How pixel fonts are drawn is in `99-retheme.conf`, of which there is only one on a computer: the theme that was
+  installed or updated last puts its own there, also while another is in use. So it is the same in all themes, with every font in
+  `PIXEL_FONTS` and `LOOSE`. A new font there makes a new version of each theme; do not leave it out to avoid that.
 - **Invisible characters.** Dolphin puts U+200B and U+2060 into names, to say where a line may end. The tool adds them to
   every font: where they are missing, another font steps in and the lines of the name move apart. Fonts that stay as their makers
   published them get the two from [Retheme Blank](../src/default_themes/data/blank/README.md), which has nothing else. List such a

@@ -34,10 +34,10 @@ def prepare(theme_id: str, home: Path) -> None:
         shutil.copy(f, fonts)
     conf = home / ".config/fontconfig"
     conf.mkdir(parents=True)
-    from default_themes.draw.fontconfig import LATER, rule
+    from default_themes.draw.fontconfig import rule
 
     (conf / "conf.d").mkdir()
-    (conf / "conf.d/99-retheme.conf").write_text(rule([str(fonts), "/usr/share/fonts/truetype"], list(LATER)))
+    (conf / "conf.d/99-retheme.conf").write_text(rule([str(fonts), "/usr/share/fonts/truetype"]))
 
 
 def show(theme_id: str, out: str) -> None:

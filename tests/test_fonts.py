@@ -153,8 +153,6 @@ def test_every_font_in_use_has_them_or_gets_them():
     for t in themes().values():
         loose = fontconfig.LOOSE & set(t.families)
         assert (fontconfig.BLANK in extras.names(t)) == bool(loose), t.id
-        text = make.fonts(t).get(f"config/fontconfig/conf.d/{fontconfig.FILE}", b"").decode()
-        assert text.count(f"<string>{fontconfig.BLANK}</string>") == len(loose), t.id
 
 
 LINES = """
@@ -187,15 +185,28 @@ def test_lines_of_names_are_as_high_as_others(home):
         (folder / Path(str(file)).name).write_bytes(Path(str(file)).read_bytes())
     conf = home / ".config/fontconfig/conf.d" / fontconfig.FILE
     conf.parent.mkdir(parents=True, exist_ok=True)
-    conf.write_text(fontconfig.rule(loose=sorted(fontconfig.LOOSE)))
+    conf.write_text(fontconfig.rule())
     run = subprocess.run([sys.executable, "-c", LINES], capture_output=True, text=True, timeout=60,
                          env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})  # fmt: skip
     assert run.returncode == 0, run.stderr
 
 
+def test_all_themes_have_the_same_rule():
+    """There is one place for it. Whichever theme is installed or updated last puts its own there, while another is in use."""
+    name = f"config/fontconfig/conf.d/{fontconfig.FILE}"
+    found = {t.id: make.fonts(t) for t in themes().values()}
+    assert {files[name] for files in found.values() if files} == {fontconfig.rule().encode()}
+    for t in themes().values():
+        needs = set(t.families) & (fontconfig.PIXEL_FONTS.keys() | fontconfig.LOOSE)
+        assert name in found[t.id] or not (needs or t.recipe.fonts), t.id
+        assert {f"data/fonts/retheme/{f}" for f in t.recipe.fonts} <= set(found[t.id]), t.id
+
+
 def test_every_font_file_is_there():
     assert {f for t in themes().values() for f in t.recipe.fonts} == set(FAMILY)
-    assert set(PIXEL_FONTS) <= set(FAMILY.values())
+    beside = {f.name.partition("-")[0].removeprefix("Retheme").lower() for f in Path(str(FONTS)).parent.glob("*/*.[ot]tf")}
+    for family in set(PIXEL_FONTS) - set(FAMILY.values()):
+        assert family.removeprefix("Retheme").replace(" ", "").lower() in beside, family
 
 
 @pytest.mark.parametrize(("file", "native"), PIXEL)
@@ -300,6 +311,7 @@ def test_text_is_exact_and_headings_are_smooth(home, theirs):
     """In Qt, whatever System Settings turned on for every font."""
     pytest.importorskip("PyQt6")
     wanted = {f: c for t in themes().values() for f, c in make.fonts(t).items()}
+    wanted |= {f"data/fonts/{f.parent.name}/{f.name}": f.read_bytes() for f in Path(str(FONTS)).parent.glob("*/*.[ot]tf")}
     for name, content in wanted.items():
         path = paths.place(name)
         path.parent.mkdir(parents=True, exist_ok=True)
