@@ -1,10 +1,12 @@
 """The bundled pixel fonts, and the rules for drawing them."""
 
 import hashlib
+import importlib.util
 import json
 import os
 import subprocess
 import sys
+import unicodedata
 from importlib import resources
 from pathlib import Path
 
@@ -81,7 +83,8 @@ def test_fonts_have_what_dolphin_puts_into_names():
 #: fonts in folders of their own, as they are: none of them reaches anybody who has a file of this name
 RELEASED = {
     "Retheme-Sans-2-Bold.ttf": "22d283cef61f",
-    "RethemeApple-Regular.ttf": "19da409d4474",
+    "Retheme3270-Regular.ttf": "6c36f43d6f87",
+    "RethemeApple2-Regular.ttf": "20edcbba6fd4",
     "RethemeBedstead-Regular.otf": "45160048c648",
     "RethemeBlank-Regular.ttf": "d9b442a0ee93",
     "RethemeCga-Regular.ttf": "cf5f3f86b241",
@@ -89,22 +92,22 @@ RELEASED = {
     "RethemeIosevka2-Light.ttf": "2e51fbd2c39b",
     "RethemeIosevka2-Regular.ttf": "4f1bd23246eb",
     "RethemeMda-Regular.ttf": "22dd7c21b6d5",
-    "RethemeMerlin2-Bold.ttf": "f83e7e015e71",
-    "RethemeMerlin2-Regular.ttf": "8edd4cac384f",
-    "RethemeMsx-Regular.ttf": "fc48d199f4e8",
-    "RethemeOperator-Bold.ttf": "9f0fa91bdbd0",
-    "RethemeOperator-Regular.ttf": "064dbb7d5955",
-    "RethemeOperatorMono-Bold.ttf": "aef95ae0f1b7",
-    "RethemeOperatorMono-Regular.ttf": "5999fb0579d9",
-    "RethemeScreen2-Bold.ttf": "3fba3a07df04",
-    "RethemeScreen2-Regular.ttf": "db2008452ddb",
-    "RethemeSwiss3-Bold.ttf": "b960e6c49a58",
-    "RethemeSwiss3-Regular.ttf": "a24ef463cdc3",
-    "RethemeSwissSlanted2-Bold.ttf": "1509176385e2",
-    "RethemeSwissSlanted2-Regular.ttf": "fe6320d3fbf6",
-    "RethemeSystem2-Regular.ttf": "a9b59ccb4756",
-    "RethemeVdu2-Regular.ttf": "628702fd66ec",
-    "RethemeWideSlab3-Regular.ttf": "fa3b852ad7d9",
+    "RethemeMerlin3-Bold.ttf": "e18e9e893479",
+    "RethemeMerlin3-Regular.ttf": "21ed040072b4",
+    "RethemeMsx2-Regular.ttf": "0b535394844c",
+    "RethemeOperator2-Bold.ttf": "5107e0236d23",
+    "RethemeOperator2-Regular.ttf": "c663614c4b12",
+    "RethemeOperatorMono2-Bold.ttf": "40fbd0c23eee",
+    "RethemeOperatorMono2-Regular.ttf": "7e36631d9f8e",
+    "RethemeScreen3-Bold.ttf": "c870a46971cd",
+    "RethemeScreen3-Regular.ttf": "095a4c764ef2",
+    "RethemeSwiss4-Bold.ttf": "fc25847deee3",
+    "RethemeSwiss4-Regular.ttf": "f7c8c45e54c3",
+    "RethemeSwissSlanted3-Bold.ttf": "32d81c851eb5",
+    "RethemeSwissSlanted3-Regular.ttf": "41e8a09f6320",
+    "RethemeSystem3-Regular.ttf": "7b8808d6f3e5",
+    "RethemeVdu3-Regular.ttf": "03bac50d2570",
+    "RethemeWideSlab4-Regular.ttf": "477b7b3d1c92",
 }
 
 
@@ -148,11 +151,92 @@ def test_apple_and_teletext_have_all_letters_of_europe():
     """From another font they would be smoothed, and higher than a line. The two are drawn or completed here."""
     ttlib = pytest.importorskip("fontTools.ttLib")
     data = Path(str(FONTS)).parent
-    for file in ("apple/RethemeApple-Regular.ttf", "bedstead/RethemeBedstead-Regular.otf"):
+    for file in ("apple/RethemeApple2-Regular.ttf", "bedstead/RethemeBedstead-Regular.otf"):
         has = ttlib.TTFont(data / file).getBestCmap()
         assert not [chr(c) for c in EUROPE if c not in has], file
     drawn = [line.split(" ") for line in (SOURCES / "apple2.txt").read_text(encoding="utf-8").splitlines()]
     assert {name for name, *_ in drawn} >= set(map(chr, range(33, 127)))
+
+
+def test_fonts_have_greek_and_cyrillic():
+    """All that are drawn in pixels: from another font, letters are smoothed, and may be higher or lower than a line."""
+    ttlib = pytest.importorskip("fontTools.ttLib")
+    seen = set()
+    for file in Path(str(FONTS)).parent.glob("*/*.[ot]tf"):
+        font = ttlib.TTFont(file)
+        family = font["name"].getDebugName(16) or font["name"].getDebugName(1)
+        if family in PIXEL_FONTS or family in ("Retheme VT323", "Retheme 3270", "Retheme Go", "Retheme Bedstead", "Retheme Iosevka 2"):
+            seen.add(family)
+            assert not [chr(c) for c in EUROPE + OTHERS if c not in font.getBestCmap() and chr(c) not in "ŉſ"], file.name
+    assert len(seen) == len(PIXEL_FONTS) + 5
+
+
+def test_greek_words_are_in_one_font():
+    """MSX, the Atari and others only had a few letters, for maths. These give way to a whole alphabet."""
+    ttlib = pytest.importorskip("fontTools.ttLib")
+    pen = pytest.importorskip("fontTools.pens.recordingPen").DecomposingRecordingPen
+    greek = [c for c in OTHERS if c < 0x400]
+    data = Path(str(FONTS)).parent
+    for file in data.glob("*/*.[ot]tf"):
+        has = [c for c in greek if c in ttlib.TTFont(file).getBestCmap()]
+        assert len(has) in (0, len(greek)), file.name
+    spec = importlib.util.spec_from_file_location("build_fonts", SOURCES.parent / "build_fonts.py")
+    tool = importlib.util.module_from_spec(spec)
+    sys.modules["build_fonts"] = tool  # for its dataclasses
+    spec.loader.exec_module(tool)
+
+    def moved(points) -> set:
+        left, low = min(x for x, _ in points), min(y for _, y in points)
+        return {(x - left, y - low) for x, y in points}
+
+    some = 0
+    for font in (f for group in vars(tool).values() if isinstance(group, tuple) for f in group if isinstance(f, tool.Pixels)):
+        own = tool.read(font.source)
+        few = [ord(c) for c in "αδεσ" if ord(c) in own]
+        if not few or sum(c in own for c in greek) > 60:
+            continue
+        some += 1
+        built = ttlib.TTFont(next(data.glob(f"*/{font.out}")))
+        glyphs, cmap = built.getGlyphSet(), built.getBestCmap()
+        for code in few:
+            lines = pen(glyphs)
+            glyphs[cmap[code]].draw(lines)
+            now = moved([at for _, args in lines.value for at in args])
+            assert now != moved([(x * tool.PIXEL, y * tool.PIXEL) for line in tool.outlines(own[code][0]) for x, y in line]), (
+                f"{font.out}: {chr(code)}")
+    assert some >= 2
+
+
+#: Letters that may look alike: because languages draw them alike, or because eight rows are too few for a difference
+ALIKE = ("ÐðĐđ", "ŞşȘș", "ŢţȚț", "Il", "ĔĕĚě", "ÍíĹĺĿŀ")
+
+
+def test_no_letter_looks_like_another():
+    """IBM 3270's ŋ was an n, Chicago's Ä an A, and W95FA's ý a y. Nobody saw it, as all tests were in Italian and English."""
+    ttlib = pytest.importorskip("fontTools.ttLib")
+    pen = pytest.importorskip("fontTools.pens.recordingPen").DecomposingRecordingPen
+    letters = [chr(c) for c in EUROPE + OTHERS if chr(c).isalpha()]
+    for file in Path(str(FONTS)).parent.glob("*/*.[ot]tf"):
+        font = ttlib.TTFont(file)
+        glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
+
+        def drawn(letter: str) -> str:
+            lines = pen(glyphs)
+            glyphs[cmap[ord(letter)]].draw(lines)
+            return str(lines.value)
+
+        look = {letter: drawn(letter) for letter in letters if ord(letter) in cmap}
+        for letter, lines in look.items():  # an accent is there
+            base = unicodedata.normalize("NFD", letter)[0]
+            assert base == letter or base not in look or look[base] != lines, f"{file.name}: {letter} is {base}"
+        same = {}
+        for letter in look:
+            if letter <= "\u024f":
+                same.setdefault(look[letter], []).append(letter)
+        for group in same.values():
+            alike = {next((k for k in ALIKE if x in k), x).lower() for x in group}
+            if "Cga" not in file.name and "ZX81" not in file.name:  # IBM drew ã like ā, and the ZX81 has no small letters
+                assert len(alike) == 1, f"{file.name}: {''.join(group)}"
 
 
 def test_cedillas_and_commas_are_below_the_letter():
@@ -233,6 +317,8 @@ for description, letters in json.loads(sys.argv[1]).items():
 
 #: of all languages that are written with Latin letters in Europe
 EUROPE = [c for c in (*range(33, 127), *range(0xA1, 0x180), *range(0x218, 0x21C)) if c != 0xAD]
+#: Greek and Cyrillic, as far as today's languages of Europe have them
+OTHERS = [c for c in (*range(0x386, 0x3CF), *range(0x400, 0x460), 0x490, 0x491) if chr(c).isalpha()]
 
 
 def test_letters_fit_into_a_line(home):
@@ -245,7 +331,7 @@ def test_letters_fit_into_a_line(home):
         (folder / file.name).write_bytes(file.read_bytes())
         font = ttlib.TTFont(file)
         family = font["name"].getDebugName(16) or font["name"].getDebugName(1)
-        ours[family] = "".join(chr(c) for c in EUROPE if c in font.getBestCmap())
+        ours[family] = "".join(chr(c) for c in EUROPE + OTHERS if c in font.getBestCmap())
     conf = home / ".config/fontconfig/conf.d" / fontconfig.FILE
     conf.parent.mkdir(parents=True, exist_ok=True)
     conf.write_text(fontconfig.rule())

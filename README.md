@@ -79,7 +79,7 @@ licences:
 | Fonts Atari, Go | `atari_st`, CDE and `plan9` | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
 | Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` `macos9` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |
 | Font Apple, drawn for retheme | `apple2` `apple2_amber` `zx81` | [MIT](src/default_themes/data/apple/LICENSE.txt) | ✅ | ✅ | ✅ |
-| Font [IBM 3270](https://github.com/rbanffy/3270font) | `ibm3270` | BSD 3-clause and others, in the pack | ✅ | ✅ | ✅ |
+| Font 3270, from [3270font](https://github.com/rbanffy/3270font) | `ibm3270` | [BSD 3-clause and OFL 1.1](src/default_themes/data/ibm3270/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font [Bedstead](https://bjh21.me.uk/bedstead/) | `teletext` `minitel` | [public domain (CC0)](src/default_themes/data/bedstead/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font [Go Mono](https://go.dev/blog/go-fonts) | `plan9` | BSD 3-clause, in the pack | ✅ | ✅ | ✅ |
 | Fonts [IBM Plex](https://github.com/IBM/plex) Sans, Serif and Mono | `gruvbox` `gruvbox_light` `nord` `nord_light` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `synthwave_sunset` `synthwave_night`, Serif and Mono: `epaper` | OFL 1.1, in the pack | ✅ | ✅ under another name | only together with software |

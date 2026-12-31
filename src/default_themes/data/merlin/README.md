@@ -1,4 +1,4 @@
-# Retheme Merlin 2
+# Retheme Merlin 3
 
 [Workplace Sans](https://altsan.org/creative/fonts/workplace/) 1.04 by Alexander Taylor, regular and bold: his own drawing
 of letters like those of OS/2's WarpSans, under the [SIL Open Font License](LICENSE.txt). Arrows and other characters it

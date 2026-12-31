@@ -1,4 +1,4 @@
-# Retheme Swiss Slanted 2
+# Retheme Swiss Slanted 3
 
 The screen fonts "Helvetica" 12, oblique and bold oblique, that Adobe and Digital Equipment gave to the X Window System
 ([font-adobe-75dpi](https://gitlab.freedesktop.org/xorg/font/adobe-75dpi) 1.0.4), under [their licence](LICENSE.txt).

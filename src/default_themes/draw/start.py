@@ -41,18 +41,13 @@ BEDSTEAD_FILE = "../bedstead/RethemeBedstead-Regular.otf"
 
 def _file(font: Font) -> str:
     """The bundled font's file."""
-    if font.family == MERLIN:
-        return f"../merlin/RethemeMerlin2-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
-    if font.family in (SWISS, SLANTED):
-        kind = ("swiss/RethemeSwiss3", "slanted/RethemeSwissSlanted2")[font.family == SLANTED]
-        return f"../{kind}-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
-    if font.family in (APPLE, CGA, MDA, MSX):
-        name = font.family.split()[-1]
-        return f"../{name.lower()}/Retheme{name.capitalize()}-Regular.ttf"
     if font.family == BEDSTEAD:
         return BEDSTEAD_FILE
-    if font.family == OPERATOR:
-        return f"../operator/RethemeOperator-{'Bold' if font.weight >= 700 else 'Regular'}.ttf"
+    if font.family in (APPLE, CGA, MDA, MERLIN, MSX, OPERATOR, SLANTED, SWISS):  # as in "Retheme Swiss Slanted 3"
+        words = font.family.removeprefix("Retheme ").split()
+        folder = next(w for w in reversed(words) if w.isalpha()).lower()
+        bold = font.weight >= 700 and font.family in (MERLIN, OPERATOR, SLANTED, SWISS)
+        return f"../{folder}/Retheme{''.join(w.capitalize() for w in words)}-{'Bold' if bold else 'Regular'}.ttf"
     name = font.family.removeprefix("Retheme ").replace(" ", "-")
     bold = "-Bold" if font.weight >= 700 and name == "W95FA" else ""
     return f"Retheme-{name}{bold}.ttf"

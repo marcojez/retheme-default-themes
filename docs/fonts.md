@@ -22,10 +22,11 @@ screen fonts of Helvetica), their [slanted ones](../src/default_themes/data/slan
 [CGA](../src/default_themes/data/cga/README.md) (`amstrad_cpc`: IBM's letters are nearly the same as Amstrad's, whose fonts by others name no licence),
 [MDA](../src/default_themes/data/mda/README.md) (`ibm5151`), [MSX](../src/default_themes/data/msx/README.md) (`msx`: from C-BIOS, a free BIOS for it) and
 [Apple](../src/default_themes/data/apple/README.md) (`apple2`, and the terminal of `zx81`: drawn by us as text, `tools/fonts/apple2.txt`) and
-[Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`, `minitel`: in the public domain, with a few more letters) are in
+[Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`, `minitel`: in the public domain, with a few more letters) and
+[3270](../src/default_themes/data/ibm3270/README.md) (`ibm3270`: IBM's terminals) are in
 [folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry
 the licences of the fonts above: another one there makes a new version of each. The same goes for fonts
-that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegible, Go Mono); `extras.py` downloads those.
+that are packed unchanged (DejaVu, IBM Plex Sans, Atkinson Hyperlegible, Go Mono); `extras.py` downloads those.
 
 ## Adding or changing one
 
@@ -35,14 +36,18 @@ that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegibl
 - **Reserved names.** Some OFL fonts reserve their name for unchanged copies; ours may then not
   contain it. That is why the font made from Selawik is called "Retheme Sans".
 - **A new name for each change.** The fonts in `data/fonts` belong to a theme's version. Those in folders of their own do not: retheme
-  leaves them alone where they are installed. When one of them changes, give it another number, as in "Retheme Swiss 3", in
+  leaves them alone where they are installed. When one of them changes, give it another number, as in "Retheme Swiss 4", in
   its file, its family and its folder in `extras.py`.
 - **Room above the capitals.** Two rows at least at 16 pixels, or they are cut off where a button is low. Letters that fill
   their 8 rows get them from `room`, without becoming smaller.
 - **Letters fit into a line.** Labels are exactly one line high and cut off the rest, such as the ring of Å or the cedilla of ş.
   Letters of pixel fonts that are too high lose rows (`fitted`), as screen fonts have always done it; those of outline fonts are
   made lower down to the limits in `Outlines.fit`. Hinting can move an accent by a pixel, so measure at the theme's own size:
-  `test_letters_fit_into_a_line` does, for all of Europe's Latin letters.
+  `test_letters_fit_into_a_line` does, for all of Europe's Latin letters, Greek and Cyrillic.
+- **Accents of their own.** Look at an enlarged sheet of all accented letters before you use a font. Redrawn ones had lost some
+  (`bare`, `own` and `accented` put them back), and thin ones get what they lack from their own letters (`thin`), as Unscii's
+  are bold.
+- **Letters that Unscii lacks** (Serbian, Macedonian, Ukrainian and Belarusian ones) are in `tools/fonts/unscii-more.txt`, drawn by us.
 - **One rule for all.** How pixel fonts are drawn is in `99-retheme.conf`, of which there is only one on a computer: the theme that was
   installed or updated last puts its own there, also while another is in use. So it is the same in all themes, with every font in
   `PIXEL_FONTS` and `LOOSE`. A new font there makes a new version of each theme; do not leave it out to avoid that.

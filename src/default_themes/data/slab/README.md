@@ -1,4 +1,4 @@
-# Retheme Wide Slab 3
+# Retheme Wide Slab 4
 
 [Kelly Slab](https://github.com/google/fonts/tree/main/ofl/kellyslab) by Denis Masharov, under the
 [SIL Open Font License](LICENSE.txt).

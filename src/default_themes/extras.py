@@ -21,7 +21,7 @@ from pathlib import Path
 from default_themes import icons
 from default_themes.draw.fontconfig import BLANK, LOOSE
 from default_themes.icons.sets import SETS
-from default_themes.theme import APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BEDSTEAD, CGA, GO_MONO, IOSEVKA, KODE, MDA, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, SYSTEM, VDU, WIDE_SLAB, Theme
+from default_themes.theme import APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BEDSTEAD, CGA, GO_MONO, IBM3270, IOSEVKA, KODE, MDA, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, SYSTEM, VDU, WIDE_SLAB, Theme
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -44,8 +44,6 @@ HYPERLEGIBLE_MONO = ("https://github.com/googlefonts/atkinson-hyperlegible-next-
 ARCHIVO_NARROW = ("https://github.com/Omnibus-Type/ArchivoNarrow", "9793ec77b6682a26bc7a6ed523ca65cc3cb90aec")
 KODE_MONO = ("https://github.com/isaozler/kode-mono", "e406ab730760dcd351f2f8d18764ab41b6eb0ab0")
 GO_FONTS = ("https://github.com/golang/image", "eae7e8f60254a10df19f06d97f8ea61e95408f32")
-IBM3270 = ("https://github.com/rbanffy/3270font/releases/download/v3.0.1/3270_fonts_d916271.zip",
-           "623fb815b16d6c4940b5014a21c5474ef6cddb02c325d03f153341b676b4cffa")  # fmt: skip
 
 
 def _checkout(source: tuple[str, str], *folders: str) -> Path:
@@ -172,13 +170,6 @@ def _go_mono(out: Path) -> None:
         shutil.copy(top / file, out)
 
 
-def _ibm3270(out: Path) -> None:
-    out.mkdir(parents=True)
-    with _archive(IBM3270) as z:
-        for name in ("LICENSE.txt", "3270-Regular.ttf"):
-            (out / name).write_bytes(z.read(name))
-
-
 def _ours(name: str, without: str = "") -> Callable[[Path], None]:
     """A folder of ``data`` with fonts, most of them made by ``tools/build_fonts.py``, and their licence."""
 
@@ -195,28 +186,28 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     "DejaVu Sans": (f"{FONTS}/DejaVuSans", _dejavu("DejaVuSans")),
     "DejaVu Sans Mono": (f"{FONTS}/DejaVuSansMono", _dejavu("DejaVuSansMono")),
     "DejaVu Sans Condensed": (f"{FONTS}/DejaVuSansCondensed", _dejavu("DejaVuSansCondensed")),
-    "IBM 3270": (f"{FONTS}/IBM3270", _ibm3270),
+    IBM3270: (f"{FONTS}/Retheme3270", _ours("ibm3270")),
     IOSEVKA: (f"{FONTS}/RethemeIosevka2", _ours("iosevka")),
-    SWISS: (f"{FONTS}/RethemeSwiss3", _ours("swiss")),
+    SWISS: (f"{FONTS}/RethemeSwiss4", _ours("swiss")),
     SANS_BOLD: (f"{FONTS}/RethemeSansBold2", _ours("sans")),
-    WIDE_SLAB: (f"{FONTS}/RethemeWideSlab3", _ours("slab")),
+    WIDE_SLAB: (f"{FONTS}/RethemeWideSlab4", _ours("slab")),
     KODE: (f"{FONTS}/KodeMono", _styles(KODE_MONO, "OFL.txt", "fonts/ttf/KodeMono", ("Regular", "Bold"))),
     ARCHIVO: (f"{FONTS}/ArchivoNarrow", _styles(ARCHIVO_NARROW, "OFL.txt", "fonts/ttf/ArchivoNarrow",
                                                 ("Regular", "Medium", "Bold", "Italic", "BoldItalic"))),
     BLANK: (f"{FONTS}/RethemeBlank", _ours("blank")),
-    APPLE: (f"{FONTS}/RethemeApple", _ours("apple")),
+    APPLE: (f"{FONTS}/RethemeApple2", _ours("apple")),
     CGA: (f"{FONTS}/RethemeCga", _ours("cga")),
     MDA: (f"{FONTS}/RethemeMda", _ours("mda")),
-    MSX: (f"{FONTS}/RethemeMsx", _ours("msx")),
-    VDU: (f"{FONTS}/RethemeVdu2", _ours("vdu")),
-    SYSTEM: (f"{FONTS}/RethemeSystem2", _ours("system")),
-    SCREEN: (f"{FONTS}/RethemeScreen2", _ours("screen")),
-    MERLIN: (f"{FONTS}/RethemeMerlin2", _ours("merlin")),
-    SLANTED: (f"{FONTS}/RethemeSwissSlanted2", _ours("slanted")),
+    MSX: (f"{FONTS}/RethemeMsx2", _ours("msx")),
+    VDU: (f"{FONTS}/RethemeVdu3", _ours("vdu")),
+    SYSTEM: (f"{FONTS}/RethemeSystem3", _ours("system")),
+    SCREEN: (f"{FONTS}/RethemeScreen3", _ours("screen")),
+    MERLIN: (f"{FONTS}/RethemeMerlin3", _ours("merlin")),
+    SLANTED: (f"{FONTS}/RethemeSwissSlanted3", _ours("slanted")),
     BEDSTEAD: (f"{FONTS}/RethemeBedstead", _ours("bedstead")),
     GO_MONO: (f"{FONTS}/GoMono", _go_mono),
-    OPERATOR: (f"{FONTS}/RethemeOperator", _ours("operator", without="*Mono*")),
-    OPERATOR_MONO: (f"{FONTS}/RethemeOperatorMono", _ours("operator", without="RethemeOperator-*")),
+    OPERATOR: (f"{FONTS}/RethemeOperator2", _ours("operator", without="*Mono*")),
+    OPERATOR_MONO: (f"{FONTS}/RethemeOperatorMono2", _ours("operator", without="RethemeOperator2-*")),
     PLEX: (f"{FONTS}/IBMPlexSans", _styles(IBM_PLEX, "packages/plex-sans/LICENSE.txt",
                                            "packages/plex-sans/fonts/complete/ttf/IBMPlexSans")),
     PLEX_SERIF: (f"{FONTS}/IBMPlexSerif", _styles(IBM_PLEX, "packages/plex-serif/LICENSE.txt",

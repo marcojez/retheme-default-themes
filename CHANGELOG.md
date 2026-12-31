@@ -2,6 +2,22 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31.7
+
+- `macintosh`, `macos9`: Ä, Ö, Ü, Á, Ó, Ë, Ï, Ć and î have their accents, which were missing. Č, Ř, Ů and Ã had only a dot, or the
+  dots of an Ä.
+- `win31`, `win95`, `vaporwave`: ý, ÿ and Ý have their accents. Bold ß is no longer a B, and the dots of bold ä, ö and ü no longer
+  run together. `win31` shows € and Œ in titles and menus instead of a bar.
+- `win31`, `win95`, `vaporwave`, `xerox_star`, `msx`: Polish, Czech, Hungarian, Turkish and other words are in one weight. Letters such
+  as ł, č and ş were bold, as they came from another font.
+  The same goes for the terminal of IRIX, and for Maltese and Sámi in `os2_warp` and `apple2`.
+- `nextstep`, IRIX: ő and ű have two strokes instead of the wave of õ. `apple2`: Ū no longer looks like O, nor ģ like g.
+  `msx`: Ä and Ü no longer look like A and O.
+- Greek and Cyrillic letters are complete in narrow labels in all themes. In 41 of them some were cut off, such as Ќ, Ў or ђ.
+  `amber`, `ibm3270`, the DOS programs, CDE and `plan9` now have them in their own style. Greek words are in one style in `msx`,
+  `atari_st`, `macintosh`, `macos9` and `lcars`, too.
+- ŋ, for the Sámi languages, is complete in `lcars`, where lines are 1 pixel higher, and has its hook in `ibm3270`, where it was an n.
+
 ## 2026.12.31.6
 
 - Letters with accents, rings or cedillas are complete in narrow labels, such as those in status bars. In 32 themes some were

@@ -214,17 +214,17 @@ _FALLBACK = {
 #: Iosevka Term, cut down to 450 kB a file; ``extras.py`` packs it
 IOSEVKA = "Retheme Iosevka 2"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
-WIDE_SLAB, KODE, ARCHIVO = "Retheme Wide Slab 3", "Kode Mono", "Archivo Narrow"
+WIDE_SLAB, KODE, ARCHIVO = "Retheme Wide Slab 4", "Kode Mono", "Archivo Narrow"
 PLEX_SERIF, PLEX_MONO = "IBM Plex Serif", "IBM Plex Mono"
-VDU = "Retheme Vdu 2"  # RISC OS's
-SYSTEM = "Retheme System 2"  # Windows 3.1's
+VDU = "Retheme Vdu 3"  # RISC OS's
+SYSTEM = "Retheme System 3"  # Windows 3.1's
 #: IBM's first two graphics cards, and MSX
-CGA, MDA, MSX = "Retheme CGA", "Retheme MDA", "Retheme MSX"
-MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin 2", "Retheme Screen 2", "Retheme Sans 2 Bold"
+CGA, MDA, MSX = "Retheme CGA", "Retheme MDA", "Retheme MSX 2"
+MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin 3", "Retheme Screen 3", "Retheme Sans 2 Bold"
 #: With a number since they changed: a font that is on a computer already is never replaced
-SWISS, SLANTED = "Retheme Swiss 3", "Retheme Swiss Slanted 2"
+SWISS, SLANTED = "Retheme Swiss 4", "Retheme Swiss Slanted 3"
 GO_MONO = "Go Mono"
-OPERATOR, OPERATOR_MONO = "Retheme Operator", "Retheme Operator Mono"
+OPERATOR, OPERATOR_MONO = "Retheme Operator 2", "Retheme Operator Mono 2"
 #: The letters of television sets, in the public domain
 BEDSTEAD = "Retheme Bedstead"
 #: For modern themes; Open Font License
@@ -242,7 +242,8 @@ def _pixel(name: str, size: int = 16, weight: int = 400) -> Font:
     return Font(f"Retheme {name}", pixels=size, weight=weight)
 
 
-APPLE = "Retheme Apple"  # drawn for retheme: ``tools/fonts/apple2.txt``
+IBM3270 = "Retheme 3270"
+APPLE = "Retheme Apple 2"  # drawn for retheme: ``tools/fonts/apple2.txt``
 _APPLE_II = Font(APPLE, pixels=16)
 
 
@@ -449,8 +450,7 @@ RECIPES: dict[str, Recipe] = {
     # ---- terminals
     "amber": _crt("Amber terminal", Font("Retheme VT323", 15), Font("Retheme VT323", 15),
                   fonts=_files("VT323")),
-    "ibm3270": _crt("Green screen", Font("IBM 3270", 13), Font("IBM 3270", 13),
-                    needs=("IBM 3270",)),
+    "ibm3270": _crt("Green screen", Font(IBM3270, 13), Font(IBM3270, 13), needs=(IBM3270,)),
     "apple2": _crt("Apple II-inspired", _APPLE_II, _APPLE_II, "Apple II", needs=(APPLE,)),
     "apple2_amber": _crt("Apple II-inspired, amber", _APPLE_II, _APPLE_II, "Apple II",
                          needs=(APPLE,)),

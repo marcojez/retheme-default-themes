@@ -67,5 +67,5 @@ def test_square_pictures_have_the_size_of_an_icon():
 
 
 def test_text_in_pixels():
-    assert start.pixels("]", "../apple/RethemeApple-Regular.ttf", 16) and all(
+    assert start.pixels("]", "../apple/RethemeApple2-Regular.ttf", 16) and all(
         set(row) <= {"#", "."} for row in start.pixels("Start", "Retheme-W95FA-Bold.ttf", 16))  # fmt: skip
