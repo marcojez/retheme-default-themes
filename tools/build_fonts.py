@@ -27,6 +27,7 @@ a power of two, because FreeType rounds others to 1/64 of a pixel off.
 from __future__ import annotations
 
 import shutil
+import struct
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
@@ -54,6 +55,8 @@ class Source:
     pixel: float = 100
     scale: tuple[int, int] = (1, 1)  # columns, rows
     below: int = 0  # rows below the baseline, for .hex files, which do not say
+    size: int = 0  # for .fnt files, which have several
+    heavy: bool = False  # every dot has another one on its right, as GEOS itself made bold letters
 
 
 @dataclass(frozen=True)
@@ -203,6 +206,36 @@ VDU = (
         "http://www.apache.org/licenses/LICENSE-2.0"),
         Source(ACORN, scale=(1, 2)), 14, 2, (_narrow(_FILL_8, below=1),), columns=8, skip=_BLOCKS, room=2),
 )  # fmt: skip
+
+#: The letters of GEOS on PCs: thin ones, which it also had on the C64 and the Apple II, bold ones, and some for terminals
+CAMPUS, BAY, PRAIRIE = "Universi.fnt", "Berkeley.fnt", "Bison.fnt"
+
+
+def _softworks(font: str, size: int, change: str = "outlines instead of bitmaps") -> Notice:
+    return Notice(
+        f"The font {font} {size} of PC/GEOS (https://github.com/bluewaysw/pcgeos), by Berkeley Softworks, GeoWorks and Breadbox. "
+        f"Changed for retheme: {change}, more letters, another name.{_UNSCII}",
+        "Apache License, Version 2.0, see LICENSE.txt", "http://www.apache.org/licenses/LICENSE-2.0")  # fmt: skip
+
+
+#: By their folders. Those for the two home computers have the size of their screens' dots: two by two, or one by two with
+#: strokes twice as wide
+GEOS = {
+    "campus": tuple(
+        Pixels(f"RethemeCampus-{style}.ttf", "Retheme Campus", _softworks("University", 12), Source(CAMPUS, size=12, heavy=style == "Bold"),
+               13, 3, (_FILL,), bold=style == "Bold", skip=_BLOCKS)
+        for style in ("Regular", "Bold")),
+    "quad": (
+        Pixels("RethemeCampusQuad-Regular.ttf", "Retheme Campus Quad", _softworks("University", 9, "outlines, every dot four times"),
+               Source(CAMPUS, scale=(2, 2), size=9), 12, 4, (_narrow(_FILL_8, below=1),), skip=_BLOCKS, room=6),),
+    "slim": (
+        Pixels("RethemeCampusSlim-Regular.ttf", "Retheme Campus Slim", _softworks("University", 9, "outlines, bolder, every row twice"),
+               Source(CAMPUS, scale=(1, 2), size=9, heavy=True), 12, 4, (_narrow(_FILL_8, below=1),), skip=_BLOCKS, room=6),),
+    "bay": (
+        Pixels("RethemeBay-Regular.ttf", "Retheme Bay", _softworks("Berkeley", 12), Source(BAY, size=12), 13, 3, (_FILL,), skip=_BLOCKS),),
+    "prairie": (
+        Pixels("RethemePrairie-Regular.ttf", "Retheme Prairie", _softworks("Bison", 12), Source(PRAIRIE, size=12), 13, 3, (_FILL,), columns=7),),
+}  # fmt: skip
 
 WINE = "WineSystem.ttf"
 #: Windows 3.1's titles and menus. It has one weight, which is bold; as "Regular", nothing makes it bolder still
@@ -532,6 +565,12 @@ def read(s: Source) -> dict[int, tuple[Cells, int]]:
         found = (read_dots if s.file == APPLE else read_bdf)(SOURCES / s.file)
         own(s.file, found)
         return {c: (scaled(p), w * sx) for c, (p, w) in found.items()}
+    if s.file.endswith(".fnt"):
+        found = read_geos(SOURCES / s.file, s.size)
+        own(s.file, found, s.size)
+        if s.heavy:
+            found = {c: heavy(c, *char) for c, char in found.items()}
+        return {c: (scaled(p), w * sx) for c, (p, w) in found.items()}
     if s.file == ACORN:
         return {c: (scaled(p), w * sx) for c, (p, w) in read_acorn(SOURCES / s.file).items()}
     if s.file == WINE:
@@ -625,6 +664,32 @@ def read_strike(file: Path, size: int) -> dict[int, tuple[Cells, int]]:
             out[code] = pixels, m.Advance
     empty = out[ord("€")][0]  # a bar, as for all that Windows 3.1 did not have: Œ, œ and Ÿ, too
     return {code: char for code, char in out.items() if char[0] != empty}
+
+
+#: What PC/GEOS has where the Macintosh had something else
+_GEOS_CODES = {0xC6: "Δ", 0xDB: "¤", 0xDE: "ý", 0xDF: "Ý", 0xF0: ""}
+
+
+def read_geos(file: Path, size: int) -> dict[int, tuple[Cells, int]]:
+    """The bitmaps for this size in a font file of PC/GEOS (its Include/Internal/fontDr.def): a head with a list of sizes, and
+    for each a head of its own, a table of characters and their pictures. Numbers with a fraction have three bytes."""
+    content, out = file.read_bytes(), {}
+    first, last = struct.unpack_from("<HH", content, 33)
+    entries = [struct.unpack_from("<BBHHHH", content, at) for at in range(6 + first, 6 + last, 10)]
+    start = next(low | high << 16 for style, _, points, _, low, high in entries if (style, points) == (0, size))
+    baseline = struct.unpack_from("<Bh", content, start + 25)[1]
+    for i, code in enumerate(range(content[start + 40], content[start + 41] + 1)):
+        at, _, width, flags = struct.unpack_from("<HBhB", content, start + 71 + 8 * i)
+        ch = _GEOS_CODES.get(code) if code in _GEOS_CODES else bytes([code]).decode("mac_roman")
+        if not ch or code < 32 or code == 127 or not at or flags & 8:  # it has no picture
+            continue
+        wide, high, down, left = struct.unpack_from("<BBbb", content, start + at)
+        step = (wide + 7) // 8
+        rows = (int.from_bytes(content[start + at + 4 + y * step :][:step], "big") for y in range(high))
+        out[ord(ch)] = {(left + x, baseline - 1 - down - y) for y, row in enumerate(rows) for x in range(wide)
+                        if row >> (8 * step - 1 - x) & 1}, width  # fmt: skip
+    out.setdefault(0xA0, out[0x20])
+    return out
 
 
 def read_acorn(file: Path) -> dict[int, tuple[Cells, int]]:
@@ -774,6 +839,19 @@ def accented(chars: dict[int, tuple[Cells, int]], code: int, mark: str, above: i
     return inside(cells, width)
 
 
+def heavy(code: int, cells: Cells, width: int) -> tuple[Cells, int]:
+    """Every dot with another one on its right, but for accents that would become a bar: the dots of ä, and the wave of ñ."""
+    out = cells | {(x + 1, y) for x, y in cells}
+    rows = {y: sorted(x for x, at in cells if at == y) for _, y in cells}
+    mark, top = unicodedata.normalize("NFD", chr(code))[1:], max(rows, default=0)
+    if mark == "\u0308" and rows[top][1] - rows[top][0] == 2:
+        out = {c for c in out if c[1] < top} | {(rows[top][0], top), (rows[top][1] + 1, top)}
+    elif mark == "\u0303" and len(rows[top]) == len(rows[top - 1]) == 2:
+        left = rows[top - 1][0]
+        out = {c for c in out if c[1] < top - 1} | {(left + x, top - y) for y, row in enumerate((".##.#", "#.##.")) for x, dot in enumerate(row) if dot == "#"}
+    return out, width + bool(cells)
+
+
 def inside(cells: Cells, width: int) -> tuple[Cells, int]:
     """Nothing on the left of the letter's place, and a free column on its right."""
     left = min(0, min(x for x, _ in cells))
@@ -842,7 +920,7 @@ def thin(chars: dict[int, tuple[Cells, int]], above: int) -> None:
             (stem + 1 + (y - foot - 1) * (max(x for x, _ in c) - stem - 1) // max(1, top - foot - 1), y) for y in range(foot + 1, top)})
 
 
-def own(file: str, chars: dict[int, tuple[Cells, int]]) -> None:
+def own(file: str, chars: dict[int, tuple[Cells, int]], size: int = 0) -> None:
     """Correct accents that were lost when a font was redrawn, or that touch the letter."""
     marks = {"ChicagoFLF-Pixel.ttf": ROUND, "W95FA-Bold-Pixel.ttf": BOLD, "W95FA-Pixel.ttf": {"\u030A": THIN["\u030A"]}}.get(file, {})
     if marks:
@@ -859,6 +937,14 @@ def own(file: str, chars: dict[int, tuple[Cells, int]]) -> None:
                 chars[code] = {(x, y + (y > top)) for x, y in cells}, width
     if above := {"W95FA-Pixel.ttf": 13, "PixelOperator.ttf": 13, "PixelOperatorMono.ttf": 13, "wpsu-15.bdf": 12, "Scr15.bdf": 12, APPLE: 8}.get(file):
         thin(chars, above)
+    elif file in (CAMPUS, PRAIRIE, BAY):
+        chars[0xB7] = {(1 + x, max(y for _, y in chars[ord("x")][0]) // 2) for x in range(1 + (file == BAY))}, chars[ord(".")][1]
+        if file == PRAIRIE:  # Á and Â were the same
+            for code in range(0xC0, 0xDE):
+                if len(unicodedata.normalize("NFD", chr(code))) > 1 and code != 0xC7:
+                    chars.pop(code, None)
+        if file != BAY:
+            thin(chars, {9: 9, 12: 12}[size])
     elif file == "cbios-8.hex":
         for code in range(0xC0, 0xDE):  # their accents are part of the letter, so that Ü looked like O; a row above is free
             if len(unicodedata.normalize("NFD", chr(code))) > 1 and code != 0xC7:
@@ -1132,6 +1218,11 @@ def main() -> None:
         beside.mkdir(exist_ok=True)
         fonts |= {f"../{kind}/{b.out}": build(b) for b in made}
         shutil.copyfile(SOURCES / file, beside / "LICENSE.txt")
+    for kind, made in GEOS.items():
+        beside = OUT.parent / kind
+        beside.mkdir(exist_ok=True)
+        fonts |= {f"../{kind}/{b.out}": build(b) for b in made}
+        shutil.copyfile(SOURCES / "LICENSE-Apache-2.0.txt", beside / "LICENSE.txt")
     beside = OUT.parent / "ibm3270"
     beside.mkdir(exist_ok=True)
     fonts["../ibm3270/" + IBM_3270.out] = font = TTFont(SOURCES / IBM_3270.source)

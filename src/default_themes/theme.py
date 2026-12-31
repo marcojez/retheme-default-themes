@@ -225,6 +225,9 @@ MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin 3", "Retheme Screen 3", "Retheme San
 SWISS, SLANTED = "Retheme Swiss 4", "Retheme Swiss Slanted 3"
 GO_MONO = "Go Mono"
 OPERATOR, OPERATOR_MONO = "Retheme Operator 2", "Retheme Operator Mono 2"
+#: The letters of GEOS: thin and bold ones and those for terminals on PCs, and as they were on the C64 and the Apple II
+CAMPUS, BAY, PRAIRIE = "Retheme Campus", "Retheme Bay", "Retheme Prairie"
+CAMPUS_QUAD, CAMPUS_SLIM = "Retheme Campus Quad", "Retheme Campus Slim"
 #: The letters of television sets, in the public domain
 BEDSTEAD = "Retheme Bedstead"
 #: For modern themes; Open Font License
@@ -382,10 +385,18 @@ _CGA = (
 )  # fmt: skip
 
 
-def _geos(name: str, buttons: tuple[str, str], terminal: tuple[str, str]) -> Recipe:
-    return Recipe(name, relief="geos", ui=Font(OPERATOR, pixels=16, weight=700), title=Font(OPERATOR, pixels=16, weight=700),
-                  mono=Font(OPERATOR_MONO, pixels=16), icons="GEOS", terminal=terminal, tooltip=terminal, needs=(OPERATOR, OPERATOR_MONO),
-                  buttons=buttons)  # fmt: skip
+def _pc_geos(year: int, relief: str, icons: str, buttons: tuple[str, str]) -> Recipe:
+    bold = Font(BAY, pixels=16)
+    return Recipe(f"GEOS-inspired, PC of {year}", relief=relief, ui=Font(CAMPUS, pixels=16), title=bold, menu=bold, mono=Font(PRAIRIE, pixels=16),
+                  icons=icons, terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS, tooltip=("#ffff55", "#000000"),
+                  needs=(BAY, CAMPUS, PRAIRIE), buttons=buttons)  # fmt: skip
+
+
+def _geos(name: str, letters: str, own: Font, buttons: tuple[str, str], terminal: tuple[str, str]) -> Recipe:
+    """``own``: the letters of the computer itself, for terminals."""
+    font = Font(letters, pixels=16)
+    more = {"needs": (letters, own.family)} if own == _APPLE_II else {"needs": (letters,), "fonts": _files("C64-Narrow")}
+    return Recipe(name, relief="geos", ui=font, title=font, mono=own, icons="GEOS", terminal=terminal, tooltip=terminal, buttons=buttons, **more)
 
 
 def _mousedesk(name: str) -> Recipe:
@@ -468,8 +479,10 @@ RECIPES: dict[str, Recipe] = {
     # ---- home computers
     "apple2_mousedesk": _mousedesk("MouseDesk-inspired"),
     "apple2_mousedesk_amber": _mousedesk("MouseDesk-inspired, amber"),
-    "geos": _geos("GEOS-inspired", ("", "IAX"), ("#c0c0c0", "#303030")),
-    "apple2_geos": _geos("GEOS-inspired, Apple II", ("A", "IX"), ("#ffffff", "#000000")),
+    "c64_geos": _geos("GEOS-inspired, Commodore 64", CAMPUS_QUAD, _pixel("C64 Narrow"), ("", "IAX"), ("#c0c0c0", "#303030")),
+    "apple2_geos": _geos("GEOS-inspired, Apple II", CAMPUS_SLIM, _APPLE_II, ("A", "IX"), ("#ffffff", "#000000")),
+    "pc_geos": _pc_geos(1990, "ensemble", "GeoWorks", ("M", "IA")),
+    "newdeal_geos": _pc_geos(2000, "newdeal", "NewDeal", ("M", "IAX")),
     "c64": Recipe(
         "Commodore 64-inspired", relief="outline", ui=_pixel("C64 Narrow"), title=_pixel("C64"),
         mono=_pixel("C64"), icons="Commodore 64", ansi=_C64_COLOURS,

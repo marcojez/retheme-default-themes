@@ -18,10 +18,12 @@ screen fonts of Helvetica), their [slanted ones](../src/default_themes/data/slan
 [System](../src/default_themes/data/system/README.md) (`win31`: titles and menus, from Wine),
 [Wide Slab](../src/default_themes/data/slab/README.md) (`mother`: Kelly Slab, made wider as the film did with another font),
 [Merlin](../src/default_themes/data/merlin/README.md) (`os2_warp`: Workplace Sans, drawn after WarpSans by Alexander Taylor),
-[Operator](../src/default_themes/data/operator/README.md) (`xerox_star`, and bold in `geos`: thin letters on 16 pixels),
+[Operator](../src/default_themes/data/operator/README.md) (`xerox_star`: thin letters on 16 pixels),
+[Campus](../src/default_themes/data/campus/README.md), its [Quad](../src/default_themes/data/quad/README.md) and [Slim](../src/default_themes/data/slim/README.md) shapes,
+[Bay](../src/default_themes/data/bay/README.md) and [Prairie](../src/default_themes/data/prairie/README.md) (the themes after GEOS: its own letters, from the source of PC/GEOS),
 [CGA](../src/default_themes/data/cga/README.md) (`amstrad_cpc`: IBM's letters are nearly the same as Amstrad's, whose fonts by others name no licence),
 [MDA](../src/default_themes/data/mda/README.md) (`ibm5151`), [MSX](../src/default_themes/data/msx/README.md) (`msx`: from C-BIOS, a free BIOS for it) and
-[Apple](../src/default_themes/data/apple/README.md) (`apple2`, and the terminal of `zx81`: drawn by us as text, `tools/fonts/apple2.txt`) and
+[Apple](../src/default_themes/data/apple/README.md) (`apple2`, and the terminals of `zx81` and `apple2_geos`: drawn by us as text, `tools/fonts/apple2.txt`) and
 [Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`, `minitel`: in the public domain, with a few more letters) and
 [3270](../src/default_themes/data/ibm3270/README.md) (`ibm3270`: IBM's terminals) are in
 [folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry

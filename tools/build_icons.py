@@ -112,7 +112,84 @@ def gem() -> str:
             + "\n\n".join(blocks) + "\n")  # fmt: skip
 
 
+_DESK, _LATER, _TINY = "Appl/FileMgrs/CommonDesktop/CArt/PCX.bak", "Appl/FileMgrs2/CommonIS/CArt/PCX", "Appl/FileMgrs2/CommonIS/CArt/PCX/newdesk.tiny.pcx"
+_PREFS, _APPS, _SAVER = "Appl/Preferences/PrefMgr/Art/PCX", "Appl/Safari2/Art/g20apps1.pcx", "Library/AccPnt/Saver.old/saver.pcx"
+_CARDS, _BETA = "Appl/Games/Solitaire/Art/solitaire.tiny.pcx", "Appl/WClock/Art/PCX/betaicon.pcx"
+#: PC/GEOS's pictures: sheet, row, column. Not those with the logos of GEOS, other companies and the Compact Disc
+_BOTH = {
+    "letter": (_APPS, 1, 1), "drawing": (_APPS, 3, 1), "sheet": (_APPS, 5, 1), "database": (_APPS, 6, 1), "office": (_APPS, 0, 1),
+    "paint": (_APPS, 2, 1), "usage": (_APPS, 4, 1), "clock": (_SAVER, 1, 1), "lock": (_SAVER, 4, 1), "calculator": (_BETA, 4, 1),
+    "browser": (f"{_DESK}/deskicon.pcx", 3, 1), "text": (f"{_DESK}/deskicon.pcx", 4, 1), "document": (f"{_LATER}/nd.pcx", 4, 1),
+    "optical": (f"{_LATER}/nd.pcx", 6, 1), "settings": (f"{_PREFS}/prefmgr.pcx", 0, 1), "display": (f"{_PREFS}/prefmgr.pcx", 6, 0),
+    "music": (f"{_PREFS}/prefmgr2.pcx", 2, 0), "computer": (f"{_PREFS}/GPC.pcx", 1, 1), "mail": ("Appl/GPCMail/Art/MAIL.PCX", 0, 1),
+    "game": (f"{_DESK}/gdesk04.pcx", 4, 1), "image": (f"{_DESK}/gdesk03.pcx", 7, 1), "editor": (f"{_DESK}/folder.pcx", 5, 1),
+    "program": ("Appl/FileMgrs2/CommonDesktop/CArt/PCX/appicon.pcx", 2, 1), "card": (f"{_DESK}/drives.pcx", 3, 1),
+}  # fmt: skip
+GEOWORKS = _BOTH | {
+    "folder": (f"{_DESK}/folder.pcx", 0, 1), "folder-open": (f"{_DESK}/cab2icon.pcx", 2, 1), "files": (f"{_DESK}/filecab.pcx", 0, 1),
+    "trash": (f"{_DESK}/deskicon.pcx", 0, 1), "floppy": (f"{_DESK}/drives.pcx", 0, 1), "removable": (f"{_DESK}/drives.pcx", 1, 1),
+    "disk": (f"{_DESK}/drives.pcx", 2, 1), "network": (f"{_DESK}/drives.pcx", 4, 1), "help": (f"{_DESK}/cab2icon.pcx", 5, 1),
+    "unknown": (f"{_DESK}/cab1icon.pcx", 1, 1), "terminal": (f"{_DESK}/folder.pcx", 3, 1), "script": (f"{_DESK}/folder.pcx", 4, 1),
+    "printer": ("Library/Spool/Art/PCX/gpaper.pcx", 6, 1),
+}  # fmt: skip
+NEWDEAL = _BOTH | {
+    "folder": (f"{_LATER}/nd.pcx", 2, 1), "files": ("Appl/FileMgrs2/CommonDesktop/CArt/PCX/appicon.pcx", 0, 1),
+    "trash": (f"{_LATER}/nd.pcx", 1, 1), "trash-full": (f"{_LATER}/nd.pcx", 10, 1), "floppy": (f"{_LATER}/nd.pcx", 7, 1),
+    "removable": (f"{_LATER}/nd.pcx", 8, 1), "disk": (f"{_LATER}/nd4.pcx", 0, 1), "network": (f"{_LATER}/nd4.pcx", 2, 1),
+    "help": (f"{_LATER}/nd.pcx", 0, 1), "terminal": (f"{_LATER}/nd.pcx", 3, 1), "script": (f"{_DESK}/folder.pcx", 4, 1),
+    "printer": (f"{_LATER}/nd.pcx", 5, 1),
+}  # fmt: skip
+#: the small ones, for lists, of both
+_SMALL = {
+    "folder": (_TINY, 0), "floppy": (_TINY, 1), "removable": (_TINY, 2), "disk": (_TINY, 3), "network": (_TINY, 4), "optical": (_TINY, 5),
+    "files": ("Appl/FileMgrs2/CommonDesktop/CArt/PCX/newmanager.tiny.pcx", 0), "folder-open": ("Appl/FileMgrs2/CommonDesktop/CArt/PCX/newmanager.tiny.pcx", 1),
+    "editor": ("Appl/TEdit/Art/tedit.tiny.pcx", 0), "drawing": ("Appl/GeoDraw/Art/newdraw.tiny.pcx", 0),
+    "letter": ("Appl/GeoWrite/Art/newwrite.tiny.pcx", 0), "game": (_CARDS, 0), "calculator": ("Appl/BigCalc/Art/bigcalc.tiny.pcx", 0),
+    "calendar": ("Appl/Calendar/Art/newplanner.tiny.pcx", 0), "contact": ("Appl/GeoDex/Art/newdex.tiny.pcx", 0),
+}  # fmt: skip
+
+
+def geos(large: dict[str, tuple[str, int, int]]) -> str:
+    """The pictures of GEOS for PCs: 48 by 30 or 64 by 40 in the sixteen colours of EGA, and 15 by 15."""
+    top = extras.pcgeos(*{sheet for sheet, *_ in (*GEOWORKS.values(), *NEWDEAL.values(), *_SMALL.values())})
+    colours = {tuple(int(c[i : i + 2], 16) for i in (1, 3, 5)): k for k, c in pixels.EGA.items()}
+
+    def nearest(p: tuple[int, int, int]) -> str:
+        return colours[min(colours, key=lambda c: sum((a - b) ** 2 for a, b in zip(c, p, strict=True)))]
+
+    def cut(sheet: str, x0: int, y0: int, w: int, h: int, size: int) -> list[str]:
+        image = Image.open(top / sheet).convert("RGB")
+        dots = [[image.getpixel((x0 + x, y0 + y)) for x in range(w)] for y in range(h)]
+        edge = [*dots[0], *(row[0] for row in dots), *(row[-1] for row in dots)]
+        # magenta, or orange or green if there is none
+        behind = max(sorted(set(edge)), key=lambda p: (nearest(p) == "m", edge.count(p)))
+        rows = [["." if p == behind else nearest(p) for p in row] for row in dots]
+        for y in range(1, h - 1):  # the line behind some of the larger ones
+            for side in (range(w), range(w - 1, -1, -1)):
+                for x in side:
+                    if rows[y][x] not in "o." or rows[y - 1][x] != "." or rows[y + 1][x] != ".":
+                        break
+                    rows[y][x] = "."
+        filled = [x for x in range(w) if any(row[x] != "." for row in rows)]
+        left, wide = min(filled), max(filled) + 1 - min(filled)
+        if wide > size:
+            raise SystemExit(f"{sheet}: {wide} pixels wide")
+        start, above = (size - wide) // 2, (size - h + 1) // 2
+        cells = ["." * start + "".join(row[left : left + wide]) + "." * (size - wide - start) for row in rows]
+        return ["." * size] * above + cells + ["." * size] * (size - h - above)
+
+    out = {(name, 48): cut(sheet, *((131, 41 * row + 1, 48, 30) if column else (2, 41 * row + 2, 61, 38)), 48)
+           for name, (sheet, row, column) in large.items()}  # fmt: skip
+    out |= {(name, 16): cut(sheet, 1, 16 * row + 1, 15, 15, 16) for name, (sheet, row) in _SMALL.items()}
+    blocks = ("\n".join([f"{name} {size}", *rows]) for (name, size), rows in out.items())
+    return ("# Icons of PC/GEOS, Copyright (c) Berkeley Softworks, GeoWorks and Breadbox, Apache License 2.0 (LICENSE-PC-GEOS)\n\n"
+            + "\n\n".join(blocks) + "\n")  # fmt: skip
+
+
 def main() -> None:
+    (OUT / "geoworks.txt").write_text(geos(GEOWORKS), encoding="utf-8")
+    (OUT / "newdeal.txt").write_text(geos(NEWDEAL), encoding="utf-8")
+    (OUT / "LICENSE-PC-GEOS").write_bytes((extras.pcgeos() / "LICENSE.txt").read_bytes())
     (OUT / "gem.txt").write_text(gem(), encoding="utf-8")
     (OUT / "COPYING-EmuTOS").write_bytes((extras.emutos() / "doc/license.txt").read_bytes())
     (OUT / "windows31.txt").write_text(windows31(), encoding="utf-8")

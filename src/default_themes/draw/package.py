@@ -17,21 +17,21 @@ EDITORS = "kate,kwrite,kdevelop,kile"
 SWITCHERS = {
     "win95": "big_icons", "win31": "big_icons", "luna": "big_icons", "winvista": "flipswitch",
     "win7": "thumbnail_grid", "beos": "big_icons", "motif": "big_icons", "next": "big_icons", "indigo": "big_icons", "lcars": "sidebar",
-    "grid": "coverswitch", "synthwave": "coverswitch", "synthwave_sunset": "coverswitch", "synthwave_night": "coverswitch", "cga": "big_icons", "screen": "big_icons", "geos": "big_icons", "mousedesk": "big_icons", "instrument": "sidebar", "flat": "thumbnail_grid", "contrast": "big_icons",
+    "grid": "coverswitch", "synthwave": "coverswitch", "synthwave_sunset": "coverswitch", "synthwave_night": "coverswitch", "cga": "big_icons", "screen": "big_icons", "geos": "big_icons", "ensemble": "big_icons", "newdeal": "big_icons", "mousedesk": "big_icons", "instrument": "sidebar", "flat": "thumbnail_grid", "contrast": "big_icons",
 }  # fmt: skip
 
 
 #: How large Dolphin shows folders and files, by relief or by name: 32 pixels unless it is here. The old
 #: systems had 32, with capitals of 9 or 10 pixels as here; but NeXTSTEP had 48 and the Star 64, and Workbench's drawers
 #: were as wide as five of its high letters. Pictures made of pixels have to be 32 or 64, or have a drawing of their own.
-FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "flat": 48, "synthwave": 48, "synthwave_sunset": 48, "synthwave_night": 48, "instrument": 48, "cells": 48, "paper": 48, "contrast": 48, "next": 48, "indigo": 48,
+FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "flat": 48, "synthwave": 48, "synthwave_sunset": 48, "synthwave_night": 48, "instrument": 48, "cells": 48, "paper": 48, "contrast": 48, "next": 48, "indigo": 48, "geos": 48, "ensemble": 48, "newdeal": 48,
            "workbench": 64, "star": 64}
 
 
 def dolphin(t: Theme) -> dict[str, dict[str, str]]:
     """The size of its icons: in each of its views, with and without previews, and in the list of places."""
     size = FOLDERS.get(t.id) or FOLDERS.get(t.recipe.relief, 32)
-    row = 22 if size == 48 and t.recipe.relief not in ("next", "indigo") else 16  # in lists, where the old systems had 16
+    row = 22 if size == 48 and t.recipe.relief not in ("next", "indigo", "geos", "ensemble", "newdeal") else 16  # in lists, where the old systems had 16
     sizes = {"IconsMode": size, "CompactMode": row, "DetailsMode": row}
     places = "16" if t.id == "win95" else "22"  # sets of pixels have the picture of 16 there, too
     return {**{view: {"IconSize": str(n), "PreviewSize": str(n)} for view, n in sizes.items()},

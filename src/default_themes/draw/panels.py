@@ -88,8 +88,11 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "dos": _MENU_AND_STATUS, "tab": _taskbar(30), "teletext": _taskbar(34),
     "flat": (Bar("top", 30, "start pager tasks tray clock"),), "contrast": _taskbar(48), "paper": _taskbar(34), "instrument": _STATUS,
     "cells": (Bar("top", 36, "start tasks tray clock"),),
-    # the menus in a box in the corner, only as wide as they are, and at the bottom what else was on the desktop
-    "geos": (Bar("top", 28, "start menus", align="start"), Bar("bottom", 36, "icons tray clock", align="end")),
+    # the menus in a box in the corner, only as wide as they are, the clock in another, and at the right side disks and the bin
+    "geos": (Bar("top", 28, "start menus", align="start"), Bar("top", 28, "tray clock", align="end"), Bar("right", 64, "icons gap bin")),
+    # the row of large buttons that programs had at their foot
+    "ensemble": (Bar("bottom", 64, "start icons gap tray clock"),),
+    "newdeal": _taskbar(30),
     # the menu bar, and down the right side of the desktop what is there as pictures, with the bin at its foot
     "mousedesk": (Bar("top", 24, "start menus gap tray clock"), Bar("right", 56, "icons gap bin")),
     "outline": _STATUS, "cga": _STATUS, "screen": _taskbar(30), "zx81": _STATUS, "spectrum": _STATUS,

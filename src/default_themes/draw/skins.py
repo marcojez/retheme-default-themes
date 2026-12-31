@@ -45,6 +45,7 @@ class Skin:
     scroll_draw: Callable[[Canvas, str, str], None] | None = None  # (canvas, way, state)
     #: Plasma's own surfaces: panel, popup, tooltip, and task buttons by state (normal, hover,
     #: focus, minimized, attention, progress); ``east``: the panel at the right side, if it is another
+    dots: bool = False  # dotted lines between the menus of a menu bar, and in menus
     panel: dict[str, Box] = field(default_factory=dict)
 
 

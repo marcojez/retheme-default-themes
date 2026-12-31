@@ -9,7 +9,9 @@ from default_themes.draw.skins import Skin, skin_for
 from default_themes.draw.skins_bevel import bevel
 from default_themes.colour import WHITE, legible, mix
 from default_themes.svg import Box, Canvas, Sheet, draw_box
-from default_themes.theme import APPLE, BEDSTEAD, CGA, Font, MDA, MERLIN, MSX, OPERATOR, SLANTED, SWISS, Theme, shell_theme
+from default_themes.theme import (
+    APPLE, BAY, BEDSTEAD, CAMPUS_QUAD, CAMPUS_SLIM, CGA, Font, MDA, MERLIN, MSX, OPERATOR, SLANTED, SWISS, Theme, shell_theme,
+)  # fmt: skip
 
 FILE = "retheme/start.svg"
 
@@ -43,7 +45,7 @@ def _file(font: Font) -> str:
     """The bundled font's file."""
     if font.family == BEDSTEAD:
         return BEDSTEAD_FILE
-    if font.family in (APPLE, CGA, MDA, MERLIN, MSX, OPERATOR, SLANTED, SWISS):  # as in "Retheme Swiss Slanted 3"
+    if font.family in (APPLE, BAY, CAMPUS_QUAD, CAMPUS_SLIM, CGA, MDA, MERLIN, MSX, OPERATOR, SLANTED, SWISS):  # as in "Retheme Swiss Slanted 3"
         words = font.family.removeprefix("Retheme ").split()
         folder = next(w for w in reversed(words) if w.isalpha()).lower()
         bold = font.weight >= 700 and font.family in (MERLIN, OPERATOR, SLANTED, SWISS)
@@ -397,6 +399,44 @@ def _cube(t: Theme, skin: Skin, height: int) -> Picture:
     return height, draw
 
 
+_MENU = {
+    "M": ("#...#", "##.##", "#####", "#.#.#", "#...#", "#...#", "#...#"), "E": ("####", "#...", "#...", "###.", "#...", "#...", "####"),
+    "N": ("#...#", "##..#", "###.#", "#.###", "#..##", "#...#", "#...#"), "U": ("#..#", "#..#", "#..#", "#..#", "#..#", "#..#", "####"),
+}  # fmt: skip
+
+
+def _menu(t: Theme, skin: Skin, height: int) -> Picture:
+    """In the thick letters with a shadow of EXIT and HELP in the corners of GeoWorks Ensemble."""
+    rows = [" ".join(_MENU[letter][y] for letter in "MENU").replace(" ", ".") for y in range(7)]
+    width, top = 2 * len(rows[0]) + 20, (height - 16) // 2
+
+    def draw(c: Canvas) -> None:
+        for dx, dy, ink in ((2, 2, "#000000"), (1, 1, "#000000"), (0, 0, "#55ffff")):
+            for y, row in enumerate(rows):
+                for x, dot in enumerate(row):
+                    if dot == "#":
+                        c.rect(10 + 2 * x + dx, top + 2 * y + dy, 2, 2, ink)
+
+    return width, draw
+
+
+_BOLT = (".......##.", "......##..", ".....##...", "....###...", "...#######", ".....###..", "....###...", "...##.....", "..##......", ".##.......")
+
+
+def _express(t: Theme, skin: Skin, height: int) -> Picture:
+    """A word with a sign on a button, as on NewDeal's task bar."""
+    word = pixels("Express", _file(t.recipe.title), 16)
+    width = len(word[0]) + 34
+
+    def draw(c: Canvas) -> None:
+        draw_box(c, 1, 0, width - 2, height, skin.boxes["button"]["normal"])
+        c.bitmap(_BOLT, 9, (height - len(_BOLT)) // 2 + 1, t.border)
+        c.bitmap(_BOLT, 8, (height - len(_BOLT)) // 2, "#ffff55")
+        c.bitmap(word, 24, (height - len(word)) // 2, t.text)
+
+    return width, draw
+
+
 #: by the theme's own name, or by the recipe's relief; the others use an icon
 DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "win95": _win95, "win31": _win31, "luna": _luna, "aero": _aero, "lcars": _lcars, "beos": _beos, "indigo": _toolchest, "presenter": _plain("WarpCenter", down=2),
@@ -406,7 +446,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
     "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "acme": _plain("New", 8, 13), "teletext": _keys,
-    "slab": _sixteen, "synthwave": _sunset, "synthwave_sunset": _sunset, "synthwave_night": _skyline, "cga": _dots, "geos": _plain("geos", down=2), "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "flat": _stripes, "contrast": _contrast,
+    "slab": _sixteen, "synthwave": _sunset, "synthwave_sunset": _sunset, "synthwave_night": _skyline, "cga": _dots, "geos": _plain("geos", down=3), "ensemble": _menu, "newdeal": _express, "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "flat": _stripes, "contrast": _contrast,
 }  # fmt: skip
 
 

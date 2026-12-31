@@ -94,6 +94,14 @@ def _shown(files, name: str, size: int) -> bytes:
     return files[path]
 
 
+def test_a_bin_in_a_panel_is_as_large_as_the_others(built):
+    """There Plasma asks for the ``-symbolic`` one, and enlarges the small picture if there is no other."""
+    _, files = built
+    have = {f.rpartition(".")[0] for f in files}
+    for size in {f.split("/")[0] for f in have if f.endswith("/places/user-trash")}:
+        assert {f"{size}/places/user-trash-symbolic", f"{size}/places/user-trash-full-symbolic"} <= have, size
+
+
 def test_browsers_can_be_told_apart(built):
     _, files = built
     for size in (16, 32):
