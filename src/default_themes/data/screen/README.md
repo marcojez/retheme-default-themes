@@ -1,4 +1,4 @@
-# Retheme Screen 2
+# Retheme Screen 3
 
 The terminal's font on Silicon Graphics' workstations: Screen, medium with 15 pixels and bold with 14, which has the same
 columns. SGI gave it to everybody in its ProPack for Linux, under the [MIT licence](LICENSE.txt); the files are those that

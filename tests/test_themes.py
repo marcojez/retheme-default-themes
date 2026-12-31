@@ -406,7 +406,7 @@ def test_nextstep_has_files_on_grey_and_documents_on_white():
 #: How much of a font's size a capital has, for those that are not in this repository
 CAPITALS = {"DejaVu Sans": 0.729, "DejaVu Sans Condensed": 0.729, "DejaVu Sans Mono": 0.729, "IBM Plex Sans": 0.698, "Go Mono": 0.723,
             "IBM Plex Serif": 0.698, "Kode Mono": 0.7, "Archivo Narrow": 0.686, "IBM Plex Mono": 0.698,
-            "Atkinson Hyperlegible Next": 0.668, "Atkinson Hyperlegible Mono": 0.668, "IBM 3270": 0.594}  # fmt: skip
+            "Atkinson Hyperlegible Next": 0.668, "Atkinson Hyperlegible Mono": 0.668, "Retheme 3270": 0.594}  # fmt: skip
 
 
 def capital(font) -> float:
@@ -442,7 +442,7 @@ def test_irix_has_the_colours_of_its_screenshots():
     t = themes()["irix"]
     assert (t.desktop, t.bg, t.title, t.view, t.frame) == ("#4c719e", "#c1c1c1", "#a59f80", "#729c9c", "#b98e8e")
     assert t.paper == "#ffffe7"  # what documents are on
-    assert t.recipe.terminal == ("#000070", "#e6e6e6") and t.recipe.mono.family == "Retheme Screen 2"
+    assert t.recipe.terminal == ("#000070", "#e6e6e6") and t.recipe.mono.family == "Retheme Screen 3"
     fonts = package.settings(t)["kdeglobals"]["General"]
     assert "Slanted" in fonts["menuFont"] and "Slanted" not in fonts["font"]
 
@@ -502,7 +502,7 @@ def test_titles_have_no_icon_on_a_bright_bar():
 def test_risc_os_has_its_sixteen_colours():
     t = themes()["riscos"]
     assert (t.bg, t.paper, t.title, t.desktop, t.frame) == ("#d0d0d0", "#f0f0f0", "#e0e0b0", "#909090", "#f0f0f0")
-    assert t.recipe.ui.family == t.recipe.mono.family == "Retheme Vdu 2"
+    assert t.recipe.ui.family == t.recipe.mono.family == "Retheme Vdu 3"
     assert "transparent" in decoration.build(t)["contents/ui/main.qml"]  # the title is on the marble itself
 
 

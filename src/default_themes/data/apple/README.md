@@ -1,4 +1,4 @@
-# Retheme Apple
+# Retheme Apple 2
 
 The characters of the Apple IIe: 5 by 7 dots in cells of 7 by 8, every row twice. Drawn for
 [retheme-default-themes](https://github.com/marcojez/retheme-default-themes) as text, in

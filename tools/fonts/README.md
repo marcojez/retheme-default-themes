@@ -13,11 +13,11 @@
 | `VT323-Regular.ttf` | [VT323](https://github.com/google/fonts/tree/main/ofl/vt323) by Peter Hull | subset | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `Selawik.ttf` | [Selawik 1.01](https://github.com/microsoft/Selawik) by Microsoft | nothing: a changed copy may not use its name | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `Selawik-Bold.ttf` | the same, `selawkb.ttf` | the same | the same |
-| `PxPlus_IBM_VGA_9x16.ttf` | [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) 2.2 by VileR | redrawn | [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt) |
+| `PxPlus_IBM_VGA_9x16.ttf` | [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) 2.2 by VileR | nothing | [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt) |
 | `PxPlus_IBM_CGA.ttf`, `PxPlus_IBM_MDA.ttf` | the same | the same | the same |
 | `cbios-8.hex` | the 256 characters in `cbios_main_msx1_eu.rom` of [C-BIOS](http://cbios.sourceforge.net/) 0.29a | written as Unscii's format, with the codes of Unicode; `’` and `”` upright, 16 capitals with accents added | [BSD 2-clause](LICENSE-C-BIOS.txt) |
 | `Atarist-Pixel.ttf` | [Atarist](https://github.com/ntwk/atarist-font), copyright 2015 ntwk | redrawn | [BSD 3-clause](LICENSE-Atarist.txt) |
-| `Go-Regular.ttf` | [Go](https://go.dev/blog/go-fonts) by Bigelow & Holmes | subset | [BSD 3-clause](LICENSE-Go-fonts.txt) |
+| `Go-Regular.ttf` | [Go](https://go.dev/blog/go-fonts) by Bigelow & Holmes | subset, with Cyrillic | [BSD 3-clause](LICENSE-Go-fonts.txt) |
 | `ChicagoFLF-Pixel.ttf` | [ChicagoFLF](https://fontlibrary.org/en/font/chicagoflf) by Robin Casady | redrawn | [public domain](LICENSE-ChicagoFLF.txt) |
 | `ZXSpectrum.ttf` | [ZX Spectrum](https://github.com/jfsebastian/zx-spectrum-unicode-font) by Jorge Ferrer, commit `67e9c4d` | nothing | [public domain](LICENSE-Unlicense.txt) |
 | `unscii-8.hex`, `unscii-16.hex` | [Unscii](https://github.com/viznut/unscii) by viznut, commit `257b4df` | nothing | [public domain](README-Unscii.md) |
@@ -29,6 +29,8 @@
 | `WineSystem.ttf` | System by Huw D M Davies and Dmitry Timoshkov, `fonts/system.ttf` of [Wine](https://github.com/wine-mirror/wine/tree/master/fonts) at commit ecc050b; its source is `system.sfd` there | the name of the file | [LGPL 2.1](LICENSE-LGPL-2.1.txt) or later |
 | `KellySlab-Regular.ttf` | [Kelly Slab](https://github.com/google/fonts/tree/3b3849b44a947a1e30359f254abd983e3cdc6a10/ofl/kellyslab) by Denis Masharov | none | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `wpsu-15.bdf`, `wpsub-15.bdf` | [Workplace Sans](https://altsan.org/creative/fonts/workplace/) 1.04 by Alexander Taylor, from `wpsu_src_104.zip` | nothing | [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `3270-Regular.ttf` | [3270font](https://github.com/rbanffy/3270font) 3.0.1 by Ricardo Banffy and others | subset, still hinted | [BSD 3-clause and others](LICENSE-IBM-3270.txt), [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `unscii-more.txt` | our own drawing of letters that Unscii lacks | – | [MIT](../../LICENSE) |
 | `apple2.txt` | our own drawing of the Apple IIe's characters, with accents | – | [MIT](../../LICENSE) |
 | `bedstead.otf` | [Bedstead](https://bjh21.me.uk/bedstead/) 3.261 by Ben Harris | nothing | [public domain (CC0)](../../src/default_themes/data/bedstead/LICENSE.txt) |
 

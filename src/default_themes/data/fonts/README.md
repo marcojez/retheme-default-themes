@@ -10,7 +10,7 @@ font it was made from. Credits and licences are also inside the font files.
 | `Retheme-C64.ttf`, `Retheme-C64-Narrow.ttf` | [Sixtyfour](https://github.com/jenskutilek/homecomputer-fonts) by Jens Kutilek; + Unscii | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `Retheme-ZX81.ttf`, `Retheme-ZX81-Narrow.ttf` | [Zeddy](https://github.com/KILOZED/zeddy-font) by Code Surfer LLC; + ZX Spectrum | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `Retheme-Antonio.ttf` | [Antonio](https://github.com/googlefonts/antonioFont) by Vernon Adams | [OFL 1.1](LICENSE-OFL-1.1.txt) |
-| `Retheme-VT323.ttf` | [VT323](https://github.com/google/fonts/tree/main/ofl/vt323) by Peter Hull | [OFL 1.1](LICENSE-OFL-1.1.txt) |
+| `Retheme-VT323.ttf` | [VT323](https://github.com/google/fonts/tree/main/ofl/vt323) by Peter Hull; + Unscii | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `Retheme-Sans.ttf` | [Selawik](https://github.com/microsoft/Selawik) by Microsoft | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `Retheme-VGA.ttf` | PxPlus IBM VGA 9x16 by VileR, from [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) | [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt) |
 | `Retheme-Atari.ttf` | [Atarist](https://github.com/ntwk/atarist-font) by ntwk; + Unscii | [BSD 3-clause](LICENSE-Atarist.txt) |
@@ -23,4 +23,4 @@ public domain: [Unscii](https://github.com/viznut/unscii) by viznut, and the ZX 
 
 All of them were changed and renamed: pixel fonts have their outlines drawn anew and
 missing characters added, the others are subsets. Letters with accents or cedillas that were
-higher or lower than a line are a little shorter.
+higher or lower than a line are a little shorter, and accents that a font lacks are put on its own letters.

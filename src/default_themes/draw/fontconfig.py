@@ -21,9 +21,9 @@ from xml.sax.saxutils import escape
 #: only one place for it, and whichever theme is installed or updated last puts its own there, also while another is in use.
 PIXEL_FONTS = {
     f"Retheme {name}": size for size, names in {
-        14: ("Chicago", "MDA"), 15: ("Merlin 2", "Screen 2"),
+        14: ("Chicago", "MDA"), 15: ("Merlin 3", "Screen 3"),
         16: ("W95FA", "VGA", "Atari", "Topaz", "C64", "C64 Narrow", "Spectrum", "Spectrum Narrow", "ZX81", "ZX81 Narrow",
-             "Swiss 3", "Swiss Slanted 2", "Operator", "Operator Mono", "Vdu 2", "System 2", "CGA", "MSX", "Apple"),
+             "Swiss 4", "Swiss Slanted 3", "Operator 2", "Operator Mono 2", "Vdu 3", "System 3", "CGA", "MSX 2", "Apple 2"),
     }.items() for name in names
 }  # fmt: skip
 
@@ -32,7 +32,7 @@ BLANK = "Retheme Blank"
 #: Fonts that lack them and stay as their makers published them. These take them from ``BLANK``, which is lower than any
 #: of them. From another font, they would make lines up to 7 pixels higher.
 LOOSE = frozenset({
-    "IBM 3270", "DejaVu Sans Mono", "Go Mono", "Kode Mono", "Archivo Narrow", "IBM Plex Sans",
+    "DejaVu Sans Mono", "Go Mono", "Kode Mono", "Archivo Narrow", "IBM Plex Sans",
     "IBM Plex Serif", "IBM Plex Mono", "Atkinson Hyperlegible Next", "Atkinson Hyperlegible Mono",
 })  # fmt: skip
 
