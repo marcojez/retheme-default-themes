@@ -543,8 +543,31 @@ PALETTES: dict[str, dict] = {
         "states": {"good": "#003c00", "warn": "#442c00", "bad": "#7a0000", "info": "#0000aa"},
     },
     # the colours of the Apple II's themes, and nothing in between
+    # dark on a lit screen, as it was; the light is a little weaker than that of single letters, as on a real tube
     "apple2_mousedesk": {
         "title": "MouseDesk-inspired", "group": "Retro", "after": "apple2_geos", "rounding": 0.0, "mono": True,
+        "palette": {
+            "bg": "#3ddc3d", "bar": "#3ddc3d", "frame": "#3ddc3d", "text": "#001400", "dim": "#0b560b",
+            "accent": "#001400", "border": "#001400", "button": "#3ddc3d", "popup": "#3ddc3d", "desktop": "#1c701c",
+            "title": "#3ddc3d", "select": 0.3, "caption": "#3ddc3d", "caption_text": "#001400",
+            "highlight": "#001400", "highlight_text": "#3ddc3d", "lists": "#3ddc3d", "section": "#35c835",
+            "hover": "#2fb82f", "title_text": "#001400",
+        },
+        "states": {"good": "#0a4d0a", "warn": "#4a4000", "bad": "#6e1400", "info": "#0a4a4a"},
+    },
+    "apple2_mousedesk_amber": {
+        "title": "MouseDesk-inspired, amber", "group": "Retro", "after": "apple2_mousedesk", "rounding": 0.0, "mono": True,
+        "palette": {
+            "bg": "#f2a516", "bar": "#f2a516", "frame": "#f2a516", "text": "#1c0f00", "dim": "#694200",
+            "accent": "#1c0f00", "border": "#1c0f00", "button": "#f2a516", "popup": "#f2a516", "desktop": "#7a5208",
+            "title": "#f2a516", "select": 0.3, "caption": "#f2a516", "caption_text": "#1c0f00",
+            "highlight": "#1c0f00", "highlight_text": "#f2a516", "lists": "#f2a516", "section": "#e09812",
+            "hover": "#cc8a10", "title_text": "#1c0f00",
+        },
+        "states": {"good": "#3a4a00", "warn": "#6a3000", "bad": "#7a0000", "info": "#2f3f4a"},
+    },
+    "apple2_mousedesk_inv": {
+        "title": "MouseDesk-inspired, inverted", "group": "Retro", "after": "apple2_mousedesk_amber", "rounding": 0.0, "mono": True,
         "palette": {
             "bg": "#000000", "bar": "#000000", "frame": "#000000", "text": "#33ff33", "dim": "#1e9a1e",
             "accent": "#33ff33", "border": "#33ff33", "button": "#000000", "popup": "#000000", "desktop": "#062306",
@@ -554,8 +577,8 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#15a315", "warn": "#c2c80f", "bad": "#ffb000", "info": "#67c367"},
     },
-    "apple2_mousedesk_amber": {
-        "title": "MouseDesk-inspired, amber", "group": "Retro", "after": "apple2_mousedesk", "rounding": 0.0, "mono": True,
+    "apple2_mousedesk_amber_inv": {
+        "title": "MouseDesk-inspired, amber, inverted", "group": "Retro", "after": "apple2_mousedesk_inv", "rounding": 0.0, "mono": True,
         "palette": {
             "bg": "#000000", "bar": "#000000", "frame": "#000000", "text": "#ffb000", "dim": "#a06e00",
             "accent": "#ffb000", "border": "#ffb000", "button": "#000000", "popup": "#000000", "desktop": "#231800",

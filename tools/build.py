@@ -13,6 +13,7 @@ byte. Runs in a temporary home of its own.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -51,7 +52,13 @@ def main() -> None:
         os.environ.pop(variable, None)
     with tempfile.TemporaryDirectory(prefix="themes-") as home:
         os.environ["HOME"] = home
-        build(args.names, args.check, args.release)
+        if args.check:  # makes no files
+            build(args.names, True, args.release)
+            return
+        (ROOT / ".cache").mkdir(exist_ok=True)
+        with (ROOT / ".cache/build.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)  # another build would take away the icons that this one is packing
+            build(args.names, False, args.release)
 
 
 def build(names: list[str], check: bool, release: str) -> None:

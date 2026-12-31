@@ -34,7 +34,7 @@ others; `extras.py` fetches those.
 | DOS, DOS Shell | `msdos` `norton` `turbo_pascal` `symantec`; `dosshell` | our pictures in 16 colours, on dark or light; on dark, lines with nothing beside them are grey |
 | Commodore 64, Apple II, ZX81, Terminal | `c64`; `apple2` `apple2_amber`; `zx81`; `amber` `ibm3270` `ibm5151` `digital_rain` | our pictures in one colour, some with their own computers and drives |
 | MSX, Amstrad CPC | `msx`; `amstrad_cpc` | our pictures in colours their screens had, with dark lines on things and bright ones where there are only lines (`_lit` in `sets.py`) |
-| MouseDesk | `apple2_mousedesk` `apple2_mousedesk_amber` | our pictures in one colour on black, with folders, disks, computers and a bin whose lines are twice as thick across as down (`mousedesk.txt`) |
+| MouseDesk, MouseDesk inverted | `apple2_mousedesk` `apple2_mousedesk_amber`; `apple2_mousedesk_inv` `apple2_mousedesk_amber_inv` | our pictures in one colour, on the light of the screen or on black, with folders, disks, computers and a bin whose lines are twice as thick across as down (`mousedesk.txt`) |
 | GEOS | `c64_geos` `apple2_geos` | our pictures in one colour, with its folders, disks, printer and waste basket (`geos.txt`). At 48 pixels those of 24, with every dot four times, on white paper with a line around it (`chunky.py`) |
 | GeoWorks | `pc_geos` | GEOS's own pictures for PCs, from its source (`geoworks.txt`, `ensemble.py`), without the logos; our pictures in EGA's sixteen colours for the rest |
 | ZX Spectrum | `zx_spectrum` | our pictures, with two colours for each block of 8 by 8 (`spectrum.py`) |
