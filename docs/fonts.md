@@ -40,7 +40,9 @@ that are packed unchanged (DejaVu, IBM 3270, IBM Plex Sans, Atkinson Hyperlegibl
 - **Room above the capitals.** Two rows at least at 16 pixels, or they are cut off where a button is low. Letters that fill
   their 8 rows get them from `room`, without becoming smaller.
 - **Invisible characters.** Dolphin puts U+200B and U+2060 into names, to say where a line may end. The tool adds them to
-  every font: where they are missing, another font steps in and the lines of the name move apart.
+  every font: where they are missing, another font steps in and the lines of the name move apart. Fonts that stay as their makers
+  published them get the two from [Retheme Blank](../src/default_themes/data/blank/README.md), which has nothing else. List such a
+  font in `fontconfig.LOOSE`; a test says when one is missing there.
 - **Credits.** Give the font a `Notice` in `build_fonts.py`, and add it to the list above and, if
   it is under the OFL, to the top of `LICENSE-OFL-1.1.txt`. The tests check all three.
 - **PR Number 3** (Apple II, the ZX81's terminal) is an exact copy, because its licence forbids

@@ -30,6 +30,7 @@ def files(t: Theme) -> dict[str, bytes]:
     for folder, parts in (
         (f"config/Kvantum/{t.asset}", kvantum.build(t)),
         (f"config/Kvantum/{t.dolphin}", kvantum.build_dolphin(t)),
+        (f"config/Kvantum/{t.editor}", kvantum.build_editor(t)),
         (f"data/aurorae/themes/{t.asset}", {} if decoration.wanted(t) else aurorae.build(t)),
         (f"data/kwin/decorations/{t.asset}", decoration.build(t)),
         (f"data/plasma/desktoptheme/{t.asset}", plasmastyle.build(t) | panels.build(t)),
@@ -51,9 +52,10 @@ def fonts(t: Theme) -> dict[str, bytes]:
     """What several themes share: fonts with their licences and credits, and the rule for
     how they are drawn."""
     later = [name for name in t.recipe.needs if name in fontconfig.LATER]
-    rule = {f"config/fontconfig/conf.d/{fontconfig.FILE}": fontconfig.rule(later=later).encode()}
+    loose = [name for name in t.families if name in fontconfig.LOOSE]
+    rule = {f"config/fontconfig/conf.d/{fontconfig.FILE}": fontconfig.rule(later=later, loose=loose).encode()}
     if not t.recipe.fonts:
-        return rule if later else {}
+        return rule if later or loose else {}
     source = resources.files("default_themes").joinpath("data/fonts")
     texts = sorted(f.name for f in source.iterdir() if f.name.endswith((".txt", ".md")))
     out = {f"data/fonts/retheme/{name}": source.joinpath(name).read_bytes()

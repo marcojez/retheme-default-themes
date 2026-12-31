@@ -11,8 +11,9 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageDraw, ImageFont
 
-from default_themes import make
+from default_themes import extras, make
 from retheme import paths
+from default_themes.draw import fontconfig
 from default_themes.draw.fontconfig import PIXEL_FONTS
 from default_themes.theme import themes
 
@@ -82,7 +83,7 @@ def test_fonts_have_the_characters_of_their_users():
 def test_fonts_have_what_dolphin_puts_into_names():
     """KStringHandler::preProcessWrap says with them where a line may end. Taken from another font, they make lines higher."""
     ttlib = pytest.importorskip("fontTools.ttLib")
-    unchanged = {AS_IT_IS, "bedstead.otf"}
+    unchanged = {AS_IT_IS, "bedstead.otf"}  # these get them from Retheme Blank
     files = [f for f in Path(str(FONTS)).parent.glob("*/*.[ot]tf") if f.name not in unchanged]
     assert len(files) > 20
     for file in files:
@@ -92,6 +93,7 @@ def test_fonts_have_what_dolphin_puts_into_names():
 #: fonts in folders of their own, as they are: none of them reaches anybody who has a file of this name
 RELEASED = {
     "Retheme-Sans-Bold.ttf": "b5274b8bc42d",
+    "RethemeBlank-Regular.ttf": "d9b442a0ee93",
     "RethemeCga-Regular.ttf": "cf5f3f86b241",
     "RethemeIosevka-Bold.ttf": "d7f33f7643cf",
     "RethemeIosevka-Light.ttf": "689be8779918",
@@ -134,6 +136,61 @@ def test_capitals_have_room_above_them():
             seen.add(family)
             assert font["hhea"].ascent - font["OS/2"].sCapHeight >= font["head"].unitsPerEm / 8, file.name
     assert len(seen) > 12
+
+
+def test_every_font_in_use_has_them_or_gets_them():
+    """A font that is new to the themes has to be in one of these groups: measure a line with and without them."""
+    ttlib = pytest.importorskip("fontTools.ttLib")
+    has_them = {"DejaVu Sans", "DejaVu Sans Condensed"}
+    for file in Path(str(FONTS)).parent.glob("*/*.[ot]tf"):
+        font = ttlib.TTFont(file)
+        if {0x200B, 0x2060} <= set(font.getBestCmap()):
+            has_them.add(font["name"].getDebugName(16) or font["name"].getDebugName(1))
+    assert not has_them & fontconfig.LOOSE
+    used = {family for t in themes().values() for family in t.families}
+    assert used <= has_them | fontconfig.LOOSE, used - has_them - fontconfig.LOOSE
+    assert fontconfig.LOOSE <= used
+    for t in themes().values():
+        loose = fontconfig.LOOSE & set(t.families)
+        assert (fontconfig.BLANK in extras.names(t)) == bool(loose), t.id
+        text = make.fonts(t).get(f"config/fontconfig/conf.d/{fontconfig.FILE}", b"").decode()
+        assert text.count(f"<string>{fontconfig.BLANK}</string>") == len(loose), t.id
+
+
+LINES = """
+from PyQt6.QtGui import QFont, QFontInfo, QTextLayout
+from PyQt6.QtWidgets import QApplication
+
+app = QApplication([])
+for family in ("PR Number 3", "Bedstead"):
+    font, heights = QFont(family), []
+    font.setPixelSize(16)
+    assert QFontInfo(font).family() == family
+    for name in ("notes about.txt", "notes\\u200b about\\u2060.\\u200btxt"):
+        layout = QTextLayout(name, font)
+        layout.beginLayout()
+        line = layout.createLine()
+        line.setLineWidth(9999)
+        layout.endLayout()
+        heights.append(line.height())
+    assert heights == [16, 16], (family, heights)
+"""
+
+
+def test_lines_of_names_are_as_high_as_others(home):
+    """In Qt, for fonts that lack Dolphin's invisible characters."""
+    pytest.importorskip("PyQt6")
+    folder = paths.data() / "fonts"
+    folder.mkdir(parents=True, exist_ok=True)
+    data = Path(str(FONTS)).parent
+    for file in (FONTS / AS_IT_IS, data / "bedstead/bedstead.otf", data / "blank/RethemeBlank-Regular.ttf"):
+        (folder / Path(str(file)).name).write_bytes(Path(str(file)).read_bytes())
+    conf = home / ".config/fontconfig/conf.d" / fontconfig.FILE
+    conf.parent.mkdir(parents=True, exist_ok=True)
+    conf.write_text(fontconfig.rule(loose=sorted(fontconfig.LOOSE)))
+    run = subprocess.run([sys.executable, "-c", LINES], capture_output=True, text=True, timeout=60,
+                         env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})  # fmt: skip
+    assert run.returncode == 0, run.stderr
 
 
 def test_every_font_file_is_there():

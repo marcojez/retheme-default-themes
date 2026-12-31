@@ -249,6 +249,7 @@ MERLIN = tuple(
 #: Dolphin puts these into names, to say where a line may end and where not. They are invisible, but where a font lacks
 #: one, all lines of the name become as high as those of the font it is taken from.
 INVISIBLE = (0x200B, 0x2060)
+BLANK = "Retheme Blank"
 
 #: Characters drawn a pixel off the computer's own, by font: eight rows, the last one below the
 #: baseline. Others of the same shape (the Greek Η) are corrected with them.
@@ -329,6 +330,24 @@ def breakable(font: TTFont) -> None:
         for table in font["cmap"].tables:
             if table.isUnicode():
                 table.cmap[code] = name
+
+
+def blank() -> TTFont:
+    """Only the invisible characters, for fonts that lack them and may not or need not be changed (``fontconfig.LOOSE``)."""
+    names = {code: f"uni{code:04X}" for code in INVISIBLE}
+    order = [".notdef", *names.values()]
+    fb = FontBuilder(1000, isTTF=True)
+    fb.setupGlyphOrder(order)
+    fb.setupCharacterMap(names)
+    fb.setupGlyf({name: Glyph() for name in order})
+    fb.setupHorizontalMetrics({name: (0, 0) for name in order})
+    fb.setupHorizontalHeader(ascent=500, descent=-100)
+    whose = "Made for retheme-default-themes. MIT License."
+    fb.setupNameTable({"familyName": BLANK, "styleName": "Regular", "fullName": BLANK, "psName": "RethemeBlank-Regular",
+                       "uniqueFontIdentifier": BLANK, "version": "Version 1.0", "copyright": whose, "licenseDescription": whose})
+    fb.setupOS2(sTypoAscender=500, sTypoDescender=-100, usWinAscent=500, usWinDescent=100, fsType=0)
+    fb.setupPost()
+    return fb.font
 
 
 def wanted(code: int) -> bool:
@@ -638,6 +657,10 @@ def main() -> None:
         beside.mkdir(exist_ok=True)
         fonts |= {f"../{kind}/{b.out}": build(b) for b in made}
         shutil.copyfile(SOURCES / file, beside / "LICENSE.txt")
+    beside = OUT.parent / "blank"
+    beside.mkdir(exist_ok=True)
+    fonts["../blank/RethemeBlank-Regular.ttf"] = blank()
+    shutil.copyfile(OUT.parents[3] / "LICENSE", beside / "LICENSE.txt")
     beside = OUT.parent / "merlin"
     beside.mkdir(exist_ok=True)
     fonts |= {f"../merlin/{b.out}": build(b) for b in MERLIN}

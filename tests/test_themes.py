@@ -134,6 +134,31 @@ def test_selected_files_are_readable_in_dolphin(t):
     assert f"text.press.color={skin.text['ItemView']['press']}" in config
 
 
+def sizes(config: str, section: str) -> dict[str, int]:
+    """Frame and margins at the top and at the bottom."""
+    keys = dict(line.split("=", 1) for line in config.split(f"[{section}]\n")[1].split("\n[")[0].splitlines())
+    return {side: (int(keys[f"frame.{side}"]), int(keys.get(f"text.margin.{side}", 0))) for side in ("top", "bottom")}
+
+
+@each
+def test_kates_status_bar_shows_whole_letters(t):
+    """Its buttons are as high as a line and twice the margin of rows; Kvantum takes a button's frame from that."""
+    config = kvantum.build_editor(t)[f"{t.editor}.kvconfig"]
+    margin = max(map(sum, sizes(config, "ItemView").values()))
+    frame = min(max(f for f, _ in sizes(config, "PanelButtonCommand").values()), 3)
+    assert margin >= frame + (not t.recipe.ui.pixels)
+    used = package.settings(t)["Kvantum/kvantum.kvconfig"]["Applications"]
+    assert {"kate", "kwrite"} <= set(used[t.editor].split(","))
+    assert f"config/Kvantum/{t.editor}/{t.editor}.kvconfig" in make.files(t)
+
+
+@each
+def test_rows_of_lists_are_low_elsewhere(t):
+    """As in the originals. What Kate needs stays in Kate."""
+    config = kvantum.build(t)[f"{t.asset}.kvconfig"]
+    assert all(margin == 0 for _, margin in sizes(config, "ItemView").values())
+
+
 @each
 def test_title_bar_pieces_match_their_sizes(t):
     files = aurorae.build(t)

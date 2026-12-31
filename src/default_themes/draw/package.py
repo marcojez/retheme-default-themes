@@ -11,6 +11,8 @@ from default_themes.draw import colorscheme, decoration, editors
 from default_themes.theme import Theme
 
 SPLASH = "org.kde.breeze.desktop"
+#: programs with Kate's editor and its status bar, by the name they give Qt (``kvantum.build_editor``)
+EDITORS = "kate,kwrite,kdevelop,kile"
 #: how Alt+Tab shows the windows, by relief or by name: a row of icons, a list, ...
 SWITCHERS = {
     "win95": "big_icons", "win31": "big_icons", "luna": "big_icons", "winvista": "flipswitch",
@@ -100,7 +102,7 @@ def settings(t: Theme) -> dict[str, dict[str, dict[str, str | None]]]:
         "plasmarc": {"Theme": {"name": t.asset}},
         "ksplashrc": {"KSplash": {"Engine": "KSplashQML", "Theme": SPLASH}},
         "Kvantum/kvantum.kvconfig": {
-            "General": {"theme": t.asset}, "Applications": {t.dolphin: "dolphin"},
+            "General": {"theme": t.asset}, "Applications": {t.dolphin: "dolphin", t.editor: EDITORS},
         },
         "konsolerc": {"Desktop Entry": {"DefaultProfile": f"{t.terminal}.profile"}},
         "katerc": editors.kate_settings(t), "kwriterc": editors.kate_settings(t),

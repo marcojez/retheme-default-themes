@@ -113,6 +113,17 @@ class Theme:
         return f"{self.asset}-dolphin"
 
     @property
+    def editor(self) -> str:
+        """The Kvantum theme of the programs in ``package.EDITORS``."""
+        return f"{self.asset}-editor"
+
+    @property
+    def families(self) -> list[str]:
+        """The fonts it uses, each once."""
+        r = self.recipe
+        return list(dict.fromkeys(f.family for f in (r.ui, r.title, r.menu, r.mono) if f))
+
+    @property
     def scheme(self) -> str:
         return f"{self.plain_scheme}-{VERSION}"
 
