@@ -2,6 +2,16 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31.9
+
+- New: `pc_geos`, inspired by GeoWorks Ensemble of 1990, and `newdeal_geos`, inspired by NewDeal Office of 2000. Both have the letters
+  and pictures of GEOS itself, whose source is public. The first has wide boxes in its dark title bars and a row of large pictures at
+  the foot of the screen, the second a teal desktop and a task bar with an Express button.
+- `geos` is now called `c64_geos`: `retheme remove geos`, then `retheme install c64_geos`.
+- `c64_geos`, `apple2_geos`: the letters are those of GEOS, as wide or as high as these screens showed them. Its folders, disks, printer
+  and waste basket are twice as large, menus have dotted lines, and programs and the bin stand on the desktop, down the right side.
+- `nextstep`, `apple2_mousedesk`, `apple2_mousedesk_amber`: the bin in the panel is as large and as fine as the other pictures there.
+
 ## 2026.12.31.8
 
 - New: `apple2_mousedesk` and `apple2_mousedesk_amber`, inspired by MouseDesk, the desktop of the Apple IIe. They have the colours

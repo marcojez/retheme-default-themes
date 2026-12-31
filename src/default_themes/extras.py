@@ -21,7 +21,11 @@ from pathlib import Path
 from default_themes import icons
 from default_themes.draw.fontconfig import BLANK, LOOSE
 from default_themes.icons.sets import SETS
-from default_themes.theme import APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BEDSTEAD, CGA, GO_MONO, IBM3270, IOSEVKA, KODE, MDA, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, SYSTEM, VDU, WIDE_SLAB, Theme
+from default_themes.theme import (
+    APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BAY, BEDSTEAD, CAMPUS, CAMPUS_QUAD, CAMPUS_SLIM, CGA, GO_MONO, IBM3270, IOSEVKA,
+    KODE, MDA, MERLIN, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, PRAIRIE, SANS_BOLD, SCREEN,
+    SLANTED, SWISS, SYSTEM, VDU, WIDE_SLAB, Theme,
+)  # fmt: skip
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
 
@@ -33,6 +37,7 @@ BREEZE = ("https://github.com/KDE/breeze-icons", "a806a2dbc75b9d7d089c2d0053bc5d
 CHICAGO95 = ("https://github.com/grassmunk/Chicago95", "5da19b8b1e2a886ebf6628403023d5fac3acc3ee")
 WINFILE = ("https://github.com/microsoft/winfile", "b25c3426d88858b7612cc25fedfbe63d4649e305")
 EMUTOS = ("https://github.com/emutos/emutos", "e970bd4b847c272124e5b1cab719b0de650b5b5e")
+PCGEOS = ("https://github.com/bluewaysw/pcgeos", "83f288f8364120952a4e6cffe71bf395d1f57724")
 HAIKU = ("https://github.com/darealshinji/haiku-icons", "ccf434a0cf31aae47cc8aac91934651619c1b9b2")
 CDE = ("https://github.com/cdesktopenv/cde", "d35c607e3a722201c6cd3213491a9483d40ef13e")
 NSCDE = ("https://github.com/NsCDE/NsCDE", "2d26bbece7e9c0dbee31bfe23ebfc1e1c88792bd")
@@ -106,6 +111,11 @@ def chicago95() -> Path:
 def emutos() -> Path:
     """The free system for the Atari ST, with the icons of its desktop."""
     return _checkout(EMUTOS, "/desk/icon.rsc", "/doc/license.txt")
+
+
+def pcgeos(*sheets: str) -> Path:
+    """GEOS for PCs, with sheets of the icons that GeoWorks and NewDeal had."""
+    return _checkout(PCGEOS, *(f"/{sheet}" for sheet in sheets), "/LICENSE.txt")
 
 
 def haiku() -> Path:
@@ -196,6 +206,11 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
                                                 ("Regular", "Medium", "Bold", "Italic", "BoldItalic"))),
     BLANK: (f"{FONTS}/RethemeBlank", _ours("blank")),
     APPLE: (f"{FONTS}/RethemeApple2", _ours("apple")),
+    CAMPUS: (f"{FONTS}/RethemeCampus", _ours("campus")),
+    CAMPUS_QUAD: (f"{FONTS}/RethemeCampusQuad", _ours("quad")),
+    CAMPUS_SLIM: (f"{FONTS}/RethemeCampusSlim", _ours("slim")),
+    BAY: (f"{FONTS}/RethemeBay", _ours("bay")),
+    PRAIRIE: (f"{FONTS}/RethemePrairie", _ours("prairie")),
     CGA: (f"{FONTS}/RethemeCga", _ours("cga")),
     MDA: (f"{FONTS}/RethemeMda", _ours("mda")),
     MSX: (f"{FONTS}/RethemeMsx2", _ours("msx")),

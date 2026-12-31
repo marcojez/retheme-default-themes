@@ -5,7 +5,7 @@ from __future__ import annotations
 import functools
 from collections.abc import Callable, Mapping
 
-from default_themes.icons import Files, cde, chicago95, data, greys, haiku, pixels, platinum, spectrum, tilted, vectors, windows
+from default_themes.icons import Files, cde, chicago95, chunky, data, ensemble, greys, haiku, pixels, platinum, spectrum, tilted, vectors, windows
 from default_themes.icons.pixels import Grid, Look, Picture
 from default_themes.icons.shelf import LICENCES, LINES, OURS, SIZES, Shelf
 
@@ -186,6 +186,12 @@ def _in_one(folder: Picture, colour: str) -> Picture:
     return tuple(row.replace("o", colour).replace("y", colour) for row in folder)
 
 
+def _ensemble(name: str, file: str) -> Files:
+    return pixel(f"{name} (retheme)", f"The sixteen colours of EGA: icons of GEOS for PCs, as {name} had them", pixels.EGA, file,
+                 credits=(OURS, ensemble.CREDITS, LINES), others={"LICENSE-PC-GEOS": data("LICENSE-PC-GEOS").encode()},
+                 large=ensemble.large(file))  # fmt: skip
+
+
 def _gem() -> Files:
     return pixel("GEM (retheme)", "One-bit icons of the Atari ST's desktop", pixels.INK, "gem.txt",
                  credits=(EMUTOS, OURS, LINES), down={32: 3}, others={"COPYING-EmuTOS": data("COPYING-EmuTOS").encode()})  # fmt: skip
@@ -254,7 +260,9 @@ SETS: dict[str, Callable[[], Files]] = {
     "CGA": lambda: pixel("CGA (retheme)", "Cyan, magenta and white on black", _CGA, "floppies.txt", folders="m", dark=True),
     "MouseDesk": lambda: pixel(
         "MouseDesk (retheme)", "One colour, in the manner of MouseDesk", pixels.INK, "mousedesk.txt", dark=True),
-    "GEOS": lambda: pixel("GEOS (retheme)", "One colour, in the manner of GEOS", pixels.INK, "geos.txt"),
+    "GEOS": lambda: pixel("GEOS (retheme)", "One colour and large dots, in the manner of GEOS", pixels.INK, "geos.txt", large=chunky.painted),
+    "GeoWorks": lambda: _ensemble("GeoWorks", "geoworks.txt"),
+    "NewDeal": lambda: _ensemble("NewDeal", "newdeal.txt"),
     "Mother": lambda: vectors.glowing("#5fe39c", "#ffb84a", "Mother", things="#7cc4e8"),
     "Magi": lambda: vectors.tiles(
         "Magi (retheme)", "Black and red cells with orange lines around them", dict.fromkeys(_NAMES, "#26100a"),

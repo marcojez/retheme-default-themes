@@ -1116,6 +1116,26 @@ def _stone(t: Theme) -> Image.Image:
     return _repeated(tile, 2)
 
 
+_BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+
+
+def _dusk(t: Theme) -> Image.Image:
+    """Black that turns into blue, made of dots of these two, as behind the desks of GeoWorks Ensemble's first screen."""
+    from PIL import Image
+
+    cell = 4
+    strip, ink = Image.new("RGB", (4, H // cell)), rgb(t.desktop)
+    for y in range(strip.height):
+        for x in range(4):
+            if (y / strip.height) ** 1.4 * 17 > _BAYER[y % 4][x] + 1:
+                strip.putpixel((x, y), ink)
+    strip = strip.resize((4 * cell, H), Image.Resampling.NEAREST)
+    im = Image.new("RGB", (W, H))
+    for x in range(0, W, strip.width):
+        im.paste(strip, (x, 0))
+    return im
+
+
 _DASHES = ("#...", "#...", "..#.", "..#.")  # the Star's desktop
 _HALF = ("#.", ".#")  # every other pixel, as greys were made of black and white
 
@@ -1131,7 +1151,7 @@ DRAWN = {
     "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "riscos": _stone, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
     "irix_green": _speckled("#36866c"), "irix_plum": _wall, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
     "mother": _terrain, "magi": _honeycomb, "synthwave": _sunset, "synthwave_sunset": _coast, "synthwave_night": _city, "synthwave_cga": _four_colours, "vaporwave": _pastel,
-    "geos": _tiles(("#.", ".#"), 0.56), "apple2_geos": _tiles(("#.", "#.", ".#", ".#"), 0.62, cell=4), "epaper": _etching,
+    "c64_geos": _tiles(("#.", ".#"), 0.56), "apple2_geos": _tiles(("#.", "#.", ".#", ".#"), 0.62, cell=4), "pc_geos": _dusk, "newdeal_geos": _plain, "epaper": _etching,
     "nord": _ridges, "nord_light": _snow, "msdos": _typed(_DIRECTORY, wide=4, high=4, left=60, top=14, faint=0.3, cursor="line"),
     "ibm5151": _phosphor, "minitel": _service,
     "msx": _typed(("", "28815 Bytes free", "Ok", ""), wide=8, high=4, left=30, top=20, last="color  auto   goto   list   run", rows=30),

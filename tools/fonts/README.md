@@ -22,6 +22,7 @@
 | `ZXSpectrum.ttf` | [ZX Spectrum](https://github.com/jfsebastian/zx-spectrum-unicode-font) by Jorge Ferrer, commit `67e9c4d` | nothing | [public domain](LICENSE-Unlicense.txt) |
 | `unscii-8.hex`, `unscii-16.hex` | [Unscii](https://github.com/viznut/unscii) by viznut, commit `257b4df` | nothing | [public domain](README-Unscii.md) |
 | `PixelOperator*.ttf` | [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) 2018.10.04-1 by Jayvee Enaguas | nothing | [public domain (CC0)](LICENSE-CC0-PixelOperator.txt) |
+| `Universi.fnt`, `Berkeley.fnt`, `Bison.fnt` | University, Berkeley and Bison by Berkeley Softworks, GeoWorks and Breadbox, `FontData` of [PC/GEOS](https://github.com/bluewaysw/pcgeos) at commit 83f288f | nothing | [Apache 2.0](LICENSE-Apache-2.0.txt) |
 | `helvR12.bdf`, `helvB12.bdf` | [font-adobe-75dpi](https://gitlab.freedesktop.org/xorg/font/adobe-75dpi) 1.0.4 by Adobe and Digital Equipment, from X.org | nothing | [their own](LICENSE-Adobe-screen-fonts.txt), like MIT |
 | `helvO12.bdf`, `helvBO12.bdf` | the same, slanted | nothing | the same |
 | `Scr15.bdf`, `ScrB14.bdf` | Screen by Silicon Graphics, from [sgi-fonts](https://build.opensuse.org/package/show/openSUSE:Factory/sgi-bitmap-fonts) of its ProPack for Linux | nothing | [MIT](LICENSE-SGI-screen-fonts.txt) |

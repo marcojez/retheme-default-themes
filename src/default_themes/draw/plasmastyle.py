@@ -13,7 +13,7 @@ from default_themes.draw import colorscheme
 from default_themes.draw.panels import MARGIN
 from default_themes.draw.skins import Skin, skin_for
 from default_themes.colour import BLACK, WHITE, contrast, is_dark, mix, rgb
-from default_themes.svg import EDGE, Box, Sheet
+from default_themes.svg import EDGE, Box, Canvas, Sheet
 from default_themes.theme import Theme, shell_theme
 
 TASKS = ("normal", "hover", "focus", "minimized", "attention", "progress")
@@ -99,6 +99,24 @@ def _controls(t: Theme, skin: Skin) -> dict[str, dict[str, Box]]:
     }  # fmt: skip
 
 
+def _menus(t: Theme, line: int) -> str:
+    """The menus of the menu bar, each with a dotted line at its right. They get the bar's whole height, and leave out the
+    line at its foot."""
+    sheet = Sheet()
+    for state, fill in (("normal", t.bar), ("hover", t.highlight), ("pressed", t.highlight)):
+        for side, wide, high in (("top", EDGE, 4), ("center", EDGE, EDGE), ("bottom", EDGE, 4), ("topleft", 4, 4), ("left", 4, EDGE),
+                                 ("bottomleft", 4, 4), ("topright", 4, 4), ("right", 4, EDGE), ("bottomright", 4, 4)):  # fmt: skip
+
+            def draw(c: Canvas, fill=fill, wide=wide, high=high, side=side) -> None:
+                c.rect(0, 0, wide, high - line * ("bottom" in side), fill)
+                for y in range(0, high, 4) if "right" in side else ():
+                    c.rect(2, y, 2, 2, t.border)
+
+            sheet.add(f"{state}-{side}", wide, high, draw)
+        _hints(sheet, 6, state)
+    return sheet.text()
+
+
 def build(t: Theme) -> dict[str, str]:
     shell = shell_theme(t)
     looks = skin_for(t).panel
@@ -124,6 +142,7 @@ def build(t: Theme) -> dict[str, str]:
         "solid/widgets/panel-background.svg": panel,
         "widgets/background.svg": _surface(looks["popup"], 8),
         "widgets/tasks.svg": _states(tasks, inset + 2),
+        **({"widgets/menubaritem.svg": _menus(shell, len(looks["panel"].rings))} if skin_for(t).dots else {}),
         **{f"widgets/{name}.svg": _states(boxes, 6)
            for name, boxes in _controls(shell, skin_for(shell)).items()},
     }

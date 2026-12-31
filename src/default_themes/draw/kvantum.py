@@ -194,6 +194,10 @@ def _indicators(sheet: Sheet, t: Theme, skin: Skin) -> None:
     bevelled = skin.bevelled
 
     def separator(c: Canvas) -> None:
+        if skin.dots:
+            for x in range(0, EDGE, 4):
+                c.rect(x, 2, 2, 2, t.border)
+            return
         c.rect(0, 2, EDGE, 1, line)
         if bevelled:
             c.rect(0, 3, EDGE, 1, light)

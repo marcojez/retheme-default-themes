@@ -444,8 +444,11 @@ def gem(t: Theme) -> Skin:
 
 
 def geos(t: Theme) -> Skin:
-    """Lines of two pixels, as wide as all dots were."""
-    return one_bit(t, width=2)
+    """Lines of two pixels, as wide as all dots were, and dotted ones in menus. The desktop shows behind the pictures at
+    the right side."""
+    skin = one_bit(t, width=2)
+    clear = Box(t.bar, (), 3, opacity=0.0)
+    return replace(skin, dots=True, panel={**skin.panel, "normal": clear, "minimized": clear, "east": clear})
 
 
 def cga(t: Theme) -> Skin:

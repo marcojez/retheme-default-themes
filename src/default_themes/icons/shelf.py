@@ -135,6 +135,9 @@ class Shelf:
 
         ``licences``: their texts in ``data/icons``; ``others``: more files. ``dark``: for light text.
         """
+        for size in {size for size, _, _ in self.at}:  # a bin in a panel asks for these, however large it is
+            for name in ("user-trash", "user-trash-full"):
+                self.link(size, "places", f"{name}-symbolic", "places", name)
         folders = {(size, kind) for size, kind, _ in self.at}
         folders |= {(other, kind) for other, size in self._same.items() for own, kind in folders if own == size}
         order = sorted(folders)

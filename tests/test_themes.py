@@ -4,6 +4,7 @@ import io
 import json
 import re
 import xml.etree.ElementTree as ET
+from functools import cache
 from importlib import resources
 from pathlib import Path
 
@@ -219,9 +220,35 @@ def test_titles_do_not_lie_on_lines(t):
 def test_title_bars_leave_room_around_the_text(t):
     """The pixel fonts are 14 to 16 pixels high; bars copied from the originals are exempt."""
     f = FAMILIES[t.recipe.relief](t)[0]
-    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32, "presenter": 26, "slab": 20, "geos": 22}
+    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32, "presenter": 26, "slab": 20, "ensemble": 21, "newdeal": 23}
     small = {"teletext": 24}  # its letters are only 14 pixels high, also in minitel
     assert f.top >= (copied | small).get(t.recipe.relief, 26)
+
+
+@cache
+def bundled() -> dict[tuple[str, bool], bytes]:
+    """The fonts in this repository, by family and whether they are bold."""
+    data = resources.files("default_themes") / "data"
+    found = {}
+    for file in (f for folder in data.iterdir() if folder.is_dir() for f in folder.iterdir() if f.name.endswith(".ttf")):
+        family, style = ImageFont.truetype(io.BytesIO(file.read_bytes()), 16).getname()
+        found[family, "Bold" in style] = file.read_bytes()
+    return found
+
+
+@each
+def test_title_bars_do_not_cut_off_letters(t):
+    """The tail of a g, and the top of a capital, in the middle of the part for the title."""
+    font, frame = t.recipe.title, FAMILIES[t.recipe.relief](t)[0]
+    file = bundled().get((font.family, font.weight >= 600)) or bundled().get((font.family, False))
+    if not file:
+        return  # downloaded with the pack
+    scale = (font.pixels or font.points * 96 / 72) / 1000
+    letters = ImageFont.truetype(io.BytesIO(file), 1000)
+    above, below = letters.getmetrics()
+    line = (frame.title - (above + below) * scale) / 2 + above * scale
+    assert line + letters.getbbox("gjpqy", anchor="ls")[3] * scale <= frame.title + 0.5
+    assert line + letters.getbbox("HTd", anchor="ls")[1] * scale >= -0.5
 
 
 @each
@@ -232,13 +259,13 @@ def test_buttons_are_where_the_originals_had_them(t):
         "macintosh": ("X", "IA"), "macos9": ("X", "AI"), "beos": ("X", "IA"), "nextstep": ("I", "AX"), "smalltalk": ("X", "IA"),
         "riscos": ("IX", "A"), "amiga": ("X", "IA"), "atari_st": ("X", "IA"), "win31": ("M", "IA"), "win95": ("M", "IAX"),
         "apple2_mousedesk": ("X", "IA"), "apple2_mousedesk_amber": ("X", "IA"),
-        "geos": ("", "IAX"), "apple2_geos": ("A", "IX"), "winxp": ("M", "IAX"), "winvista": ("M", "IAX"), "win7": ("M", "IAX"), "os2_warp": ("M", "XIA"),
+        "c64_geos": ("", "IAX"), "pc_geos": ("M", "IA"), "newdeal_geos": ("M", "IAX"), "apple2_geos": ("A", "IX"), "winxp": ("M", "IAX"), "winvista": ("M", "IAX"), "win7": ("M", "IAX"), "os2_warp": ("M", "XIA"),
     }  # fmt: skip
     seen |= {name: ("M", "IA") for name in themes() if name.startswith(("cde_", "irix"))}
     if t.id in seen:
         assert t.recipe.buttons == seen[t.id]
     f = FAMILIES[t.recipe.relief](t)[0]
-    assert f.menu == (t.id == "win31" or t.id.startswith(("cde_", "irix")))  # these had a box there, and no icon
+    assert f.menu == (t.id in ("win31", "pc_geos") or t.id.startswith(("cde_", "irix")))  # these had a box there, and no icon
     assert f.menu or "X" in "".join(t.recipe.buttons)  # two clicks on that box close the window
 
 
@@ -384,16 +411,17 @@ def test_global_theme_and_settings_agree(t):
 
 @each
 def test_folders_are_not_too_large_for_the_letters(t):
-    """The old systems showed 32 pixels with capitals of 9, but NeXTSTEP and IRIX had 48. Pictures made of pixels have no size
+    """The old systems showed 32 pixels with capitals of 9, but NeXTSTEP, IRIX and GEOS had 48. Pictures made of pixels have no size
     in between, unless they are drawn for it."""
+    large = ("next", "indigo", "geos", "ensemble", "newdeal")
     views = package.dolphin(t)
     icons = views["IconsMode"]
     for name in ("CompactMode", "DetailsMode"):  # by itself, Dolphin has 48 there
-        assert set(views[name].values()) == {"22" if icons["PreviewSize"] == "48" and t.recipe.relief not in ("next", "indigo") else "16"}
+        assert set(views[name].values()) == {"22" if icons["PreviewSize"] == "48" and t.recipe.relief not in large else "16"}
     size = int(icons["PreviewSize"])
     assert icons["IconSize"] == icons["PreviewSize"] and size in (32, 48, 64)
     if t.id not in ("amiga", "xerox_star"):  # those had 64
-        assert size <= 48 and (size == 32 or not t.recipe.ui.pixels or t.id == "grid" or t.recipe.relief in ("next", "indigo")), t.id
+        assert size <= 48 and (size == 32 or not t.recipe.ui.pixels or t.id == "grid" or t.recipe.relief in large), t.id
 
 
 def test_nextstep_has_files_on_grey_and_documents_on_white():

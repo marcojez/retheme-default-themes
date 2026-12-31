@@ -26,10 +26,10 @@ _RADIO = {
 }  # fmt: skip
 
 
-def win95(t: Theme) -> Skin:
+def win95(t: Theme, soft: str = "", shadow: str = "", trough: str = "") -> Skin:
     face, text = t.button, t.text
-    light, soft = WHITE, mix(face, WHITE, 0.5)
-    shadow, dark = mix(face, BLACK, 1 / 3), BLACK
+    light, soft = WHITE, soft or mix(face, WHITE, 0.5)
+    shadow, dark = shadow or mix(face, BLACK, 1 / 3), BLACK
     grey = len(set(rgb(t.bg))) == 1
     up = ((light, dark), (soft, shadow))
     down = ((shadow, light), (dark, soft))
@@ -64,7 +64,7 @@ def win95(t: Theme) -> Skin:
         "dock": states(flat),
         "titlebar": states(Box(t.caption), Box(t.title)),
         "thumb": states(Box(face, window, 3)),
-        "groove": states(Box(mix(face, WHITE, 0.5))),
+        "groove": states(Box(trough or mix(face, WHITE, 0.5))),
         "slider": states(Box(t.bg, down, 2)),
         "progress": states(Box(t.bg, thin_down, 2)),
         "bar": states(Box(t.highlight)),
@@ -152,6 +152,68 @@ def win95(t: Theme) -> Skin:
         },
     )  # fmt: skip
 
+
+
+# ------------------------------------------------------------------ GEOS on PCs
+
+
+def newdeal(t: Theme) -> Skin:
+    """NewDeal: Windows 95 in EGA's colours, with one grey less and darker troughs."""
+    skin = win95(t, soft=t.button, shadow=t.border, trough=mix(t.button, t.border, 0.5))
+    grey = dict.fromkeys(("normal", "focused", "pressed"), "#303030") | {"disabled": mix(t.button, t.border, 0.5)}
+    return replace(skin, arrow=grey)
+
+
+def ensemble(t: Theme) -> Skin:
+    """GeoWorks Ensemble: Motif with white light, and with black lines around what is white."""
+    face, line = t.button, t.border
+    lit, well = mix(face, WHITE, 0.3), mix(face, line, 0.5)
+
+    def up(fill: str, lines: int = 2, size: int = 3) -> Box:
+        return Box(fill, ((WHITE, line),) * lines, max(size, lines))
+
+    def down(fill: str, lines: int = 2, size: int = 3) -> Box:
+        return Box(fill, ((line, WHITE),) * lines, max(size, lines))
+
+    select, held = Box(t.highlight), mix(face, BLACK, 0.1)
+    skin = motif(t)
+    boxes = skin.boxes | {
+        "button": states(up(face), up(lit), down(held)), "tool": states(up(face, 1), up(lit, 1), down(held, 1)),
+        "field": states(Box(t.frame, ((BLACK, BLACK),), 3), Box(t.frame, ((BLACK, BLACK),) * 2, 3)),
+        "common": states(down(t.bg, 1, 2)), "group": states(Box(t.bg, ((line, WHITE), (WHITE, line)), 4)),
+        "tab": states(up(mix(t.bg, BLACK, 0.08), 1, 4), up(t.bg, 1, 4), None, up(t.bg, 1, 4)), "tabframe": states(up(t.bg, 1)),
+        "item": states(Box(t.view, (), 2), Box(mix(t.view, face, 0.4), (), 2), Box(t.highlight, (), 2), Box(line, (), 2)),
+        "menu": states(up(t.popup)), "menuitem": states(select), "menubar": states(up(t.bar, 1, 2)), "menubaritem": states(select),
+        "header": states(up(t.heading, 1), up(lit, 1), down(held, 1)), "toolbar": states(Box(t.bar, (), 0)),
+        "titlebar": states(up(t.caption, 1), up(t.title, 1)), "thumb": states(up(face, 1), up(lit, 1), up(lit, 1)),
+        "groove": states(down(well, 1, 1)), "slider": states(down(well, 1)), "progress": states(down(well, 1)), "bar": states(up(t.accent, 1)),
+    }  # fmt: skip
+
+    def arrow(c: Canvas, way: str, state: str) -> None:
+        """A raised triangle in the trough."""
+        c.rect(0, 0, 16, 16, well)
+        turn = {
+            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 16 - y), "left": lambda x, y: (y, x), "right": lambda x, y: (16 - y, x),
+        }[way]  # fmt: skip
+        tip, left, right = (turn(*at) for at in ((8, 2), (2, 14), (14, 14)))
+        c.polygon([tip, left, right], well if state == "disabled" else lit if state == "focused" else face)
+        for a, b in ((tip, left), (left, right), (right, tip)):
+            x, y = (a[0] + b[0]) / 2 - 8, (a[1] + b[1]) / 2 - 8
+            inner = [(px + (8 - px) * 0.22, py + (8 - py) * 0.22) for px, py in (b, a)]
+            c.polygon([a, b, *inner], WHITE if (x + y < 0) != (state == "pressed") else line)
+
+    def handle(c: Canvas, state: str) -> None:
+        draw_box(c, 0, 0, 16, 24, up(lit if state == "focused" else face))
+
+    white = text_colours(t.text, t.highlight_text)
+    return replace(
+        skin, boxes=boxes, scroll_draw=arrow, handle=handle,
+        text={**skin.text, "ItemView": text_colours(t.text, t.text, t.highlight_text, WHITE), "MenuItem": white, "MenuBarItem": white},
+        panel=skin.panel | {
+            "panel": up(t.bar), "popup": up(t.popup, 2, 4), "normal": up(t.bar), "hover": up(lit), "focus": down(held),
+            "minimized": up(t.bar, 1), "attention": up(t.title), "progress": up(t.accent, 1),
+        },
+    )  # fmt: skip
 
 
 # ------------------------------------------------------------------ OS/2
@@ -894,6 +956,6 @@ def nextstep(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "win95": win95, "presenter": presenter, "slab": riscos, "win31": win31, "motif": motif, "beos": beos, "indigo": indigo, "platinum": platinum,
+    "win95": win95, "newdeal": newdeal, "ensemble": ensemble, "presenter": presenter, "slab": riscos, "win31": win31, "motif": motif, "beos": beos, "indigo": indigo, "platinum": platinum,
     "next": nextstep,
 }  # fmt: skip

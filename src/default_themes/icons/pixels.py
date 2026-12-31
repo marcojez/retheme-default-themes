@@ -27,6 +27,9 @@ _CLASSES = {TEXT: ("ColorScheme-Text", "#000000"), BACK: ("ColorScheme-Backgroun
 VGA = {"#": "#000000", "o": "#ffffff", "-": "#c0c0c0", "=": "#808080", "y": "#ffff00", "Y": "#808000",
        "b": "#0000ff", "B": "#000080", "c": "#00ffff", "C": "#008080", "r": "#ff0000", "R": "#800000",
        "g": "#00ff00", "G": "#008000", "m": "#ff00ff", "M": "#800080"}  # fmt: skip
+#: and of EGA, which PCs had before
+EGA = VGA | {"-": "#aaaaaa", "=": "#555555", "y": "#ffff55", "Y": "#aa5500", "b": "#5555ff", "B": "#0000aa", "c": "#55ffff", "C": "#00aaaa",
+             "r": "#ff5555", "R": "#aa0000", "g": "#55ff55", "G": "#00aa00", "m": "#ff55ff", "M": "#aa00aa"}  # fmt: skip
 #: the same in one colour, on whatever is behind: dark ones are drawn, light ones not, others half
 INK: Look = {
     **dict.fromkeys("#BRGM=", TEXT), **dict.fromkeys("bCrY", (BACK, TEXT)), **dict.fromkeys("o-ycgm", BACK),

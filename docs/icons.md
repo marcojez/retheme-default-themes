@@ -34,7 +34,8 @@ others; `extras.py` fetches those.
 | Commodore 64, Apple II, ZX81, Terminal | `c64`; `apple2` `apple2_amber`; `zx81`; `amber` `ibm3270` `ibm5151` `digital_rain` | our pictures in one colour, some with their own computers and drives |
 | MSX, Amstrad CPC | `msx`; `amstrad_cpc` | our pictures in colours their screens had, with dark lines on things and bright ones where there are only lines (`_lit` in `sets.py`) |
 | MouseDesk | `apple2_mousedesk` `apple2_mousedesk_amber` | our pictures in one colour on black, with folders, disks, computers and a bin whose lines are twice as thick across as down (`mousedesk.txt`) |
-| GEOS | `geos` `apple2_geos` | our pictures in one colour, with its folders, disks and waste basket (`geos.txt`) |
+| GEOS | `c64_geos` `apple2_geos` | our pictures in one colour, with its folders, disks, printer and waste basket (`geos.txt`). At 48 pixels those of 24, with every dot four times, on white paper with a line around it (`chunky.py`) |
+| GeoWorks, NewDeal | `pc_geos`; `newdeal_geos` | GEOS's own pictures for PCs, from its source (`geoworks.txt`, `newdeal.txt`, `ensemble.py`), without the logos; our pictures in EGA's sixteen colours for the rest |
 | ZX Spectrum | `zx_spectrum` | our pictures, with two colours for each block of 8 by 8 (`spectrum.py`) |
 | Grid, Starship | `grid`; `lcars` | our pictures made of lines (`lines.txt`, `vectors.py`): glowing, or on blocks |
 | Windows XP, Windows 7 | `winxp`; `winvista` `win7` | KDE's Oxygen, without the logos, and our own folders, drives and bin (`windows.py`) |
@@ -72,7 +73,7 @@ of an icon, as Firefox does when it is installed as a snap, keeps that: no icon 
   its name, from `data/icons/versions.json`, and a changed set is a new version of its themes.
   `tools/record_versions.py` notes both.
 
-`tools/build_icons.py` makes `breeze.txt`, `names.txt`, `windows31.txt` and `gem.txt`. Breeze's icons are drawn on whole pixels
+`tools/build_icons.py` makes `breeze.txt`, `names.txt`, `windows31.txt`, `gem.txt`, `geoworks.txt` and `newdeal.txt`. Breeze's icons are drawn on whole pixels
 at 16 and 22, so little is lost; what is faint in them gets every other pixel.
 
 ## Adding a set

@@ -6,7 +6,7 @@ keeps those that are already on the taskbar.
 - [Films and series](#films-and-series)
 - [Modern](#modern)
 - [Synthwave](#synthwave)
-- [Retro systems with a graphical desktop](#retro-systems-with-a-graphical-desktop): [Macintosh, Apple II, Amiga, Atari ST and GEOS](#macintosh-apple-ii-amiga-atari-st-and-geos) · [Windows, OS/2 and BeOS](#windows-os2-and-beos) · [Workstations](#workstations) · [IRIX](#irix) · [CDE](#cde)
+- [Retro systems with a graphical desktop](#retro-systems-with-a-graphical-desktop): [Macintosh, Apple II, Amiga and Atari ST](#macintosh-apple-ii-amiga-and-atari-st) · [GEOS](#geos) · [Windows, OS/2 and BeOS](#windows-os2-and-beos) · [Workstations](#workstations) · [IRIX](#irix) · [CDE](#cde)
 - [Retro systems with text only](#retro-systems-with-text-only): [Home computers](#home-computers) · [DOS and its programs](#dos-and-its-programs) · [Terminals and television](#terminals-and-television)
 
 ## Films and series
@@ -36,12 +36,18 @@ keeps those that are already on the taskbar.
 These systems had windows and a mouse, so there is an original to compare with. The themes follow its title bars and their buttons,
 its colours, letters and icons. What it lacked, such as a taskbar or, in Plan 9, title bars, is added in its style.
 
-### Macintosh, Apple II, Amiga, Atari ST and GEOS
+### Macintosh, Apple II, Amiga and Atari ST
 
 | | | | |
 |---|---|---|---|
 | ![System 7-inspired](../src/default_themes/data/previews/macintosh.png)<br>`macintosh` | ![Mac OS 9-inspired](../src/default_themes/data/previews/macos9.png)<br>`macos9` | ![MouseDesk-inspired](../src/default_themes/data/previews/apple2_mousedesk.png)<br>`apple2_mousedesk` | ![MouseDesk-inspired, amber](../src/default_themes/data/previews/apple2_mousedesk_amber.png)<br>`apple2_mousedesk_amber` |
-| ![Workbench 1.3-inspired](../src/default_themes/data/previews/amiga.png)<br>`amiga` | ![GEM-inspired](../src/default_themes/data/previews/atari_st.png)<br>`atari_st` | ![GEOS-inspired](../src/default_themes/data/previews/geos.png)<br>`geos` | ![GEOS-inspired, Apple II](../src/default_themes/data/previews/apple2_geos.png)<br>`apple2_geos` |
+| ![Workbench 1.3-inspired](../src/default_themes/data/previews/amiga.png)<br>`amiga` | ![GEM-inspired](../src/default_themes/data/previews/atari_st.png)<br>`atari_st` | | |
+
+### GEOS
+
+| | | | |
+|---|---|---|---|
+| ![GEOS-inspired, Commodore 64](../src/default_themes/data/previews/c64_geos.png)<br>`c64_geos` | ![GEOS-inspired, Apple II](../src/default_themes/data/previews/apple2_geos.png)<br>`apple2_geos` | ![GEOS-inspired, PC of 1990](../src/default_themes/data/previews/pc_geos.png)<br>`pc_geos` | ![GEOS-inspired, PC of 2000](../src/default_themes/data/previews/newdeal_geos.png)<br>`newdeal_geos` |
 
 ### Windows, OS/2 and BeOS
 

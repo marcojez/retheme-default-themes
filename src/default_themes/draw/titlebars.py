@@ -973,7 +973,7 @@ _STAR_MARKS = {
 def _geos(t: Theme) -> tuple[Frame, Draw, Callable]:
     """GEOS: lines on both sides of the title, and boxes from edge to edge; the one that closes has a bar in it. Lines are
     two pixels thick, as all was drawn in dots of that size."""
-    size, ink = 18, t.border
+    size, ink = 22, t.border
     marks = {y: "#" for y in range(size) if y % 4 > 1 and y < size - 2}
     pale = mix(t.title, ink, 0.25)
     f = Frame(top=size + 4, side=2, bottom=2, title=size, edge=(2, 2), button=(26, size), gap=0, align="Center", title_side=6,
@@ -992,6 +992,67 @@ def _geos(t: Theme) -> tuple[Frame, Draw, Callable]:
         c.rect(0, 0, w, size, colour)
         c.rect(2, 0, w - 4, size, paper)
         _centred(c, _GEOS_MARKS.get(name) or GLYPHS[name], w, size, mark)
+
+    return f, draw, button
+
+
+def _ensemble(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """GeoWorks Ensemble: wide boxes with Motif's signs, dot by dot as in its source, at both ends of a dark bar."""
+    wide, high, line = 26, 18, t.border
+    f = Frame(top=high + 3, side=3, bottom=3, title=high, edge=(2, 1), button=(wide, high), align="Center", title_side=0,
+              own=True, menu=True)  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, t.bg)
+        _rings(c, 0, 0, w, h, ((WHITE, BLACK), (t.bg, line)))
+        c.rect(2, 2, w - 4, high + 1, t.title if active else t.caption)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        down = state.startswith("pressed")
+        c.rect(0, 0, wide, high, t.hover if state.startswith("hover") else t.button)
+        _rings(c, 0, 0, wide, high, ((line, WHITE) if down else (WHITE, line),))
+        up, sunk = ((WHITE, BLACK),), ((BLACK, WHITE),)
+        if name == "menu":
+            _rings(c, 4, 7, 18, 3, up)
+        elif name == "minimize":
+            _rings(c, 11, 7, 4, 4, up)
+        elif name in ("maximize", "restore"):
+            _rings(c, 4, 3, 18, 11, up if name == "maximize" else sunk)
+        else:
+            _centred(c, GLYPHS[name], wide, high, line if state.startswith("deact") else BLACK, down, down)
+
+    return f, draw, button
+
+
+_NEWDEAL_MARKS = {
+    "minimize": (*("........",) * 8, "######..", "######.."),
+    "maximize": ("#########", "#########", *("#.......#",) * 7, "#########"),
+    "restore": ("..#######", "..#######", "..#.....#", "#######.#", "#######.#", "#.....###", "#.....#..", "#.....#..", "#######.."),
+    "close": ("##....##", ".##..##.", "..####..", "...##...", "..####..", ".##..##.", "##....##"),
+}  # fmt: skip
+
+
+def _newdeal(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """NewDeal: like Windows 95, but with the window's icon on a raised box."""
+    line = t.border
+    f = Frame(top=23, side=4, bottom=4, title=18, edge=(4, 1), button=(16, 14), button_top=2, title_side=2, text_gap=12,
+              close_width=18, corner=22, own=True)  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, t.bg)
+        _rings(c, 0, 0, w, h, ((t.bg, BLACK), (WHITE, line)))
+        c.rect(4, 4, w - 8, 18, t.title if active else t.caption)
+        c.rect(4, 4, 20, 18, t.button)
+        _rings(c, 4, 4, 20, 18, ((WHITE, BLACK), (t.button, line)))
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        w, h = f.button
+        down = state.startswith("pressed")
+        if name == "close":  # apart from the others
+            c = c.moved(2, 0)
+        c.rect(0, 0, w, h, t.hover if state.startswith("hover") else t.button)
+        _rings(c, 0, 0, w, h, ((BLACK, WHITE), (line, t.button)) if down else ((WHITE, BLACK), (t.button, line)))
+        _centred(c, _NEWDEAL_MARKS.get(name) or GLYPHS[name], w, h, line if state.startswith("deact") else BLACK, down, down)
 
     return f, draw, button
 
@@ -1360,6 +1421,6 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
     "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "instrument": _instrument, "cells": _cells, "contrast": _contrast,
-    "geos": _geos, "mousedesk": _mousedesk, "cga": _cga, "screen": _screen, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
+    "geos": _geos, "ensemble": _ensemble, "newdeal": _newdeal, "mousedesk": _mousedesk, "cga": _cga, "screen": _screen, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip
