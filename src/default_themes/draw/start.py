@@ -107,6 +107,21 @@ _MORE = (
 )  # fmt: skip
 
 
+def _game(t: Theme, skin: Skin, height: int) -> Picture:
+    """Noughts and crosses, which ends in a draw."""
+    signs = {"x": ("#...#", ".#.#.", "..#..", ".#.#.", "#...#"), "o": (".###.", "#...#", "#...#", "#...#", ".###.")}
+
+    def draw(c: Canvas) -> None:
+        top = (height - 25) // 2
+        for i in (8, 16):
+            c.rect(9 + i, top, 1, 25, t.dim)
+            c.rect(9, top + i, 25, 1, t.dim)
+        for i, sign in enumerate("xoxxoooxx"):
+            c.bitmap(signs[sign], 10 + i % 3 * 8 + (i % 3 == 2), top + 1 + i // 3 * 8 + (i // 3 == 2), t.states["warn"] if sign == "x" else t.accent)
+
+    return 43, draw
+
+
 def _rainbow(t: Theme, skin: Skin, height: int) -> Picture:
     """The small computer in grey, with a colourful screen."""
     colours = ("#d9383a", "#f08a24", "#f5c728", "#5fb346", "#2f8fd8", "#8a4aa8")
@@ -429,7 +444,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
     "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "acme": _plain("New", 8, 13), "teletext": _keys,
-    "slab": _sixteen, "synthwave": _sunset, "synthwave_sunset": _sunset, "synthwave_night": _skyline, "cga": _dots, "geos": _plain("geos", down=3), "ensemble": _menu, "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "flat": _stripes, "contrast": _contrast,
+    "slab": _sixteen, "synthwave": _sunset, "synthwave_sunset": _sunset, "synthwave_night": _skyline, "cga": _dots, "geos": _plain("geos", down=3), "ensemble": _menu, "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "warroom": _game, "flat": _stripes, "contrast": _contrast,
 }  # fmt: skip
 
 

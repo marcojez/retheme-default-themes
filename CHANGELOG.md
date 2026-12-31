@@ -2,6 +2,15 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31.11
+
+- New: `wopr`, inspired by WarGames (1983). Windows are like the displays of the war room: thin blue lines on black, narrow letters made
+  of single strokes, a bright frame with a glow around the one in use, and signs from maps for its buttons. On the desktop is a young
+  hacker's bedroom at night, with the computer, its lamps and switches, and the telephone on the modem. The lock screen has the map of the
+  world, and while Plasma starts, noughts and crosses are played until nobody wins.
+- `win95`: the key for logging out had the logo of Windows on its tag, and Flash videos had one too. Both are gone.
+- All themes: in the start menu and other popups of the panel, the frame around a search field or button in use was 6 pixels outside of it.
+
 ## 2026.12.31.10
 
 - `msdos`, `dosshell`, `norton`, `symantec`, `turbo_pascal`, `synthwave_cga`, `ibm5151`: letters as high as they were on the screens of

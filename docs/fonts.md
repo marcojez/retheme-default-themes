@@ -23,7 +23,8 @@ screen fonts of Helvetica), their [slanted ones](../src/default_themes/data/slan
 [Bay](../src/default_themes/data/bay/README.md) and [Prairie](../src/default_themes/data/prairie/README.md) (the themes after GEOS: its own letters, from the source of PC/GEOS),
 [CGA](../src/default_themes/data/cga/README.md) (`amstrad_cpc`: IBM's letters are nearly the same as Amstrad's, whose fonts by others name no licence),
 [VGA Tall and MDA Tall](../src/default_themes/data/tall/README.md) (DOS programs, `msdos`, `synthwave_cga`; `ibm5151`: text modes, as high as on their screens), [MSX](../src/default_themes/data/msx/README.md) (`msx`: from C-BIOS, a free BIOS for it) and
-[Apple](../src/default_themes/data/apple/README.md) (`apple2`, and the terminals of `zx81` and `apple2_geos`: drawn by us as text, `tools/fonts/apple2.txt`) and
+[Apple](../src/default_themes/data/apple/README.md) (`apple2`, and the terminals of `zx81` and `apple2_geos`: drawn by us as text, `tools/fonts/apple2.txt`),
+[Beam](../src/default_themes/data/beam/README.md) (`wopr`: drawn by us as strokes, `tools/fonts/beams.txt`; only making it needs skia-pathops),
 [Bedstead](../src/default_themes/data/bedstead/README.md) (`teletext`, `minitel`: in the public domain, with a few more letters) and
 [3270](../src/default_themes/data/ibm3270/README.md) (`ibm3270`: IBM's terminals) are in
 [folders of their own](../src/default_themes/data/iosevka/README.md), because all themes carry

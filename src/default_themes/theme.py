@@ -230,6 +230,8 @@ OPERATOR, OPERATOR_MONO = "Retheme Operator 2", "Retheme Operator Mono 2"
 #: The letters of GEOS: thin and bold ones and those for terminals on PCs, and as they were on the C64 and the Apple II
 CAMPUS, BAY, PRAIRIE = "Retheme Campus", "Retheme Bay", "Retheme Prairie"
 CAMPUS_QUAD, CAMPUS_SLIM = "Retheme Campus Quad", "Retheme Campus Slim"
+#: Strokes as on vector displays, drawn for retheme: ``tools/fonts/beams.txt``
+BEAM = "Retheme Beam"
 #: The letters of television sets, in the public domain
 BEDSTEAD = "Retheme Bedstead"
 #: For modern themes; Open Font License
@@ -249,6 +251,11 @@ def _pixel(name: str, size: int = 16, weight: int = 400) -> Font:
 
 
 IBM3270 = "Retheme 3270"
+#: The lines, lamps and numbers on the displays in WarGames
+_WAR_ROOM = (
+    "#1a2340", "#ff5a46", "#52e981", "#fadb70", "#639cf5", "#c79af8", "#4ad2fe", "#c4c8e4",
+    "#7c8cba", "#ff8a78", "#8cf5ae", "#fff0a8", "#94bcff", "#dfc0ff", "#98e6ff", "#ffffff",
+)  # fmt: skip
 APPLE = "Retheme Apple 2"  # drawn for retheme: ``tools/fonts/apple2.txt``
 _APPLE_II = Font(APPLE, pixels=16)
 
@@ -609,6 +616,8 @@ RECIPES: dict[str, Recipe] = {
                      icons="Mother", buttons=("", "IAX"), terminal=("#010302", "#5fe39c"), needs=(WIDE_SLAB, KODE)),
     "magi": Recipe("Magi", relief="cells", ui=Font(ARCHIVO, 10.5, 500), title=Font(ARCHIVO, 10.5, 500), mono=Font(IOSEVKA, 10),
                    icons="Magi", buttons=("", "IAX"), terminal=("#070705", "#ffa24a"), needs=(ARCHIVO, IOSEVKA)),
+    "wopr": Recipe("WOPR", relief="warroom", ui=Font(BEAM, 12), title=Font(BEAM, 12), mono=Font(BEAM, 12), icons="WOPR", buttons=("", "IAX"),
+                   terminal=("#05070f", "#d9d9ed"), ansi=_WAR_ROOM, needs=(BEAM,)),
     "gruvbox": _known("Gruvbox dark", ("#282828", "#ebdbb2"), _GRUVBOX_DARK),
     "gruvbox_light": _known("Gruvbox light", ("#fbf1c7", "#3c3836"), _GRUVBOX_LIGHT),
     "nord": _known("Nord", ("#2e3440", "#d8dee9"), _NORD),

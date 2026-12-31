@@ -916,6 +916,77 @@ def flat(t: Theme) -> Skin:
                    arrow=marks, flat_arrow=marks, header_line=line, panel=panel, radius=r)  # fmt: skip
 
 
+def war_room(t: Theme) -> Skin:
+    """Thin blue lines on black. What is in use has the bright frame of the largest screen; marks are the crosses and
+    noughts of a game, and what is ready is a row of green lamps."""
+    skin, line, hot, white = outline(t), t.border, t.accent, t.text
+    dull = mix(line, t.bg, 0.35)
+
+    def box(fill: str, edge: str, n: int = 3, inner: str = "") -> Box:
+        return Box(fill, ((edge, edge), *(((inner, inner),) if inner else ())), n)
+
+    def bright(fill: str, n: int = 3) -> Box:
+        return box(fill, white, n, mix(fill, line, 0.75))
+
+    on = t.highlight
+    boxes = {
+        **skin.boxes,
+        "button": states(box(t.button, line), box(t.hover, hot), box(on, white), bright(t.hover)),
+        "tool": states(box(t.bar, t.bar), box(t.hover, hot), box(on, white), box(t.hover, line)),
+        "field": states(box(t.frame, dull), bright(t.frame)), "common": states(box(t.bg, dull)),
+        "group": states(box(t.bg, dull, 4)), "tabframe": states(box(t.bg, line)),
+        "tab": states(box(t.bg, dull, 4), box(t.hover, hot, 4), box(t.hover, hot, 4), bright(t.section, 4)),
+        "item": states(Box(t.view, (), 2), box(mix(t.view, t.hover, 0.7), mix(t.view, line, 0.8), 2), Box(on, (), 2),
+                       box(t.hover, line, 2)),
+        "menu": states(box(t.popup, line, 4)), "menuitem": states(Box(on, (), 2)), "menubaritem": states(Box(on, (), 2)),
+        "header": states(Box(t.bg, ((t.bg, dull),), 2), Box(t.hover, ((t.hover, hot),), 2)),
+        "thumb": states(box(t.hover, line), box(mix(t.hover, line, 0.5), hot), box(on, white)), "groove": states(Box(t.bg)),
+        "slider": states(box(t.frame, line, 2), None, None, box(hot, hot, 2)), "progress": states(box(t.frame, dull)),
+        "bar": states(Box(t.states["good"])),
+    }  # fmt: skip
+    plain = text_colours(t.text, WHITE, WHITE, WHITE)
+    text = {
+        **skin.text, "PanelButtonCommand": plain, "PanelButtonTool": plain, "ToolbarButton": plain,
+        "Tab": text_colours(t.dim, t.text, t.text, t.heading_text),
+        "ItemView": text_colours(t.text, t.text, t.highlight_text, t.text), "HeaderSection": text_colours(t.heading_text),
+    }  # fmt: skip
+
+    def edge(state: str) -> str:
+        return {"focused": white, "disabled": dull}.get(state, line)
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        c.rect(0, 0, 14, 14, edge(state))
+        c.rect(1, 1, 12, 12, t.frame)
+        ink = dull if state == "disabled" else t.states["warn"]
+        if mark == "checked":
+            c.bitmap(("##....##", "###..###", ".######.", "..####..", "..####..", ".######.", "###..###", "##....##"), 3, 3, ink)
+        elif mark == "tristate":
+            c.rect(3, 6, 8, 2, ink)
+
+    def radio(c: Canvas, chosen: bool, state: str) -> None:
+        c.circle(7, 7, 7, edge(state))
+        c.circle(7, 7, 6, t.frame)
+        if chosen:
+            c.circle(7, 7, 4.5, dull if state == "disabled" else t.states["warn"])
+            c.circle(7, 7, 2.5, t.frame)
+
+    def handle(c: Canvas, state: str) -> None:  # a target
+        ink = {"disabled": dull, "normal": hot}.get(state, white)
+        c.circle(7, 7, 7, ink)
+        c.circle(7, 7, 5.5, t.frame)
+        c.circle(7, 7, 2.5, ink)
+
+    marks = {"normal": t.dim, "focused": hot, "pressed": WHITE, "disabled": dull}
+    panel = {
+        "panel": Box(t.bar, ((line, line),), 2), "popup": box(t.popup, line, 5), "tooltip": skin.panel["tooltip"],
+        "normal": box(t.bar, dull, 4), "hover": box(t.hover, hot, 4), "focus": bright(t.section, 4), "minimized": Box(t.bar, (), 4),
+        "attention": box(mix(t.bar, t.states["bad"], 0.45), t.states["bad"], 4),
+        "progress": box(mix(t.bar, t.states["good"], 0.35), t.states["good"], 4),
+    }  # fmt: skip
+    return replace(skin, boxes=boxes, text=text, check=check, radio=radio, handle=handle, handle_size=(14, 14), arrow=marks,
+                   flat_arrow=marks, header_line=dull, panel=panel, progress_block=(8, 3))  # fmt: skip
+
+
 def clear(t: Theme) -> Skin:
     """For high contrast: strong lines around all that can be used, thicker ones in the accent where the keyboard is, and
     nothing that only a shade tells. Pictures lie on the background's side of the scale, but for chosen rows."""
@@ -981,6 +1052,6 @@ def clear(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "mousedesk": mousedesk, "cga": cga, "screen": cga, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "contrast": clear,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "mousedesk": mousedesk, "cga": cga, "screen": cga, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "warroom": war_room, "contrast": clear,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip

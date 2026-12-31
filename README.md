@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>70 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
+  <b>71 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
 </p>
 
 <p align="center">
@@ -39,11 +39,11 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 70 in the gallery →](docs/gallery.md)**
+**[See all 71 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
-| Films and series | `grid` `digital_rain` `lcars` `mother` `magi` |
+| Films and series | `grid` `digital_rain` `lcars` `mother` `magi` `wopr` |
 | Modern | `gruvbox` `gruvbox_light` `nord` `nord_light` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `epaper` `high_contrast` `high_contrast_light` |
 | Synthwave | `synthwave` `synthwave_sunset` `synthwave_night` `synthwave_cga` `vaporwave` |
 | Retro systems with a graphical desktop | Macintosh, Apple II, Amiga and Atari ST: `macintosh` `macos9` `apple2_mousedesk` `apple2_mousedesk_amber` `amiga` `atari_st`<br>GEOS: `c64_geos` `apple2_geos` `pc_geos`<br>Windows, OS/2 and BeOS: `win31` `win95` `winxp` `winvista` `win7` `os2_warp` `beos`<br>Workstations: `xerox_star` `smalltalk` `nextstep` `riscos` `plan9`<br>IRIX: `irix` `irix_lavender` `irix_teal` `irix_green` `irix_plum`<br>CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
@@ -77,6 +77,7 @@ licences:
 | Fonts Atari, Go | `atari_st`, CDE and `plan9` | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
 | Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` `macos9` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |
 | Font Apple, drawn for retheme | `apple2` `apple2_amber` `apple2_geos` `apple2_mousedesk` `apple2_mousedesk_amber` `zx81` | [MIT](src/default_themes/data/apple/LICENSE.txt) | ✅ | ✅ | ✅ |
+| Font Beam, drawn for retheme | `wopr` | [MIT](src/default_themes/data/beam/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font 3270, from [3270font](https://github.com/rbanffy/3270font) | `ibm3270` | [BSD 3-clause and OFL 1.1](src/default_themes/data/ibm3270/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font [Bedstead](https://bjh21.me.uk/bedstead/) | `teletext` `minitel` | [public domain (CC0)](src/default_themes/data/bedstead/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font [Go Mono](https://go.dev/blog/go-fonts) | `plan9` | BSD 3-clause, in the pack | ✅ | ✅ | ✅ |
@@ -92,6 +93,7 @@ licences:
 | Fonts [Kode Mono](https://github.com/isaozler/kode-mono) and [Archivo Narrow](https://github.com/Omnibus-Type/ArchivoNarrow) | `mother`; `magi` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
 | Font Merlin, made from [Workplace Sans](https://altsan.org/creative/fonts/workplace/) | `os2_warp` | [OFL 1.1](src/default_themes/data/merlin/LICENSE.txt) | ✅ | ✅ under another name | only together with software |
 | Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp` `macos9` `nextstep` `smalltalk`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
+| The outlines of the world, from [Natural Earth](https://www.naturalearthdata.com) | `wopr` | public domain | ✅ | ✅ | ✅ |
 | Icons drawn for retheme | most themes; in `win95` `vaporwave` `winxp` `winvista` `win7` `atari_st` and CDE only some | [MIT](LICENSE) | ✅ | ✅ | ✅ |
 | Icons of [File Manager](https://github.com/microsoft/winfile) | `win31` | MIT, by Microsoft | ✅ | ✅ | ✅ |
 | Icons of [PC/GEOS](https://github.com/bluewaysw/pcgeos) | `pc_geos` | Apache 2.0, by GeoWorks and Breadbox; without the logos | ✅ | ✅ saying what was changed | ✅ |

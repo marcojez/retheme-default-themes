@@ -30,6 +30,7 @@ mimes/application-vnd.oasis.opendocument.spreadsheet-template mimes/application-
 mimes/application-vnd.oasis.opendocument.formula mimes/application-x-java mimes/application-x-ms-dos-executable
 mimes/application-x-ms-shortcut mimes/application-x-mswinurl apps/acroread apps/chromium apps/firefox apps/dragonplayer
 apps/elisa apps/juk apps/amarok apps/gmusicbrowser apps/com.visualstudio.code actions/find-location
+mimes/application-x-flash-video
 mimes/application-vnd.ms-access apps/google-chrome apps/org.mozilla.firefox apps/firefox_2 apps/libreoffice-startcenter apps/libreoffice-main
 apps/libreoffice-writer apps/libreoffice-calc apps/libreoffice-impress apps/libreoffice-draw apps/libreoffice-base
 apps/libreoffice-math""".split()
@@ -67,6 +68,29 @@ _SAME = {
 
 #: black, and the logout screen shows them on black: KDE's lines are used there, which it gives a colour
 _BLACK = {"dialog-cancel", "button_cancel"}
+
+
+#: a key with a tag, which has a logo on it in all sizes but one
+_KEY = "actions/system-log-out"
+
+
+def _blank(key: Image.Image) -> Image.Image:
+    """The key with nothing on its tag, as it is at 24 pixels."""
+    key = key.copy()
+    for y in range(key.height):
+        row = [key.getpixel((x, y)) for x in range(key.width)]
+        seen = [x for x, (*_, a) in enumerate(row) if a]
+        if not seen:
+            continue
+        first, last = seen[0], seen[-1]
+        red, green, blue, _ = row[first]
+        if min(red, green) > blue + 60:  # from here on it is the key
+            break
+        while max(row[first][:3]) < 60 and first < last:  # its ring
+            first += 1
+        for x in range(first + 1, last - 1):
+            key.putpixel((x, y), (255, 255, 255, 255))
+    return key
 
 
 def _source() -> Path:
@@ -108,13 +132,15 @@ def build() -> Files:
                         continue
                     if kind not in ("actions", "status", "emblems") and name not in wanted[kind]:
                         continue
-                    if picture(f"{folder}/{name}", size):
-                        content = file.read_bytes()
+                    if image := picture(f"{folder}/{name}", size):
+                        content, ending = file.read_bytes(), ".png"
+                        if size != 24 and (key := picture(_KEY, size)) and image.tobytes() == key.tobytes():
+                            content, ending = pixels.svg(pixels.of_image(_blank(image))), ".svg"
                         if content in first:
                             shelf.link(size, kind, name, kind, first[content])
                         else:
                             first[content] = name
-                            shelf.put(size, kind, name, content, ".png")
+                            shelf.put(size, kind, name, content, ending)
 
     ours = pixels.pictures("pixels.txt")
 
