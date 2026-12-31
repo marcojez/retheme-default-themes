@@ -217,7 +217,7 @@ IOSEVKA = "Retheme Iosevka 2"
 WIDE_SLAB, KODE, ARCHIVO = "Retheme Wide Slab 3", "Kode Mono", "Archivo Narrow"
 PLEX_SERIF, PLEX_MONO = "IBM Plex Serif", "IBM Plex Mono"
 VDU = "Retheme Vdu 2"  # RISC OS's
-SYSTEM = "Retheme System"  # Windows 3.1's
+SYSTEM = "Retheme System 2"  # Windows 3.1's
 #: IBM's first two graphics cards, and MSX
 CGA, MDA, MSX = "Retheme CGA", "Retheme MDA", "Retheme MSX"
 MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin 2", "Retheme Screen 2", "Retheme Sans 2 Bold"

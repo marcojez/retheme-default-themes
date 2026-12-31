@@ -1,4 +1,4 @@
-# Retheme System
+# Retheme System 2
 
 The font System of [Wine](https://github.com/wine-mirror/wine/tree/master/fonts) (`fonts/system.sfd`), drawn after the one
 Windows 3.1 wrote titles and menus in. Copyright (C) 2004 Huw D M Davies, Dmitry Timoshkov, under the

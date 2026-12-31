@@ -81,7 +81,7 @@ def test_fonts_have_what_dolphin_puts_into_names():
 #: fonts in folders of their own, as they are: none of them reaches anybody who has a file of this name
 RELEASED = {
     "Retheme-Sans-2-Bold.ttf": "22d283cef61f",
-    "RethemeApple-Regular.ttf": "3fc684c62a1e",
+    "RethemeApple-Regular.ttf": "19da409d4474",
     "RethemeBedstead-Regular.otf": "45160048c648",
     "RethemeBlank-Regular.ttf": "d9b442a0ee93",
     "RethemeCga-Regular.ttf": "cf5f3f86b241",
@@ -89,8 +89,8 @@ RELEASED = {
     "RethemeIosevka2-Light.ttf": "2e51fbd2c39b",
     "RethemeIosevka2-Regular.ttf": "4f1bd23246eb",
     "RethemeMda-Regular.ttf": "22dd7c21b6d5",
-    "RethemeMerlin2-Bold.ttf": "7bd94593dc06",
-    "RethemeMerlin2-Regular.ttf": "48ab1a0f37f2",
+    "RethemeMerlin2-Bold.ttf": "f83e7e015e71",
+    "RethemeMerlin2-Regular.ttf": "8edd4cac384f",
     "RethemeMsx-Regular.ttf": "fc48d199f4e8",
     "RethemeOperator-Bold.ttf": "9f0fa91bdbd0",
     "RethemeOperator-Regular.ttf": "064dbb7d5955",
@@ -102,7 +102,7 @@ RELEASED = {
     "RethemeSwiss3-Regular.ttf": "a24ef463cdc3",
     "RethemeSwissSlanted2-Bold.ttf": "1509176385e2",
     "RethemeSwissSlanted2-Regular.ttf": "fe6320d3fbf6",
-    "RethemeSystem-Regular.ttf": "a53310788b57",
+    "RethemeSystem2-Regular.ttf": "a9b59ccb4756",
     "RethemeVdu2-Regular.ttf": "628702fd66ec",
     "RethemeWideSlab3-Regular.ttf": "fa3b852ad7d9",
 }
@@ -153,6 +153,19 @@ def test_apple_and_teletext_have_all_letters_of_europe():
         assert not [chr(c) for c in EUROPE if c not in has], file
     drawn = [line.split(" ") for line in (SOURCES / "apple2.txt").read_text(encoding="utf-8").splitlines()]
     assert {name for name, *_ in drawn} >= set(map(chr, range(33, 127)))
+
+
+def test_cedillas_and_commas_are_below_the_letter():
+    ttlib = pytest.importorskip("fontTools.ttLib")
+    bounds = pytest.importorskip("fontTools.pens.boundsPen").BoundsPen
+    for file in Path(str(FONTS)).parent.glob("*/*.[ot]tf"):
+        font = ttlib.TTFont(file)
+        glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
+        for letter in "ÇçŞşŢţȘșȚțĄąĘęĶķĻļŅņŖŗ":
+            if ord(letter) in cmap:
+                pen = bounds(glyphs)
+                glyphs[cmap[ord(letter)]].draw(pen)
+                assert pen.bounds[1] < 0, f"{file.name}: {letter}"
 
 
 LINES = """

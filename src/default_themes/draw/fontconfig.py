@@ -23,7 +23,7 @@ PIXEL_FONTS = {
     f"Retheme {name}": size for size, names in {
         14: ("Chicago", "MDA"), 15: ("Merlin 2", "Screen 2"),
         16: ("W95FA", "VGA", "Atari", "Topaz", "C64", "C64 Narrow", "Spectrum", "Spectrum Narrow", "ZX81", "ZX81 Narrow",
-             "Swiss 3", "Swiss Slanted 2", "Operator", "Operator Mono", "Vdu 2", "System", "CGA", "MSX", "Apple"),
+             "Swiss 3", "Swiss Slanted 2", "Operator", "Operator Mono", "Vdu 2", "System 2", "CGA", "MSX", "Apple"),
     }.items() for name in names
 }  # fmt: skip
 

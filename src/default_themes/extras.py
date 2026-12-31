@@ -209,7 +209,7 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     MDA: (f"{FONTS}/RethemeMda", _ours("mda")),
     MSX: (f"{FONTS}/RethemeMsx", _ours("msx")),
     VDU: (f"{FONTS}/RethemeVdu2", _ours("vdu")),
-    SYSTEM: (f"{FONTS}/RethemeSystem", _ours("system")),
+    SYSTEM: (f"{FONTS}/RethemeSystem2", _ours("system")),
     SCREEN: (f"{FONTS}/RethemeScreen2", _ours("screen")),
     MERLIN: (f"{FONTS}/RethemeMerlin2", _ours("merlin")),
     SLANTED: (f"{FONTS}/RethemeSwissSlanted2", _ours("slanted")),

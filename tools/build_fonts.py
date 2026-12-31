@@ -236,7 +236,7 @@ MSX = (
         _narrow("cbios-8.hex", below=1), 14, 2, (_narrow(_FILL_8, below=1),), columns=7, skip=_BLOCKS, room=2),
 )  # fmt: skip
 SYSTEM = (
-    Pixels("RethemeSystem-Regular.ttf", "Retheme System", Notice(
+    Pixels("RethemeSystem2-Regular.ttf", "Retheme System 2", Notice(
         "Copyright (C) 2004 Huw D M Davies, Dmitry Timoshkov. The font System of Wine (fonts/system.sfd). Changed for retheme: "
         "outlines instead of bitmaps, fewer characters, another name." + _UNSCII,
         "GNU Lesser General Public License, version 2.1 or later, see LICENSE.txt",
@@ -575,7 +575,7 @@ def read_dots(file: Path) -> dict[int, tuple[Cells, int]]:
         if code in out or not accents or not letter or not set(accents) <= set(marks) or base == "j":
             continue
         for mark in accents:
-            if unicodedata.combining(mark) < 220:  # below it
+            if unicodedata.combining(mark) <= 220:  # below it
                 letter = letter | {(x, -1) for x, _ in marks[mark]}
             else:
                 letter = shorter(letter, max(y for _, y in letter) - 5)
@@ -691,6 +691,9 @@ def outlines(filled: Cells) -> list[list[tuple[int, int]]]:
 
 def build(b: Pixels) -> TTFont:
     chars = read(b.source)
+    for code, like in ((0x218, 0x15E), (0x219, 0x15F), (0x21A, 0x162), (0x21B, 0x163)):  # Romanian's, with a comma
+        if code not in chars and like in chars:
+            chars[code] = chars[like]
     own = len(chars)
     for other in b.fill:
         for code, char in read(other).items():
