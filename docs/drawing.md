@@ -41,6 +41,8 @@ some icons. All those are not part of a theme's version, but our icon sets have 
   selections hide them. Each theme therefore has a second Kvantum theme, `Retheme-…-dolphin`,
   with a softer selection (`skins.for_dolphin`); `[Applications]` in `kvantum.kvconfig` gives it
   to Dolphin alone. Other file lists do use the selected colour.
+- The buttons in Kate's status bar are as high as a line and twice the margin of list rows, whatever frame buttons have. A third
+  Kvantum theme, `Retheme-…-editor`, has a margin that is large enough, for the programs in `package.EDITORS`.
 - Dolphin's small status bar leaves room for its text only if splitters are about 1 px wide; Qt
   gives those a 5 px grab area by itself.
 - Aurorae repeats the middle piece of a title bar: an upright line or a corner that reaches into

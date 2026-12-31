@@ -29,6 +29,15 @@ LATER = {"Retheme Swiss 2": 16, "Retheme Swiss Slanted": 16, "Retheme Operator":
          "Retheme Merlin": 15, "Retheme Screen": 15, "Retheme Vdu 2": 16, "Retheme System": 16,
          "Retheme CGA": 16, "Retheme MDA": 14, "Retheme MSX": 16}  # fmt: skip
 
+#: A font with nothing but the invisible characters that Dolphin puts into names (``tools/build_fonts.py``)
+BLANK = "Retheme Blank"
+#: Fonts that lack them and stay as their makers published them. These take them from ``BLANK``, which is lower than any
+#: of them. From another font, they would make lines up to 7 pixels higher.
+LOOSE = frozenset({
+    "PR Number 3", "Bedstead", "IBM 3270", "DejaVu Sans Mono", "Go Mono", "Kode Mono", "Archivo Narrow", "IBM Plex Sans",
+    "IBM Plex Serif", "IBM Plex Mono", "Atkinson Hyperlegible Next", "Atkinson Hyperlegible Mono",
+})  # fmt: skip
+
 FILE = "99-retheme.conf"
 MULTIPLES = (1, 2, 3, 4)
 
@@ -38,8 +47,8 @@ def _match(tests: str, **edits: str) -> str:
     return f'  <match target="font">\n{tests}{lines}  </match>\n'
 
 
-def rule(folders: Sequence[str] = (), later: Sequence[str] = ()) -> str:
-    """The file, with the rules for these fonts of ``LATER``."""
+def rule(folders: Sequence[str] = (), later: Sequence[str] = (), loose: Sequence[str] = ()) -> str:
+    """The file, with the rules for these fonts of ``LATER`` and of ``LOOSE``."""
     out = [
         '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n',
         "  <!-- written by retheme: how its pixel fonts are drawn. fonts.conf comes first,\n"
@@ -59,5 +68,10 @@ def rule(folders: Sequence[str] = (), later: Sequence[str] = ()) -> str:
         for size in (pixels * n for n in MULTIPLES):
             exact = f'    <test name="pixelsize" compare="eq"><double>{size}</double></test>\n'
             out.append(_match(name + exact, antialias="<bool>false</bool>"))
+    out += (
+        f'  <match target="pattern">\n    <test name="family" qual="any"><string>{escape(family)}</string></test>\n'
+        f'    <edit name="family" mode="append" binding="same"><string>{BLANK}</string></edit>\n  </match>\n'
+        for family in loose
+    )
     out.append("</fontconfig>\n")
     return "".join(out)

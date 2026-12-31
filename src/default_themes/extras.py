@@ -19,6 +19,7 @@ from importlib import resources
 from pathlib import Path
 
 from default_themes import icons
+from default_themes.draw.fontconfig import BLANK, LOOSE
 from default_themes.icons.sets import SETS
 from default_themes.theme import ARCHIVO, ATKINSON, ATKINSON_MONO, BEDSTEAD, CGA, GO_MONO, IOSEVKA, KODE, MDA, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, MERLIN, SANS_BOLD, SCREEN, SLANTED, SWISS, SYSTEM, VDU, WIDE_SLAB, Theme
 
@@ -202,6 +203,7 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     KODE: (f"{FONTS}/KodeMono", _styles(KODE_MONO, "OFL.txt", "fonts/ttf/KodeMono", ("Regular", "Bold"))),
     ARCHIVO: (f"{FONTS}/ArchivoNarrow", _styles(ARCHIVO_NARROW, "OFL.txt", "fonts/ttf/ArchivoNarrow",
                                                 ("Regular", "Medium", "Bold", "Italic", "BoldItalic"))),
+    BLANK: (f"{FONTS}/RethemeBlank", _ours("blank")),
     CGA: (f"{FONTS}/RethemeCga", _ours("cga")),
     MDA: (f"{FONTS}/RethemeMda", _ours("mda")),
     MSX: (f"{FONTS}/RethemeMsx", _ours("msx")),
@@ -231,7 +233,8 @@ PLASMA = {"breeze", "breeze-dark", "breeze_cursors", "Breeze_Light"}
 def names(t: Theme) -> list[str]:
     """What it names that is neither its own nor Plasma's."""
     r = t.recipe
-    return [n for n in dict.fromkeys((r.icons, r.cursors, *r.needs)) if n and n not in PLASMA]
+    blank = [BLANK] if LOOSE & set(t.families) else []
+    return [n for n in dict.fromkeys((r.icons, r.cursors, *r.needs, *blank)) if n and n not in PLASMA]
 
 
 def contents(t: Theme) -> dict[str, Path]:

@@ -2,6 +2,14 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31.3
+
+- Kate's status bar shows its letters completely in all themes, such as the underscore in `en_US`. In 49 of them it cut off one to
+  five rows of pixels at the top and bottom. The same goes for KWrite, KDevelop and Kile.
+- Names in several lines are close together in Dolphin in all themes, now also in those whose fonts are not our own: `ibm3270`,
+  `teletext`, `minitel`, `apple2`, `apple2_amber`, `high_contrast`, `magi`, `epaper`, Gruvbox, Nord, Solarized, Catppuccin and
+  synthwave.
+
 ## 2026.12.31.2
 
 - Five new themes inspired by screens that had nothing but text. In the first four the active title is inverted, as it was with what

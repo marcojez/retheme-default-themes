@@ -283,7 +283,7 @@ def _margins(x: int, y: int) -> dict[str, object]:
             "text.margin.bottom": y}  # fmt: skip
 
 
-def kvconfig(t: Theme, skin: Skin) -> str:
+def kvconfig(t: Theme, skin: Skin, editor: bool = False) -> str:
     b = {k: v["normal"] for k, v in skin.boxes.items()}
     tip, tip_text = tooltip_colours(t)
     link = legible(t.colours["text_link"], t.bg)
@@ -424,6 +424,15 @@ def kvconfig(t: Theme, skin: Skin) -> str:
         }
     for name, more in skin.sections.items():
         sections[name] |= more
+    if editor:
+        # The buttons in Kate's status bar are as high as a line and twice the margin of rows. Kvantum takes the frame of
+        # buttons from that, 3 pixels at most, and cuts off the text that does not fit. Smooth letters need one more:
+        # their accents reach a little above the height that the font states.
+        row = sections["ItemView"]
+        need = min(int(str(sections["PanelButtonCommand"]["frame.top"])), 3) + (not t.recipe.ui.pixels)
+        for side in ("top", "bottom"):
+            has = int(str(row[f"text.margin.{side}"]))
+            row[f"text.margin.{side}"] = max(has, need - int(str(row[f"frame.{side}"])))
 
     def value(v: object) -> str:
         return str(v).lower() if isinstance(v, bool) else str(v)
@@ -445,5 +454,10 @@ def build_dolphin(t: Theme) -> dict[str, str]:
     return _files(t, t.dolphin, for_dolphin(t, skin_for(t)))
 
 
-def _files(t: Theme, name: str, skin: Skin) -> dict[str, str]:
-    return {f"{name}.svg": svg(t, skin), f"{name}.kvconfig": kvconfig(t, skin)}
+def build_editor(t: Theme) -> dict[str, str]:
+    """The same for programs with Kate's editor, whose status bar needs higher rows (``kvconfig``)."""
+    return _files(t, t.editor, skin_for(t), editor=True)
+
+
+def _files(t: Theme, name: str, skin: Skin, editor: bool = False) -> dict[str, str]:
+    return {f"{name}.svg": svg(t, skin), f"{name}.kvconfig": kvconfig(t, skin, editor)}
