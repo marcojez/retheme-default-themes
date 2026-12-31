@@ -2,6 +2,22 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31.10
+
+- `msdos`, `dosshell`, `norton`, `symantec`, `turbo_pascal`, `synthwave_cga`, `ibm5151`: letters as high as they were on the screens of
+  these computers. These were 4 wide and 3 high, so that a text mode's dots were higher than wide; on today's screens the same letters
+  looked low and wide. A character has 8 by 19 pixels now instead of 9 by 16 (`ibm5151`: 9 by 14).
+- `synthwave_cga`: icons that can be read. Lines inside things and signs were cyan on white or white on cyan; they are black now, and the
+  land on the globe is magenta.
+- `msx`, `amstrad_cpc`, `teletext`, `minitel`: the same for signs on pages, the terminal and the question mark. Headphones, the lock and other
+  things made of lines can be seen on blue.
+- `msdos`, `norton`, `turbo_pascal`, `symantec`, `amiga`, `irix_teal`, `irix_green`, `irix_plum`: headphones, the note for music and the frame
+  of the terminal were as dark as what is behind them.
+- `zx_spectrum`: small signs for information, questions, errors and help have their letter.
+- The clock in a panel is as large as the text around it on every screen, from retheme 0.9 on. Before, it was half as large again on
+  fine screens.
+- Removed: `newdeal_geos`. It was too much like `win95`. If you have it, run `retheme remove newdeal_geos` before `retheme update`.
+
 ## 2026.12.31.9
 
 - New: `pc_geos`, inspired by GeoWorks Ensemble of 1990, and `newdeal_geos`, inspired by NewDeal Office of 2000. Both have the letters

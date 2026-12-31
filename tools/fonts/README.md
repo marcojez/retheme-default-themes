@@ -14,7 +14,7 @@
 | `Selawik.ttf` | [Selawik 1.01](https://github.com/microsoft/Selawik) by Microsoft | nothing: a changed copy may not use its name | [OFL 1.1](LICENSE-OFL-1.1.txt) |
 | `Selawik-Bold.ttf` | the same, `selawkb.ttf` | the same | the same |
 | `PxPlus_IBM_VGA_9x16.ttf` | [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) 2.2 by VileR | nothing | [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt) |
-| `PxPlus_IBM_CGA.ttf`, `PxPlus_IBM_MDA.ttf` | the same | the same | the same |
+| `PxPlus_IBM_CGA.ttf`, `PxPlus_IBM_VGA_8x16.ttf`, `PxPlus_IBM_EGA_8x14.ttf` | the same | the same | the same |
 | `cbios-8.hex` | the 256 characters in `cbios_main_msx1_eu.rom` of [C-BIOS](http://cbios.sourceforge.net/) 0.29a | written as Unscii's format, with the codes of Unicode; `’` and `”` upright, 16 capitals with accents added | [BSD 2-clause](LICENSE-C-BIOS.txt) |
 | `Atarist-Pixel.ttf` | [Atarist](https://github.com/ntwk/atarist-font), copyright 2015 ntwk | redrawn | [BSD 3-clause](LICENSE-Atarist.txt) |
 | `Go-Regular.ttf` | [Go](https://go.dev/blog/go-fonts) by Bigelow & Holmes | subset, with Cyrillic | [BSD 3-clause](LICENSE-Go-fonts.txt) |

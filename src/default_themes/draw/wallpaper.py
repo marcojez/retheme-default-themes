@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from default_themes import LICENCE
 from default_themes.colour import BLACK, WHITE, mix, rgb
-from default_themes.theme import Theme
+from default_themes.theme import MDA_TALL, VGA_TALL, Theme
 
 if TYPE_CHECKING:
     from PIL import Image
@@ -237,12 +237,13 @@ def _typed(lines: tuple[str, ...], *, wide: int, high: int, left: int = 0, top: 
         d, face = ImageDraw.Draw(small), _font(_file(t.recipe.mono), size)
         d.fontmode = "1"
         cell = round(face.getlength("M"))
+        line_height = sum(face.getmetrics()) if t.recipe.mono.family in (VGA_TALL, MDA_TALL) else size
         for i, line in enumerate(lines):
-            d.text((left, top + i * size), line, font=face, fill=rgb(ink))
-        x, y = left + cell * len(lines[-1]), top + (len(lines) - 1) * size
-        d.rectangle((x, y if cursor == "block" else y + size - 4, x + cell - 1, y + size - (1 if cursor == "block" else 3)), fill=rgb(ink))
+            d.text((left, top + i * line_height), line, font=face, fill=rgb(ink))
+        x, y = left + cell * len(lines[-1]), top + (len(lines) - 1) * line_height
+        d.rectangle((x, y if cursor == "block" else y + line_height - 4, x + cell - 1, y + line_height - (1 if cursor == "block" else 3)), fill=rgb(ink))
         if last:
-            d.text((left, top + (rows - 1) * size), last, font=face, fill=rgb(ink))
+            d.text((left, top + (rows - 1) * line_height), last, font=face, fill=rgb(ink))
         return small.resize((small.width * wide, small.height * high), Image.Resampling.NEAREST).crop((0, 0, W, H))
 
     return draw
@@ -263,7 +264,7 @@ def _phosphor(t: Theme) -> Image.Image:
     from PIL import Image, ImageChops, ImageFilter
 
     lines = ("Current date is Tue  1-01-1980", "Enter new date:", "Current time is  0:00:12.47", "Enter new time:", "", "A>")
-    im = _typed(lines, wide=4, high=6, left=60, top=22, cursor="line")(t)
+    im = _typed(lines, wide=4, high=4, left=60, top=32, cursor="line")(t)
     light = _glow((mix(t.bg, t.accent, 0.1), BLACK), (0.5, 0.45), 0.6).convert("RGB")
     letters = ImageChops.subtract(im, Image.new("RGB", im.size, rgb(t.desktop)))
     haze = letters.filter(ImageFilter.GaussianBlur(9)).point(lambda v: round(v * 0.55))
@@ -1151,7 +1152,7 @@ DRAWN = {
     "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "riscos": _stone, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
     "irix_green": _speckled("#36866c"), "irix_plum": _wall, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
     "mother": _terrain, "magi": _honeycomb, "synthwave": _sunset, "synthwave_sunset": _coast, "synthwave_night": _city, "synthwave_cga": _four_colours, "vaporwave": _pastel,
-    "c64_geos": _tiles(("#.", ".#"), 0.56), "apple2_geos": _tiles(("#.", "#.", ".#", ".#"), 0.62, cell=4), "pc_geos": _dusk, "newdeal_geos": _plain, "epaper": _etching,
+    "c64_geos": _tiles(("#.", ".#"), 0.56), "apple2_geos": _tiles(("#.", "#.", ".#", ".#"), 0.62, cell=4), "pc_geos": _dusk, "epaper": _etching,
     "nord": _ridges, "nord_light": _snow, "msdos": _typed(_DIRECTORY, wide=4, high=4, left=60, top=14, faint=0.3, cursor="line"),
     "ibm5151": _phosphor, "minitel": _service,
     "msx": _typed(("", "28815 Bytes free", "Ok", ""), wide=8, high=4, left=30, top=20, last="color  auto   goto   list   run", rows=30),

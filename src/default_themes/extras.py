@@ -23,8 +23,8 @@ from default_themes.draw.fontconfig import BLANK, LOOSE
 from default_themes.icons.sets import SETS
 from default_themes.theme import (
     APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BAY, BEDSTEAD, CAMPUS, CAMPUS_QUAD, CAMPUS_SLIM, CGA, GO_MONO, IBM3270, IOSEVKA,
-    KODE, MDA, MERLIN, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, PRAIRIE, SANS_BOLD, SCREEN,
-    SLANTED, SWISS, SYSTEM, VDU, WIDE_SLAB, Theme,
+    KODE, MDA_TALL, MERLIN, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, PRAIRIE, SANS_BOLD, SCREEN,
+    SLANTED, SWISS, SYSTEM, VDU, VGA_TALL, WIDE_SLAB, Theme,
 )  # fmt: skip
 
 CACHE = Path(__file__).resolve().parents[2] / ".cache"
@@ -114,7 +114,7 @@ def emutos() -> Path:
 
 
 def pcgeos(*sheets: str) -> Path:
-    """GEOS for PCs, with sheets of the icons that GeoWorks and NewDeal had."""
+    """GEOS for PCs, with sheets of its icons."""
     return _checkout(PCGEOS, *(f"/{sheet}" for sheet in sheets), "/LICENSE.txt")
 
 
@@ -212,7 +212,8 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     BAY: (f"{FONTS}/RethemeBay", _ours("bay")),
     PRAIRIE: (f"{FONTS}/RethemePrairie", _ours("prairie")),
     CGA: (f"{FONTS}/RethemeCga", _ours("cga")),
-    MDA: (f"{FONTS}/RethemeMda", _ours("mda")),
+    VGA_TALL: (f"{FONTS}/RethemeVgaTall", _ours("tall", without="*Mda*")),
+    MDA_TALL: (f"{FONTS}/RethemeMdaTall", _ours("tall", without="*Vga*")),
     MSX: (f"{FONTS}/RethemeMsx2", _ours("msx")),
     VDU: (f"{FONTS}/RethemeVdu3", _ours("vdu")),
     SYSTEM: (f"{FONTS}/RethemeSystem3", _ours("system")),

@@ -517,7 +517,7 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#2e6e37", "warn": "#7a5a12", "bad": "#b03930", "info": "#3355aa"},
     },
-    # some of EGA's sixteen colours, measured in screenshots of GeoWorks Ensemble 1.2 and NewDeal Office 3.2
+    # some of EGA's sixteen colours, measured in screenshots of GeoWorks Ensemble 1.2
     "pc_geos": {
         "title": "GEOS-inspired, PC of 1990", "group": "Retro", "after": "apple2_geos", "rounding": 0.0,
         "palette": {
@@ -525,17 +525,6 @@ PALETTES: dict[str, dict] = {
             "accent": "#0000aa", "border": "#555555", "button": "#aaaaaa", "popup": "#aaaaaa", "desktop": "#0000aa",
             "title": "#555555", "select": 0.4, "caption": "#555555", "caption_text": "#c0c0c0",
             "highlight": "#000000", "highlight_text": "#ffffff", "lists": "#ffffff", "section": "#aaaaaa",
-            "hover": "#c4c4c4", "title_text": "#ffffff",
-        },
-        "states": {"good": "#003c00", "warn": "#442c00", "bad": "#7a0000", "info": "#0000aa"},
-    },
-    "newdeal_geos": {
-        "title": "GEOS-inspired, PC of 2000", "group": "Retro", "after": "pc_geos", "rounding": 0.0,
-        "palette": {
-            "bg": "#aaaaaa", "bar": "#aaaaaa", "frame": "#ffffff", "text": "#000000", "dim": "#3c3c3c",
-            "accent": "#0000aa", "border": "#555555", "button": "#aaaaaa", "popup": "#aaaaaa", "desktop": "#00aaaa",
-            "title": "#0000aa", "select": 0.4, "caption": "#555555", "caption_text": "#c0c0c0",
-            "highlight": "#0000aa", "highlight_text": "#ffffff", "lists": "#ffffff", "section": "#aaaaaa",
             "hover": "#c4c4c4", "title_text": "#ffffff",
         },
         "states": {"good": "#003c00", "warn": "#442c00", "bad": "#7a0000", "info": "#0000aa"},

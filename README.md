@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>71 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
+  <b>70 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
 </p>
 
 <p align="center">
@@ -39,14 +39,14 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 71 in the gallery →](docs/gallery.md)**
+**[See all 70 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
 | Films and series | `grid` `digital_rain` `lcars` `mother` `magi` |
 | Modern | `gruvbox` `gruvbox_light` `nord` `nord_light` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `epaper` `high_contrast` `high_contrast_light` |
 | Synthwave | `synthwave` `synthwave_sunset` `synthwave_night` `synthwave_cga` `vaporwave` |
-| Retro systems with a graphical desktop | Macintosh, Apple II, Amiga and Atari ST: `macintosh` `macos9` `apple2_mousedesk` `apple2_mousedesk_amber` `amiga` `atari_st`<br>GEOS: `c64_geos` `apple2_geos` `pc_geos` `newdeal_geos`<br>Windows, OS/2 and BeOS: `win31` `win95` `winxp` `winvista` `win7` `os2_warp` `beos`<br>Workstations: `xerox_star` `smalltalk` `nextstep` `riscos` `plan9`<br>IRIX: `irix` `irix_lavender` `irix_teal` `irix_green` `irix_plum`<br>CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
+| Retro systems with a graphical desktop | Macintosh, Apple II, Amiga and Atari ST: `macintosh` `macos9` `apple2_mousedesk` `apple2_mousedesk_amber` `amiga` `atari_st`<br>GEOS: `c64_geos` `apple2_geos` `pc_geos`<br>Windows, OS/2 and BeOS: `win31` `win95` `winxp` `winvista` `win7` `os2_warp` `beos`<br>Workstations: `xerox_star` `smalltalk` `nextstep` `riscos` `plan9`<br>IRIX: `irix` `irix_lavender` `irix_teal` `irix_green` `irix_plum`<br>CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
 | Retro systems with text only | Home computers: `c64` `zx81` `zx_spectrum` `msx` `amstrad_cpc` `apple2` `apple2_amber`<br>DOS and its programs: `msdos` `ibm5151` `dosshell` `norton` `symantec` `turbo_pascal`<br>Terminals and television: `amber` `ibm3270` `teletext` `minitel` |
 
 ## What is here
@@ -71,8 +71,8 @@ licences:
 |---|---|---|:---:|:---:|:---:|
 | Fonts W95FA, Topaz, C64, ZX81, Antonio, VT323, Sans | most themes | OFL 1.1 ([1](src/default_themes/data/fonts/LICENSE-OFL-1.1.txt), [2](src/default_themes/data/sans/LICENSE.txt)) | ✅ | ✅ under the same licence | only together with software |
 | Font Iosevka | `grid` `digital_rain` `lcars` `win7` `winvista` `gruvbox` `gruvbox_light` `nord` `nord_light` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `synthwave_sunset` `synthwave_night` `magi` | [OFL 1.1](src/default_themes/data/iosevka/LICENSE.txt) | ✅ | ✅ under the same licence | only together with software |
-| Font VGA | Windows and DOS themes, `synthwave_cga` and `vaporwave` | [CC BY-SA 4.0](src/default_themes/data/fonts/LICENSE-CC-BY-SA-4.0.txt) | ✅ | ✅ under the same licence | ✅ |
-| Fonts CGA and MDA, from [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) | `amstrad_cpc`; `ibm5151` | CC BY-SA 4.0 ([1](src/default_themes/data/cga/LICENSE.txt), [2](src/default_themes/data/mda/LICENSE.txt)) | ✅ | ✅ under the same licence | ✅ |
+| Font VGA | Windows themes, `macintosh` `macos9` `os2_warp` and `vaporwave` | [CC BY-SA 4.0](src/default_themes/data/fonts/LICENSE-CC-BY-SA-4.0.txt) | ✅ | ✅ under the same licence | ✅ |
+| Fonts CGA, VGA Tall and MDA Tall, from [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) | `amstrad_cpc`; `msdos` `dosshell` `norton` `symantec` `turbo_pascal` `synthwave_cga`; `ibm5151` | CC BY-SA 4.0 ([1](src/default_themes/data/cga/LICENSE.txt), [2](src/default_themes/data/tall/LICENSE.txt)) | ✅ | ✅ under the same licence | ✅ |
 | Font MSX, from [C-BIOS](http://cbios.sourceforge.net/) | `msx` | [BSD 2-clause](src/default_themes/data/msx/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Fonts Atari, Go | `atari_st`, CDE and `plan9` | BSD 3-clause ([1](src/default_themes/data/fonts/LICENSE-Atarist.txt), [2](src/default_themes/data/fonts/LICENSE-Go-fonts.txt)) | ✅ | ✅ | ✅ |
 | Fonts Spectrum, Chicago | `zx_spectrum`, `macintosh` `macos9` | public domain ([1](src/default_themes/data/fonts/LICENSE-Unlicense.txt), [2](src/default_themes/data/fonts/LICENSE-ChicagoFLF.txt)) | ✅ | ✅ | ✅ |
@@ -83,7 +83,7 @@ licences:
 | Fonts [IBM Plex](https://github.com/IBM/plex) Sans, Serif and Mono | `gruvbox` `gruvbox_light` `nord` `nord_light` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `synthwave_sunset` `synthwave_night`, Serif and Mono: `epaper` | OFL 1.1, in the pack | ✅ | ✅ under another name | only together with software |
 | Fonts [Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible-next) Next and Mono | `high_contrast` `high_contrast_light` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
 | Font Operator, from [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) | `xerox_star` | [public domain (CC0)](src/default_themes/data/operator/LICENSE.txt) | ✅ | ✅ | ✅ |
-| Fonts Campus, Bay and Prairie, from [PC/GEOS](https://github.com/bluewaysw/pcgeos) | `c64_geos` `apple2_geos` `pc_geos` `newdeal_geos` | [Apache 2.0](src/default_themes/data/campus/LICENSE.txt), by Berkeley Softworks, GeoWorks and Breadbox | ✅ | ✅ saying what was changed | ✅ |
+| Fonts Campus, Bay and Prairie, from [PC/GEOS](https://github.com/bluewaysw/pcgeos) | `c64_geos` `apple2_geos` `pc_geos` | [Apache 2.0](src/default_themes/data/campus/LICENSE.txt), by Berkeley Softworks, GeoWorks and Breadbox | ✅ | ✅ saying what was changed | ✅ |
 | Font Swiss, also slanted | `nextstep` `smalltalk`, IRIX | [Adobe's and DEC's own](src/default_themes/data/swiss/LICENSE.txt), like MIT | ✅ | ✅ | ✅ |
 | Font Screen, by [SGI](https://build.opensuse.org/package/show/openSUSE:Factory/sgi-bitmap-fonts) | IRIX | [MIT](src/default_themes/data/screen/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font Vdu, from [RISC OS](https://gitlab.riscosopen.org/RiscOS/Sources/Kernel) | `riscos` | [Apache 2.0](src/default_themes/data/vdu/LICENSE.txt), by Acorn | ✅ | ✅ saying what was changed | ✅ |
@@ -94,7 +94,7 @@ licences:
 | Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp` `macos9` `nextstep` `smalltalk`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
 | Icons drawn for retheme | most themes; in `win95` `vaporwave` `winxp` `winvista` `win7` `atari_st` and CDE only some | [MIT](LICENSE) | ✅ | ✅ | ✅ |
 | Icons of [File Manager](https://github.com/microsoft/winfile) | `win31` | MIT, by Microsoft | ✅ | ✅ | ✅ |
-| Icons of [PC/GEOS](https://github.com/bluewaysw/pcgeos) | `pc_geos` `newdeal_geos` | Apache 2.0, by GeoWorks and Breadbox; without the logos | ✅ | ✅ saying what was changed | ✅ |
+| Icons of [PC/GEOS](https://github.com/bluewaysw/pcgeos) | `pc_geos` | Apache 2.0, by GeoWorks and Breadbox; without the logos | ✅ | ✅ saying what was changed | ✅ |
 | Icons of [EmuTOS](https://emutos.sourceforge.io) | `atari_st` | GPL 2 or later | ✅ | ✅ under the same licence | ✅ |
 | Icons of [Haiku](https://github.com/haiku/haiku/tree/master/data/artwork) | `beos` | MIT, without those with its trademarks | ✅ | ✅ | ✅ |
 | Icons of [CDE](https://sourceforge.net/projects/cdesktopenv/) | CDE | CC BY-SA 3.0, by The Open Group | ✅ | ✅ under the same licence | ✅ |

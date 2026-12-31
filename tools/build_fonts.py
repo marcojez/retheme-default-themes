@@ -30,6 +30,7 @@ import shutil
 import struct
 import unicodedata
 from dataclasses import dataclass
+from itertools import product
 from pathlib import Path
 
 from fontTools.fontBuilder import FontBuilder
@@ -57,6 +58,7 @@ class Source:
     below: int = 0  # rows below the baseline, for .hex files, which do not say
     size: int = 0  # for .fnt files, which have several
     heavy: bool = False  # every dot has another one on its right, as GEOS itself made bold letters
+    again: tuple[tuple[int, ...], ...] = ()  # rows to repeat, counted up from the baseline: a screen's dots were higher than wide. See ``taller``
 
 
 @dataclass(frozen=True)
@@ -249,9 +251,14 @@ CGA = (
         "PxPlus IBM CGA by VileR, " + _INT10H.replace("outlines", "every row twice, outlines"), *_BY_SA),
         _narrow("PxPlus_IBM_CGA.ttf"), 14, 2, (_narrow(_FILL_8, below=1),), columns=8, skip=_BLOCKS, room=2),
 )  # fmt: skip
-MDA = (
-    Pixels("RethemeMda-Regular.ttf", "Retheme MDA", Notice("PxPlus IBM MDA by VileR, " + _INT10H, *_BY_SA),
-           Source("PxPlus_IBM_MDA.ttf"), 11, 3, columns=9, skip=_BLOCKS),
+#: Text modes filled a screen of 4:3 with 80 by 25 characters: each was 2.4 times as high as wide. IBM's letters for 8 dots, since
+#: those for 9 touch without the ninth. One row of each group is repeated: of capitals above small letters, of these, and below the line
+_ROWS = _INT10H.replace("outlines", "some rows twice, outlines").replace(_UNSCII, "")
+TALL = (
+    Pixels("RethemeVgaTall-Regular.ttf", "Retheme VGA Tall", Notice("PxPlus IBM VGA 8x16 by VileR, " + _ROWS, *_BY_SA),
+           Source("PxPlus_IBM_VGA_8x16.ttf", again=tuple(product((7, 8), (2, 1, 3, 4), (-2, -1, -4)))), 11, 5, columns=8, room=3),
+    Pixels("RethemeMdaTall-Regular.ttf", "Retheme MDA Tall", Notice("PxPlus IBM EGA 8x14 by VileR, " + _ROWS, *_BY_SA),
+           Source("PxPlus_IBM_EGA_8x14.ttf", again=tuple(product((10,), (6, 7), (2, 1, 3, 4), (1, 2, 3, 4), (-1, -3)))), 12, 4, columns=8, room=3),
 )  # fmt: skip
 APPLE = "apple2.txt"
 APPLE_II = (
@@ -594,7 +601,31 @@ def read(s: Source) -> dict[int, tuple[Cells, int]]:
     if s.file == "W95FA-Bold-Pixel.ttf":  # made of the thin one, whose ß is a B with a gap at its foot; that was filled
         out[ord("ß")] = out[ord("ß")][0] - {(3, 0)}, out[ord("ß")][1]
     own(s.file, out)
+    return {c: (taller(c, p, s.again), w) for c, (p, w) in out.items()}
+
+
+def repeated(cells: Cells, again: tuple[int, ...]) -> Cells:
+    """A character with these rows twice (or more often, if a row is named again). The baseline stays where it is."""
+    out = set()
+    for x, y in cells:
+        first = y + sum(0 <= r < y for r in again) if y >= 0 else y - sum(y < r < 0 for r in again)
+        out |= {(x, first + (i if y >= 0 else -i)) for i in range(1 + again.count(y))}
     return out
+
+
+def taller(code: int, cells: Cells, choices: tuple[tuple[int, ...], ...]) -> Cells:
+    """A character with some rows twice: of several choices, which all lead to the same height, the one that makes the fewest of its
+    lines thicker. Those that join their neighbours, as frames do, all get the first."""
+
+    def thick(made: Cells) -> int:
+        rows = {y: frozenset(x for x, at in made if at == y) for _, y in made}
+        return sum(len(r) for y, r in rows.items() if len(r) > 3 and r == rows.get(y + 1))
+
+    if not choices:
+        return cells
+    if any(low <= code <= high for low, high in _BLOCKS):
+        return repeated(cells, choices[0])
+    return min((repeated(cells, again) for again in choices), key=thick)
 
 
 def contours(glyphs, name: str, file: str) -> list[list[tuple[float, float]]]:
@@ -1212,7 +1243,7 @@ def main() -> None:
     beside.mkdir(exist_ok=True)
     fonts |= {f"../system/{b.out}": build(b) for b in SYSTEM}
     shutil.copyfile(SOURCES / "LICENSE-LGPL-2.1.txt", beside / "LICENSE.txt")
-    for kind, made, file in (("cga", CGA, "LICENSE-CC-BY-SA-4.0.txt"), ("mda", MDA, "LICENSE-CC-BY-SA-4.0.txt"), ("msx", MSX, "LICENSE-C-BIOS.txt"),
+    for kind, made, file in (("cga", CGA, "LICENSE-CC-BY-SA-4.0.txt"), ("tall", TALL, "LICENSE-CC-BY-SA-4.0.txt"), ("msx", MSX, "LICENSE-C-BIOS.txt"),
                              ("apple", APPLE_II, "../../LICENSE")):  # fmt: skip
         beside = OUT.parent / kind
         beside.mkdir(exist_ok=True)

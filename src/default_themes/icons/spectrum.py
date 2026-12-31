@@ -12,6 +12,8 @@ _COLOURS = {"#": "#000000", "=": "#000000", "o": "#ffffff", "-": "#ffffff", "y":
             "g": "#00ff00", "G": "#00d700", "m": "#ff00ff", "M": "#d700d7"}  # fmt: skip
 _INK, _PAPER = _COLOURS["#"], _COLOURS["o"]
 _DARK = set("bBrRGmMC")
+_PALE = {_COLOURS[c] for c in "gGcCyY"}
+_YELLOW, _BLUE, _RED = _COLOURS["y"], {_COLOURS[c] for c in "bB"}, {_COLOURS[c] for c in "rR"}
 
 
 def painted(picture: Picture) -> Grid:
@@ -24,14 +26,20 @@ def painted(picture: Picture) -> Grid:
             here = Counter(_COLOURS[c] for _, _, c in block if c != ".")
             if not here:
                 continue
-            ink = _INK if _INK in here else here.most_common(1)[0][0]
+            ink = _INK if _INK in here else max((c for c in here if c != _PAPER), key=lambda c: here[c], default=_PAPER)
             fill, much = max(((c, n) for c, n in here.items() if c != ink), key=lambda f: (f[1], f[0]), default=("", 0))
             clear = sum(c == "." for _, _, c in block)
+            sign = ink == _INK and ((fill in _RED and here[_PAPER] > 2) or (fill in _BLUE and here[_YELLOW] > 2))
+            if sign and fill in _BLUE:  # where black would be lost, too
+                ink = _PAPER
+            shade = _INK if fill == _PAPER and ink in _PALE else ink  # a pale sign on paper
             for x, y, character in block:
                 if character != "." and _COLOURS[character] == ink:
+                    out[y][x] = shade
+                elif sign and character in "o-y":
                     out[y][x] = ink
                 elif fill == _PAPER and character in _DARK:  # a sign on paper would be lost
-                    out[y][x] = ink
+                    out[y][x] = shade
                 elif fill and much >= 0.6 * clear:
                     out[y][x] = fill
                 elif character != ".":
