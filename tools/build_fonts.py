@@ -235,7 +235,7 @@ SYSTEM = (
 )  # fmt: skip
 
 #: Its author reserves the names "Kelly" and "Kelly Slab"
-WIDE_SLAB = Outlines("RethemeWideSlab-Regular.ttf", "Retheme Wide Slab", "KellySlab-Regular.ttf")
+WIDE_SLAB = Outlines("RethemeWideSlab2-Regular.ttf", "Retheme Wide Slab 2", "KellySlab-Regular.ttf")
 
 #: Its author reserves the name "Workplace Sans" for unchanged copies
 _MERLIN_NOTICE = Notice(
@@ -625,6 +625,9 @@ def main() -> None:
     fonts["../slab/" + WIDE_SLAB.out] = font = TTFont(SOURCES / WIDE_SLAB.source)
     rename(font, WIDE_SLAB)
     stretch(font, 1.4)
+    # Its p goes down as far as the font says it does. At 13 pixels that is rounded to one row less
+    font["hhea"].descent = font["OS/2"].sTypoDescender = -290
+    font["OS/2"].usWinDescent = 290
     breakable(font)
     whose = 'Copyright (c) 2011, Denis Masharov, with Reserved Font Names "Kelly", "Kelly Slab".'
     (beside / "LICENSE.txt").write_text(f"{whose}\n\nThis Font Software is licensed{licence}")
