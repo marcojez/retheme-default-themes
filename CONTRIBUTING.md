@@ -41,7 +41,7 @@ They are named by date, as `2026.12.30`; a second one on that day is `2026.12.30
    that to `main`, and wait for the tests.
 2. `git tag NAME && git push origin NAME`
 3. If there are more themes than before, say so in the repository's description too, which is not in any file:
-   `gh repo edit --description "…"`.
+   `gh repo edit --description "…"`. retheme's README has the names of all themes as well, and both READMEs the size of all packs.
 
 GitHub then draws and packs all themes, adds where the older versions are, and publishes them
 (`.github/workflows/release.yml`). `retheme install` and `retheme update` use the newest release at once.
