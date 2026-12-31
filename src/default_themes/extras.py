@@ -199,7 +199,7 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     IOSEVKA: (f"{FONTS}/RethemeIosevka", _ours("iosevka")),
     SWISS: (f"{FONTS}/RethemeSwiss2", _ours("swiss")),
     SANS_BOLD: (f"{FONTS}/RethemeSansBold", _ours("sans")),
-    WIDE_SLAB: (f"{FONTS}/RethemeWideSlab", _ours("slab")),
+    WIDE_SLAB: (f"{FONTS}/RethemeWideSlab2", _ours("slab")),
     KODE: (f"{FONTS}/KodeMono", _styles(KODE_MONO, "OFL.txt", "fonts/ttf/KodeMono", ("Regular", "Bold"))),
     ARCHIVO: (f"{FONTS}/ArchivoNarrow", _styles(ARCHIVO_NARROW, "OFL.txt", "fonts/ttf/ArchivoNarrow",
                                                 ("Regular", "Medium", "Bold", "Italic", "BoldItalic"))),

@@ -114,7 +114,7 @@ RELEASED = {
     "RethemeSwissSlanted-Regular.ttf": "a213da48633b",
     "RethemeSystem-Regular.ttf": "a53310788b57",
     "RethemeVdu2-Regular.ttf": "628702fd66ec",
-    "RethemeWideSlab-Regular.ttf": "11f267809071",
+    "RethemeWideSlab2-Regular.ttf": "eabb8c5bd5c4",
     "bedstead.otf": "9473c5671c70",
 }
 
@@ -187,6 +187,51 @@ def test_lines_of_names_are_as_high_as_others(home):
     conf.parent.mkdir(parents=True, exist_ok=True)
     conf.write_text(fontconfig.rule())
     run = subprocess.run([sys.executable, "-c", LINES], capture_output=True, text=True, timeout=60,
+                         env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})  # fmt: skip
+    assert run.returncode == 0, run.stderr
+
+
+DEPTH = """
+import json
+import sys
+from PyQt6.QtGui import QFont, QFontInfo, QFontMetrics, QImage, QPainter
+from PyQt6.QtWidgets import QApplication
+
+app = QApplication([])
+for description in json.loads(sys.argv[1]):
+    font = QFont()
+    font.fromString(description)
+    assert QFontInfo(font).family() == font.family(), font.family()
+    metrics = QFontMetrics(font)
+    for letter in map(chr, range(33, 127)):
+        image = QImage(80, 120, QImage.Format.Format_Grayscale8)
+        image.fill(255)
+        painter = QPainter(image)
+        painter.setFont(font)
+        painter.drawText(20, 60, letter)
+        painter.end()
+        rows, width = image.constBits().asstring(image.sizeInBytes()), image.bytesPerLine()
+        outside = [y for y in range(120) if not 60 - metrics.ascent() <= y < 60 + metrics.descent()]
+        if any(min(rows[y * width : y * width + 80]) < 128 for y in outside):
+            sys.exit(f"{font.family()}: {letter} is higher or lower than a line")
+"""
+
+
+def test_letters_fit_into_a_line(home):
+    """What reaches out of it is cut off in labels, which are exactly one line high."""
+    ttlib = pytest.importorskip("fontTools.ttLib")
+    pytest.importorskip("PyQt6")
+    folder, ours = paths.data() / "fonts", set()
+    folder.mkdir(parents=True, exist_ok=True)
+    for file in Path(str(FONTS)).parent.glob("*/*.[ot]tf"):
+        (folder / file.name).write_bytes(file.read_bytes())
+        name = ttlib.TTFont(file)["name"]
+        ours.add(name.getDebugName(16) or name.getDebugName(1))
+    conf = home / ".config/fontconfig/conf.d" / fontconfig.FILE
+    conf.parent.mkdir(parents=True, exist_ok=True)
+    conf.write_text(fontconfig.rule())
+    used = sorted({t.recipe.ui.kde() for t in themes().values() if t.recipe.ui.family in ours})
+    run = subprocess.run([sys.executable, "-c", DEPTH, json.dumps(used)], capture_output=True, text=True, timeout=60,
                          env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})  # fmt: skip
     assert run.returncode == 0, run.stderr
 

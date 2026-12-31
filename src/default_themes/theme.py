@@ -214,7 +214,7 @@ _FALLBACK = {
 #: Iosevka Term, cut down to 450 kB a file; ``extras.py`` packs it
 IOSEVKA = "Retheme Iosevka"
 #: Helvetica as it was on the screens of about 1990; in the pack for the same reason
-WIDE_SLAB, KODE, ARCHIVO = "Retheme Wide Slab", "Kode Mono", "Archivo Narrow"
+WIDE_SLAB, KODE, ARCHIVO = "Retheme Wide Slab 2", "Kode Mono", "Archivo Narrow"
 PLEX_SERIF, PLEX_MONO = "IBM Plex Serif", "IBM Plex Mono"
 VDU = "Retheme Vdu 2"  # RISC OS's
 SYSTEM = "Retheme System"  # Windows 3.1's

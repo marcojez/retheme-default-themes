@@ -2,6 +2,10 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31.5
+
+- `mother`: the letter p is complete in narrow labels, such as those in status bars.
+
 ## 2026.12.31.4
 
 - Installing or updating themes no longer changes how the letters of the theme in use are drawn. Until now, the newer pixel fonts
