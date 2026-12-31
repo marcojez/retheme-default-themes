@@ -73,7 +73,8 @@ def _tab(sheet: Sheet, name: str, box: Box, lift: int) -> None:
         c.rect(0, y0, w, h - y0, fill)
         for i, (tl, br) in enumerate(rings):
             if top:
-                c.rect(i if left else 0, y0 + i, w - (i if left else 0) - (i if right else 0), 1, tl)
+                thick = 1 + box.high
+                c.rect(i if left else 0, y0 + i * thick, w - (i if left else 0) - (i if right else 0), thick, tl)
             y = y0 + (i if top else 0)
             if left:
                 c.rect(i, y, 1, h - y, tl)

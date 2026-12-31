@@ -33,6 +33,7 @@ others; `extras.py` fetches those.
 | DOS, DOS Shell | `msdos` `norton` `turbo_pascal` `symantec`; `dosshell` | our pictures in 16 colours, on dark or light |
 | Commodore 64, Apple II, ZX81, Terminal | `c64`; `apple2` `apple2_amber`; `zx81`; `amber` `ibm3270` `ibm5151` `digital_rain` | our pictures in one colour, some with their own computers and drives |
 | MSX, Amstrad CPC | `msx`; `amstrad_cpc` | our pictures in colours their screens had, with dark lines on things and bright ones where there are only lines (`_lit` in `sets.py`) |
+| MouseDesk | `apple2_mousedesk` `apple2_mousedesk_amber` | our pictures in one colour on black, with folders, disks, computers and a bin whose lines are twice as thick across as down (`mousedesk.txt`) |
 | GEOS | `geos` `apple2_geos` | our pictures in one colour, with its folders, disks and waste basket (`geos.txt`) |
 | ZX Spectrum | `zx_spectrum` | our pictures, with two colours for each block of 8 by 8 (`spectrum.py`) |
 | Grid, Starship | `grid`; `lcars` | our pictures made of lines (`lines.txt`, `vectors.py`): glowing, or on blocks |

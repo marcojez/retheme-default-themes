@@ -388,6 +388,10 @@ def _geos(name: str, buttons: tuple[str, str], terminal: tuple[str, str]) -> Rec
                   buttons=buttons)  # fmt: skip
 
 
+def _mousedesk(name: str) -> Recipe:
+    return Recipe(name, relief="mousedesk", ui=_APPLE_II, title=_APPLE_II, mono=_APPLE_II, icons="MouseDesk", needs=(APPLE,), buttons=("X", "IA"))
+
+
 #: each at least 7 to 1 on the background, but for the first, which is like it
 _CLEAR_DARK = (
     "#000000", "#ff8a80", "#5ff58a", "#ffd700", "#8ab8ff", "#ff9cf5", "#6ff0ff", "#e0e0e0",
@@ -462,6 +466,8 @@ RECIPES: dict[str, Recipe] = {
               "#9a9a9a", "#ff0000", "#00ff00", "#ffff00", "#6e6eff", "#ff00ff", "#00ffff", "#ffffff"),
     ),
     # ---- home computers
+    "apple2_mousedesk": _mousedesk("MouseDesk-inspired"),
+    "apple2_mousedesk_amber": _mousedesk("MouseDesk-inspired, amber"),
     "geos": _geos("GEOS-inspired", ("", "IAX"), ("#c0c0c0", "#303030")),
     "apple2_geos": _geos("GEOS-inspired, Apple II", ("A", "IX"), ("#ffffff", "#000000")),
     "c64": Recipe(

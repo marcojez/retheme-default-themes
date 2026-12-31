@@ -375,6 +375,66 @@ def one_bit(t: Theme, *, width: int = 1, radius: int = 0, thick_focus: int = 0) 
     )  # fmt: skip
 
 
+def mousedesk(t: Theme) -> Skin:
+    """MouseDesk: every dot was twice as high as wide, and so are the lines, as those of the Apple II's letters. Buttons
+    and check boxes lack their corners."""
+    skin, ink, paper = one_bit(t), t.text, t.bg
+    grey, pale = mix(paper, ink, 0.3), mix(paper, ink, 0.16)
+
+    def lined(box: Box, snip: bool = False) -> Box:
+        return replace(box, high=True, snip=snip, size=max(box.size, 2 * len(box.rings)))
+
+    boxes = {name: {state: lined(box, name in ("button", "tool", "field")) for state, box in found.items()} for name, found in skin.boxes.items()}
+    line = ((ink, ink),)
+    boxes |= {
+        "groove": states(lined(Box(mix(paper, ink, 0.22), line, 2))),
+        "thumb": states(lined(Box(t.button, line, 3)), lined(Box(pale, line, 3)), lined(Box(grey, line, 3))),
+        "menubaritem": states(Box(t.highlight)), "header": states(lined(Box(t.heading, ((t.heading, ink),), 2)), lined(Box(pale, ((pale, ink),), 2)),
+                                                                  Box(t.highlight)),
+    }  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        colour = t.dim if state == "disabled" else ink
+        c.rect(0, 0, 14, 14, t.frame)
+        draw_box(c, 0, 0, 14, 14, Box(pale if state in ("focused", "pressed") else t.frame, ((colour, colour),), 2, high=True, snip=True))
+        if mark == "checked":
+            c.rect(3, 4, 8, 6, colour)
+        elif mark == "tristate":
+            c.rect(3, 6, 8, 2, colour)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        colour = t.dim if state == "disabled" else ink
+        c.bitmap(_RING, 0, 0, colour)
+        if on:
+            c.bitmap(_DOT, 4, 4, colour)
+
+    def handle(c: Canvas, state: str) -> None:
+        draw_box(c, 0, 0, 12, 18, Box(grey if state in ("focused", "pressed") else t.button, line, 3, high=True))
+
+    def arrow(c: Canvas, way: str, state: str) -> None:
+        colour = t.dim if state == "disabled" else ink
+        down = state == "pressed"
+        draw_box(c, 0, 0, 18, 18, Box(colour if down else pale if state == "focused" else t.button, line, 3, high=True))
+        rows = _HOLLOW["up" if way in ("up", "down") else "left"]
+        rows = rows[::-1] if way == "down" else tuple(row[::-1] for row in rows) if way == "right" else rows
+        c.bitmap(tuple(row for row in rows for _ in (0, 1)), 2, 2, paper if down else colour)
+
+    panel = {name: lined(box) for name, box in skin.panel.items()}
+    panel |= {"normal": Box(t.bar, (), 3, opacity=0.0), "minimized": Box(t.bar, (), 3, opacity=0.0), "hover": lined(Box(pale, line, 3)),
+              "focus": lined(Box(grey, line, 3)), "east": Box(t.bar, (), 3, opacity=0.0)}  # fmt: skip
+    return replace(skin, boxes=boxes, check=check, radio=radio, handle=handle, scroll_draw=arrow, scroll_width=18, panel=panel)
+
+
+#: hollow arrows; each row is two dots high
+_HOLLOW = {
+    "up": ("......##......", ".....#..#.....", "....#....#....", "..##......##..", "..###....###..", "....#....#....", "....######...."),
+    "left": (".....##.......", "...##.#.......", ".##...#######.", "#...........#.", ".##...#######.", "...##.#.......", ".....##......."),
+}  # fmt: skip
+_RING = ("....######....", "....######....", "..##......##..", "..##......##..", *(".#..........#.",) * 6, "..##......##..", "..##......##..",
+         "....######....", "....######....")  # fmt: skip
+_DOT = (".####.", ".####.", "######", "######", ".####.", ".####.")
+
+
 def mac(t: Theme) -> Skin:
     return one_bit(t, radius=5, thick_focus=1)
 
@@ -918,6 +978,6 @@ def clear(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "cga": cga, "screen": cga, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "contrast": clear,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "mousedesk": mousedesk, "cga": cga, "screen": cga, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "contrast": clear,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip

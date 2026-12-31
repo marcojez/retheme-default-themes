@@ -123,6 +123,9 @@ class Box:
     ``shade`` is a gradient from top to bottom, (offset, colour) pairs; ``fill`` then stands
     for it where one colour is needed. ``shadow`` is a (colour, depth) hard shadow to the
     right and below, inside the box's own space; with ``pushed`` the box sits on it instead.
+
+    ``high``: lines are twice as thick above and below as at the sides, as where dots were twice as high as wide.
+    ``snip``: the outer line leaves out the corners.
     """
 
     fill: str
@@ -134,11 +137,13 @@ class Box:
     shade: tuple[tuple[float, str], ...] = ()
     shadow: tuple[str, int] | None = None
     pushed: bool = False
+    high: bool = False
+    snip: bool = False
 
     @property
     def thickness(self) -> int:
         depth = self.shadow[1] if self.shadow else 0
-        return max(self.size, len(self.rings) + depth, self.radius) + self.inset
+        return max(self.size, len(self.rings) * (1 + self.high) + depth, self.radius) + self.inset
 
     @property
     def top(self) -> str:
@@ -178,6 +183,14 @@ def draw_box(c: Canvas, x: float, y: float, w: float, h: float, box: Box) -> Non
                   box.paint(c, h - 2 * i, y + i))  # fmt: skip
         return
     c.rect(x, y, w, h, box.paint(c, h, y), box.opacity)
+    if box.high:
+        for i, (tl, br) in enumerate(box.rings):
+            cut = box.snip and not i
+            c.rect(x + i + cut, y + 2 * i, w - 2 * (i + cut), 2, tl)
+            c.rect(x + i + cut, y + h - 2 - 2 * i, w - 2 * (i + cut), 2, br)
+            c.rect(x + i, y + 2 * (i + cut), 1, h - 4 * (i + cut), tl)
+            c.rect(x + w - 1 - i, y + 2 * (i + cut), 1, h - 4 * (i + cut), br)
+        return
     for i, (tl, br) in enumerate(box.rings):
         c.rect(x + i, y + i, w - 2 * i, 1, tl)
         c.rect(x + i, y + i, 1, h - 2 * i, tl)
@@ -236,6 +249,12 @@ def _corner(c: Canvas, box: Box, side: str) -> None:
             c.path(cmds, colour, box.opacity if i == len(box.rings) else 1.0)
         return
     c.rect(0, 0, s, s, fill, box.opacity)
+    if box.high:
+        for i, (tl, br) in enumerate(box.rings):
+            cut = box.snip and not i
+            c.rect(i + cut if left else 0, 2 * i if top else s - 2 - 2 * i, s - i - cut, 2, tl if top else br)
+            c.rect(i if left else s - 1 - i, 2 * (i + cut) if top else 0, 1, s - 2 * (i + cut), tl if left else br)
+        return
     # the dark side is drawn last: it takes the two pixels where light and dark meet, as
     # Windows and Motif do
     for i, (tl, br) in enumerate(box.rings):
@@ -246,8 +265,9 @@ def _corner(c: Canvas, box: Box, side: str) -> None:
 
 
 def _edge(c: Canvas, box: Box, side: str) -> None:
-    s, k = box.thickness, len(box.rings)
     vertical = side in ("left", "right")
+    line = 1 if vertical or not box.high else 2
+    s, k = box.thickness, len(box.rings) * line
     near = side in ("top", "left")  # the outside comes first
 
     def band(at: int, width: int, fill: str, opacity: float = 1.0) -> None:
@@ -263,7 +283,7 @@ def _edge(c: Canvas, box: Box, side: str) -> None:
     under = 0 if box.opacity == 1 else k
     band(under, s - under, fill, box.opacity)
     for i, (tl, br) in enumerate(box.rings):
-        band(i, k - i, tl if near else br)
+        band(i * line, k - i * line, tl if near else br)
 
 
 class Sheet:

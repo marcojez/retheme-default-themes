@@ -517,6 +517,29 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#2e6e37", "warn": "#7a5a12", "bad": "#b03930", "info": "#3355aa"},
     },
+    # the colours of the Apple II's themes, and nothing in between
+    "apple2_mousedesk": {
+        "title": "MouseDesk-inspired", "group": "Retro", "after": "apple2_geos", "rounding": 0.0, "mono": True,
+        "palette": {
+            "bg": "#000000", "bar": "#000000", "frame": "#000000", "text": "#33ff33", "dim": "#1e9a1e",
+            "accent": "#33ff33", "border": "#33ff33", "button": "#000000", "popup": "#000000", "desktop": "#062306",
+            "title": "#000000", "select": 0.3, "caption": "#000000", "caption_text": "#33ff33",
+            "highlight": "#33ff33", "highlight_text": "#000000", "lists": "#000000", "section": "#041404",
+            "hover": "#0c3f0c", "title_text": "#33ff33",
+        },
+        "states": {"good": "#15a315", "warn": "#c2c80f", "bad": "#ffb000", "info": "#67c367"},
+    },
+    "apple2_mousedesk_amber": {
+        "title": "MouseDesk-inspired, amber", "group": "Retro", "after": "apple2_mousedesk", "rounding": 0.0, "mono": True,
+        "palette": {
+            "bg": "#000000", "bar": "#000000", "frame": "#000000", "text": "#ffb000", "dim": "#a06e00",
+            "accent": "#ffb000", "border": "#ffb000", "button": "#000000", "popup": "#000000", "desktop": "#231800",
+            "title": "#000000", "select": 0.3, "caption": "#000000", "caption_text": "#ffb000",
+            "highlight": "#ffb000", "highlight_text": "#000000", "lists": "#000000", "section": "#140d00",
+            "hover": "#402c00", "title_text": "#ffb000",
+        },
+        "states": {"good": "#c27c00", "warn": "#70e724", "bad": "#33ff33", "info": "#d7aa59"},
+    },
     "epaper": {
         "title": "Electronic paper", "group": "Modern", "after": "synthwave", "rounding": 2.0,
         # greys as on a reader for books; only errors and the like have a little colour

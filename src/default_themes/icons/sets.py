@@ -252,6 +252,8 @@ SETS: dict[str, Callable[[], Files]] = {
     "Synthwave Sunset": lambda: vectors.glowing("#ff8a4a", "#ff5a7a", "Synthwave Sunset", things="#ffd166"),
     "Synthwave Night": lambda: vectors.glowing("#35c8ff", "#ffd319", "Synthwave Night", things="#ff6fdf"),
     "CGA": lambda: pixel("CGA (retheme)", "Cyan, magenta and white on black", _CGA, "floppies.txt", folders="m", dark=True),
+    "MouseDesk": lambda: pixel(
+        "MouseDesk (retheme)", "One colour, in the manner of MouseDesk", pixels.INK, "mousedesk.txt", dark=True),
     "GEOS": lambda: pixel("GEOS (retheme)", "One colour, in the manner of GEOS", pixels.INK, "geos.txt"),
     "Mother": lambda: vectors.glowing("#5fe39c", "#ffb84a", "Mother", things="#7cc4e8"),
     "Magi": lambda: vectors.tiles(

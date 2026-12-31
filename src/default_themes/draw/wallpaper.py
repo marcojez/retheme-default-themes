@@ -167,6 +167,23 @@ def _rain(t: Theme) -> Image.Image:
     return ImageChops.screen(im, im.filter(ImageFilter.GaussianBlur(14)).point(lambda v: v * 0.8))
 
 
+def _dotted_tube(t: Theme) -> Image.Image:
+    """Every other dot of the screen lit, twice as high as wide, and brighter in the middle, as on the Apple II's monitor."""
+    from PIL import Image
+
+    cell = Image.new("1", (8, 16))
+    for x, y in ((0, 0), (4, 8)):
+        cell.paste(1, (x, y, x + 4, y + 8))
+    mask = Image.new("1", (W, H))
+    for x in range(0, W, 8):
+        for y in range(0, H, 16):
+            mask.paste(cell, (x, y))
+    lit = _glow((mix(t.bg, t.accent, 0.8), mix(t.bg, t.accent, 0.36)), (0.5, 0.5), 0.5)
+    im = Image.new("RGB", (W, H), rgb(BLACK))
+    im.paste(lit, (0, 0), mask)
+    return im
+
+
 def _tiles(rows: tuple[str, ...], amount: float, towards: str = BLACK, cell: int = 8):
     """A small pattern in two shades of the desktop's colour."""
 
@@ -1104,7 +1121,7 @@ _HALF = ("#.", ".#")  # every other pixel, as greys were made of black and white
 
 DRAWN = {
     "grid": _grid, "lcars": _lcars, "digital_rain": _rain, "amber": _tube, "ibm3270": _tube,
-    "apple2": _tube, "apple2_amber": _tube, "c64": _ready, "zx81": _keyword,
+    "apple2": _tube, "apple2_amber": _tube, "apple2_mousedesk": _dotted_tube, "apple2_mousedesk_amber": _dotted_tube, "c64": _ready, "zx81": _keyword,
     "zx_spectrum": _stripes, "winxp": _hills, "winvista": _aurora, "win7": _aurora,
     "macos9": _embossed, "macintosh": _tiles(_CHECK, 0.07, cell=4), "cde_solaris": _tiles(_WEAVE, 0.1),
     "cde_broica": _tiles(_BRICKS, 0.09), "cde_savannah": _tiles(_DIAMONDS, 0.08),

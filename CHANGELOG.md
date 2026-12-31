@@ -2,6 +2,12 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31.8
+
+- New: `apple2_mousedesk` and `apple2_mousedesk_amber`, inspired by MouseDesk, the desktop of the Apple IIe. They have the colours
+  and letters of `apple2` and `apple2_amber`, and its windows with lines beside the title, hollow arrows, boxes without corners
+  and dotted desktop. The menus are at the top of the screen; programs and the bin stand on the desktop, down the right side.
+
 ## 2026.12.31.7
 
 - `macintosh`, `macos9`: Ä, Ö, Ü, Á, Ó, Ë, Ï, Ć and î have their accents, which were missing. Č, Ř, Ů and Ã had only a dot, or the
