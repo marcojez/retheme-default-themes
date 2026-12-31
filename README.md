@@ -12,7 +12,7 @@ These are the default themes of [retheme](https://github.com/marcojez/retheme), 
 them:
 
 ```sh
-retheme install --all        # all of them, 114 MB
+retheme install --all        # all of them, 170 MB
 retheme install macintosh    # or just one
 retheme macintosh            # switch to it
 retheme undo                 # and back
@@ -44,12 +44,10 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
 | Inspired by | Themes |
 |---|---|
 | Films and series | `grid` `digital_rain` `lcars` `mother` `magi` |
-| Modern | `gruvbox` `gruvbox_light` `nord` `nord_light` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `synthwave` `synthwave_sunset` `synthwave_night` `synthwave_cga` `vaporwave` `epaper` `high_contrast` `high_contrast_light` |
-| Home computers | `amiga` `amstrad_cpc` `apple2` `apple2_amber` `apple2_geos` `atari_st` `c64` `geos` `macintosh` `macos9` `msx` `zx81` `zx_spectrum` |
-| Windows, OS/2 and BeOS | `win31` `win95` `winxp` `winvista` `win7` `os2_warp` `beos` |
-| DOS and its programs | `msdos` `ibm5151` `dosshell` `norton` `symantec` `turbo_pascal` |
-| Terminals and television | `amber` `ibm3270` `teletext` `minitel` |
-| Workstations | `xerox_star` `smalltalk` `nextstep` `riscos` `plan9`, IRIX: `irix` `irix_lavender` `irix_teal` `irix_green` `irix_plum`, CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
+| Modern | `gruvbox` `gruvbox_light` `nord` `nord_light` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `epaper` `high_contrast` `high_contrast_light` |
+| Synthwave | `synthwave` `synthwave_sunset` `synthwave_night` `synthwave_cga` `vaporwave` |
+| Retro systems with a graphical desktop | Macintosh, Amiga, Atari ST and GEOS: `macintosh` `macos9` `amiga` `atari_st` `geos` `apple2_geos`<br>Windows, OS/2 and BeOS: `win31` `win95` `winxp` `winvista` `win7` `os2_warp` `beos`<br>Workstations: `xerox_star` `smalltalk` `nextstep` `riscos` `plan9`<br>IRIX: `irix` `irix_lavender` `irix_teal` `irix_green` `irix_plum`<br>CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
+| Retro systems with text only | Home computers: `c64` `zx81` `zx_spectrum` `msx` `amstrad_cpc` `apple2` `apple2_amber`<br>DOS and its programs: `msdos` `ibm5151` `dosshell` `norton` `symantec` `turbo_pascal`<br>Terminals and television: `amber` `ibm3270` `teletext` `minitel` |
 
 ## What is here
 
