@@ -2,6 +2,11 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2026.12.31.12
+
+- `apple2_mousedesk` and `apple2_mousedesk_amber` look as MouseDesk did: dark lines and letters on a lit screen. The look they had, light on
+  black like the Apple II's text, is that of two new themes: `apple2_mousedesk_inv` and `apple2_mousedesk_amber_inv`.
+
 ## 2026.12.31.11
 
 - New: `wopr`, inspired by WarGames (1983). Windows are like the displays of the war room: thin blue lines on black, narrow letters made

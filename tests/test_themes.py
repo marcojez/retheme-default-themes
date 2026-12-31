@@ -258,7 +258,7 @@ def test_buttons_are_where_the_originals_had_them(t):
     seen = {
         "macintosh": ("X", "IA"), "macos9": ("X", "AI"), "beos": ("X", "IA"), "nextstep": ("I", "AX"), "smalltalk": ("X", "IA"),
         "riscos": ("IX", "A"), "amiga": ("X", "IA"), "atari_st": ("X", "IA"), "win31": ("M", "IA"), "win95": ("M", "IAX"),
-        "apple2_mousedesk": ("X", "IA"), "apple2_mousedesk_amber": ("X", "IA"),
+        **dict.fromkeys(("apple2_mousedesk", "apple2_mousedesk_amber", "apple2_mousedesk_inv", "apple2_mousedesk_amber_inv"), ("X", "IA")),
         "c64_geos": ("", "IAX"), "pc_geos": ("M", "IA"), "apple2_geos": ("A", "IX"), "winxp": ("M", "IAX"), "winvista": ("M", "IAX"), "win7": ("M", "IAX"), "os2_warp": ("M", "XIA"),
     }  # fmt: skip
     seen |= {name: ("M", "IA") for name in themes() if name.startswith(("cde_", "irix"))}

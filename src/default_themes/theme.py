@@ -409,8 +409,8 @@ def _geos(name: str, letters: str, own: Font, buttons: tuple[str, str], terminal
     return Recipe(name, relief="geos", ui=font, title=font, mono=own, icons="GEOS", terminal=terminal, tooltip=terminal, buttons=buttons, **more)
 
 
-def _mousedesk(name: str) -> Recipe:
-    return Recipe(name, relief="mousedesk", ui=_APPLE_II, title=_APPLE_II, mono=_APPLE_II, icons="MouseDesk", needs=(APPLE,), buttons=("X", "IA"))
+def _mousedesk(name: str, icons: str = "MouseDesk") -> Recipe:
+    return Recipe(name, relief="mousedesk", ui=_APPLE_II, title=_APPLE_II, mono=_APPLE_II, icons=icons, needs=(APPLE,), buttons=("X", "IA"))
 
 
 #: each at least 7 to 1 on the background, but for the first, which is like it
@@ -489,6 +489,8 @@ RECIPES: dict[str, Recipe] = {
     # ---- home computers
     "apple2_mousedesk": _mousedesk("MouseDesk-inspired"),
     "apple2_mousedesk_amber": _mousedesk("MouseDesk-inspired, amber"),
+    "apple2_mousedesk_inv": _mousedesk("MouseDesk-inspired, inverted", "MouseDesk inverted"),
+    "apple2_mousedesk_amber_inv": _mousedesk("MouseDesk-inspired, amber, inverted", "MouseDesk inverted"),
     "c64_geos": _geos("GEOS-inspired, Commodore 64", CAMPUS_QUAD, _pixel("C64 Narrow"), ("", "IAX"), ("#c0c0c0", "#303030")),
     "apple2_geos": _geos("GEOS-inspired, Apple II", CAMPUS_SLIM, _APPLE_II, ("A", "IX"), ("#ffffff", "#000000")),
     "pc_geos": _pc_geos(),

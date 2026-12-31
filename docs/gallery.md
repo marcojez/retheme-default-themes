@@ -41,7 +41,7 @@ its colours, letters and icons. What it lacked, such as a taskbar or, in Plan 9,
 | | | | |
 |---|---|---|---|
 | ![System 7-inspired](../src/default_themes/data/previews/macintosh.png)<br>`macintosh` | ![Mac OS 9-inspired](../src/default_themes/data/previews/macos9.png)<br>`macos9` | ![MouseDesk-inspired](../src/default_themes/data/previews/apple2_mousedesk.png)<br>`apple2_mousedesk` | ![MouseDesk-inspired, amber](../src/default_themes/data/previews/apple2_mousedesk_amber.png)<br>`apple2_mousedesk_amber` |
-| ![Workbench 1.3-inspired](../src/default_themes/data/previews/amiga.png)<br>`amiga` | ![GEM-inspired](../src/default_themes/data/previews/atari_st.png)<br>`atari_st` | | |
+| ![MouseDesk-inspired, inverted](../src/default_themes/data/previews/apple2_mousedesk_inv.png)<br>`apple2_mousedesk_inv` | ![MouseDesk-inspired, amber, inverted](../src/default_themes/data/previews/apple2_mousedesk_amber_inv.png)<br>`apple2_mousedesk_amber_inv` | ![Workbench 1.3-inspired](../src/default_themes/data/previews/amiga.png)<br>`amiga` | ![GEM-inspired](../src/default_themes/data/previews/atari_st.png)<br>`atari_st` |
 
 ### GEOS
 

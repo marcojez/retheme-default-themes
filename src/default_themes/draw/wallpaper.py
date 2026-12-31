@@ -179,7 +179,9 @@ def _dotted_tube(t: Theme) -> Image.Image:
     for x in range(0, W, 8):
         for y in range(0, H, 16):
             mask.paste(cell, (x, y))
-    lit = _glow((mix(t.bg, t.accent, 0.8), mix(t.bg, t.accent, 0.36)), (0.5, 0.5), 0.5)
+    # the original look had windows as bright as these dots, the inverted one has letters that are
+    light, strong, weak = (t.accent, 0.8, 0.36) if t.dark else (t.bg, 1.0, 0.8)
+    lit = _glow((mix(BLACK, light, strong), mix(BLACK, light, weak)), (0.5, 0.5), 0.5)
     im = Image.new("RGB", (W, H), rgb(BLACK))
     im.paste(lit, (0, 0), mask)
     return im
@@ -1143,7 +1145,7 @@ _HALF = ("#.", ".#")  # every other pixel, as greys were made of black and white
 
 DRAWN = {
     "grid": _grid, "lcars": _lcars, "digital_rain": _rain, "amber": _tube, "ibm3270": _tube,
-    "apple2": _tube, "apple2_amber": _tube, "apple2_mousedesk": _dotted_tube, "apple2_mousedesk_amber": _dotted_tube, "c64": _ready, "zx81": _keyword,
+    "apple2": _tube, "apple2_amber": _tube, **dict.fromkeys(("apple2_mousedesk", "apple2_mousedesk_amber", "apple2_mousedesk_inv", "apple2_mousedesk_amber_inv"), _dotted_tube), "c64": _ready, "zx81": _keyword,
     "zx_spectrum": _stripes, "winxp": _hills, "winvista": _aurora, "win7": _aurora,
     "macos9": _embossed, "macintosh": _tiles(_CHECK, 0.07, cell=4), "cde_solaris": _tiles(_WEAVE, 0.1),
     "cde_broica": _tiles(_BRICKS, 0.09), "cde_savannah": _tiles(_DIAMONDS, 0.08),
