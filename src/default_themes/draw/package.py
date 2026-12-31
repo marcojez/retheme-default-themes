@@ -17,7 +17,7 @@ EDITORS = "kate,kwrite,kdevelop,kile"
 SWITCHERS = {
     "win95": "big_icons", "win31": "big_icons", "luna": "big_icons", "winvista": "flipswitch",
     "win7": "thumbnail_grid", "beos": "big_icons", "motif": "big_icons", "next": "big_icons", "indigo": "big_icons", "lcars": "sidebar",
-    "grid": "coverswitch", "synthwave": "coverswitch", "synthwave_sunset": "coverswitch", "synthwave_night": "coverswitch", "cga": "big_icons", "screen": "big_icons", "geos": "big_icons", "instrument": "sidebar", "flat": "thumbnail_grid", "contrast": "big_icons",
+    "grid": "coverswitch", "synthwave": "coverswitch", "synthwave_sunset": "coverswitch", "synthwave_night": "coverswitch", "cga": "big_icons", "screen": "big_icons", "geos": "big_icons", "mousedesk": "big_icons", "instrument": "sidebar", "flat": "thumbnail_grid", "contrast": "big_icons",
 }  # fmt: skip
 
 

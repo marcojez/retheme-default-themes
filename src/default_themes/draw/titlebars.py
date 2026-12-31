@@ -996,6 +996,47 @@ def _geos(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+def _mousedesk(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """MouseDesk: five lines of two rows, a box to close at the left, and nothing but the title if the window is not
+    active. The box that made windows larger, two squares one behind the other, was at their foot; here it is at the
+    right, next to one that puts them away."""
+    size, ink = 22, t.text
+    marks = {y: "#" for y in range(size) if y % 4 > 1}
+    faint = mix(t.title, ink, 0.3)
+    f = Frame(top=size + 4, side=1, bottom=2, title=size, edge=(2, 2), button=(19, size), gap=0, align="Center", title_side=9, text_gap=12,
+              rows=(tuple(faint if y in marks else t.title for y in range(size)), (t.caption,) * size),
+              lines=Lines((_pattern(size, marks), _pattern(size, {})), (ink, ink), 3))  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        c.rect(0, 0, w, h, ink)
+        _rows(c, 1, 2, w - 2, f.rows[not active])
+        c.rect(1, f.top, w - 2, h - f.top - 2, t.bg)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        if state in ("inactive", "deactivated-inactive"):
+            return  # it is there, and shows when the mouse is on it
+        colour, down = t.dim if state.startswith("deact") else ink, state.startswith("pressed")
+        paper = t.caption if "inactive" in state else t.title
+        fill = colour if down else t.hover if state.startswith("hover") else paper
+        mark = paper if down else colour
+        c.rect(0, 0, 19, size, paper)
+
+        def square(x: int, y: int, w: int, h: int, line: str, inner: str) -> None:
+            c.rect(x, y, w, h, line)
+            c.rect(x + 1, y + 2, w - 2, h - 4, inner)
+
+        square(2, 2, 15, 18, colour, fill)
+        if name in ("maximize", "restore"):
+            square(8, 9, 6, 8, mark, fill)
+            square(5, 5, 6, 8, mark, fill)
+        elif name == "minimize":
+            c.rect(5, 14, 9, 2, mark)
+        elif name != "close":
+            _centred(c, GLYPHS[name], 19, size, mark)
+
+    return f, draw, button
+
+
 _GEOS_MARKS = {
     "close": ("############",) * 6,
     "minimize": ("............",) * 4 + ("############",) * 2,
@@ -1319,6 +1360,6 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
     "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "instrument": _instrument, "cells": _cells, "contrast": _contrast,
-    "geos": _geos, "cga": _cga, "screen": _screen, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
+    "geos": _geos, "mousedesk": _mousedesk, "cga": _cga, "screen": _screen, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

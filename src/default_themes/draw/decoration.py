@@ -82,7 +82,7 @@ def _look(t: Theme) -> str:
         "clear": bool(f.pad or f.round), "lined": f.lines is not None, "boxed": f.lines is not None and not f.through,
         "title": f.title, "buttonWidth": f.button[0], "buttonHeight": f.button[1], "buttonTop": f.button_top,
         "closeWidth": f.close_width or f.button[0], "menuWidth": f.icon or f.button[0], "menuBox": f.menu, "buttonGap": f.gap,
-        "buttonSide": f.title_side, "textGap": f.text_gap if f.align == "Left" else 7,
+        "buttonSide": f.title_side, "textGap": f.text_gap if f.align == "Left" else max(f.text_gap, 7),
         "centred": f.align == "Center", "inset": f.lines.inset if f.lines else 0,
         "paper": (t.title, t.caption), "text": (t.title_text, t.caption_text),
     }  # fmt: skip

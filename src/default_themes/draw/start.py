@@ -121,6 +121,10 @@ def _rainbow(t: Theme, skin: Skin, height: int) -> Picture:
     return 32, draw
 
 
+#: a screen on its drive; dots twice as high as wide
+_DESK = tuple(row for row in (
+    ".###########.", "#...........#", "#..#######..#", "#..#.....#..#", "#..#######..#", ".###########.", "#############", "#..##...###.#", "#############",
+) for _ in (0, 1))  # fmt: skip
 _LINES = (
     "##############", "##############", "..............", "..............",
     "##############", "##############", "..............", "..............",
@@ -396,7 +400,7 @@ def _cube(t: Theme, skin: Skin, height: int) -> Picture:
 #: by the theme's own name, or by the recipe's relief; the others use an icon
 DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "win95": _win95, "win31": _win31, "luna": _luna, "aero": _aero, "lcars": _lcars, "beos": _beos, "indigo": _toolchest, "presenter": _plain("WarpCenter", down=2),
-    "mac": _glyph(_COMPUTER), "platinum": _rainbow, "workbench": _plain("Workbench"), "gem": _plain("Desk"),
+    "mousedesk": _glyph(_DESK), "mac": _glyph(_COMPUTER), "platinum": _rainbow, "workbench": _plain("Workbench"), "gem": _plain("Desk"),
     "dos": _glyph(_LINES), "spectrum": _spectrum, "zx81": _cursor("K"),
     "msdos": _plain("C:\\>"), "ibm5151": _plain("A>"), "msx": _plain("Ok"), "amstrad_cpc": _plain("Ready"), "minitel": _plain("Sommaire"),
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),

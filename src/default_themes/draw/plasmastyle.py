@@ -26,10 +26,12 @@ def _hints(sheet: Sheet, margin: int, prefix: str = "") -> None:
         sheet.add(f"{p}hint-{side}-margin", w, h, lambda c: None)
 
 
-def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = None, shadow: bool = False) -> str:
+def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = None, shadow: bool = False,
+             east: Box | None = None) -> str:  # fmt: skip
     """A window-like background: frame, blur mask and margins; no shadow of its own.
 
     ``shadow``: say that it is empty, for places where the frame would be drawn once more instead.
+    ``east``: another box for a panel at the right side.
     """
     sheet = Sheet()
     sheet.frame("", box, centre="center")
@@ -37,6 +39,9 @@ def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = 
         solid = Box(BLACK, (), box.thickness, box.radius)
         sheet.frame("mask", solid, centre="mask-center")
     _hints(sheet, margin)
+    if east:
+        sheet.frame("east", east, centre="east-center")
+        _hints(sheet, margin, "east")
     if thick is not None:
         _hints(sheet, thick, "thick")
         sheet.add("thick-center", EDGE, EDGE, lambda c: None)
@@ -103,17 +108,20 @@ def build(t: Theme) -> dict[str, str]:
     about = {"Id": t.asset, "Name": t.name, "Description": f"{t.name}, by retheme", "Category": "",
              "Authors": [{"Name": "retheme"}], "License": LICENCE, "Version": "1.0",
              "EnabledByDefault": True}  # fmt: skip
+    bare = looks.get("east")
+    panel = _surface(looks["panel"], MARGIN, thick=6, east=bare)
     return {
         "metadata.json": json.dumps({"KPlugin": about, "X-Plasma-API": "5.0"}, indent=4) + "\n",
-        "plasmarc": "[AdaptiveTransparency]\nenabled=false\n\n[ContrastEffect]\nenabled=false\n",
+        "plasmarc": "[AdaptiveTransparency]\nenabled=false\n\n[ContrastEffect]\nenabled=false\n"
+                    + ("\n[BlurBehindEffect]\nenabled=false\n" if bare else ""),
         "colors": colorscheme.text(shell),
-        "widgets/panel-background.svg": _surface(looks["panel"], MARGIN, thick=6),
+        "widgets/panel-background.svg": panel,
         "dialogs/background.svg": _surface(looks["popup"], 6),
         # Plasma has two kinds of tooltips. Those of the panel have the text colour of windows, whatever is behind it ...
         "widgets/tooltip.svg": _surface(looks["tooltip" if contrast(shell.text, looks["tooltip"].fill) >= 4.5 else "popup"], 5),
         # ... and those inside of popups that of tooltips. They would be Breeze's shape in the colour of windows
         "solid/widgets/tooltip.svg": _surface(looks["tooltip"], 5, shadow=True),
-        "solid/widgets/panel-background.svg": _surface(looks["panel"], MARGIN, thick=6),
+        "solid/widgets/panel-background.svg": panel,
         "widgets/background.svg": _surface(looks["popup"], 8),
         "widgets/tasks.svg": _states(tasks, inset + 2),
         **{f"widgets/{name}.svg": _states(boxes, 6)

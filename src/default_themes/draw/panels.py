@@ -90,6 +90,8 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "cells": (Bar("top", 36, "start tasks tray clock"),),
     # the menus in a box in the corner, only as wide as they are, and at the bottom what else was on the desktop
     "geos": (Bar("top", 28, "start menus", align="start"), Bar("bottom", 36, "icons tray clock", align="end")),
+    # the menu bar, and down the right side of the desktop what is there as pictures, with the bin at its foot
+    "mousedesk": (Bar("top", 24, "start menus gap tray clock"), Bar("right", 56, "icons gap bin")),
     "outline": _STATUS, "cga": _STATUS, "screen": _taskbar(30), "zx81": _STATUS, "spectrum": _STATUS,
     "grid": (Bar("bottom", 50, "start gap icons gap tray clock"),),
 }  # fmt: skip
