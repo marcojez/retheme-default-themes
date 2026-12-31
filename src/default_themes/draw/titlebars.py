@@ -1024,39 +1024,6 @@ def _ensemble(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
-_NEWDEAL_MARKS = {
-    "minimize": (*("........",) * 8, "######..", "######.."),
-    "maximize": ("#########", "#########", *("#.......#",) * 7, "#########"),
-    "restore": ("..#######", "..#######", "..#.....#", "#######.#", "#######.#", "#.....###", "#.....#..", "#.....#..", "#######.."),
-    "close": ("##....##", ".##..##.", "..####..", "...##...", "..####..", ".##..##.", "##....##"),
-}  # fmt: skip
-
-
-def _newdeal(t: Theme) -> tuple[Frame, Draw, Callable]:
-    """NewDeal: like Windows 95, but with the window's icon on a raised box."""
-    line = t.border
-    f = Frame(top=23, side=4, bottom=4, title=18, edge=(4, 1), button=(16, 14), button_top=2, title_side=2, text_gap=12,
-              close_width=18, corner=22, own=True)  # fmt: skip
-
-    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
-        c.rect(0, 0, w, h, t.bg)
-        _rings(c, 0, 0, w, h, ((t.bg, BLACK), (WHITE, line)))
-        c.rect(4, 4, w - 8, 18, t.title if active else t.caption)
-        c.rect(4, 4, 20, 18, t.button)
-        _rings(c, 4, 4, 20, 18, ((WHITE, BLACK), (t.button, line)))
-
-    def button(c: Canvas, name: str, state: str) -> None:
-        w, h = f.button
-        down = state.startswith("pressed")
-        if name == "close":  # apart from the others
-            c = c.moved(2, 0)
-        c.rect(0, 0, w, h, t.hover if state.startswith("hover") else t.button)
-        _rings(c, 0, 0, w, h, ((BLACK, WHITE), (line, t.button)) if down else ((WHITE, BLACK), (t.button, line)))
-        _centred(c, _NEWDEAL_MARKS.get(name) or GLYPHS[name], w, h, line if state.startswith("deact") else BLACK, down, down)
-
-    return f, draw, button
-
-
 def _mousedesk(t: Theme) -> tuple[Frame, Draw, Callable]:
     """MouseDesk: five lines of two rows, a box to close at the left, and nothing but the title if the window is not
     active. The box that made windows larger, two squares one behind the other, was at their foot; here it is at the
@@ -1421,6 +1388,6 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
     "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "instrument": _instrument, "cells": _cells, "contrast": _contrast,
-    "geos": _geos, "ensemble": _ensemble, "newdeal": _newdeal, "mousedesk": _mousedesk, "cga": _cga, "screen": _screen, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
+    "geos": _geos, "ensemble": _ensemble, "mousedesk": _mousedesk, "cga": _cga, "screen": _screen, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip

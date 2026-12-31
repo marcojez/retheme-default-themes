@@ -92,7 +92,6 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "geos": (Bar("top", 28, "start menus", align="start"), Bar("top", 28, "tray clock", align="end"), Bar("right", 64, "icons gap bin")),
     # the row of large buttons that programs had at their foot
     "ensemble": (Bar("bottom", 64, "start icons gap tray clock"),),
-    "newdeal": _taskbar(30),
     # the menu bar, and down the right side of the desktop what is there as pictures, with the bin at its foot
     "mousedesk": (Bar("top", 24, "start menus gap tray clock"), Bar("right", 56, "icons gap bin")),
     "outline": _STATUS, "cga": _STATUS, "screen": _taskbar(30), "zx81": _STATUS, "spectrum": _STATUS,
@@ -150,10 +149,12 @@ def settings(t: Theme) -> dict[str, Layout]:
 
 
 def _clock(t: Theme) -> dict[str, str]:
-    """Letters as large as elsewhere, in the desktop's font: by itself, the clock fills the bar."""
-    size = t.recipe.ui.pixels * 72 / 96 if t.recipe.ui.pixels else t.recipe.ui.points
-    return {"autoFontAndSize": "false", "fontSize": f"{size:.0f}",
-            "fontWeight": str(t.recipe.ui.weight)}  # fmt: skip
+    """Letters as large as elsewhere, in the desktop's font: by itself, the clock fills the bar. Its points depend on how fine
+    the screen is, unlike all others, so retheme makes them from the pixels; what is here is for versions before 0.9."""
+    ui = t.recipe.ui
+    size = ui.pixels or ui.points * 96 / 72
+    return {"autoFontAndSize": "false", "fontSize": f"{size * 72 / 96:.0f}", "rethemePixels": f"{size:.0f}",
+            "fontWeight": str(ui.weight)}  # fmt: skip
 
 
 def _button(t: Theme) -> dict[str, str]:

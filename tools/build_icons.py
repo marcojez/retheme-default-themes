@@ -116,7 +116,7 @@ _DESK, _LATER, _TINY = "Appl/FileMgrs/CommonDesktop/CArt/PCX.bak", "Appl/FileMgr
 _PREFS, _APPS, _SAVER = "Appl/Preferences/PrefMgr/Art/PCX", "Appl/Safari2/Art/g20apps1.pcx", "Library/AccPnt/Saver.old/saver.pcx"
 _CARDS, _BETA = "Appl/Games/Solitaire/Art/solitaire.tiny.pcx", "Appl/WClock/Art/PCX/betaicon.pcx"
 #: PC/GEOS's pictures: sheet, row, column. Not those with the logos of GEOS, other companies and the Compact Disc
-_BOTH = {
+GEOWORKS = {
     "letter": (_APPS, 1, 1), "drawing": (_APPS, 3, 1), "sheet": (_APPS, 5, 1), "database": (_APPS, 6, 1), "office": (_APPS, 0, 1),
     "paint": (_APPS, 2, 1), "usage": (_APPS, 4, 1), "clock": (_SAVER, 1, 1), "lock": (_SAVER, 4, 1), "calculator": (_BETA, 4, 1),
     "browser": (f"{_DESK}/deskicon.pcx", 3, 1), "text": (f"{_DESK}/deskicon.pcx", 4, 1), "document": (f"{_LATER}/nd.pcx", 4, 1),
@@ -124,22 +124,13 @@ _BOTH = {
     "music": (f"{_PREFS}/prefmgr2.pcx", 2, 0), "computer": (f"{_PREFS}/GPC.pcx", 1, 1), "mail": ("Appl/GPCMail/Art/MAIL.PCX", 0, 1),
     "game": (f"{_DESK}/gdesk04.pcx", 4, 1), "image": (f"{_DESK}/gdesk03.pcx", 7, 1), "editor": (f"{_DESK}/folder.pcx", 5, 1),
     "program": ("Appl/FileMgrs2/CommonDesktop/CArt/PCX/appicon.pcx", 2, 1), "card": (f"{_DESK}/drives.pcx", 3, 1),
-}  # fmt: skip
-GEOWORKS = _BOTH | {
     "folder": (f"{_DESK}/folder.pcx", 0, 1), "folder-open": (f"{_DESK}/cab2icon.pcx", 2, 1), "files": (f"{_DESK}/filecab.pcx", 0, 1),
     "trash": (f"{_DESK}/deskicon.pcx", 0, 1), "floppy": (f"{_DESK}/drives.pcx", 0, 1), "removable": (f"{_DESK}/drives.pcx", 1, 1),
     "disk": (f"{_DESK}/drives.pcx", 2, 1), "network": (f"{_DESK}/drives.pcx", 4, 1), "help": (f"{_DESK}/cab2icon.pcx", 5, 1),
     "unknown": (f"{_DESK}/cab1icon.pcx", 1, 1), "terminal": (f"{_DESK}/folder.pcx", 3, 1), "script": (f"{_DESK}/folder.pcx", 4, 1),
     "printer": ("Library/Spool/Art/PCX/gpaper.pcx", 6, 1),
 }  # fmt: skip
-NEWDEAL = _BOTH | {
-    "folder": (f"{_LATER}/nd.pcx", 2, 1), "files": ("Appl/FileMgrs2/CommonDesktop/CArt/PCX/appicon.pcx", 0, 1),
-    "trash": (f"{_LATER}/nd.pcx", 1, 1), "trash-full": (f"{_LATER}/nd.pcx", 10, 1), "floppy": (f"{_LATER}/nd.pcx", 7, 1),
-    "removable": (f"{_LATER}/nd.pcx", 8, 1), "disk": (f"{_LATER}/nd4.pcx", 0, 1), "network": (f"{_LATER}/nd4.pcx", 2, 1),
-    "help": (f"{_LATER}/nd.pcx", 0, 1), "terminal": (f"{_LATER}/nd.pcx", 3, 1), "script": (f"{_DESK}/folder.pcx", 4, 1),
-    "printer": (f"{_LATER}/nd.pcx", 5, 1),
-}  # fmt: skip
-#: the small ones, for lists, of both
+#: the small ones, for lists
 _SMALL = {
     "folder": (_TINY, 0), "floppy": (_TINY, 1), "removable": (_TINY, 2), "disk": (_TINY, 3), "network": (_TINY, 4), "optical": (_TINY, 5),
     "files": ("Appl/FileMgrs2/CommonDesktop/CArt/PCX/newmanager.tiny.pcx", 0), "folder-open": ("Appl/FileMgrs2/CommonDesktop/CArt/PCX/newmanager.tiny.pcx", 1),
@@ -151,7 +142,7 @@ _SMALL = {
 
 def geos(large: dict[str, tuple[str, int, int]]) -> str:
     """The pictures of GEOS for PCs: 48 by 30 or 64 by 40 in the sixteen colours of EGA, and 15 by 15."""
-    top = extras.pcgeos(*{sheet for sheet, *_ in (*GEOWORKS.values(), *NEWDEAL.values(), *_SMALL.values())})
+    top = extras.pcgeos(*{sheet for sheet, *_ in (*GEOWORKS.values(), *_SMALL.values())})
     colours = {tuple(int(c[i : i + 2], 16) for i in (1, 3, 5)): k for k, c in pixels.EGA.items()}
 
     def nearest(p: tuple[int, int, int]) -> str:
@@ -188,7 +179,6 @@ def geos(large: dict[str, tuple[str, int, int]]) -> str:
 
 def main() -> None:
     (OUT / "geoworks.txt").write_text(geos(GEOWORKS), encoding="utf-8")
-    (OUT / "newdeal.txt").write_text(geos(NEWDEAL), encoding="utf-8")
     (OUT / "LICENSE-PC-GEOS").write_bytes((extras.pcgeos() / "LICENSE.txt").read_bytes())
     (OUT / "gem.txt").write_text(gem(), encoding="utf-8")
     (OUT / "COPYING-EmuTOS").write_bytes((extras.emutos() / "doc/license.txt").read_bytes())

@@ -96,7 +96,7 @@ RELEASED = {
     "RethemeIosevka2-Bold.ttf": "dd631db4618c",
     "RethemeIosevka2-Light.ttf": "2e51fbd2c39b",
     "RethemeIosevka2-Regular.ttf": "4f1bd23246eb",
-    "RethemeMda-Regular.ttf": "22dd7c21b6d5",
+    "RethemeMdaTall-Regular.ttf": "fad90e79fdc3",
     "RethemeMerlin3-Bold.ttf": "e18e9e893479",
     "RethemeMerlin3-Regular.ttf": "21ed040072b4",
     "RethemeMsx2-Regular.ttf": "0b535394844c",
@@ -113,6 +113,7 @@ RELEASED = {
     "RethemeSwissSlanted3-Regular.ttf": "41e8a09f6320",
     "RethemeSystem3-Regular.ttf": "7b8808d6f3e5",
     "RethemeVdu3-Regular.ttf": "03bac50d2570",
+    "RethemeVgaTall-Regular.ttf": "3946319147f6",
     "RethemeWideSlab4-Regular.ttf": "477b7b3d1c92",
 }
 
@@ -121,6 +122,41 @@ def test_changed_fonts_have_another_name():
     """retheme does not replace a font that is there. A changed one needs a new number: file, family and folder (``extras.py``)."""
     files = [f for f in Path(str(FONTS)).parent.glob("*/*.[ot]tf") if f.parent.name != "fonts"]
     assert {f.name: hashlib.sha256(f.read_bytes()).hexdigest()[:12] for f in files} == RELEASED
+
+
+def _rows(file: Path, size: int, text: str) -> dict[str, list[tuple[int, ...]]]:
+    """Each character's rows of dots, at the size of the font's grid."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    font = ImageFont.truetype(str(file), size)
+    wide, high, out = round(font.getlength("M")), sum(font.getmetrics()), {}
+    for c in text:
+        dots = Image.new("1", (wide, high))
+        pen = ImageDraw.Draw(dots)
+        pen.fontmode = "1"
+        pen.text((0, 0), c, 1, font=font)
+        out[c] = [tuple(int(bool(dots.getpixel((x, y)))) for x in range(wide)) for y in range(high)]
+    return out
+
+
+def test_text_modes_have_the_shape_of_their_screens():
+    """80 by 25 characters filled 4:3, so each was 2.4 times as high as wide. Lines are as thin as before, and letters do not touch."""
+    pytest.importorskip("PIL.ImageFont")
+
+    def thick(rows: list[tuple[int, ...]]) -> int:
+        return sum(a == b and sum(a) >= 5 for a, b in zip(rows, rows[1:], strict=False))
+
+    text = "".join(map(chr, range(33, 127)))
+    for name, old in (("VgaTall", "PxPlus_IBM_VGA_8x16.ttf"), ("MdaTall", "PxPlus_IBM_EGA_8x14.ttf")):
+        now = _rows(Path(str(FONTS)).parent / f"tall/Retheme{name}-Regular.ttf", 16, text)
+        before = _rows(SOURCES / old, 16, text)
+        for c in text:
+            assert (len(now[c][0]), len(now[c])) == (8, 19), name
+            assert [r for i, r in enumerate(now[c]) if not i or r != now[c][i - 1]] == [
+                r for i, r in enumerate(before[c]) if not i or r != before[c][i - 1]], f"{name}: {c} has another shape"  # fmt: skip
+            assert c in "*_" or not all(any(r[x] for r in now[c]) for x in (0, 7)), f"{name}: {c} touches its neighbours"
+            if c not in "MNQWmw@#%":  # full of dots, however they are drawn
+                assert thick(now[c]) == thick(before[c]), f"{name}: a line of {c} is thicker"
 
 
 def test_capitals_have_room_above_them():

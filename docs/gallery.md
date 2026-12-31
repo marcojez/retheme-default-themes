@@ -47,7 +47,7 @@ its colours, letters and icons. What it lacked, such as a taskbar or, in Plan 9,
 
 | | | | |
 |---|---|---|---|
-| ![GEOS-inspired, Commodore 64](../src/default_themes/data/previews/c64_geos.png)<br>`c64_geos` | ![GEOS-inspired, Apple II](../src/default_themes/data/previews/apple2_geos.png)<br>`apple2_geos` | ![GEOS-inspired, PC of 1990](../src/default_themes/data/previews/pc_geos.png)<br>`pc_geos` | ![GEOS-inspired, PC of 2000](../src/default_themes/data/previews/newdeal_geos.png)<br>`newdeal_geos` |
+| ![GEOS-inspired, Commodore 64](../src/default_themes/data/previews/c64_geos.png)<br>`c64_geos` | ![GEOS-inspired, Apple II](../src/default_themes/data/previews/apple2_geos.png)<br>`apple2_geos` | ![GEOS-inspired, PC of 1990](../src/default_themes/data/previews/pc_geos.png)<br>`pc_geos` |  |
 
 ### Windows, OS/2 and BeOS
 

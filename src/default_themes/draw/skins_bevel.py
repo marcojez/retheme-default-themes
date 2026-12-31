@@ -26,10 +26,10 @@ _RADIO = {
 }  # fmt: skip
 
 
-def win95(t: Theme, soft: str = "", shadow: str = "", trough: str = "") -> Skin:
+def win95(t: Theme) -> Skin:
     face, text = t.button, t.text
-    light, soft = WHITE, soft or mix(face, WHITE, 0.5)
-    shadow, dark = shadow or mix(face, BLACK, 1 / 3), BLACK
+    light, soft = WHITE, mix(face, WHITE, 0.5)
+    shadow, dark = mix(face, BLACK, 1 / 3), BLACK
     grey = len(set(rgb(t.bg))) == 1
     up = ((light, dark), (soft, shadow))
     down = ((shadow, light), (dark, soft))
@@ -64,7 +64,7 @@ def win95(t: Theme, soft: str = "", shadow: str = "", trough: str = "") -> Skin:
         "dock": states(flat),
         "titlebar": states(Box(t.caption), Box(t.title)),
         "thumb": states(Box(face, window, 3)),
-        "groove": states(Box(trough or mix(face, WHITE, 0.5))),
+        "groove": states(Box(mix(face, WHITE, 0.5))),
         "slider": states(Box(t.bg, down, 2)),
         "progress": states(Box(t.bg, thin_down, 2)),
         "bar": states(Box(t.highlight)),
@@ -155,13 +155,6 @@ def win95(t: Theme, soft: str = "", shadow: str = "", trough: str = "") -> Skin:
 
 
 # ------------------------------------------------------------------ GEOS on PCs
-
-
-def newdeal(t: Theme) -> Skin:
-    """NewDeal: Windows 95 in EGA's colours, with one grey less and darker troughs."""
-    skin = win95(t, soft=t.button, shadow=t.border, trough=mix(t.button, t.border, 0.5))
-    grey = dict.fromkeys(("normal", "focused", "pressed"), "#303030") | {"disabled": mix(t.button, t.border, 0.5)}
-    return replace(skin, arrow=grey)
 
 
 def ensemble(t: Theme) -> Skin:
@@ -956,6 +949,6 @@ def nextstep(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "win95": win95, "newdeal": newdeal, "ensemble": ensemble, "presenter": presenter, "slab": riscos, "win31": win31, "motif": motif, "beos": beos, "indigo": indigo, "platinum": platinum,
+    "win95": win95, "ensemble": ensemble, "presenter": presenter, "slab": riscos, "win31": win31, "motif": motif, "beos": beos, "indigo": indigo, "platinum": platinum,
     "next": nextstep,
 }  # fmt: skip

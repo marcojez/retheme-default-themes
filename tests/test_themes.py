@@ -220,7 +220,7 @@ def test_titles_do_not_lie_on_lines(t):
 def test_title_bars_leave_room_around_the_text(t):
     """The pixel fonts are 14 to 16 pixels high; bars copied from the originals are exempt."""
     f = FAMILIES[t.recipe.relief](t)[0]
-    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32, "presenter": 26, "slab": 20, "ensemble": 21, "newdeal": 23}
+    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32, "presenter": 26, "slab": 20, "ensemble": 21}
     small = {"teletext": 24}  # its letters are only 14 pixels high, also in minitel
     assert f.top >= (copied | small).get(t.recipe.relief, 26)
 
@@ -259,7 +259,7 @@ def test_buttons_are_where_the_originals_had_them(t):
         "macintosh": ("X", "IA"), "macos9": ("X", "AI"), "beos": ("X", "IA"), "nextstep": ("I", "AX"), "smalltalk": ("X", "IA"),
         "riscos": ("IX", "A"), "amiga": ("X", "IA"), "atari_st": ("X", "IA"), "win31": ("M", "IA"), "win95": ("M", "IAX"),
         "apple2_mousedesk": ("X", "IA"), "apple2_mousedesk_amber": ("X", "IA"),
-        "c64_geos": ("", "IAX"), "pc_geos": ("M", "IA"), "newdeal_geos": ("M", "IAX"), "apple2_geos": ("A", "IX"), "winxp": ("M", "IAX"), "winvista": ("M", "IAX"), "win7": ("M", "IAX"), "os2_warp": ("M", "XIA"),
+        "c64_geos": ("", "IAX"), "pc_geos": ("M", "IA"), "apple2_geos": ("A", "IX"), "winxp": ("M", "IAX"), "winvista": ("M", "IAX"), "win7": ("M", "IAX"), "os2_warp": ("M", "XIA"),
     }  # fmt: skip
     seen |= {name: ("M", "IA") for name in themes() if name.startswith(("cde_", "irix"))}
     if t.id in seen:
@@ -413,7 +413,7 @@ def test_global_theme_and_settings_agree(t):
 def test_folders_are_not_too_large_for_the_letters(t):
     """The old systems showed 32 pixels with capitals of 9, but NeXTSTEP, IRIX and GEOS had 48. Pictures made of pixels have no size
     in between, unless they are drawn for it."""
-    large = ("next", "indigo", "geos", "ensemble", "newdeal")
+    large = ("next", "indigo", "geos", "ensemble")
     views = package.dolphin(t)
     icons = views["IconsMode"]
     for name in ("CompactMode", "DetailsMode"):  # by itself, Dolphin has 48 there

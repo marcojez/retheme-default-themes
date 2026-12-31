@@ -218,8 +218,10 @@ WIDE_SLAB, KODE, ARCHIVO = "Retheme Wide Slab 4", "Kode Mono", "Archivo Narrow"
 PLEX_SERIF, PLEX_MONO = "IBM Plex Serif", "IBM Plex Mono"
 VDU = "Retheme Vdu 3"  # RISC OS's
 SYSTEM = "Retheme System 3"  # Windows 3.1's
-#: IBM's first two graphics cards, and MSX
-CGA, MDA, MSX = "Retheme CGA", "Retheme MDA", "Retheme MSX 2"
+#: IBM's first graphics card, and MSX
+CGA, MSX = "Retheme CGA", "Retheme MSX 2"
+#: Text modes of PCs, as high as they were on their screens: 8 by 19 pixels
+VGA_TALL, MDA_TALL = "Retheme VGA Tall", "Retheme MDA Tall"
 MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin 3", "Retheme Screen 3", "Retheme Sans 2 Bold"
 #: With a number since they changed: a font that is on a computer already is never replaced
 SWISS, SLANTED = "Retheme Swiss 4", "Retheme Swiss Slanted 3"
@@ -235,7 +237,8 @@ PLEX = "IBM Plex Sans"
 #: Made by the Braille Institute so that no letter is taken for another; Open Font License
 ATKINSON, ATKINSON_MONO = "Atkinson Hyperlegible Next", "Atkinson Hyperlegible Mono"
 _W95 = "Retheme W95FA"
-_VGA = Font("Retheme VGA", pixels=16)
+_VGA = Font("Retheme VGA", pixels=16)  # as Windows showed it, whose dots were square
+_TEXT = Font(VGA_TALL, pixels=16)
 _VGA_COLOURS = (
     "#000000", "#aa0000", "#00aa00", "#aa5500", "#0000aa", "#aa00aa", "#00aaaa", "#aaaaaa",
     "#555555", "#ff5555", "#55ff55", "#ffff55", "#5555ff", "#ff55ff", "#55ffff", "#ffffff",
@@ -296,8 +299,8 @@ def _crt(name: str, ui: Font, mono: Font, icons: str = "Terminal", **more) -> Re
 
 def _text_mode(name: str, **more) -> Recipe:
     """A DOS program in text mode."""
-    return Recipe(name, relief="dos", ui=_VGA, title=_VGA, mono=_VGA, ansi=_VGA_COLOURS, buttons=("X", "IA"),
-                  terminal=("#000000", "#aaaaaa"), fonts=_files("VGA"), **more)  # fmt: skip
+    return Recipe(name, relief="dos", ui=_TEXT, title=_TEXT, mono=_TEXT, ansi=_VGA_COLOURS, buttons=("X", "IA"),
+                  terminal=("#000000", "#aaaaaa"), needs=(VGA_TALL,), **more)  # fmt: skip
 
 
 def _cde(name: str) -> Recipe:
@@ -385,11 +388,11 @@ _CGA = (
 )  # fmt: skip
 
 
-def _pc_geos(year: int, relief: str, icons: str, buttons: tuple[str, str]) -> Recipe:
+def _pc_geos() -> Recipe:
     bold = Font(BAY, pixels=16)
-    return Recipe(f"GEOS-inspired, PC of {year}", relief=relief, ui=Font(CAMPUS, pixels=16), title=bold, menu=bold, mono=Font(PRAIRIE, pixels=16),
-                  icons=icons, terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS, tooltip=("#ffff55", "#000000"),
-                  needs=(BAY, CAMPUS, PRAIRIE), buttons=buttons)  # fmt: skip
+    return Recipe("GEOS-inspired, PC of 1990", relief="ensemble", ui=Font(CAMPUS, pixels=16), title=bold, menu=bold, mono=Font(PRAIRIE, pixels=16),
+                  icons="GeoWorks", terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS, tooltip=("#ffff55", "#000000"),
+                  needs=(BAY, CAMPUS, PRAIRIE), buttons=("M", "IA"))  # fmt: skip
 
 
 def _geos(name: str, letters: str, own: Font, buttons: tuple[str, str], terminal: tuple[str, str]) -> Recipe:
@@ -481,8 +484,7 @@ RECIPES: dict[str, Recipe] = {
     "apple2_mousedesk_amber": _mousedesk("MouseDesk-inspired, amber"),
     "c64_geos": _geos("GEOS-inspired, Commodore 64", CAMPUS_QUAD, _pixel("C64 Narrow"), ("", "IAX"), ("#c0c0c0", "#303030")),
     "apple2_geos": _geos("GEOS-inspired, Apple II", CAMPUS_SLIM, _APPLE_II, ("A", "IX"), ("#ffffff", "#000000")),
-    "pc_geos": _pc_geos(1990, "ensemble", "GeoWorks", ("M", "IA")),
-    "newdeal_geos": _pc_geos(2000, "newdeal", "NewDeal", ("M", "IAX")),
+    "pc_geos": _pc_geos(),
     "c64": Recipe(
         "Commodore 64-inspired", relief="outline", ui=_pixel("C64 Narrow"), title=_pixel("C64"),
         mono=_pixel("C64"), icons="Commodore 64", ansi=_C64_COLOURS,
@@ -521,8 +523,8 @@ RECIPES: dict[str, Recipe] = {
     ),
     # ---- DOS programs
     "dosshell": _text_mode("DOS Shell-inspired", icons="DOS Shell", refer={"desktop": "button"}),
-    "msdos": _screen("MS-DOS-inspired", _VGA, "DOS", ("#000000", "#aaaaaa"), ansi=_VGA_COLOURS, fonts=_files("VGA")),
-    "ibm5151": _screen("IBM 5151-inspired", Font(MDA, pixels=14), "Terminal", ("#04120a", "#2fd163"), needs=(MDA,),
+    "msdos": _screen("MS-DOS-inspired", _TEXT, "DOS", ("#000000", "#aaaaaa"), ansi=_VGA_COLOURS, needs=(VGA_TALL,)),
+    "ibm5151": _screen("IBM 5151-inspired", Font(MDA_TALL, pixels=16), "Terminal", ("#04120a", "#2fd163"), needs=(MDA_TALL,),
                        ansi=("#04120a", "#25a84f", "#2fd163", "#3fe676", "#2bbd59", "#35dc6b", "#4cf083", "#2fd163",
                              "#1f9446", "#35dc6b", "#4cf083", "#6dff98", "#3fe676", "#5cf78c", "#7dffa4", "#a8ffc2")),
     "msx": _screen("MSX-inspired", Font(MSX, pixels=16), "MSX", ("#4243cc", "#ffffff"), ansi=_MSX_COLOURS, needs=(MSX,)),
@@ -619,8 +621,8 @@ RECIPES: dict[str, Recipe] = {
                         icons="Synthwave", terminal=("#140a26", "#f3e3ff"), needs=(PLEX, IOSEVKA)),
     "synthwave_sunset": _neon("Synthwave, sunset", "#1d0a1c", "#ffeede"),
     "synthwave_night": _neon("Synthwave, night", "#090d28", "#e6f0ff"),
-    "synthwave_cga": Recipe("Synthwave, CGA", relief="cga", ui=_VGA, title=_VGA, mono=_VGA, icons="CGA", terminal=("#000000", "#ffffff"),
-                            ansi=_CGA, tooltip=("#000000", "#ffffff"), fonts=_files("VGA")),
+    "synthwave_cga": Recipe("Synthwave, CGA", relief="cga", ui=_TEXT, title=_TEXT, mono=_TEXT, icons="CGA", terminal=("#000000", "#ffffff"),
+                            ansi=_CGA, tooltip=("#000000", "#ffffff"), needs=(VGA_TALL,)),
     # windows as on the covers of that music
     "vaporwave": Recipe("Vaporwave", relief="win95", ui=_pixel("W95FA"), title=_pixel("W95FA", weight=700), mono=_VGA, icons="Windows 95",
                         cursors="KDE_Classic", terminal=("#2b1742", "#fbe9ff"), tooltip=("#fff6d8", "#2b1742"), fonts=_files("W95FA", "W95FA-Bold", "VGA")),

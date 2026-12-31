@@ -1,4 +1,4 @@
-"""The large icons of GEOS for PCs: GeoWorks's and NewDeal's own, of 48 by 30 pixels in the sixteen colours of EGA.
+"""The large icons of GEOS for PCs, of 48 by 30 pixels in the sixteen colours of EGA.
 
 ``tools/build_icons.py`` cuts them out of the source of PC/GEOS. What it lacks is put together here.
 """

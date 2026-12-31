@@ -3,6 +3,7 @@
 import posixpath
 import re
 import xml.etree.ElementTree as ET
+from collections import Counter
 
 import pytest
 from PIL import Image
@@ -135,6 +136,55 @@ def test_signs_on_pages_are_seen(built):
             page = re.search(rb'fill="(#[0-9a-f]{6})"', content)[1].decode()
             for sign in re.findall(rb'fill="none" stroke="(#[0-9a-f]{6})"', content):
                 assert contrast(page, sign.decode()) >= 3, (name, path)
+
+
+def _dots(content: bytes | Link | None, text: str = "#808080") -> list[list[str | None]]:
+    """A picture made of dots, or nothing if it is another one."""
+    if not isinstance(content, bytes) or b"crispEdges" not in content:
+        return []
+    size = int(re.search(rb'width="(\d+)"', content)[1])
+    pad = -int(re.search(rb'viewBox="(-?\d+)', content)[1])
+    grid: list[list[str | None]] = [[None] * size for _ in range(size)]
+    for path in re.findall(r"<path [^>]*/>", content.decode()):
+        colour = re.search(r'fill="(#\w{6})"', path)
+        for x, y, long in re.findall(r"M(\d+) (\d+)h(\d+)", path):
+            for i in range(int(long)):
+                grid[int(y) + pad][int(x) + pad + i] = colour[1] if colour else text
+    return grid
+
+
+def _pictures(files, size: int, wanted: str = "", text: str = "#808080"):
+    for kind, shown in names.shown().items():
+        for name, places in shown.items():
+            if not wanted or name in wanted.split():
+                content = next((c for p in places if isinstance(c := files.get(f"{size}/{kind}/{p}.svg"), bytes)), None)
+                if grid := _dots(content, text):
+                    yield name, grid
+
+
+def test_signs_are_not_as_bright_as_what_they_are_on(built):
+    """White on cyan cannot be read. What is within two dots of the edge is the line around."""
+    name, files = built
+    signs = "terminal font unknown sound equation information question help"
+    for size, wanted in ((16, signs), (32, signs + " studio monitor" + " browser" * (name == "CGA"))):
+        for picture, grid in _pictures(files, size, wanted):
+            if len({c for row in grid for c in row if c}) < 2:
+                continue  # one colour, and holes in it
+            inside = {(x, y) for y in range(2, size - 2) for x in range(2, size - 2)
+                      if all(grid[y + j][x + i] for i in range(-2, 3) for j in range(-2, 3))}  # fmt: skip
+            pairs = Counter((grid[y][x], grid[b][a]) for x, y in inside for a, b in ((x + 1, y), (x, y + 1)) if (a, b) in inside)
+            assert sum(n for (a, b), n in pairs.items() if contrast(a, b) >= 2) >= size / 4, (name, picture, size)
+
+
+def test_pictures_are_seen_on_their_ground(built):
+    """Black lines are lost on black or dark blue."""
+    name, files = built
+    for view, text in {(t.view, t.colours["text"]) for t in themes().values() if t.recipe.icons == name}:
+        for size in (16, 32):
+            for picture, grid in _pictures(files, size, text=text):
+                dots = Counter(c for row in grid for c in row if c)
+                seen = sum(n for c, n in dots.items() if contrast(c, view) >= 1.7)
+                assert seen >= min(size * size / 25, 0.09 * dots.total()), (name, picture, size, view)
 
 
 def test_whose_they_are(built):

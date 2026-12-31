@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import functools
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 
+from default_themes.colour import contrast
 from default_themes.icons import Files, cde, chicago95, chunky, data, ensemble, greys, haiku, pixels, platinum, spectrum, tilted, vectors, windows
 from default_themes.icons.pixels import Grid, Look, Picture
 from default_themes.icons.shelf import LICENCES, LINES, OURS, SIZES, Shelf
@@ -47,13 +48,98 @@ _TELETEXT: Look = {
 _CGA: Look = {
     **dict.fromkeys("#bBcCgG", "#55ffff"), **dict.fromkeys("o-", "#ffffff"), **dict.fromkeys("yYrRmM", "#ff55ff"), "=": ("#55ffff", "#000000"),
 }  # fmt: skip
+_CYAN, _WHITE, _MAGENTA, _BLACK = "#55ffff", "#ffffff", "#ff55ff", "#000000"
+
+
+def _cga(picture: Picture) -> Grid:
+    """Cyan around everything, but white and cyan are too much alike for one to be on the other: lines inside things are black, as
+    are signs (what is nowhere as thick as things are), and what is green on blue is magenta."""
+    high, wide = len(picture), len(picture[0])
+
+    def at(x: int, y: int) -> str:
+        return picture[y][x] if 0 <= x < wide and 0 <= y < high else "."
+
+    grid = pixels.painted(picture, _CGA)
+    for y in range(high):
+        for x in range(wide):
+            c = at(x, y)
+            if c == "#" and all(at(x + i, y + j) not in ".=" for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                grid[y][x] = _BLACK
+            elif c in "gG":
+                grid[y][x] = "green"
+    shades = {(x, y) for y in range(high) for x in range(wide) if at(x, y) == "="}
+    plain = [[None if (x, y) in shades else c for x, c in enumerate(row)] for y, row in enumerate(grid)]
+    for colour, area, edge, sign in _areas(plain, (_MAGENTA,)):
+        blue, white = edge.count(_CYAN), edge.count(_WHITE)
+        letter = max(y for _, y in area) - min(y for _, y in area) + 1 > high / 6  # not a small sun in a picture
+        alike = {_CYAN: white, _WHITE: blue, _MAGENTA: blue if letter else 0, "green": white}.get(colour, 0)
+        new = _BLACK if sign and alike > len(edge) / 2 else colour
+        if new == "green":
+            new = _MAGENTA if blue > white else _CYAN
+        for x, y in area:
+            grid[y][x] = new
+    return grid
+
+
+def _areas(grid: Grid, corners: Sequence[str] = ()) -> Iterator[tuple[str, set[tuple[int, int]], list[str | None], bool]]:
+    """What has one colour: that, its dots, what is next to each of them, and whether it is only lines or a small sign.
+    ``corners``: colours whose dots may also touch at their corners."""
+    high, wide = len(grid), len(grid[0])
+    done: set[tuple[int, int]] = set()
+    for start in [(x, y) for y in range(high) for x in range(wide)]:
+        colour = grid[start[1]][start[0]]
+        if start in done or colour is None:
+            continue
+        area, edge, more = {start}, [], [start]
+        steps = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1) if (i or j) and (colour in corners or not (i and j))]
+        while more:
+            here = more.pop()
+            for x, y in ((here[0] + i, here[1] + j) for i, j in steps):
+                beside = grid[y][x] if 0 <= x < wide and 0 <= y < high else None
+                if beside != colour:
+                    edge.append(beside)
+                elif (x, y) not in area:
+                    area.add((x, y))
+                    more.append((x, y))
+        done |= area
+        thick = max(3, high // (8 if colour == "#ffffff" else 6))  # small white areas are sheets of paper
+        solid = any(all((x + i, y + j) in area for i in range(thick) for j in range(thick)) for x, y in area)
+        broad = max(x for x, _ in area) - min(x for x, _ in area) + 1
+        yield colour, area, edge, None not in edge and not solid and broad < wide * 0.6
+
+
+def _readable(grid: Grid, ink: str) -> Grid:
+    """Signs that are nearly as bright as what they are on get this colour."""
+    high = len(grid)
+    out = [list(row) for row in grid]
+    colours = {c for row in grid for c in row if c and c != "#ffffff"}
+    for colour, area, edge, sign in _areas(grid, tuple(colours)):
+        on = max(set(edge), key=edge.count) if sign else None
+        on = on if edge.count(on) > 0.7 * len(edge) else None
+        small = max(y for _, y in area) - min(y for _, y in area) + 1 <= high / 6 and "#ffffff" not in (colour, on)  # as the sun in a picture
+        if on and not small and len(area) > 2 and contrast(colour, on) < 2.1:
+            for x, y in area:
+                out[y][x] = ink
+    return out
 
 
 def _teletext(picture: Picture) -> Grid:
-    """What is mostly blue would be too dark on black, so its lines are cyan."""
+    """What is mostly blue would be too dark on black, so it has a cyan outline."""
     drawn = "".join(picture).replace(".", "")
-    lines = drawn.count("#") + drawn.count("=") + drawn.count("B") > 0.6 * len(drawn)
-    return pixels.painted(picture, {**_TELETEXT, "#": "#00ffff"} if lines else _TELETEXT)
+    grid = pixels.painted(picture, _TELETEXT)
+    if drawn.count("#") + drawn.count("=") + drawn.count("B") > 0.6 * len(drawn):
+        for x, y in _outline(picture):
+            grid[y][x] = "#00ffff"
+    return _readable(grid, "#0000ff")
+
+
+def _outline(picture: Picture) -> list[tuple[int, int]]:
+    """The dots of lines that have nothing beside them, or only a shadow."""
+    high, wide = len(picture), len(picture[0])
+    around = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+    return [
+        (x, y) for y in range(high) for x in range(wide) if picture[y][x] == "#" and any(
+            not (0 <= x + i < wide and 0 <= y + j < high) or picture[y + j][x + i] in ".=" for i, j in around)]  # fmt: skip
 
 
 def _minitel(picture: Picture) -> Grid:
@@ -62,14 +148,38 @@ def _minitel(picture: Picture) -> Grid:
     return [[c and greys.get(c, c) for c in row] for row in _teletext(picture)]
 
 
+def _alone(look: Look, lines: str) -> Callable[[Picture], Grid]:
+    """For dark grounds: what is only dark blue, as the note for music, has the colour ``lines``."""
+    return lambda picture: pixels.painted(picture, {**look, "B": lines} if set("".join(picture)) <= {"B", "."} else look)
+
+
 def _lit(look: Look, dark: str, lines: str) -> Callable[[Picture], Grid]:
-    """For coloured grounds: things have ``dark`` lines, so that what is on them can be seen. What is nothing but lines has ``lines``."""
+    """For coloured grounds: things have ``dark`` lines, so that what is on them can be seen. Lines with nothing but the ground
+    beside them have ``lines``, and so has the outline of what is dark itself."""
 
     def paint(picture: Picture) -> Grid:
+        high, wide = len(picture), len(picture[0])
+        grid = pixels.painted(picture, {**look, "#": dark})
         drawn = "".join(picture).replace(".", "")
-        thin = drawn.count("#") + drawn.count("=") > 0.75 * len(drawn)
-        solid = any(row[x:x + 4] == "####" and below[x:x + 4] == "####" for row, below in zip(picture, picture[2:]) for x in range(len(row) - 3))
-        return pixels.painted(picture, {**look, "#": lines if thin and not solid else dark})
+        lit = _outline(picture) if drawn.count("#") + drawn.count("=") > 0.75 * len(drawn) else []
+
+        def at(x: int, y: int) -> str:
+            return picture[y][x] if 0 <= x < wide and 0 <= y < high else "."
+
+        def bare(x: int, y: int) -> bool:
+            """Part of a line of up to three dots with the ground at both sides, and nothing else near it."""
+            if at(x, y) != "#" or any(at(x + i, y + j) not in "#." for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                return False
+            ways = [[next(n for n in range(1, 33) if at(x + n * i, y + n * j) == ".") for i, j in ((a, b), (-a, -b))]
+                    for a, b in ((1, 0), (0, 1), (1, 1), (1, -1))]  # fmt: skip
+            return any(one + other <= 4 for one, other in ways)
+
+        loose: Grid = [["#" if bare(x, y) else None for x in range(wide)] for y in range(high)]
+        for _, area, _, _ in _areas(loose, ("#",)):
+            lit += area if len(area) > 5 else ()  # fewer are corners of outlines
+        for x, y in lit:
+            grid[y][x] = lines
+        return _readable(_alone(look, lines)(picture) if set(drawn) == {"B"} else grid, dark)
 
     return paint
 
@@ -85,13 +195,6 @@ _CPC: Look = {
     **dict.fromkeys("bBcC", "#00ffff"), **dict.fromkeys("gG", "#00ff00"), **dict.fromkeys("mM", "#ff00ff"),
 }  # fmt: skip
 INDIGO: Look = FOUR_GREYS | {"y": "#ffff00", "b": "#5680ab", "c": "#729c9c", "g": "#5f9f5f", "m": "#8c398c", "r": "#c67373"}
-
-
-def _white_signs(picture: Picture) -> Grid:
-    """For windows with white text: things keep their black line around, but signs that are nothing else are white."""
-    drawn = "".join(picture).replace(".", "")
-    lines = drawn.count("#") + drawn.count("=") > 0.75 * len(drawn)
-    return pixels.painted(picture, INDIGO | {"#": "#ffffff", "=": "#d0d0d0"} if lines else INDIGO)
 
 
 def _gruvbox(*, dark: bool) -> Files:
@@ -186,10 +289,10 @@ def _in_one(folder: Picture, colour: str) -> Picture:
     return tuple(row.replace("o", colour).replace("y", colour) for row in folder)
 
 
-def _ensemble(name: str, file: str) -> Files:
-    return pixel(f"{name} (retheme)", f"The sixteen colours of EGA: icons of GEOS for PCs, as {name} had them", pixels.EGA, file,
+def _ensemble() -> Files:
+    return pixel("GeoWorks (retheme)", "The sixteen colours of EGA: icons of GEOS for PCs, as GeoWorks had them", pixels.EGA, "geoworks.txt",
                  credits=(OURS, ensemble.CREDITS, LINES), others={"LICENSE-PC-GEOS": data("LICENSE-PC-GEOS").encode()},
-                 large=ensemble.large(file))  # fmt: skip
+                 large=ensemble.large("geoworks.txt"))  # fmt: skip
 
 
 def _gem() -> Files:
@@ -198,7 +301,8 @@ def _gem() -> Files:
 
 
 def _dos(*, dark: bool) -> Files:
-    return pixel("DOS (retheme)", "The sixteen colours of VGA", pixels.VGA, "floppies.txt", folders="y", dark=dark)
+    look = _lit(pixels.VGA, "#000000", "#c0c0c0") if dark else pixels.VGA
+    return pixel("DOS (retheme)", "The sixteen colours of VGA", look, "floppies.txt", folders="y", dark=dark)
 
 
 def _nextstep() -> Files:
@@ -226,7 +330,7 @@ SETS: dict[str, Callable[[], Files]] = {
     "IRIX": lambda: pixel(
         "IRIX (retheme)", "Seen from the side, with shadows, in the manner of IRIX", INDIGO, folders="o", large=tilted.painted),
     "IRIX dark": lambda: pixel(
-        "IRIX, white signs (retheme)", "Seen from the side, with shadows, in the manner of IRIX", _white_signs,
+        "IRIX, white signs (retheme)", "Seen from the side, with shadows, in the manner of IRIX", _lit(INDIGO, "#000000", "#ffffff"),
         folders="o", large=tilted.painted, dark=True),
     "Plan 9": lambda: vectors.pale(
         "Plan 9 (retheme)", "Pale colours with a line around, for a system that had no icons", folder=("#ffffaa", "#99994c"),
@@ -243,7 +347,7 @@ SETS: dict[str, Callable[[], Files]] = {
     "BeOS": haiku.build,
     "GEM": _gem,
     "Workbench": lambda: pixel(
-        "Workbench (retheme)", "Four colours, in the manner of Workbench 1.3", WORKBENCH, "amiga.txt", dark=True),
+        "Workbench (retheme)", "Four colours, in the manner of Workbench 1.3", _alone(WORKBENCH, "#ffffff"), "amiga.txt", dark=True),
     "DOS": lambda: _dos(dark=True),
     "DOS Shell": lambda: _dos(dark=False),
     "Commodore 64": lambda: pixel(
@@ -257,12 +361,11 @@ SETS: dict[str, Callable[[], Files]] = {
     "Synthwave": lambda: vectors.glowing("#ff5fb8", "#ffd319", "Synthwave", things="#2de2e6"),
     "Synthwave Sunset": lambda: vectors.glowing("#ff8a4a", "#ff5a7a", "Synthwave Sunset", things="#ffd166"),
     "Synthwave Night": lambda: vectors.glowing("#35c8ff", "#ffd319", "Synthwave Night", things="#ff6fdf"),
-    "CGA": lambda: pixel("CGA (retheme)", "Cyan, magenta and white on black", _CGA, "floppies.txt", folders="m", dark=True),
+    "CGA": lambda: pixel("CGA (retheme)", "Cyan, magenta and white on black", _cga, "floppies.txt", folders="m", dark=True),
     "MouseDesk": lambda: pixel(
         "MouseDesk (retheme)", "One colour, in the manner of MouseDesk", pixels.INK, "mousedesk.txt", dark=True),
     "GEOS": lambda: pixel("GEOS (retheme)", "One colour and large dots, in the manner of GEOS", pixels.INK, "geos.txt", large=chunky.painted),
-    "GeoWorks": lambda: _ensemble("GeoWorks", "geoworks.txt"),
-    "NewDeal": lambda: _ensemble("NewDeal", "newdeal.txt"),
+    "GeoWorks": _ensemble,
     "Mother": lambda: vectors.glowing("#5fe39c", "#ffb84a", "Mother", things="#7cc4e8"),
     "Magi": lambda: vectors.tiles(
         "Magi (retheme)", "Black and red cells with orange lines around them", dict.fromkeys(_NAMES, "#26100a"),
