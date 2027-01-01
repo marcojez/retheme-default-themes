@@ -14,7 +14,7 @@ keeps those that are already on the taskbar.
 | | | | |
 |---|---|---|---|
 | ![Grid](../src/default_themes/data/previews/grid.png)<br>`grid` | ![Digital rain](../src/default_themes/data/previews/digital_rain.png)<br>`digital_rain` | ![Starship console](../src/default_themes/data/previews/lcars.png)<br>`lcars` | ![Mother (Alien-inspired)](../src/default_themes/data/previews/mother.png)<br>`mother` |
-| ![Magi (Evangelion-inspired)](../src/default_themes/data/previews/magi.png)<br>`magi` | ![WOPR (WarGames-inspired)](../src/default_themes/data/previews/wopr.png)<br>`wopr` |  |  |
+| ![Magi (Evangelion-inspired)](../src/default_themes/data/previews/magi.png)<br>`magi` | ![WOPR (WarGames-inspired)](../src/default_themes/data/previews/wopr.png)<br>`wopr` | ![WOPR light (WarGames-inspired)](../src/default_themes/data/previews/wopr_light.png)<br>`wopr_light` |  |
 
 ## Modern
 

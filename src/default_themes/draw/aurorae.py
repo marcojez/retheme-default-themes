@@ -39,8 +39,17 @@ def _pieces(sheet: Sheet, prefix: str, f: Frame, draw: Draw, active: bool) -> No
         sheet.add(f"{prefix}-{name}", pw, ph, piece)
 
 
+def outside(f: Frame) -> bool:
+    """Whether the lines at the sides and the foot are to lie around the window instead of in it. KWin makes the borders of
+    these pictures 4 pixels wide at least, unless there are none: beside a line of 1 there were 3 pixels in the colour
+    of windows, which one saw beside tool bars. Without borders, one can also take hold of a window from farther away."""
+    return f.side < 4
+
+
 def _rc(t: Theme, f: Frame) -> str:
     p, (above, below), (bw, bh) = f.pad, f.edge, f.button
+    side, bottom = (0, 0) if outside(f) else (f.side, f.bottom)
+    left, foot = p + f.side - side, p + f.bottom - bottom  # the room around the window, lines included
     general = {
         "ActiveTextColor": triple(t.title_text) + ",255",
         "InactiveTextColor": triple(t.caption_text) + ",255",
@@ -49,13 +58,13 @@ def _rc(t: Theme, f: Frame) -> str:
         "RightButtons": t.recipe.buttons[1], "DecorationPosition": "0",
     }  # fmt: skip
     layout = {
-        "BorderLeft": f.side, "BorderRight": f.side, "BorderBottom": f.bottom,
-        "TitleEdgeTop": above, "TitleEdgeBottom": below, "TitleEdgeLeft": f.side + f.title_side,
-        "TitleEdgeRight": f.side + f.title_side, "TitleBorderLeft": f.text_gap,
+        "BorderLeft": side, "BorderRight": side, "BorderBottom": bottom,
+        "TitleEdgeTop": above, "TitleEdgeBottom": below, "TitleEdgeLeft": side + f.title_side,
+        "TitleEdgeRight": side + f.title_side, "TitleBorderLeft": f.text_gap,
         "TitleBorderRight": f.text_gap, "TitleHeight": f.title, "ButtonWidth": bw,
         "ButtonWidthMenu": 16, "ButtonHeight": bh, "ButtonSpacing": f.gap,
         "ButtonMarginTop": f.button_top, "ExplicitButtonSpacer": 8, "PaddingTop": p,
-        "PaddingBottom": p, "PaddingLeft": p, "PaddingRight": p, "TitleEdgeTopMaximized": 0,
+        "PaddingBottom": foot, "PaddingLeft": left, "PaddingRight": left, "TitleEdgeTopMaximized": 0,
         "TitleEdgeBottomMaximized": below, "TitleEdgeLeftMaximized": max(f.title_side, 0),
         "TitleEdgeRightMaximized": max(f.title_side, 0),
     }  # fmt: skip

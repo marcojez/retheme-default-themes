@@ -30,7 +30,7 @@ def _hints(sheet: Sheet, margin: float, prefix: str = "") -> None:
 
 
 #: panels and popups that cast a shadow, by relief, and how dark it is
-SHADOWS = {"flat": 0.35}
+SHADOWS = {"flat": 0.35, "housing": 0.35}
 
 
 def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = None, shadow: bool = False,

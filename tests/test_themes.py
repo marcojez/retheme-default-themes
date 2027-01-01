@@ -266,7 +266,7 @@ def test_buttons_are_where_the_originals_had_them(t):
     if t.id in seen:
         assert t.recipe.buttons == seen[t.id]
     f = FAMILIES[t.recipe.relief](t)[0]
-    assert f.menu == (t.id in ("win31", "pc_geos") or t.id.startswith(("cde_", "irix")))  # these had a box there, and no icon
+    assert f.menu == (t.id in ("win31", "pc_geos", "wopr_light") or t.id.startswith(("cde_", "irix")))  # these had a box there, and no icon
     assert f.menu or "X" in "".join(t.recipe.buttons)  # two clicks on that box close the window
 
 
@@ -299,6 +299,42 @@ def test_windows_stand_out_from_the_desktop(t):
     outer = [e.get("fill") for e in shapes if not e.get("fill-opacity") and e.get("fill")[0] == "#"
              and float(e.get("x")) <= edge < float(e.get("x")) + float(e.get("width"))]  # fmt: skip
     assert max(contrast(c, t.desktop) for c in (t.title, *outer[-1:])) >= 1.45
+
+
+@each
+def test_kwin_leaves_the_frame_as_wide_as_it_is_drawn(t):
+    """It makes the borders of Aurorae's pictures 4 to 6 pixels wide, or 0 without borders; what it added would be a strip
+    in the colour of windows beside the tool bar. Our own title bars say themselves how wide they are."""
+    f, size = FAMILIES[t.recipe.relief](t)[0], package.settings(t)["kwinrc"]["org.kde.kdecoration2"]["BorderSize"]
+    if decoration.wanted(t):
+        assert size == "Normal"
+        return
+    values = dict(re.findall(r"(\w+)=(-?\d+)", aurorae.build(t)[f"{t.asset}rc"]))
+    for side, whole in (("Left", f.side), ("Right", f.side), ("Bottom", f.bottom)):
+        inside, around = int(values[f"Border{side}"]), int(values[f"Padding{side}"])
+        assert inside in range(4, 7) if size == "Normal" else (size, inside) == ("None", 0)
+        assert inside + around == whole + f.pad
+
+
+@each
+def test_shaded_title_bars_have_our_own_decoration(t):
+    """KWin's shows a maximised window's bar in the colour of the first row."""
+    f = FAMILIES[t.recipe.relief](t)[0]
+    if f.rows and not (f.own or f.lines):
+        for rows in f.rows:
+            assert rows.count(rows[0]) >= 0.8 * len(rows)
+
+
+@each
+def test_icons_in_task_bars_have_room(t):
+    """Plasma takes the largest that fits between the margins of a button; with titles beside them, no more than two thirds
+    of the bar. Lower bars than 32 have icons of 22 all the same: those of 16 are too small."""
+    usual = len(skin_for(t).panel["panel"].rings) + 3
+    for bar in panels.bars(t):
+        if bar.edge in ("top", "bottom") and "tasks" in bar.widgets.split():
+            free = bar.size - 2 * panels.beside_icons(bar.size, usual)
+            icon = max(size for size in (16, 22, 32, 48) if size <= free)
+            assert icon >= 22 and (icon <= bar.size * 0.67 or bar.size < 34), (bar.size, icon)
 
 
 @each

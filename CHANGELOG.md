@@ -2,6 +2,19 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.01.3
+
+- New: `wopr_light`, the film's computer by day. Windows are beige like the computers of those years, title bars and the panel grey sheet
+  metal, with lamps in the title bar of the active window and buttons like the latches of the computer's doors. Lamps also show what is
+  chosen and how far something is. The computer itself is the wallpaper, and its lamps go on while
+  Plasma starts. On the lock screen it is night.
+- `winxp`: a higher task bar, with the original's proportion of bar and icons, and a larger "start".
+- No more light strips beside menu bars and tool bars, most visible in `nord_light`, `catppuccin_latte`, `gruvbox_light` and
+  `solarized_light`. In these and all other themes with a thin line around windows, one can now take hold of a window's edge from a little
+  outside of it.
+- Titles of windows are in the middle of the bar in `synthwave_cga`, `macintosh`, `atari_st`, `amiga`, `win31`, `nextstep`, `irix`, the GEOS and
+  MouseDesk themes, `mother`, `msdos`, `amstrad_cpc`, `epaper` and `zx_spectrum`. They were a pixel too low or too high.
+
 ## 2027.01.01.2
 
 - Folders and files in Dolphin are larger: 64 pixels, as KDE has by itself, in Gruvbox, Nord, Solarized, Catppuccin, `epaper`, high

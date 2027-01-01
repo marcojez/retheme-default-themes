@@ -74,6 +74,11 @@ def choice(t: Theme) -> dict[str, str]:
     return {"library": "org.kde.kwin.aurorae.v2", "theme": f"__aurorae__svg__{t.asset}"}
 
 
+def borders(t: Theme) -> str:
+    """KWin's word for how wide the windows' borders are. Only the pictures heed it, not our own title bars."""
+    return "None" if not wanted(t) and aurorae.outside(FAMILIES[t.recipe.relief](t)[0]) else "Normal"
+
+
 def _look(t: Theme) -> str:
     f = FAMILIES[t.recipe.relief](t)[0]
     code = "".join(_code(name, f) for name in CODE)

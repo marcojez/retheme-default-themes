@@ -6,6 +6,7 @@ FontMetrics {
     readonly property rect capital: tightBoundingRect("H") // from the baseline; may have a margin all around
 
     function above(text, height) {
-        return Math.round(height / 2 - text.baselineOffset - capital.y - capital.height / 2);
+        // Half a pixel goes upwards: for letters made of pixels, Qt counts an empty row above them.
+        return Math.ceil(height / 2 - text.baselineOffset - capital.y - capital.height / 2 - 0.5);
     }
 }

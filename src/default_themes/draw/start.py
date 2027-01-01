@@ -7,7 +7,7 @@ from collections.abc import Callable
 
 from default_themes.draw.skins import Skin, skin_for
 from default_themes.draw.skins_bevel import bevel
-from default_themes.colour import WHITE, legible, mix
+from default_themes.colour import BLACK, WHITE, legible, mix
 from default_themes.svg import Box, Canvas, Sheet, draw_box
 from default_themes.theme import (
     APPLE, BAY, BEDSTEAD, CAMPUS_QUAD, CAMPUS_SLIM, CGA, Font, MDA_TALL, MERLIN, MSX, OPERATOR, SLANTED, SWISS, VGA_TALL, Theme, shell_theme,
@@ -107,6 +107,28 @@ _MORE = (
 )  # fmt: skip
 
 
+#: what the computer of the film shows while it thinks: red, yellow, or a lamp that is off
+_FACE = ("o.orro..rroo.o", "o.rryo..oyrr.o", "o.orrr..rrro.y", "y............o", "o..rrooory...o", "o..rrrrrrr...o")
+
+
+def _display(t: Theme, skin: Skin, height: int) -> Picture:
+    """A black pane with lamps, in a frame of sheet metal."""
+    paint, metal = {"r": "#ff4030", "y": "#ffd23c", "o": "#55514d"}, skin.panel["panel"].fill
+
+    def draw(c: Canvas) -> None:
+        w, h = 4 * len(_FACE[0]) + 7, 4 * len(_FACE) + 5
+        x, y = 4, (height - h) // 2
+        c.rect(x, y, w, h, mix(metal, BLACK, 0.5))
+        c.rect(x + 1, y + h - 1, w - 1, 1, mix(metal, WHITE, 0.35))
+        c.rect(x + 1, y + 1, w - 2, h - 2, "#121111")
+        for j, row in enumerate(_FACE):
+            for i, lamp in enumerate(row):
+                if lamp in paint:
+                    c.rect(x + 4 + 4 * i, y + 3 + 4 * j, 3, 3, paint[lamp])
+
+    return 4 * len(_FACE[0]) + 15, draw
+
+
 def _game(t: Theme, skin: Skin, height: int) -> Picture:
     """Noughts and crosses, which ends in a draw."""
     signs = {"x": ("#...#", ".#.#.", "..#..", ".#.#.", "#...#"), "o": (".###.", "#...#", "#...#", "#...#", ".###.")}
@@ -158,11 +180,12 @@ _CELL = (
 )  # fmt: skip
 
 
-def _window(c: Canvas, x: float, y: float, frame: str, title: str) -> None:
-    """A little window, 15 by 12."""
-    c.rect(x, y, 15, 12, frame)
-    c.rect(x + 1, y + 1, 13, 10, WHITE)
-    c.rect(x + 1, y + 1, 13, 3, title)
+def _window(c: Canvas, x: float, y: float, frame: str, title: str, large: bool = False) -> None:
+    """A little window, 15 by 12, or a fourth larger."""
+    w, h, bar = (19, 15, 4) if large else (15, 12, 3)
+    c.rect(x, y, w, h, frame)
+    c.rect(x + 1, y + 1, w - 2, h - 2, WHITE)
+    c.rect(x + 1, y + 1, w - 2, bar, title)
 
 
 def _win95(t: Theme, skin: Skin, height: int) -> Picture:
@@ -194,7 +217,8 @@ def _win31(t: Theme, skin: Skin, height: int) -> Picture:
 
 
 def _luna(t: Theme, skin: Skin, height: int) -> Picture:
-    width = 80
+    """The word nearly fills the button."""
+    width = 96
 
     def draw(c: Canvas) -> None:
         green = c.linear(0, 0, 0, height, [(0, "#79b957", 1), (0.12, "#4c9a3a", 1),
@@ -203,8 +227,8 @@ def _luna(t: Theme, skin: Skin, height: int) -> Picture:
         end, r = width - 6, height / 2
         c.path([("M", 0, 0), ("L", end - r, 0), ("A", r, 1, end - r, height), ("L", 0, height),
                 ("Z",)], green)  # fmt: skip
-        _window(c, 7, (height - 12) // 2, "#1c4a14", t.title)
-        c.text(27, height / 2 + 5, "start", 15, "DejaVu Sans Condensed", WHITE, bold=True, italic=True)
+        _window(c, 8, (height - 15) // 2, "#1c4a14", t.title, large=True)
+        c.text(32, height / 2 + 6, "start", 18, "DejaVu Sans Condensed", WHITE, bold=True, italic=True)
 
     return width, draw
 
@@ -444,7 +468,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
     "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "acme": _plain("New", 8, 13), "teletext": _keys,
-    "slab": _sixteen, "synthwave": _sunset, "synthwave_sunset": _sunset, "synthwave_night": _skyline, "cga": _dots, "geos": _plain("geos", down=3), "ensemble": _menu, "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "warroom": _game, "flat": _stripes, "contrast": _contrast,
+    "slab": _sixteen, "synthwave": _sunset, "synthwave_sunset": _sunset, "synthwave_night": _skyline, "cga": _dots, "geos": _plain("geos", down=3), "ensemble": _menu, "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "warroom": _game, "housing": _display, "flat": _stripes, "contrast": _contrast,
 }  # fmt: skip
 
 

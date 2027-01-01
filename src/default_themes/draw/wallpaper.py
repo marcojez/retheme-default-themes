@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from default_themes import LICENCE
 from default_themes.colour import BLACK, WHITE, mix, rgb
-from default_themes.draw import warroom
+from default_themes.draw import machine, warroom
 from default_themes.theme import MDA_TALL, VGA_TALL, Theme
 
 if TYPE_CHECKING:
@@ -1156,7 +1156,7 @@ DRAWN = {
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
     "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "riscos": _stone, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
     "irix_green": _speckled("#36866c"), "irix_plum": _wall, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
-    "mother": _terrain, "magi": _honeycomb, "synthwave": _sunset, "synthwave_sunset": _coast, "synthwave_night": _city, "synthwave_cga": _four_colours, "vaporwave": _pastel,
+    "mother": _terrain, "magi": _honeycomb, "wopr_light": machine.machine, "synthwave": _sunset, "synthwave_sunset": _coast, "synthwave_night": _city, "synthwave_cga": _four_colours, "vaporwave": _pastel,
     "c64_geos": _tiles(("#.", ".#"), 0.56), "apple2_geos": _tiles(("#.", "#.", ".#", ".#"), 0.62, cell=4), "pc_geos": _dusk, "epaper": _etching,
     "nord": _ridges, "nord_light": _snow, "msdos": _typed(_DIRECTORY, wide=4, high=4, left=60, top=14, faint=0.3, cursor="line"),
     "ibm5151": _phosphor, "minitel": _service,
@@ -1165,9 +1165,9 @@ DRAWN = {
     "high_contrast": _half, "high_contrast_light": _half,
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG
-SOFT = (_tube, _rain, _hills, _aurora, _sunset, _terrain, warroom.bedroom)
+SOFT = (_tube, _rain, _hills, _aurora, _sunset, _terrain, warroom.bedroom, machine.machine)
 #: themes whose lock screen has another picture, and where that is in the folder
-LOCKED = {"wopr": warroom.screen}
+LOCKED = {"wopr": warroom.screen, "wopr_light": machine.night}
 LOCK = "contents/lock/3840x2160.jpg"
 #: themes with a finished picture, in data/wallpapers, and what its description says
 FINISHED = {"wopr": ("warroom.jpg", "Made with AI: Google Gemini, enlarged with Real-ESRGAN")}

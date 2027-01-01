@@ -44,9 +44,9 @@ fonts of the same nominal size differ too much.
 | Titles | as large as other text, at times bold | the same font and size, up to a tenth more |
 | Terminal | strokes as thin and capitals as high as in the interface; cells of 8 by 15 or 16 | the same; look for a screenshot with a terminal |
 | Lists | 16 pixels | 16, or 22 in modern themes and Windows from XP on |
-| Title bars | two to three times the capitals: 18 to 23 pixels, 30 in Windows XP and Vista | the original's height, frame included |
+| Title bars | two to three times the capitals: 18 to 23 pixels, 30 in Windows XP and Vista | the original's height, frame included; capitals in the middle of what one sees of the bar |
 | Task bars | 28 to 30 pixels with icons of 16; Windows 7: 40 with 32 | 26 at least (`LOWEST` in `panels.py`); a little higher than the original's, as Plasma keeps 4 pixels free around everything |
-| Icons in a bar | 0.55 to 0.65 of its height, up to 0.8 without titles | 22 in bars of 26 to 41 pixels, which are pictures of 20 in most sets; 32 from 42 on. Plasma takes the largest of 16, 22, 32 and 48 that fits between the margins of a task's button, so low bars have narrower ones (`beside_icons`) |
+| Icons in a bar | 0.55 to 0.65 of its height, up to 0.8 without titles | 22 in bars of 26 to 39 pixels, which are pictures of 20 in most sets; 32 from 40 on (from 42 if the panel has a thicker edge). A bar with larger icons than the original's is higher in proportion. Plasma takes the largest of 16, 22, 32 and 48 that fits between the margins of a task's button, so low bars have narrower ones (`beside_icons`) |
 
 - Pictures made of pixels are drawn at 16, 32 and 64. At 48 they show the one of 32 with space around it, which is
   too small for a list of files: `large` in `sets.py` gives a set pictures for that size, as for NeXTSTEP.

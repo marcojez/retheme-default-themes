@@ -202,6 +202,19 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#52e981", "warn": "#fadb70", "bad": "#ff5a46", "info": "#4ad2fe"},
     },
+    "wopr_light": {
+        "title": "WOPR light (WarGames-inspired)", "group": "Film", "after": "wopr", "rounding": 3.0,
+        # measured in a photo of a model of the computer: grey sheet metal before a bright wall, lamps in red and yellow. What
+        # is not metal has the beige of the computers of those years
+        "palette": {
+            "bg": "#ddd8cb", "bar": "#d3cdbf", "frame": "#f4f1e8", "text": "#25282a", "dim": "#5a574e",
+            "accent": "#4f5c65", "accent2": "#a8271c", "border": "#a09a8b", "button": "#e6e1d5", "popup": "#e9e5da", "desktop": "#dcd6c8",
+            "title": "#62686c", "select": 0.35, "caption": "#cbc5b7", "caption_text": "#55524a",
+            "highlight": "#5a646b", "highlight_text": "#ffffff", "lists": "#efebe1", "section": "#d3cdbf",
+            "hover": "#ece8dd", "title_text": "#f8f5ec",
+        },
+        "states": {"good": "#2c6e36", "warn": "#7a5200", "bad": "#a8271c", "info": "#2b5c80"},
+    },
     "gruvbox": {
         "title": "Gruvbox dark", "group": "Modern", "after": "smalltalk", "rounding": 4.0,
         "palette": {

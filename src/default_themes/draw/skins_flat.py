@@ -8,7 +8,7 @@ from dataclasses import replace
 from default_themes.draw.skins import Skin, states, text_colours
 from default_themes.colour import BLACK, WHITE, legible, mix
 from default_themes.svg import Box, Canvas, draw_box
-from default_themes.theme import Theme, tooltip_colours
+from default_themes.theme import Theme, shell_theme, tooltip_colours
 
 
 # ------------------------------------------------------------------ outlines (terminals, Grid)
@@ -987,6 +987,82 @@ def war_room(t: Theme) -> Skin:
                    flat_arrow=marks, header_line=dull, panel=panel, progress_block=(8, 3))  # fmt: skip
 
 
+def housing(t: Theme) -> Skin:
+    """Beige plastic and grey sheet metal: keys that stand out a little, doors that lie in a groove, and lamps for what is on."""
+    skin, r, line, metal = flat(t), 3, t.border, t.highlight
+    n, dark, groove = r + 1, mix(metal, BLACK, 0.45), mix(line, BLACK, 0.12)
+    red, yellow, off = "#ff4030", "#ffd23c", "#8f887b"
+
+    def key(fill: str, edge: str, lift: float = 0.5, more: float = 0.09) -> Box:
+        return Box(fill, ((edge, edge), (mix(fill, WHITE, lift), mix(fill, BLACK, more))), n, r,
+                   shade=((0, mix(fill, WHITE, 0.22)), (1, mix(fill, BLACK, 0.05))))  # fmt: skip
+
+    def box(fill: str, edge: str = "") -> Box:
+        return Box(fill, ((edge, edge),) if edge else (), n, r)
+
+    down = Box(mix(t.button, BLACK, 0.1), ((dark, dark), (mix(t.button, BLACK, 0.25), mix(t.button, BLACK, 0.04))), n, r)
+    sunk = Box(t.frame, ((groove, line), (mix(t.frame, BLACK, 0.12), t.frame)), n, r)
+    chosen = Box(metal, ((dark, dark), (mix(metal, WHITE, 0.25), mix(metal, BLACK, 0.1))), n, r)
+    shell = shell_theme(t)
+    door = Box(mix(shell.bar, WHITE, 0.07), ((mix(shell.bar, BLACK, 0.5), mix(shell.bar, WHITE, 0.3)),), n, 2)
+    boxes = {
+        **skin.boxes,
+        "button": states(key(t.button, groove), key(t.hover, dark), down, down),
+        "tool": states(Box(t.bar, (), n, r), key(t.hover, line), down, Box(mix(t.bar, BLACK, 0.07), ((groove, line),), n, r)),
+        "field": states(sunk, replace(sunk, rings=((metal, metal), (mix(metal, t.frame, 0.6),) * 2))), "common": states(box(t.bg, line)),
+        "group": states(box(mix(t.bg, WHITE, 0.14), line)), "tabframe": states(box(t.bg, line)),
+        "tab": states(box(mix(t.bg, BLACK, 0.06), line), key(t.hover, line), key(t.hover, line), key(t.bg, line)),
+        "item": states(Box(t.view, (), n, r), box(mix(t.view, BLACK, 0.05)), chosen, box(mix(t.view, BLACK, 0.1))),
+        "menu": states(box(t.popup, groove)), "menuitem": states(box(metal)), "menubaritem": states(box(metal)),
+        "header": states(Box(t.bar, ((mix(t.bar, WHITE, 0.5), line),), 2), Box(t.hover, ((WHITE, line),), 2)),
+        "thumb": states(key(mix(metal, WHITE, 0.38), mix(metal, WHITE, 0.05), 0.35), key(mix(metal, WHITE, 0.2), metal, 0.3), key(metal, dark, 0.25)),
+        "groove": states(Box(mix(t.bg, BLACK, 0.06))),
+        "slider": states(Box("#1d1c1b", ((dark, line),), 2, 2)), "progress": states(Box("#1d1c1b", ((dark, line), ("#1d1c1b", "#1d1c1b")), n, 2)),
+        "bar": states(Box(red)),
+    }  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:  # a little display
+        edge = {"focused": metal, "disabled": mix(line, t.bg, 0.3)}.get(state, mix(line, BLACK, 0.3))
+        c.rounded(0, 0, 14, 14, 2, edge)
+        glass = mix(line, t.bg, 0.5) if state == "disabled" else "#1d1c1b" if mark in ("checked", "tristate") else t.frame
+        c.rounded(1, 1, 12, 12, 1, glass)
+        ink = t.bg if state == "disabled" else yellow
+        if mark == "checked":
+            c.bitmap(("........##", ".......###", "......###.", "##...###..", "###.###...", ".#####....", "..###.....", "...#......"), 2, 3, ink)
+        elif mark == "tristate":
+            c.rect(3, 6, 8, 2, ink)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:  # a lamp
+        c.circle(7, 7, 7, {"focused": metal, "disabled": mix(line, t.bg, 0.3)}.get(state, mix(line, BLACK, 0.3)))
+        c.circle(7, 7, 6, "#1d1c1b" if on and state != "disabled" else t.frame)
+        if on:
+            c.circle(7, 7, 4.5, off if state == "disabled" else red)
+            c.circle(6, 5.6, 1.5, mix(off if state == "disabled" else red, WHITE, 0.6))
+
+    def handle(c: Canvas, state: str) -> None:  # a latch
+        plate = {"disabled": mix(line, t.bg, 0.4), "normal": "#c9c6bf"}.get(state, "#f0ede4")
+        c.circle(8, 8, 8, dark if state != "disabled" else line)
+        c.circle(8, 8, 7, plate)
+        c.circle(8, 8, 5.8, mix(plate, BLACK, 0.14))
+        c.rounded(6.5, 3, 3, 10, 1, mix(plate, BLACK, 0.55))
+
+    def task(edge: str, glow: str = "") -> Box:
+        fill = mix(shell.bar, glow, 0.5) if glow else mix(shell.bar, WHITE, 0.16)
+        return Box(fill, ((edge, edge), (mix(fill, WHITE, 0.25), mix(fill, BLACK, 0.15))), n, 2)
+
+    panel = {
+        **skin.panel,
+        "panel": Box(shell.bar, ((mix(shell.bar, BLACK, 0.5),) * 2, (mix(shell.bar, WHITE, 0.4), mix(shell.bar, BLACK, 0.2))), 2,
+                     shade=((0, mix(shell.bar, WHITE, 0.12)), (0.4, shell.bar), (1, mix(shell.bar, BLACK, 0.12)))),
+        "popup": Box(shell.popup, ((mix(shell.bar, BLACK, 0.5),) * 2, (mix(shell.bar, WHITE, 0.25), mix(shell.bar, BLACK, 0.1))), 5, r + 1),
+        "tooltip": Box(shell.popup, ((mix(shell.bar, BLACK, 0.5),) * 2,), 3, r),
+        "normal": door, "hover": task(mix(shell.bar, BLACK, 0.5)), "focus": Box("#2b2d2f", ((mix(shell.bar, BLACK, 0.7), mix(shell.bar, WHITE, 0.3)),), n, 2),
+        "minimized": Box(shell.bar, ((mix(shell.bar, BLACK, 0.25), mix(shell.bar, WHITE, 0.15)),), n, 2),
+        "attention": task("#5a1710", "#c83a2c"), "progress": task("#5a4a10", "#8a7420"),
+    }  # fmt: skip
+    return replace(skin, boxes=boxes, check=check, radio=radio, handle=handle, handle_size=(16, 16), panel=panel, progress_block=(6, 3), radius=2)
+
+
 def clear(t: Theme) -> Skin:
     """For high contrast: strong lines around all that can be used, thicker ones in the accent where the keyboard is, and
     nothing that only a shade tells. Pictures lie on the background's side of the scale, but for chosen rows."""
@@ -1052,6 +1128,6 @@ def clear(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "mousedesk": mousedesk, "cga": cga, "screen": cga, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "warroom": war_room, "contrast": clear,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "mousedesk": mousedesk, "cga": cga, "screen": cga, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "warroom": war_room, "housing": housing, "contrast": clear,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip
