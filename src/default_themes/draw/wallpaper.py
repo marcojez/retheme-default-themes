@@ -1200,9 +1200,12 @@ LOCKED = {
                      "zx81", "zx_spectrum", "dosshell", "solarized", "catppuccin", "epaper", "synthwave_cga"), _dimmed),
 }
 #: themes with a finished picture, in data/wallpapers, and what its description says
-FINISHED = {"wopr": ("warroom.jpg", "Made with AI: Google Gemini, enlarged with Real-ESRGAN")}
+FINISHED = {
+    "wopr": ("warroom.jpg", "Made with AI: Google Gemini, enlarged with Real-ESRGAN"),
+    "wopr_light": ("controlroom.jpg", "Made with AI: Google Gemini, enlarged with Real-ESRGAN"),
+}
 #: what else there is to choose from in Plasma's settings: a word for its name, and the drawing
-MORE = {"wopr": ("bedroom", warroom.bedroom)}
+MORE = {"wopr": ("bedroom", warroom.bedroom), "wopr_light": ("machine", machine.machine)}
 
 
 def lock_file(t: Theme) -> str:

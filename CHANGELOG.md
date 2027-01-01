@@ -2,6 +2,16 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.01.6
+
+- Widgets have the proportions of the originals in all themes that follow a system with windows: Windows, OS/2, Macintosh, Amiga, Atari,
+  BeOS, NeXTSTEP, RISC OS, IRIX, CDE, GEOS, MouseDesk, and with them `vaporwave`, `smalltalk`, `xerox_star` and `plan9`.
+  - Tabs are about a third lower. Buttons, text fields, drop-down lists and column heads are lower, too.
+  - Scroll bars are wider in `riscos`, `atari_st`, `nextstep`, `irix`, `pc_geos` and MouseDesk, and check boxes are larger in `riscos`.
+- `winxp`: scroll bars, check boxes, sliders, text fields and the menu bar are as much larger than in the original as its text and title
+  bar, and tabs are lower. Scroll bars have the original's bold arrows and ridges.
+- `wopr_light`: a new wallpaper, the film's computer in its control room. The one it had is still there, in Plasma's settings.
+
 ## 2027.01.01.5
 
 - The lock screen can be read in all themes. Clock, date, name and buttons are light in every theme, and were hard to see on light wallpapers.

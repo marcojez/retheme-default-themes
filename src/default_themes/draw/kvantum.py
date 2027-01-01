@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from default_themes.draw.heights import HEIGHTS
 from default_themes.draw.skins import Skin, for_dolphin, skin_for
 from default_themes.colour import BLACK, WHITE, legible, mix
 from default_themes.svg import EDGE, Box, Canvas, Sheet
@@ -429,6 +430,12 @@ def kvconfig(t: Theme, skin: Skin, editor: bool = False) -> str:
         sections["ToolboxTab"] |= {
             f"text.{s}.color": c for s, c in skin.text["HeaderSection"].items()
         }
+    if t.recipe.relief in HEIGHTS:
+        # the other sections inherit from this one, but not the height it has in this theme
+        usual = {k: v for k, v in sections["PanelButtonCommand"].items() if k == "min_height" or k.startswith("text.margin.")}
+        for name, section in sections.items():
+            if "inherits" in section:
+                sections[name] = usual | section
     for name, more in skin.sections.items():
         sections[name] |= more
     if editor:

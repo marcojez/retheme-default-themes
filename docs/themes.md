@@ -46,6 +46,10 @@ fonts of the same nominal size differ too much.
 | Terminal | strokes as thin and capitals as high as in the interface; cells of 8 by 15 or 16 | the same; look for a screenshot with a terminal |
 | Lists | 16 pixels | 16, or 22 in modern themes and Windows from XP on |
 | Title bars | two to three times the capitals: 18 to 23 pixels, 30 in Windows XP and Vista | the original's height, frame included; capitals in the middle of what one sees of the bar |
+| Buttons, text fields, drop-down lists | 20 to 23 pixels with capitals of 9; 26 to 32 with letters of double height | the same, in `draw/heights.py`. A line of text has to fit between the lines of the frame |
+| Tabs, heads of columns, menu bars | 19 to 22, 16 to 21 and 18 to 24 pixels; CDE's menu bar 27 | the same, there as well |
+| Scroll bars | 15 to 18 pixels; 20 to 22 in NeXTSTEP, GEM, RISC OS and MouseDesk | the same (`scroll_width`) |
+| Check boxes | 12 to 15 pixels; 22 in RISC OS | the same (`check_size`) |
 | Task bars | 28 to 30 pixels with icons of 16; Windows 7: 40 with 32 | 26 at least (`LOWEST` in `panels.py`); a little higher than the original's, as Plasma keeps 4 pixels free around everything |
 | Icons in a bar | 0.55 to 0.65 of its height, up to 0.8 without titles | 22 in bars of 26 to 39 pixels, which are pictures of 20 in most sets; 32 from 40 on (from 42 if the panel has a thicker edge). A bar with larger icons than the original's is higher in proportion. Plasma takes the largest of 16, 22, 32 and 48 that fits between the margins of a task's button, so low bars have narrower ones (`beside_icons`) |
 
@@ -55,6 +59,9 @@ fonts of the same nominal size differ too much.
   the size of files' pictures and the colour of each area: what is behind files, lists, documents, text fields and
   chosen things need not be white. winworldpc.com has many at their original size (one page at a time), digibarn.com
   those of Xerox. guidebookgallery.org asks some automatic programs to stay away: look there in a browser, not with a script.
+- **If one part is larger than in the original, all of them are, by the same factor.** What looks wrong next to each other
+  is mostly one thing that was enlarged and another that was not. `tools/sizes.py NAME` prints how large Qt draws the
+  widgets; look for a screenshot of a dialog with tabs, buttons, fields and a scroll bar to compare with.
 - Measure in screenshots at their original size. Many on the web are scaled down: there, only proportions count.
   Projects that rebuild a system often have the exact numbers in their source (GNUstep and Window Maker for NeXTSTEP),
   and some systems were published themselves (Smalltalk-80: its image and sources are on wolczko.com).

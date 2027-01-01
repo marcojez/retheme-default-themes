@@ -50,6 +50,10 @@ def _skin(t: Theme, boxes: dict, panel: dict, **more: object) -> Skin:
     )  # fmt: skip
 
 
+#: on the buttons of Windows XP's scroll bars, upwards
+_ANGLE = (".....#.....", "....###....", "...#####...", "..###.###..", ".###...###.", "###.....###", ".#.......#.")
+
+
 def luna(t: Theme) -> Skin:
     """Windows XP: cream buttons with a dark blue line and an orange glow under the mouse."""
     r = round(t.rounding)
@@ -114,36 +118,41 @@ def luna(t: Theme) -> Skin:
     def check(c: Canvas, mark: str, state: str) -> None:
         inner = ((gold, orange),) * 2 if state == "focused" else ()
         back = fade(mix(t.bg, BLACK, 0.1), WHITE) if state != "disabled" else ()
-        draw_box(c, 0, 0, 13, 13, Box(WHITE, ((edge(state),) * 2, *inner), 3, shade=back))
+        draw_box(c, 0, 0, 16, 16, Box(WHITE, ((edge(state),) * 2, *inner), 3, shade=back))
         ink = grey if state == "disabled" else green
         if mark == "checked":
-            _tick(c, ink)
+            c.bitmap(("........#", ".......##", "#.....###", "##...###.", "###.###..", ".#####...", "..###....", "...#....."), 3, 4, ink)
         elif mark == "tristate":
-            c.rect(3, 3, 7, 7, mix(ink, WHITE, 0.25))
+            c.rect(4, 4, 8, 8, mix(ink, WHITE, 0.25))
 
     def radio(c: Canvas, on: bool, state: str) -> None:
-        c.circle(6.5, 6.5, 6.5, edge(state))
+        c.circle(8, 8, 8, edge(state))
         if state == "focused":
-            c.circle(6.5, 6.5, 5.5, gold)
-        c.circle(6.5, 6.5, 4 if state == "focused" else 5.5,
-                 c.linear(0, 0, 0, 13, [(0, mix(t.bg, BLACK, 0.1), 1), (1, WHITE, 1)]))  # fmt: skip
+            c.circle(8, 8, 7, gold)
+        c.circle(8, 8, 5.5 if state == "focused" else 7,
+                 c.linear(0, 0, 0, 16, [(0, mix(t.bg, BLACK, 0.1), 1), (1, WHITE, 1)]))  # fmt: skip
         if on:
-            c.circle(6.5, 6.5, 2.7, grey if state == "disabled" else green)
+            c.circle(8, 8, 3.4, grey if state == "disabled" else green)
 
     def handle(c: Canvas, state: str) -> None:
         tip_colour = grey if state == "disabled" else orange if state == "focused" else green
-        draw_box(c, 0, 0, 11, 21, Box(face, ((mix(t.dim, WHITE, 0.2),) * 2,), 3, 2,
+        draw_box(c, 0, 0, 13, 25, Box(face, ((mix(t.dim, WHITE, 0.2),) * 2,), 3, 2,
                                      shade=fade(WHITE, shade)))  # fmt: skip
-        c.rect(1, 1, 9, 2, tip_colour)
-        c.rect(1, 18, 9, 2, tip_colour)
+        c.rect(1, 1, 11, 2, tip_colour)
+        c.rect(1, 22, 11, 2, tip_colour)
+
+    def ridges(c: Canvas, state: str) -> None:
+        """Four fine grooves across the scroll bar's slider."""
+        for y in range(0, 8, 2):
+            c.rect(0, y, 8, 1, mix(blue, WHITE, 0.7))
+            c.rect(1, y + 1, 8, 1, mix(blue, t.highlight, 0.4))
 
     def scroll(c: Canvas, way: str, state: str) -> None:
-        from default_themes.draw.kvantum import ARROWS
-
         box = {"focused": hot_thumb, "disabled": Box(t.bg, thumb.rings, 3, 2)}.get(state, thumb)
-        draw_box(c, 0, 0, 17, 17, box)
-        rows = ARROWS[way]
-        c.bitmap(rows, (17 - max(map(len, rows))) // 2, (17 - len(rows)) // 2,
+        draw_box(c, 0, 0, 21, 21, box)
+        rows = _ANGLE if way in ("up", "left") else _ANGLE[::-1]
+        rows = rows if way in ("up", "down") else tuple("".join(column) for column in zip(*rows))
+        c.bitmap(rows, (21 - len(rows[0])) // 2, (21 - len(rows)) // 2,
                  grey if state == "disabled" else mix(navy, blue, 0.2))  # fmt: skip
 
     bar = t.desktop  # the task bar's blue
@@ -165,8 +174,8 @@ def luna(t: Theme) -> Skin:
         },
         general={"scroll_arrows": True, "layout_spacing": 6,
                  "menu_separator_height": 6, "tree_branch_line": True},
-        check=check, radio=radio, check_size=13, handle=handle, handle_size=(11, 21),
-        scroll_width=17, scroll_draw=scroll, tab_lift=2, progress_block=(8, 2),
+        check=check, radio=radio, check_size=16, handle=handle, handle_size=(13, 25),
+        scroll_width=21, scroll_draw=scroll, grip=ridges, tab_lift=2, progress_block=(8, 2),
         header_line=mix(t.bg, BLACK, 0.16), disabled=t.dim,
     )  # fmt: skip
 

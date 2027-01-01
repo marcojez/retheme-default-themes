@@ -7,6 +7,7 @@ All of it is in `src/default_themes`; `make.py` puts a theme together. What a th
 `theme.py` adds what a palette does not say. `draw/skins.py` turns both into boxes with
 bevels, and the other modules in `draw/` draw those for Kvantum (widgets), Aurorae (title
 bars) and Plasma (panels, popups).
+`draw/heights.py` says how high widgets were in the original systems; their frames and margins follow from that.
 
 Aurorae has one picture for the whole title bar and writes the title on it, so it cannot stop
 lines at the text. Themes whose title bar has `Lines` (`macintosh`, `macos9`, `amiga`, `atari_st`) therefore
