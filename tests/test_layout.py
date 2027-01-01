@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from default_themes.draw import panels, start
+from default_themes.draw import panels, plasmastyle, start
 from default_themes.theme import themes
 from retheme import layout
 from retheme.parts import APPLETS
@@ -51,11 +51,24 @@ def test_built_in_panels(t):
 
 def test_pictures_are_as_high_as_plasma_shows_them():
     """Or it stretches them: letters are then blurred, and larger than those next to them."""
-    assert [panels.inside(n) for n in (24, 26, 28, 30, 36, 48)] == [22, 22, 22, 22, 28, 40]
+    assert [panels.inside(n) for n in (26, 28, 30, 36, 48)] == [22, 22, 22, 28, 40]
     for t in themes().values():
         bar = next(b for b in panels.bars(t) if "start" in b.widgets.split())
         for text in panels.build(t).values() if bar.edge in ("top", "bottom") else ():
             assert ET.fromstring(text).get("viewBox").endswith(f" {panels.inside(bar.size)}"), t.id
+
+
+def test_icons_in_bars_are_not_the_smallest():
+    """Plasma shows the largest of 16, 22 and 32 pixels that fits between the margins of a task's button."""
+    for t in themes().values():
+        bars = [b for b in panels.bars(t) if b.edge in ("top", "bottom")]
+        assert min((b.size for b in bars), default=99) >= panels.LOWEST, t.id
+        sheet = ET.fromstring(plasmastyle.build(t)["widgets/tasks.svg"])
+        high = {e.get("id"): float(next(iter(e)).get("height", 0)) for e in sheet.iter() if "hint-" in e.get("id", "") and len(e)}
+        for b in bars:
+            if {"tasks", "icons"} & set(b.widgets.split()):
+                left = b.size - high["normal-hint-top-margin"] - high["normal-hint-bottom-margin"]
+                assert left >= 22 and panels.inside(b.size) >= 22, (t.id, b.size, left)
 
 
 def test_square_pictures_have_the_size_of_an_icon():

@@ -36,9 +36,10 @@ small = im.quantize(256, dither=Image.Dither.NONE)
 off = max(high for _, high in ImageChops.difference(im, small.convert("RGB")).getextrema())
 (small if off < 40 else im).save(sys.argv[2], optimize=True)
 P
+    rm -rf "$work"  # with all themes, they would fill a small /tmp
     echo "$t: done"
   else
-    echo "$t: no picture"; tail -5 "$work/session.log" "$work/kwin.log"; return 1
+    echo "$t: no picture"; tail -n 5 "$work/session.log" "$work/kwin.log"; return 1
   fi
 }
 python3 "$repo/tools/build.py" "$@" >/dev/null

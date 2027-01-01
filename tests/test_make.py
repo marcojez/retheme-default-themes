@@ -1,11 +1,18 @@
 """The files a theme consists of, and its versions."""
 
+import io
+import json
 import re
 import subprocess
 import sys
+from importlib import resources
 from pathlib import Path
 
+import pytest
+from PIL import Image
+
 from default_themes import extras, make
+from default_themes.draw import wallpaper
 from default_themes.theme import themes
 from retheme import archive, show, store
 
@@ -57,8 +64,6 @@ def test_words_for_every_part_of_every_theme():
 
 
 def test_wallpapers_are_pictures():
-    from default_themes.draw import wallpaper
-
     files = wallpaper.build(themes()["lcars"])
     for size in ("3840x2160", "1920x1080"):
         assert files[f"contents/images/{size}.png"].startswith(b"\x89PNG")
@@ -93,3 +98,22 @@ def test_everything_a_theme_names_is_in_its_pack():
             assert name in plasma or name in extras.names(t) or name.split()[0] in said, (t.id, name)
         own = {f.name for f in make.resources.files("default_themes").joinpath("data/fonts").iterdir()}
         assert set(t.recipe.fonts) <= own
+
+
+@pytest.mark.parametrize("name", wallpaper.FINISHED)
+def test_finished_wallpapers_are_sharp_and_say_where_they_come_from(name):
+    t, (file, about) = themes()[name], wallpaper.FINISHED[name]
+    files = wallpaper.build(t)
+    for size in ((3840, 2160), (1920, 1080)):
+        assert Image.open(io.BytesIO(files[f"contents/images/{size[0]}x{size[1]}.jpg"])).size == size
+    assert json.loads(files["metadata.json"])["KPlugin"]["Description"] == about
+    assert f"`{file}`" in resources.files("default_themes").joinpath("data/wallpapers/README.md").read_text()
+
+
+@pytest.mark.parametrize("name", wallpaper.MORE)
+def test_other_wallpapers_are_in_the_theme_under_a_name_of_their_own(name):
+    t = themes()[name]
+    (folder, files), = wallpaper.others(t).items()
+    ids = [json.loads(f["metadata.json"])["KPlugin"] for f in (wallpaper.build(t), files)]
+    assert folder == ids[1]["Id"] != ids[0]["Id"] and ids[0]["Name"] != ids[1]["Name"]
+    assert archive.OWN.match(f"data/wallpapers/{folder}") and any("3840x2160" in f for f in files)

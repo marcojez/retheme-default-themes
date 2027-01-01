@@ -40,6 +40,7 @@ def files(t: Theme) -> dict[str, bytes]:
     for folder, pictures in (
         (f"data/plasma/look-and-feel/{t.package}", preview.build(t)),
         (f"data/wallpapers/{t.asset}", wallpaper.build(t)),
+        *((f"data/wallpapers/{name}", more) for name, more in wallpaper.others(t).items()),
     ):
         out |= {f"{folder}/{name}": content for name, content in pictures.items()}
     out[f"data/konsole/{t.terminal}.colorscheme"] = konsole.scheme(t).encode()

@@ -8,7 +8,8 @@ says what the characters are painted with: a colour, one that follows the colour
 from __future__ import annotations
 
 import functools
-from collections.abc import Mapping
+import itertools
+from collections.abc import Hashable, Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
 from default_themes import icons
@@ -90,6 +91,90 @@ def onto(picture: Picture, sign: Mapping[tuple[int, int], str], down: int = 0, a
 
 #: rows of colours, with how opaque they are after a slash if not fully; None: nothing there
 Grid = list[list["str | None"]]
+
+
+#: the size between 16 and 22 that pictures in panels have: 22 is what Plasma asks for, with a pixel free around them
+MIDDLE = 20
+
+
+def _extent(rows: Sequence[Sequence[Hashable]], blank: Hashable) -> tuple[int, int]:
+    used = [y for y, row in enumerate(rows) if any(dot != blank for dot in row)]
+    return (used[0], used[-1] + 1) if used else (0, 0)  # where they begin and end
+
+
+def _repeated(rows: tuple[tuple[Hashable, ...], ...], start: int, end: int, more: int, blank: Hashable) -> tuple[int, ...]:
+    """Which rows to have twice: where lines and gaps grow least for their width, evenly spread, and alike in both halves
+    if the picture is."""
+    wide, length = len(rows[0]), end - start
+    grown = dict.fromkeys(range(start, end), 0.0)
+    for x in range(wide):
+        y = start
+        for dot, run in itertools.groupby(rows[y][x] for y in range(start, end)):
+            size = len(list(run))
+            outside = dot == blank and (y == start or y + size == end)
+            for at in range(y, y + size):
+                grown[at] += 0 if outside else (0.5 if dot == blank else 1) / size
+            y += size
+    halves = zip(rows[start:end], reversed(rows[start:end]), strict=True)
+    alike = sum(a != b for one, other in halves for a, b in zip(one, other, strict=True)) <= 0.12 * length * wide
+    ideal = [start + (n + 0.5) * length / more - 0.5 for n in range(more)]
+
+    def worth(chosen: tuple[int, ...]) -> float:
+        uneven = alike and any(start + end - 1 - y not in chosen for y in chosen)
+        apart = sum(abs(y - best) for y, best in zip(chosen, ideal, strict=True))
+        pairs = sum(b - a == 1 for a, b in itertools.pairwise(chosen))
+        return sum(grown[y] for y in chosen) + 0.3 * apart + 0.5 * pairs + 2.5 * uneven
+
+    return min(itertools.combinations(range(start, end), more), key=worth)
+
+
+@functools.cache
+def _taller(rows: tuple[tuple[Hashable, ...], ...], size: int, blank: Hashable) -> tuple[tuple[Hashable, ...], ...]:
+    start, end = _extent(rows, blank)
+    more = int((end - start) * (size / len(rows) - 1) + 0.5)
+    twice = _repeated(rows, start, end, more, blank) if more else ()
+    out = [row for y, row in enumerate(rows) for _ in range(1 + (y in twice))]
+    spare, around = size - len(out), start + len(rows) - end
+    above = round(spare * start / around) if around else spare // 2
+    empty = (blank,) * len(rows[0])
+    return (*[empty] * above, *out, *[empty] * (spare - above))
+
+
+def _surfaces(rows: tuple[tuple[Hashable, ...], ...], blank: Hashable) -> tuple[tuple[Hashable, ...], ...]:
+    """With dots of two colours in turn as one surface: both of them, as a pair."""
+    size = len(rows)
+    dots = {(x, y): rows[y][x] for y in range(size) for x in range(size) if rows[y][x] != blank}
+    pairs: dict[tuple[int, int], tuple[Hashable, Hashable]] = {}
+    for (x, y), dot in dots.items():
+        beside = {dots.get(at) for at in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))}
+        corners = {dots.get((x + i, y + j)) for i in (-1, 1) for j in (-1, 1)}
+        if len(beside) == 1 and corners == {dot} and (other := beside.pop()) not in (dot, None):
+            pairs[x, y] = (dot, other) if (x + y) % 2 == 0 else (other, dot)
+    todo = list(pairs)
+    while todo:  # up to the edges
+        x, y = todo.pop()
+        for at in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if at not in pairs and dots.get(at) == pairs[x, y][sum(at) % 2]:
+                pairs[at] = pairs[x, y]
+                todo.append(at)
+    return tuple(tuple(pairs.get((x, y), dot) for x, dot in enumerate(row)) for y, row in enumerate(rows))
+
+
+def _enlarged(rows: Iterable[Iterable[Hashable]], size: int, blank: Hashable) -> list[list[Hashable]]:
+    def turned(rows: Iterable[Iterable[Hashable]]) -> tuple[tuple[Hashable, ...], ...]:
+        return tuple(zip(*rows, strict=True))
+
+    out = turned(_taller(turned(_taller(_surfaces(tuple(map(tuple, rows)), blank), size, blank)), size, blank))
+    return [[dot[(x + y) % 2] if isinstance(dot, tuple) else dot for x, dot in enumerate(row)] for y, row in enumerate(out)]
+
+
+def larger(picture: Picture, size: int = MIDDLE) -> Picture:
+    """A picture of 16 by 16, a little larger: some rows and columns are there twice, but lines stay as thin as they are."""
+    return tuple("".join(map(str, row)) for row in _enlarged(picture, size, "."))
+
+
+def larger_grid(grid: Grid, size: int = MIDDLE) -> Grid:
+    return [[dot if isinstance(dot, str) else None for dot in row] for row in _enlarged(grid, size, None)]
 
 
 def painted(picture: Picture, look: Look) -> Grid:

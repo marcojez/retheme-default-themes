@@ -14,7 +14,7 @@ others; `extras.py` fetches those.
 | Magi | `magi` | the plain shapes in black and red, with orange lines around them |
 | WOPR | `wopr` | the same lines as in `grid` in the colours of the film's maps: folders blue, pages white, devices amber, warnings red, the rest green |
 | Electronic paper | `epaper` | the plain shapes in greys, with thin dark lines around them |
-| High contrast, High contrast light | `high_contrast`; `high_contrast_light` | the same with a black line around every shape, light tiles or dark ones; small signs in the text's colour (`edge` in `vectors.tiles`) |
+| High contrast, High contrast light | `high_contrast`; `high_contrast_light` | the same with a black line around every shape, light tiles or dark ones; the smallest have no line (`edge` in `vectors.tiles`) |
 | Teletext, Minitel | `teletext`; `minitel` | our pictures in teletext's eight colours, blue lines or cyan ones; the same as eight greys |
 | Plan 9 | `plan9` | the same as for the Xerox Star in Plan 9's pale colours, 32 pixels large (`vectors.pale`); the system itself had no icons |
 | Xerox Star | `xerox_star` | the line signs in thick black lines around white, as large as the Star's own: 64 pixels (`vectors.star`) |
@@ -62,14 +62,19 @@ of an icon, as Firefox does when it is installed as a snap, keeps that: no icon 
 ## How they work
 
 - **Pictures** are text, in `data/icons/*.txt`: `.` is nothing, `#` black, `o` white, and letters are the
-  other colours of VGA. `pixels.txt` has the usual ones at 16 and 32 pixels; a set can have a file with its own
+  other colours of VGA. `pixels.txt` has the usual ones at 16 and 32 pixels, and some at 20; a set can have a file with its own
   versions of some. Change these by hand.
-- **Lines** are SVG paths, in `lines.txt`. At odd coordinates they are sharp at 16, 32 and 64 pixels.
+- **Lines** are SVG paths, in `lines.txt`. At odd coordinates they are sharp at 16, 32 and 64 pixels. For 20 pixels
+  `fitted` in `vectors.py` moves their points to where they are sharp there.
 - **Looks** say what the letters are painted with. `VGA` has the colours; `INK` has only the text's colour and
   what is behind it, which KDE's programs take from the colour scheme, also in selected rows.
 - **Names** programs ask for are matched with pictures by the rules in `names.py`.
-- **Sizes**: 22, 24 and 48 pixels are the next smaller picture with space around it, and larger ones are whole
-  multiples. Nothing is ever scaled unevenly. Dolphin's usual 64 pixels are exactly twice 32.
+- **Sizes**: larger ones are whole multiples; Dolphin's usual 64 pixels are exactly twice 32. 48 is the one of 32 with space
+  around it. **22 and 24 have a picture of 20**: in panels, Plasma shows nothing between 16 and 22. `larger` in `pixels.py`
+  makes it from the one of 16: a few rows and columns are there twice, those where lines and gaps grow least. Round things
+  do not stay round that way; they are drawn by hand (`clock 20` in `pixels.txt`), and so is anything that looks wrong.
+- **Areas** are filled at all sizes. A tile of 16 pixels has the sign that is otherwise alone: that is easier to read than lines
+  without a ground.
 - **Versions**: retheme never replaces an icon theme that is there. So a set's folder has a hash of its content in
   its name, from `data/icons/versions.json`, and a changed set is a new version of its themes.
   `tools/record_versions.py` notes both.
