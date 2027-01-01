@@ -13,8 +13,8 @@ from typing import TYPE_CHECKING
 
 from default_themes import LICENCE
 from default_themes.colour import BLACK, WHITE, mix, rgb
-from default_themes.draw import machine, warroom
-from default_themes.theme import MDA_TALL, VGA_TALL, Theme
+from default_themes.draw import colorscheme, lock, machine, warroom
+from default_themes.theme import MDA_TALL, VGA_TALL, Theme, themes
 
 if TYPE_CHECKING:
     from PIL import Image
@@ -276,8 +276,9 @@ def _phosphor(t: Theme) -> Image.Image:
     return ImageChops.add(ImageChops.add(light, haze), letters)
 
 
-def _service(t: Theme) -> Image.Image:
-    """The first page of a service on a Minitel, in eight greys: 40 columns and 25 rows."""
+def _service(t: Theme, title: str = "3615 RETHEME") -> Image.Image:
+    """The first page of a service on a Minitel, in eight greys: 40 columns and 25 rows. Without a title there is room for
+    the lock screen's clock."""
     from PIL import Image, ImageDraw
 
     from default_themes.draw.start import BEDSTEAD_FILE
@@ -295,17 +296,18 @@ def _service(t: Theme) -> Image.Image:
             d.text(((column + i) * wide, row * high), letter, colour, font=face)
 
     say(0, 38, "C", BLACK, white)  # connected
-    d.rectangle((0, 2 * high, columns * wide - 1, 5 * high - 1), fill=blue)
+    d.rectangle((0, (2 if title else 1) * high, columns * wide - 1, (5 if title else 7) * high - 1), fill=blue)
     name = Image.new("L", (12 * wide * 2, 40))
     pen = ImageDraw.Draw(name)
     pen.fontmode = "1"
-    for i, letter in enumerate("3615 RETHEME"):
+    for i, letter in enumerate(title):
         pen.text((i * wide * 2, 0), letter, 255, font=large)
     page.paste(rgb(white), ((columns * wide - name.width) // 2, 2 * high + 10), name)
     for i, (what, colour) in enumerate((("Ordinateurs", cyan), ("Consoles", green), ("Bureaux", yellow), ("Terminaux", white), ("Films", cyan))):
-        say(7 + 2 * i, 6, f" {i + 1} ", BLACK, colour)
-        say(7 + 2 * i, 11, what, white)
-        say(7 + 2 * i, 12 + len(what), "." * (22 - len(what)), red)
+        row = (7 if title else 8) + 2 * i
+        say(row, 6, f" {i + 1} ", BLACK, colour)
+        say(row, 11, what, white)
+        say(row, 12 + len(what), "." * (22 - len(what)), red)
     d.rectangle((0, 18 * high + 8, columns * wide - 1, 18 * high + 11), fill=blue)
     say(20, 3, "Votre choix :", yellow)
     say(20, 17, "...", white)
@@ -924,8 +926,9 @@ _BLOCKS = {
 }  # fmt: skip
 
 
-def _index(t: Theme) -> Image.Image:
-    """The first page of a teletext service: 40 columns, 25 rows of 12 by 20 dots."""
+def _index(t: Theme, title: str = "RETHEME") -> Image.Image:
+    """The first page of a teletext service: 40 columns, 25 rows of 12 by 20 dots. Without a title there is room for
+    the lock screen's clock."""
     from PIL import Image, ImageDraw
 
     from default_themes.draw.start import BEDSTEAD_FILE
@@ -944,9 +947,9 @@ def _index(t: Theme) -> Image.Image:
     say(0, 8, "RETHEME 100", white)
     say(0, 27, "Wed", yellow)
     say(0, 32, "12:00/00", yellow)
-    d.rectangle((0, 1 * high, columns * wide - 1, 6 * high - 1), fill=blue)
+    d.rectangle((0, 1 * high, columns * wide - 1, (6 if title else 7) * high + (-1 if title else 7)), fill=blue)
     left = (columns * wide - 7 * 6 * wide + wide) // 2 // 6 * 6
-    for i, letter in enumerate("RETHEME"):
+    for i, letter in enumerate(title):
         for y, line in enumerate(_BLOCKS[letter]):
             for x, block in enumerate(line):
                 if block == "#":
@@ -1166,13 +1169,48 @@ DRAWN = {
 }  # fmt: skip
 #: pictures without hard edges, much smaller as JPEG
 SOFT = (_tube, _rain, _hills, _aurora, _sunset, _terrain, warroom.bedroom, machine.machine)
-#: themes whose lock screen has another picture, and where that is in the folder
-LOCKED = {"wopr": warroom.screen, "wopr_light": machine.night}
-LOCK = "contents/lock/3840x2160.jpg"
+
+
+def _dimmed(t: Theme) -> Image.Image:
+    """For the lock screen: the wallpaper, as dark as the text on it needs."""
+    return lock.darkened(DRAWN.get(t.id, _plain)(t), *reversed(colorscheme.veiled(t)))
+
+
+def _evening(t: Theme) -> Image.Image:
+    """The same with less light of other colours than the theme's own, as after sunset."""
+    veil, ink = colorscheme.veiled(t)
+    most = max(rgb(veil))
+    return lock.darkened(DRAWN[t.id](t), ink, veil, tuple(0.5 + v / most / 2 for v in rgb(veil)))
+
+
+def _night(t: Theme) -> Image.Image:
+    """For a light theme that has a dark sibling: what that one draws of the same."""
+    sibling = themes()[{"catppuccin_latte": "catppuccin"}.get(t.id) or t.id.removesuffix("_light")]
+    return lock.darkened(DRAWN[sibling.id](sibling), *reversed(colorscheme.veiled(t)))
+
+
+#: themes whose lock screen has another picture, as text would be hard to read on the wallpaper
+LOCKED = {
+    "wopr": warroom.screen, "wopr_light": machine.night, "teletext": lambda t: _index(t, ""), "minitel": lambda t: _service(t, ""),
+    "msdos": _typed(("C:\\>",), wide=4, high=4, left=60, top=14, faint=0.3, cursor="line"),
+    **dict.fromkeys(("winxp", "vaporwave", "synthwave", "synthwave_sunset"), _evening),
+    **dict.fromkeys(("gruvbox_light", "nord_light", "solarized_light", "catppuccin_latte"), _night),
+    **dict.fromkeys(("macintosh", "smalltalk", "xerox_star", "atari_st", "riscos", "win31", "win95", "winvista", "win7", "nextstep", "plan9",
+                     "cde_broica", "cde_savannah", "cde_desert", "cde_orchid", "cde_grass", "irix_plum", "c64", "c64_geos", "apple2_geos",
+                     "zx81", "zx_spectrum", "dosshell", "solarized", "catppuccin", "epaper", "synthwave_cga"), _dimmed),
+}
 #: themes with a finished picture, in data/wallpapers, and what its description says
 FINISHED = {"wopr": ("warroom.jpg", "Made with AI: Google Gemini, enlarged with Real-ESRGAN")}
 #: what else there is to choose from in Plasma's settings: a word for its name, and the drawing
 MORE = {"wopr": ("bedroom", warroom.bedroom)}
+
+
+def lock_file(t: Theme) -> str:
+    """Where the lock screen's picture is in the wallpaper's folder; nothing if it is the wallpaper itself."""
+    if t.id not in LOCKED:
+        return ""
+    soft = DRAWN.get(t.id) in SOFT or LOCKED[t.id] is warroom.screen
+    return f"contents/lock/{W}x{H}.{'jpg' if soft else 'png'}"
 
 
 def others(t: Theme) -> dict[str, dict[str, bytes]]:
@@ -1196,8 +1234,9 @@ def build(t: Theme) -> dict[str, bytes]:
         files = _files(draw, draw(t), t.asset, t.name)
     if t.id in LOCKED:
         out = io.BytesIO()
-        LOCKED[t.id](t).save(out, "JPEG", quality=90)
-        files[LOCK] = out.getvalue()
+        file = lock_file(t)
+        LOCKED[t.id](t).save(out, **({"format": "JPEG", "quality": 90} if file.endswith("jpg") else {"format": "PNG"}))
+        files[file] = out.getvalue()
     return files
 
 

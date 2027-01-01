@@ -14,11 +14,12 @@ from PIL import ImageFont
 
 from default_themes import make
 from default_themes.draw import (
-    aurorae, colorscheme, decoration, editors, fontconfig, konsole, kvantum, package, panels, plasmastyle, start, wallpaper,
+    aurorae, colorscheme, decoration, editors, fontconfig, konsole, kvantum, lock, package, panels, plasmastyle, start,
+    wallpaper,
 )  # fmt: skip
 from default_themes.draw.skins import for_dolphin, skin_for
 from default_themes.draw.titlebars import FAMILIES
-from default_themes.colour import contrast
+from default_themes.colour import contrast, rgb
 from default_themes.svg import EDGE
 from default_themes.theme import (
     KNOWN, _VGA_COLOURS, _ZX_COLOURS, ansi_colours, terminal_colours, themes,
@@ -442,14 +443,35 @@ def test_start_screens():
         assert package.settings(t)["ksplashrc"]["KSplash"]["Theme"] == t.package
 
 
-@pytest.mark.parametrize("name", wallpaper.LOCKED)
-def test_the_clock_of_the_lock_screen_has_room(name):
-    """Plasma puts it and the date into the upper 28 % of the screen, whatever its size."""
-    t = themes()[name]
-    picture = wallpaper.LOCKED[name](t).convert("L")
-    assert max(high for _, high in [picture.crop((960, 0, 2880, 610)).getextrema()]) < 60
+@each
+def test_the_lock_screen_can_be_read(t):
+    """Plasma writes on the picture itself, in light letters, and blurs and dims it once somebody types."""
+    veil, ink = colorscheme.veiled(t)
+    assert max(rgb(veil)) <= 127  # or it makes the picture brighter instead
+    if t.id in wallpaper.FINISHED and t.id not in wallpaper.LOCKED:
+        pytest.fail("a finished picture needs a look, and one for the lock screen in LOCKED")
+    picture = (wallpaper.LOCKED.get(t.id) or wallpaper.DRAWN.get(t.id, wallpaper._plain))(t)
+    assert lock.legibility(picture, ink, veil) >= lock.LEAST
     image = package.settings(t)["kscreenlockerrc"]["Greeter][Wallpaper][org.kde.image][General"]["Image"]
-    assert image.endswith(f"/{wallpaper.LOCK}")
+    assert image.endswith(f"/{t.asset}/{wallpaper.lock_file(t)}")
+
+
+@pytest.mark.parametrize(("idle", "veil", "typing"), [
+    ("255,255,255", "#575757", "161,161,161"), ("94,129,172", "#4e4f52", "62,91,127"), ("229,233,240", "#4e4f52", "145,148,154"),
+    ("192,192,192", "#000080", "255,255,255"), ("91,149,46", "#00399b", "134,245,46"),
+])  # fmt: skip
+def test_what_plasma_does_to_the_lock_screen(idle, veil, typing):
+    """Measured in photos of Plasma 6.7's lock screen, before and after a key was pressed."""
+    found = lock.typing(tuple(int(v) / 255 for v in idle.split(",")), veil)
+    assert all(abs(v * 255 - int(w)) <= 2 for v, w in zip(found, typing.split(","), strict=True))
+
+
+@pytest.mark.parametrize("name", ["wopr", "wopr_light", "teletext", "minitel", "msdos"])
+def test_the_clock_of_the_lock_screen_has_room(name):
+    """Plasma puts it and the date into the upper 28 % of the screen, whatever its size: nothing else may be there."""
+    picture = wallpaper.LOCKED[name](themes()[name]).convert("L").crop((1250, 170, 2590, 590))
+    low, high = picture.getextrema()
+    assert high - low < 60
 
 
 @each
