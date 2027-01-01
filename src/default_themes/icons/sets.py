@@ -239,6 +239,7 @@ def pixel(
     title: str, comment: str, look: Look | Callable[[Picture], Grid], *own: str, credits: tuple[str, ...] = (OURS, LINES),
     folders: str = "", down: Mapping[int, int] | None = None, signed: Callable[[Picture, str, int], Picture] | None = None,
     dark: bool = False, others: Mapping[str, bytes] | None = None, large: Callable[[str, Look, int], Grid | None] | None = None,
+    first: bool | None = None,
 ) -> Files:  # fmt: skip
     """A set made of our pictures, in the colours of ``look``, and of line icons in that of the text.
 
@@ -246,6 +247,8 @@ def pixel(
     there is a folder among them, our signs are put on it (on ``folder-plain`` if there is one), this much
     further ``down`` for each size, or by ``signed``. ``folders``: the one colour of the usual folders.
     ``large``: gives pictures of 48 by 48, where those of 32 would have space around them, and perhaps of 32.
+    Pictures of 20 are those of 16 made larger. ``first``: painted before that, as a look that depends on what is next to
+    a dot would see other things in the larger one; never: False; also if there is a drawing of 20: True.
     """
     drawn: dict[tuple[str, int], Picture] = dict(pixels.pictures("pixels.txt"))
     signs = [name for name, size in drawn if name.startswith("folder-") and name != "folder-open" and size == 32]
@@ -254,6 +257,7 @@ def pixel(
         drawn["folder", size] = plain = _in_one(whole, folders)
         drawn["folder-open", size] = _in_one(drawn["folder-open", size], folders)
         drawn |= {(name, size): pixels.onto(plain, pixels.sign(name, size)) for name in signs}
+    drawn |= {(name, pixels.MIDDLE): _signed_middle(drawn["folder", 16], drawn[name, 16]) for name in signs}
     theirs: dict[tuple[str, int], Picture] = {}
     for file in own:
         theirs |= pixels.pictures(file)
@@ -262,20 +266,33 @@ def pixel(
             by = (down or {}).get(size, 0)
             drawn |= {(name, size): signed(plain, name, size) if signed else
                       pixels.onto(plain, pixels.sign(name, size), by, around="o") for name in signs}  # fmt: skip
+            if size == 16:
+                drawn |= {(name, pixels.MIDDLE): _signed_middle(plain, drawn[name, size]) for name in signs}
+    for name, size in theirs:  # a usual one of 20 would be of something else
+        if size == 16:
+            drawn.pop((name, pixels.MIDDLE), None)
     drawn |= theirs
+
+    def paint(picked: Picture) -> Grid:
+        return look(picked) if callable(look) else pixels.painted(picked, look)
+
+    def middle(picture: str) -> Grid:
+        found = None if first else drawn.get((picture, pixels.MIDDLE))
+        if found or first is False or not callable(look):
+            return paint(found or pixels.larger(drawn[picture, 16]))
+        return pixels.larger_grid(paint(drawn[picture, 16]))
 
     def draw(picture: str, size: int) -> bytes:
         if size in (32, 48) and large and (grid := large(picture, look, size)):
             return pixels.svg(grid)
         base, pad = SIZES[size]
-        picked = drawn[picture, base]
-        return pixels.svg(look(picked) if callable(look) else pixels.painted(picked, look), pad)
+        return pixels.svg(middle(picture) if base == pixels.MIDDLE else paint(drawn[picture, base]), pad)
 
     shelf = Shelf()
     lines, _ = pixels.lines()
     for name, base in drawn:
         if f"actions/{base}/{name}" in lines:
-            for size in (s for s, (b, _) in SIZES.items() if b == base):
+            for size in ((16, 22, 24) if base == 16 else (32, 48)):
                 shelf.put(size, "actions", name, draw(name, size))
     shelf.fill(draw)
     shelf.same(32, 64, *(() if large else (96,)), 128, 256)
@@ -283,6 +300,14 @@ def pixel(
         shelf.same(48, 96)
     shelf.lines()
     return shelf.finish(title, comment, credits, LICENCES, others, dark)
+
+
+def _signed_middle(folder: Picture, signed: Picture) -> Picture:
+    """The small folder made larger, with the small sign as it is: it would become a blot."""
+    moved = (pixels.MIDDLE - 16) // 2
+    sign = {(x + moved, y + moved): character for y, row in enumerate(signed) for x, character in enumerate(row)
+            if character != folder[y][x]}  # fmt: skip
+    return pixels.onto(pixels.larger(folder), sign)
 
 
 def _in_one(folder: Picture, colour: str) -> Picture:
@@ -323,7 +348,7 @@ SETS: dict[str, Callable[[], Files]] = {
         "Smalltalk (retheme)", "One-bit icons for a system that had none", pixels.INK, "smalltalk.txt"),
     "Mac OS 9": lambda: pixel(
         "Mac OS 9 (retheme)", "Soft colours and edges, in the manner of Mac OS 9", platinum.painted, "macos9.txt",
-        signed=platinum.signed),
+        signed=platinum.signed, first=False),
     "NeXTSTEP": _nextstep,
     "RISC OS": lambda: pixel(
         "RISC OS (retheme)", "The sixteen colours of RISC OS", SIXTEEN, "riscos.txt"),
@@ -411,5 +436,5 @@ SETS: dict[str, Callable[[], Files]] = {
     "ZX81": lambda: pixel("ZX81 (retheme)", "Black on white", pixels.INK, "cassette.txt", "zx.txt"),
     "ZX Spectrum": lambda: pixel(
         "ZX Spectrum (retheme)", "Two colours in each block of 8 by 8", spectrum.painted, "cassette.txt", "zx.txt",
-        folders="y"),
+        folders="y", first=True),
 }  # fmt: skip

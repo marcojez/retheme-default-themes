@@ -8,8 +8,9 @@ from pathlib import Path
 
 from default_themes.icons import Files, Link, data, names, pixels
 
-#: sizes, and what they are made of: a picture of 16 or 32 pixels, with space around it
-SIZES = {16: (16, 0), 22: (16, 3), 24: (16, 4), 32: (32, 0), 48: (32, 8)}
+#: sizes, and what they are made of: a picture of 16, 20 or 32 pixels, with space around it. That of 20 is the one of 16,
+#: made larger (``pixels.larger``)
+SIZES = {16: (16, 0), 22: (pixels.MIDDLE, 1), 24: (pixels.MIDDLE, 2), 32: (32, 0), 48: (32, 8)}
 #: the folder for drawings that do for every size
 ANY = 64
 CONTEXTS = {"actions": "Actions", "apps": "Applications", "categories": "Categories", "devices": "Devices",

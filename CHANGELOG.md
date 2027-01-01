@@ -2,6 +2,16 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.01
+
+- Icons in panels below 42 pixels are larger: 20 or 22 pixels instead of 14 to 16. Most icon sets have pictures of their own for that size, as
+  sharp as the small ones.
+- Panels of 24 pixels have 26 now: `macos9`, `dosshell`, `norton`, `turbo_pascal`, `symantec` and the MouseDesk themes. That of `win95` and
+  `vaporwave` has 32 instead of 30.
+- Small icons of programs are filled as the large ones are, where they were only lines: Gruvbox, Nord, Solarized, Catppuccin, `epaper`,
+  high contrast, `magi`, `lcars` and `plan9`; in the last two also folders and files.
+- `wopr` has a new wallpaper: the war room. The bedroom is still there, to choose in the settings of the desktop.
+
 ## 2026.12.31.12
 
 - `apple2_mousedesk` and `apple2_mousedesk_amber` look as MouseDesk did: dark lines and letters on a lit screen. The look they had, light on

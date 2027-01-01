@@ -7,7 +7,8 @@
    `draw/skins_bevel.py`, `skins_flat.py` or `skins_glossy.py`, the title bar in
    `draw/titlebars.py` (give its `Frame` `Lines` if they should stop at the title; `own=True` is for what Aurorae cannot do:
    a box with the window's menu, a tab, buttons that hang from the edge, a shadow, round corners). Wallpapers
-   go by theme (`DRAWN` in `draw/wallpaper.py`; a plain colour otherwise). A theme can also have another picture on the
+   go by theme (`DRAWN` in `draw/wallpaper.py`; a plain colour otherwise). A finished picture goes into `data/wallpapers`
+   (`FINISHED`), with a note on where it comes from, and a second one to choose from into `MORE`. A theme can also have another picture on the
    lock screen (`LOCKED`, with nothing in the upper 28 %, where the clock is) and a start screen of its own (`SPLASHES` in
    `draw/package.py`, and its QML in `data/splash`).
 3. Its panels are in `draw/panels.py`, by theme or relief; a picture for the start button goes into
@@ -44,8 +45,8 @@ fonts of the same nominal size differ too much.
 | Terminal | strokes as thin and capitals as high as in the interface; cells of 8 by 15 or 16 | the same; look for a screenshot with a terminal |
 | Lists | 16 pixels | 16, or 22 where folders have 48 |
 | Title bars | two to three times the capitals: 18 to 23 pixels, 30 in Windows XP and Vista | the original's height, frame included |
-| Task bars | 28 to 30 pixels with icons of 16; Windows 7: 40 with 32 | a little higher, as Plasma keeps 4 pixels free around everything |
-| Icons in a bar | 0.55 to 0.65 of its height, up to 0.8 without titles | Plasma takes the next smaller of 16, 22, 32 and 48: 16 below 32, 22 from there, 32 from 42 on |
+| Task bars | 28 to 30 pixels with icons of 16; Windows 7: 40 with 32 | 26 at least (`LOWEST` in `panels.py`); a little higher than the original's, as Plasma keeps 4 pixels free around everything |
+| Icons in a bar | 0.55 to 0.65 of its height, up to 0.8 without titles | 22 in bars of 26 to 41 pixels, which are pictures of 20 in most sets; 32 from 42 on. Plasma takes the largest of 16, 22, 32 and 48 that fits between the margins of a task's button, so low bars have narrower ones (`beside_icons`) |
 
 - Pictures made of pixels are drawn at 16, 32 and 64. At 48 they show the one of 32 with space around it, which is
   too small for a list of files: `large` in `sets.py` gives a set pictures for that size, as for NeXTSTEP.

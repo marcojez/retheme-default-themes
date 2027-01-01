@@ -10,6 +10,7 @@ from pathlib import Path
 from PIL import Image
 
 from default_themes.icons import Files, pixels
+from default_themes.icons.pixels import Grid
 from default_themes.icons.shelf import LICENCES, LINES, OURS, SIZES, Shelf
 
 CREDITS = """Most of the pictures are those of the icon theme Chicago95 by Grassmunk, AdrianoML, EMH-Mark-I and others, some
@@ -147,16 +148,23 @@ def build() -> Files:
     def draw(name: str, size: int) -> bytes:
         """Their picture of it; or ours, where a folder has a sign on theirs."""
         base, pad = SIZES[size]
-        for own, around in ((size, 0), (base, pad)):
-            if image := picture(_SAME.get(name, ""), own):
-                return pixels.svg(pixels.of_image(image), around)
+        if image := picture(_SAME.get(name, ""), size):
+            return pixels.svg(pixels.of_image(image))
+        if middle := base == pixels.MIDDLE:
+            base = 16
+
+        def file(grid: Grid) -> bytes:
+            return pixels.svg(pixels.larger_grid(grid) if middle else grid, pad)
+
+        if image := picture(_SAME.get(name, ""), base):
+            return file(pixels.of_image(image))
         grid = pixels.painted(ours[name, base], pixels.VGA)
         plain = picture("places/folder", base)
         if name.startswith("folder-") and plain:
             grid = pixels.of_image(plain)
             for (x, y), character in pixels.sign(name, base).items():
                 grid[y][x] = pixels.VGA[character]
-        return pixels.svg(grid, pad)
+        return file(grid)
 
     shelf.fill(draw)
     shelf.enlarge(32, 64)

@@ -71,12 +71,14 @@ def build(theme: str) -> Files:
         return _xpm(file, panel) if file.is_file() else None
 
     def named(names_: str, size: int) -> bytes | None:
-        """Of this size, or the next smaller one with space around it."""
+        """Of this size, or the next smaller one made larger, or with space around it."""
         base, pad = SIZES[size]
-        for own, around in ((size, 0), (base, pad)):
-            for name in names_.split():
-                if grid := original(name, own):
-                    return pixels.svg(grid, around)
+        for name in names_.split():
+            if grid := original(name, size):
+                return pixels.svg(grid)
+        for name in names_.split():
+            if grid := original(name, 16 if base == pixels.MIDDLE else base):
+                return pixels.svg(pixels.larger_grid(grid) if base == pixels.MIDDLE else grid, pad)
         return None
 
     shelf = Shelf()
@@ -98,9 +100,15 @@ def build(theme: str) -> Files:
         if content := named(_SAME.get(name, ""), size):
             return content
         base, pad = SIZES[size]
+        if middle := base == pixels.MIDDLE:
+            base = 16
+
+        def file(grid: Grid) -> bytes:
+            return pixels.svg(pixels.larger_grid(grid) if middle else grid, pad)
+
         opened = added / f"{base}x{base}/status/folder-open.png"
         if name == "folder-open" and opened.is_file():
-            return pixels.svg(pixels.of_image(Image.open(opened)), pad)
+            return file(pixels.of_image(Image.open(opened)))
         grid = pixels.painted(ours[name, base], pixels.VGA)
         plain = original("DtdirB", base)
         if (name.startswith("folder-") or name == "desktop") and plain:  # a sign of ours on their folder
@@ -108,7 +116,7 @@ def build(theme: str) -> Files:
             grid = [list(row) for row in plain]
             for (x, y), character in pixels.sign("folder-desktop" if name == "desktop" else name, base).items():
                 grid[y + down][x] = pixels.VGA[character]
-        return pixels.svg(grid, pad)
+        return file(grid)
 
     shelf.fill(draw)
     shelf.enlarge(32, 64)

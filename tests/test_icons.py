@@ -1,5 +1,6 @@
 """The icon sets: complete, without loose ends, and the ones that are recorded."""
 
+import itertools
 import posixpath
 import re
 import xml.etree.ElementTree as ET
@@ -101,6 +102,19 @@ def test_a_bin_in_a_panel_is_as_large_as_the_others(built):
     have = {f.rpartition(".")[0] for f in files}
     for size in {f.split("/")[0] for f in have if f.endswith("/places/user-trash")}:
         assert {f"{size}/places/user-trash-symbolic", f"{size}/places/user-trash-full-symbolic"} <= have, size
+
+
+def test_icons_in_low_bars_are_larger_than_small_ones(built):
+    """Plasma has 22 pixels for them, and most sets had those of 16 with space around."""
+    name, files = built
+    wide = {}
+    for size in (16, 22):
+        found = [grid for _, grid in _pictures(files, size, "calculator terminal files settings software calendar disk")]
+        sides = [max(len({x for row in grid for x, dot in enumerate(row) if dot}), sum(any(row) for row in grid)) for grid in found]
+        wide[size] = sorted(sides)[len(sides) // 2] if sides else 0
+    if not wide[16]:
+        pytest.skip("not made of dots")
+    assert wide[22] >= 18 and wide[22] > wide[16], (name, wide)
 
 
 def test_browsers_can_be_told_apart(built):
@@ -235,6 +249,8 @@ def test_mac_os_9_can_paint_all_pictures():
 
 def test_the_spectrum_has_two_colours_in_each_block():
     for name, picture in pixels.pictures("pixels.txt").items():
+        if name[1] == pixels.MIDDLE:  # made of those of 16
+            continue
         grid = spectrum.painted(picture)
         for top in range(0, len(grid), 8):
             for left in range(0, len(grid), 8):
@@ -258,3 +274,30 @@ def test_themes_name_sets_that_exist():
         else:
             assert t.icons == t.recipe.icons
     assert set(icons.recorded()) == set(SETS)
+
+
+def test_what_is_made_larger_keeps_its_lines():
+    """Of 16 pixels, 14 or 15 are used: they become 18 or 19, with lines as thin as before."""
+    box = ("." * 16, *("." + row + "." for row in ("#" * 14, *["#" + "o" * 12 + "#"] * 12, "#" * 14)), "." * 16)
+    larger = pixels.larger(box)
+    assert larger == ("." * 20, "." + "#" * 18 + ".", *[".#" + "o" * 16 + "#."] * 16, "." + "#" * 18 + ".", "." * 20)
+    dots = tuple("".join("#" if (x + y) % 2 else "o" for x in range(16)) for y in range(16))
+    assert pixels.larger(dots) == tuple("".join("#" if (x + y) % 2 else "o" for x in range(20)) for y in range(20))
+    for (name, size), picture in pixels.pictures("pixels.txt").items():
+        if size == 16:
+            larger = pixels.larger(picture)
+            assert {len(row) for row in larger} == {len(larger)} == {20}, name
+            assert {c for row in picture for c in row} == {c for row in larger for c in row}, name
+
+
+def test_lines_stay_sharp_at_twenty_pixels():
+    """Those of 16 are at odd numbers, which are the middle of a pixel. At 20 they have to be there again."""
+
+    def blurred(d: str) -> int:
+        points = [tuple(map(float, p)) for p in re.findall(r"[ML](-?[\d.]+) (-?[\d.]+)", d)]
+        assert points and all(0 <= v <= 40 for p in points for v in p), d
+        return sum((a[0] if a[0] == b[0] else a[1]) % 2 != 1 for a, b in itertools.pairwise(points) if a[0] == b[0] or a[1] == b[1])
+
+    for name in vectors._lines():
+        d = vectors.path(name)
+        assert blurred(vectors.fitted(d, 22)) <= blurred(vectors.fitted(d, 16)), name

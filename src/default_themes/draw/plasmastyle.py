@@ -10,8 +10,7 @@ from collections.abc import Container
 from dataclasses import replace
 
 from default_themes import LICENCE
-from default_themes.draw import colorscheme
-from default_themes.draw.panels import MARGIN
+from default_themes.draw import colorscheme, panels
 from default_themes.draw.skins import Skin, skin_for
 from default_themes.colour import BLACK, WHITE, contrast, is_dark, mix, rgb
 from default_themes.svg import EDGE, Box, Canvas, Sheet
@@ -127,11 +126,13 @@ def build(t: Theme) -> dict[str, str]:
     # Plasma gives task buttons the panel's whole height: they must stay off its border
     inset = len(looks["panel"].rings) + 1
     tasks = {k: replace(looks[k], inset=inset) for k in TASKS}
+    low = [b.size for b in panels.bars(t) if b.edge in ("top", "bottom") and {"tasks", "icons"} & set(b.widgets.split())]
+    beside = panels.beside_icons(min(low), inset + 2) if low else inset + 2
     about = {"Id": t.asset, "Name": t.name, "Description": f"{t.name}, by retheme", "Category": "",
              "Authors": [{"Name": "retheme"}], "License": LICENCE, "Version": "1.0",
              "EnabledByDefault": True}  # fmt: skip
     bare = looks.get("east")
-    panel = _surface(looks["panel"], MARGIN, thick=6, east=bare)
+    panel = _surface(looks["panel"], panels.MARGIN, thick=6, east=bare)
     return {
         "metadata.json": json.dumps({"KPlugin": about, "X-Plasma-API": "5.0"}, indent=4) + "\n",
         "plasmarc": "[AdaptiveTransparency]\nenabled=false\n\n[ContrastEffect]\nenabled=false\n"
@@ -145,7 +146,7 @@ def build(t: Theme) -> dict[str, str]:
         "solid/widgets/tooltip.svg": _surface(looks["tooltip"], 5, shadow=True),
         "solid/widgets/panel-background.svg": panel,
         "widgets/background.svg": _surface(looks["popup"], 8),
-        "widgets/tasks.svg": _states(tasks, inset + 2),
+        "widgets/tasks.svg": _states(tasks, beside),
         **({"widgets/menubaritem.svg": _menus(shell, len(looks["panel"].rings))} if skin_for(t).dots else {}),
         **{f"widgets/{name}.svg": _states(boxes, 6, AROUND if name != "viewitem" else ())
            for name, boxes in _controls(shell, skin_for(shell)).items()},

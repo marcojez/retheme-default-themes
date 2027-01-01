@@ -17,6 +17,7 @@ from default_themes.theme import Theme
 
 WIDE = 100  # a bar at the side in which there is room for words
 MARGIN = 4  # what Plasma leaves free around widgets: the hints in the style's panel background
+ICON, LOWEST = 22, 26  # the smallest icons of programs in a bar, and the lowest bar
 FIRST = 701  # number of the first panel: high enough not to be taken by a desktop
 EDGES = {"top": ("3", "2"), "bottom": ("4", "2"), "left": ("5", "3"), "right": ("6", "3")}
 ALIGN = {"start": "1", "end": "2", "centre": "132"}  # Qt::Alignment
@@ -53,24 +54,24 @@ class Bar:
 
 
 def _taskbar(size: int, clear: bool = False) -> tuple[Bar, ...]:
-    """Icons are as large as fits into the bar: 16 pixels below 32, then 22, and 32 from 42 on."""
+    """Icons have 22 pixels in bars of 26 to 41, with pictures of 20 in most sets, and 32 from 42 on."""
     return (Bar("bottom", size, "start tasks tray clock", clear=clear),)
 
 
 #: the menus at the top of the screen, as where one program had it for itself
-_MENU_AND_STATUS = (Bar("top", 24, "start menus gap clock"), Bar("bottom", 34, "tasks tray"))
+_MENU_AND_STATUS = (Bar("top", 26, "start menus gap clock"), Bar("bottom", 34, "tasks tray"))
 _STATUS = (Bar("bottom", 36, "start tasks tray clock"),)
 
 #: by the recipe's relief, or by the theme's own name
 LAYOUTS: dict[str, tuple[Bar, ...]] = {
-    "win95": _taskbar(30),
+    "win95": _taskbar(32),  # its icons have 22 pixels, which have to fit between the edges of the buttons
     "win31": (Bar("bottom", 44, "start windows minimized gap tray clock"),),
     "luna": _taskbar(30),
     "winvista": _taskbar(38, clear=True),
     "win7": (Bar("bottom", 48, "start icons tray date peek", clear=True),),
     "mac": (Bar("top", 26, "start menus gap clock tray windows"),),
     # the menu bar, and the Control Strip with what runs
-    "platinum": (Bar("top", 24, "start menus gap clock windows"), Bar("bottom", 36, "tray icons", align="start")),
+    "platinum": (Bar("top", 26, "start menus gap clock windows"), Bar("bottom", 36, "tray icons", align="start")),
     "workbench": (Bar("top", 26, "start menus gap tray clock windows"),),
     "gem": (Bar("top", 26, "start menus gap tray clock windows"),),
     "beos": (Bar("right", 150, "start tray clock tasks", align="start"),),
@@ -94,7 +95,7 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     # the row of large buttons that programs had at their foot
     "ensemble": (Bar("bottom", 64, "start icons gap tray clock"),),
     # the menu bar, and down the right side of the desktop what is there as pictures, with the bin at its foot
-    "mousedesk": (Bar("top", 24, "start menus gap tray clock"), Bar("right", 56, "icons gap bin")),
+    "mousedesk": (Bar("top", 26, "start menus gap tray clock"), Bar("right", 56, "icons gap bin")),
     "outline": _STATUS, "cga": _STATUS, "screen": _taskbar(30), "zx81": _STATUS, "spectrum": _STATUS,
     "grid": (Bar("bottom", 50, "start gap icons gap tray clock"),),
 }  # fmt: skip
@@ -103,6 +104,12 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
 def inside(size: int) -> int:
     """How much of a bar's height its widgets get: Plasma narrows its margins before that is less than 22 pixels."""
     return size - 2 * min(MARGIN, max(1, size - 22) // 2)
+
+
+def beside_icons(size: int, usual: int) -> int:
+    """What is free around the icon on a task's button, also at its sides: those count for pinned programs. Plasma has icons of 16, 22 and 32 pixels, and takes the
+    largest that fits: low bars would get 16 if there were not just enough left for 22."""
+    return (size - ICON) // 2 if LOWEST <= size < ICON + 2 * usual else usual
 
 
 def bars(t: Theme) -> tuple[Bar, ...]:
