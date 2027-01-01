@@ -371,7 +371,31 @@ def test_titles_are_as_large_as_other_text(t):
     def size(font):
         return font.pixels or font.points * 96 / 72
 
-    assert 0.9 <= size(t.recipe.title) / size(t.recipe.ui) <= 1.1
+    # Windows XP has letters of 8 pixels in menus and of 10 in titles
+    most = 1.25 if t.recipe.relief == "luna" else 1.1
+    assert 0.9 <= size(t.recipe.title) / size(t.recipe.ui) <= most
+
+
+#: here the chosen tab is lit up like a chosen row, as in the originals or for want of other colours
+LIT_TABS = {"lcars", "screen", "cga", "dos", "workbench", "presenter", "star", "acme"}
+
+
+@pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief not in LIT_TABS], ids=lambda t: t.id)
+def test_the_chosen_tab_belongs_to_its_page(t):
+    """It has the page's colour. Those behind it may have another, but not the other way round."""
+    skin = skin_for(t)
+    tab, page = skin.boxes["tab"], skin.boxes["tabframe"]["normal"].fill
+    assert tab["toggled"].fill == page
+    if skin.tab_strip:
+        assert tab["normal"].fill == skin.tab_strip and contrast(skin.tab_strip, page) >= 1.04
+        assert contrast(skin.text["Tab"]["normal"], skin.tab_strip) >= 4.5
+
+
+def test_xp_has_the_proportions_of_its_title_bar():
+    """In the original: a bar of 29 pixels and buttons of 21, above text of 11 pixels."""
+    t = next(t for t in THEMES if t.id == "winxp")
+    f, text = FAMILIES["luna"](t)[0], t.recipe.ui.points * 96 / 72 / 11  # Tahoma, 8 points
+    assert abs(f.top / (29 * text) - 1) < 0.05 and abs(f.button[0] / (21 * text) - 1) < 0.05
 
 
 @pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief == "flat"], ids=lambda t: t.id)

@@ -2,6 +2,13 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.01.4
+
+- The chosen tab has the colour of its page and belongs to it, and the tabs behind it have the colour of the tool bar. It was the other way
+  round in Gruvbox, Nord, Solarized, Catppuccin, high contrast, `epaper`, the synthwave themes except `synthwave_cga`, `grid`, `mother`,
+  `magi`, `wopr`, and the home computers and terminals that had no windows of their own.
+- `winxp`: a higher title bar with larger buttons and letters, in the original's proportion to the text below.
+
 ## 2027.01.01.3
 
 - New: `wopr_light`, the film's computer by day. Windows are beige like the computers of those years, title bars and the panel grey sheet

@@ -6,12 +6,20 @@ from collections.abc import Callable
 from dataclasses import replace
 
 from default_themes.draw.skins import Skin, states, text_colours
-from default_themes.colour import BLACK, WHITE, legible, mix
+from default_themes.colour import BLACK, WHITE, contrast, legible, mix
 from default_themes.svg import Box, Canvas, draw_box
 from default_themes.theme import Theme, shell_theme, tooltip_colours
 
 
 # ------------------------------------------------------------------ outlines (terminals, Grid)
+
+
+def behind(t: Theme) -> str:
+    """Tabs that are not chosen, and the strip they are on: the colour of the bars. The chosen one has the page's, and so
+    belongs to it."""
+    dark = (mix(t.bg, BLACK, 0.2),) if t.dark else (t.section,)
+    light = (mix(t.bg, t.button, 0.6), mix(t.bg, t.hover, 0.5))  # nothing is darker than a black page
+    return next(c for c in (t.bar, *dark, *light) if contrast(c, t.bg) >= 1.04)
 
 
 def outline(t: Theme) -> Skin:
@@ -41,8 +49,8 @@ def outline(t: Theme) -> Skin:
         "common": states(box(t.bg, line, n=max(size, 2))),
         "group": states(box(t.bg, line, n=4)),
         "tab": states(
-            box(mix(t.bar, t.bg, 0.5), line, n=4), box(lit, hot, n=4),
-            box(lit, hot, n=4), box(mix(t.bg, hot, 0.25), hot, 0.35, n=4),
+            box(behind(t), line, n=4), box(lit, hot, n=4),
+            box(lit, hot, n=4), box(t.bg, hot, 0.35, n=4),
         ),
         "tabframe": states(box(t.bg, line)),
         "item": states(
@@ -99,10 +107,10 @@ def outline(t: Theme) -> Skin:
         c.rounded(3, 1, 6, 16, max(r - 1, 0), mix(fill, t.bg, 0.35))
 
     return Skin(
-        boxes,
+        boxes, tab_strip=behind(t),
         text={
             "PanelButtonCommand": text_colours(t.text, bright, on_hot, t.text),
-            "Tab": text_colours(t.dim if t.mono else t.text, t.text, t.text, bright),
+            "Tab": text_colours(legible(t.dim if t.mono else t.text, behind(t)), t.text, t.text, bright),
             "ItemView": text_colours(t.text, t.text, t.highlight_text,
                                      legible(t.text, boxes["item"]["toggled"].fill, 3)),
             "MenuItem": text_colours(t.text, t.highlight_text),
@@ -612,7 +620,7 @@ def acme(t: Theme) -> Skin:
         "normal": box(t.bar), "hover": box(t.hover), "focus": box(t.section), "minimized": box(t.bar),
         "attention": box("#ffaaaa"), "progress": box(mix(t.bar, hot, 0.5)),
     }  # fmt: skip
-    return replace(skin, boxes=boxes, text=text, check=check, radio=radio, handle=handle, arrow=marks, flat_arrow=marks,
+    return replace(skin, boxes=boxes, tab_strip=None, text=text, check=check, radio=radio, handle=handle, arrow=marks, flat_arrow=marks,
                    header_line=line, panel=panel, general={**skin.general, "combo_as_lineedit": False})  # fmt: skip
 
 
@@ -872,7 +880,7 @@ def flat(t: Theme) -> Skin:
         "tool": states(Box(t.bar, (), n, r), lit, box(t.hover, hot), box(t.button, hot)),
         "field": states(box(t.frame, line), box(t.frame, hot)), "common": states(box(t.bg, line)),
         "group": states(box(t.bg, line)), "tabframe": states(box(t.bg, line)),
-        "tab": states(box(t.bg), box(faint), box(t.hover), box(t.section, line)),
+        "tab": states(box(behind(t)), box(mix(behind(t), t.hover, 0.5)), box(t.hover), box(t.bg, line)),
         "item": states(Box(t.view, (), n, r), box(faint), box(t.highlight), box(t.hover)),
         "menu": states(box(t.popup, line)), "menuitem": states(box(t.highlight)), "menubaritem": states(box(t.highlight)),
         "header": states(Box(t.heading, ((t.heading, line),), 2), Box(t.hover, ((t.hover, line),), 2)),
@@ -882,7 +890,7 @@ def flat(t: Theme) -> Skin:
     plain, chosen = text_colours(t.text), text_colours(t.text, t.text, t.highlight_text, t.text)
     text = {
         **skin.text, "PanelButtonCommand": plain, "PanelButtonTool": plain, "ToolbarButton": plain,
-        "Tab": text_colours(t.dim, t.text), "ItemView": chosen, "HeaderSection": text_colours(t.heading_text),
+        "Tab": text_colours(legible(t.dim, behind(t)), t.text), "ItemView": chosen, "HeaderSection": text_colours(t.heading_text),
     }  # fmt: skip
 
     def check(c: Canvas, mark: str, state: str) -> None:
@@ -935,7 +943,7 @@ def war_room(t: Theme) -> Skin:
         "tool": states(box(t.bar, t.bar), box(t.hover, hot), box(on, white), box(t.hover, line)),
         "field": states(box(t.frame, dull), bright(t.frame)), "common": states(box(t.bg, dull)),
         "group": states(box(t.bg, dull, 4)), "tabframe": states(box(t.bg, line)),
-        "tab": states(box(t.bg, dull, 4), box(t.hover, hot, 4), box(t.hover, hot, 4), bright(t.section, 4)),
+        "tab": states(box(behind(t), dull, 4), box(t.hover, hot, 4), box(t.hover, hot, 4), bright(t.bg, 4)),
         "item": states(Box(t.view, (), 2), box(mix(t.view, t.hover, 0.7), mix(t.view, line, 0.8), 2), Box(on, (), 2),
                        box(t.hover, line, 2)),
         "menu": states(box(t.popup, line, 4)), "menuitem": states(Box(on, (), 2)), "menubaritem": states(Box(on, (), 2)),
@@ -947,7 +955,7 @@ def war_room(t: Theme) -> Skin:
     plain = text_colours(t.text, WHITE, WHITE, WHITE)
     text = {
         **skin.text, "PanelButtonCommand": plain, "PanelButtonTool": plain, "ToolbarButton": plain,
-        "Tab": text_colours(t.dim, t.text, t.text, t.heading_text),
+        "Tab": text_colours(legible(t.dim, behind(t)), t.text, t.text, t.heading_text),
         "ItemView": text_colours(t.text, t.text, t.highlight_text, t.text), "HeaderSection": text_colours(t.heading_text),
     }  # fmt: skip
 
@@ -1060,7 +1068,7 @@ def housing(t: Theme) -> Skin:
         "minimized": Box(shell.bar, ((mix(shell.bar, BLACK, 0.25), mix(shell.bar, WHITE, 0.15)),), n, 2),
         "attention": task("#5a1710", "#c83a2c"), "progress": task("#5a4a10", "#8a7420"),
     }  # fmt: skip
-    return replace(skin, boxes=boxes, check=check, radio=radio, handle=handle, handle_size=(16, 16), panel=panel, progress_block=(6, 3), radius=2)
+    return replace(skin, boxes=boxes, tab_strip=None, check=check, radio=radio, handle=handle, handle_size=(16, 16), panel=panel, progress_block=(6, 3), radius=2)
 
 
 def clear(t: Theme) -> Skin:
@@ -1079,7 +1087,7 @@ def clear(t: Theme) -> Skin:
         "button": states(box(t.button), lit, held, held), "tool": states(Box(t.bar, (), n, r), lit, held, box(t.button, here)),
         "field": states(box(t.frame), box(t.frame, here, 3)), "common": states(box(t.bg, t.dim, 1)),
         "group": states(box(t.bg, t.dim, 1)), "tabframe": states(box(t.bg, ink, 1)),
-        "tab": states(box(t.bg, t.dim, 1), lit, held, held),
+        "tab": states(box(t.hover, t.dim, 1), lit, held, box(t.bg, here, 3)),
         "item": states(still, box(t.view, ink, 1), chosen, box(t.hover, here)),
         "menu": states(box(t.popup)), "menuitem": states(chosen), "menubaritem": states(chosen),
         "header": states(Box(t.heading, ((t.heading, ink),), 2), Box(t.hover, ((t.hover, ink),), 2)),
@@ -1123,7 +1131,7 @@ def clear(t: Theme) -> Skin:
         "minimized": Box(t.bar, (), n, r), "attention": box(t.bar, t.states["bad"], 3),
         "progress": box(mix(t.bar, t.highlight, 0.4)),
     }  # fmt: skip
-    return replace(skin, boxes=boxes, text=text, check=check, radio=radio, handle=handle, handle_size=(16, 16), scroll_width=16,
+    return replace(skin, boxes=boxes, tab_strip=None, text=text, check=check, radio=radio, handle=handle, handle_size=(16, 16), scroll_width=16,
                    arrow=marks, flat_arrow=marks, header_line=ink, panel=panel, radius=r, disabled=t.dim)  # fmt: skip
 
 
