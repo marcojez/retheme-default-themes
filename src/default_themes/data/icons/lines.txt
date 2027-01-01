@@ -1,26 +1,27 @@
 # Pictures made of lines, as SVG paths on 32 by 32. At odd numbers they are sharp at 16, 32 and 64 pixels.
-# @name: all of that one. A sign goes on a folder or a page.
+# @name: all of that one. A sign goes on a folder or a page, from 11 to 21 and 15 to 23, so that there is room around it. Those
+# that are in the middle of 17 to be sharp at 16 pixels are moved to that of 16 where they are larger.
 
 @folder M3 27v-20h10l2 4h14v16z
 @page M7 3h12l6 6v20h-18zM19 3v6h6
-@circle M11 19a6 6 0 1 0 12 0a6 6 0 1 0-12 0
-@home M11 19l6-6 6 6M13 19v6h8v-6
-@note M13 23v-10h8v8M13 23h-2v2h2zM21 21h-2v2h2z
-@picture M11 13h12v10h-12zM11 21l4-4 4 4 2-2 2 2
-@film M11 13h12v10h-12zM15 15v6l5-3z
-@down M17 13v10M13 19l4 4 4-4
+@circle M13 19a4 4 0 1 0 8 0a4 4 0 1 0-8 0
+@home M11 19l5-4 5 4M13 18v5h6v-5
+@note M13 21v-6h8v6M13 21h-2v2h2zM21 21h-2v2h2z
+@picture M11 15h10v8h-10zM11 21l3-3 3 3 2-2 2 2
+@film M11 15h10v8h-10zM15 17v4l3-2z
+@down M17 15v8M13 19l4 4 4-4
 @text M11 15h10M11 19h10M11 23h6
-@people M15 13h4v4h-4zM11 25v-4h12v4
-@dashes M11 13h3M17 13h3M23 13v3M23 19v3M23 25h-3M17 25h-3M11 25v-3M11 19v-3
-@globe @circle M11 19h12M17 13v12
-@star M17 12l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z
-@padlock M11 19h12v6h-12zM13 19v-4h8v4
-@clock @circle M17 15v4h4
-@code M13 15l-4 4 4 4M21 15l4 4-4 4
-@pad M9 15h16v8h-16zM11 19h4M13 17v4M21 19h2
-@letter M11 13h12v10h-12zM11 13l6 6 6-6
-@glass M11 17a4 4 0 1 0 8 0a4 4 0 1 0-8 0M19 21l4 4
-@screen M11 13h12v8h-12zM17 21v4M13 25h8
+@people M15 15h4v3h-4zM13 23v-2h8v2
+@dashes M11 15h2M15 15h2M19 15h2v1M21 18v2M21 22v1h-2M17 23h-2M13 23h-2v-1M11 20v-2
+@globe @circle M13 19h8M17 15v8
+@star M17 14.500l1.500 3.200 3.500.4-2.600 2.300.7 3.400-3.100-1.700-3.100 1.700.7-3.400-2.600-2.300 3.500-.4z
+@padlock M11 18h10v5h-10zM13 18v-3h6v3
+@clock @circle M17 17v2h2
+@code M13 15l-4 4 4 4M19 15l4 4-4 4
+@pad M9 15h14v8h-14zM11 19h4M13 17v4M19 19h2
+@letter M11 15h10v8h-10zM11 15l5 5 5-5
+@glass M11 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M17 20l3 3
+@screen M11 15h10v6h-10zM16 21v2M13 23h6
 
 folder @folder
 folder-open M3 27v-20h10l2 4h10v4M3 27l4-12h22l-4 12z

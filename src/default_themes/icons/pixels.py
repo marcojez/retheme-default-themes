@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import functools
 import itertools
-from collections.abc import Hashable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
 from default_themes import icons
@@ -89,6 +89,63 @@ def onto(picture: Picture, sign: Mapping[tuple[int, int], str], down: int = 0, a
     return tuple("".join(row) for row in rows)
 
 
+def front(folder: Sequence[Sequence[Hashable]]) -> set[tuple[int, int]]:
+    """Where a folder's front is free: what is joined to its middle in the colours that are there."""
+    used = [(x, y) for y, row in enumerate(folder) for x, c in enumerate(row) if c not in (".", None)]
+    left, right, top, bottom = (f(at[i] for at in used) for i in (0, 1) for f in (min, max))
+    middle = (left + right) // 2, (top + 2 * bottom) // 3
+    colours = {folder[middle[1] + j][middle[0] + i] for i in (0, 1) for j in (0, 1)}
+    free, todo = {middle}, [middle]
+    while todo:
+        x, y = todo.pop()
+        for at in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if at not in free and 0 <= at[1] < len(folder) and 0 <= at[0] < len(folder) and folder[at[1]][at[0]] in colours:
+                free.add(at)
+                todo.append(at)
+    return free
+
+
+def settled(folder: Sequence[Sequence[Hashable]], sign: Mapping[tuple[int, int], str]) -> dict[tuple[int, int], str]:
+    """The sign where it touches none of the folder's lines: where it is if that is so, or else where it has most room."""
+    free = front(folder)
+
+    def room(dx: int, dy: int) -> tuple[int, int]:
+        """How far it is from a line at least, and by how much one side has more than the other."""
+        there = {(x + dx, y + dy) for x, y in sign}
+        sides = []
+        for i, j in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            far = 0
+            while far < 6 and all((x + i * (far + 1), y + j * (far + 1)) in free for x, y in there):
+                far += 1
+            sides.append(far)
+        near = min(sides) if there <= free else -1
+        return min(near, 2), -abs(sides[0] - sides[1]) - abs(sides[2] - sides[3])
+
+    if room(0, 0)[0] >= 1:
+        return dict(sign)
+    moves = [(dx, dy) for dx in range(-4, 5) for dy in range(-4, 5)]
+    dx, dy = max(moves, key=lambda move: (*room(*move), -abs(move[0]) - abs(move[1])))
+    return {(x + dx, y + dy): character for (x, y), character in sign.items()}
+
+
+def added(folder: Picture, signed: Picture) -> dict[tuple[int, int], str]:
+    """What is on the folder that it does not have without."""
+    return {(x, y): character for y, row in enumerate(signed) for x, character in enumerate(row) if character != folder[y][x]}
+
+
+def moved_middle(folder: Picture, sign: Mapping[tuple[int, int], object]) -> dict[tuple[int, int], tuple[int, int]]:
+    """Where each dot of a sign for 16 pixels is on the folder made larger -> where it was."""
+    by = (MIDDLE - 16) // 2
+    start = {(x + by, y + by): "#" for x, y in sign}
+    there = settled(larger(folder), start)
+    return dict(zip(there, sign, strict=True))
+
+
+def signed_middle(folder: Picture, sign: Mapping[tuple[int, int], str], around: str = "") -> Picture:
+    """The small folder made larger, with the small sign as it is: it would become a blot."""
+    return onto(larger(folder), {at: sign[old] for at, old in moved_middle(folder, sign).items()}, around=around)
+
+
 #: rows of colours, with how opaque they are after a slash if not fully; None: nothing there
 Grid = list[list["str | None"]]
 
@@ -119,13 +176,27 @@ def _repeated(rows: tuple[tuple[Hashable, ...], ...], start: int, end: int, more
     alike = sum(a != b for one, other in halves for a, b in zip(one, other, strict=True)) <= 0.12 * length * wide
     ideal = [start + (n + 0.5) * length / more - 0.5 for n in range(more)]
 
-    def worth(chosen: tuple[int, ...]) -> float:
-        uneven = alike and any(start + end - 1 - y not in chosen for y in chosen)
-        apart = sum(abs(y - best) for y, best in zip(chosen, ideal, strict=True))
-        pairs = sum(b - a == 1 for a, b in itertools.pairwise(chosen))
-        return sum(grown[y] for y in chosen) + 0.3 * apart + 0.5 * pairs + 2.5 * uneven
+    def worth(n: int, y: int) -> float:
+        return grown[y] + 0.3 * abs(y - ideal[n])
 
-    return min(itertools.combinations(range(start, end), more), key=worth)
+    def least(options: range, count: int, cost: Callable[[int, int], float], twice: int = 1) -> dict[int, tuple[float, tuple[int, ...]]]:
+        """The best choice of so many rows for each that can be the last; two next to each other count as worse."""
+        best: dict[int, tuple[float, tuple[int, ...]]] = {start - 2: (0.0, ())}
+        for n in range(count):
+            best = {y: min((round(so_far + cost(n, y) + 0.5 * twice * (y - last == 1), 9), (*chosen, y))
+                           for last, (so_far, chosen) in best.items() if last < y)
+                    for y in options if any(last < y for last in best)}  # fmt: skip
+        return best
+
+    found = [(cost + 2.5 * alike, chosen) for cost, chosen in least(range(start, end), more, worth).values()]
+    if alike and (length % 2 or more % 2 == 0):  # the same in both halves, and the row in the middle if one is left over
+        last, middle = start + end - 1, [(start + end - 1) // 2] * (more % 2)
+        for cost, chosen in least(range(start, start + length // 2), more // 2,
+                                  lambda n, y: worth(n, y) + worth(more - 1 - n, last - y), 2).values():  # fmt: skip
+            whole = (*chosen, *middle, *(last - y for y in reversed(chosen)))
+            beside = sum(b - a == 1 for a, b in itertools.pairwise(whole[more // 2 - 1 : (more + 1) // 2 + 1])) if chosen else 0
+            found.append((round(cost + sum(worth(more // 2, y) for y in middle) + 0.5 * beside, 9), whole))
+    return min(found)[1]
 
 
 @functools.cache

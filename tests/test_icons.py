@@ -276,6 +276,66 @@ def test_themes_name_sets_that_exist():
     assert set(icons.recorded()) == set(SETS)
 
 
+FOLDERS = [(file, size) for file in ("pixels.txt", "macintosh.txt", "macos9.txt", "riscos.txt", "windows31.txt", "geoworks.txt", "os2.txt",
+                                      "nextstep.txt", "gem.txt", "geos.txt", "amiga.txt")
+           for size in (16, 20, 32, 40) if ("folder", 16 if size < 32 else 32) in pixels.pictures(file)]  # fmt: skip
+
+
+@pytest.mark.parametrize(("file", "size"), FOLDERS)
+def test_signs_do_not_touch_the_lines_of_a_folder(file, size):
+    """They ran into the line below the tab, or into the one at the foot."""
+    own, base = pixels.pictures(file), 16 if size < 32 else 32
+    folder = own.get(("folder-plain", base)) or own["folder", base]
+    folder = pixels.larger(folder, size) if size > base else folder
+    free = pixels.front(folder)
+    for name, at in pixels.pictures("pixels.txt"):
+        if at == base and name.startswith("folder-") and name != "folder-open":
+            sign = pixels.settled(folder, {(x + (size - base) // 2, y + (size - base) // 2): c for (x, y), c in pixels.sign(name, base).items()})
+            beside = ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)) if size > 16 else ((0, 0),)  # some fronts of 16 have only six rows
+            around = {(x + i, y + j) for x, y in sign for i, j in beside}
+            assert around <= free, (name, around - free)
+
+
+@pytest.mark.parametrize("size", [48, 64])
+def test_the_folders_of_pc_geos_are_whole(size):
+    """A black line above the tab, and a grey shadow below."""
+    rows = [set(row) - {"."} for row in pixels.pictures("geoworks.txt")["folder", size] if set(row) != {"."}]
+    assert rows[0] == {"#"} and rows[-1] == {"-"} and len(rows) == size * 5 // 8
+
+
+def test_folders_with_a_sign_have_it_at_all_sizes(built):
+    """Chicago95 has a mere folder for music at 22 pixels."""
+    _, files = built
+    for size in {f.split("/")[0] for f in files if re.fullmatch(r"\w+/places/folder\.\w+", f)}:
+        def shown(name, size=size):
+            path = next(f"{size}/places/{name}.{end}" for end in ("svg", "png") if f"{size}/places/{name}.{end}" in files)
+            while isinstance(files[path], Link):
+                path = posixpath.normpath(posixpath.join(posixpath.dirname(path), files[path]))
+            return files[path]
+
+        for name in ("documents", "music", "pictures", "videos", "download", "templates", "publicshare"):
+            assert shown(f"folder-{name}") != shown("folder"), (size, name)
+
+
+def test_signs_made_of_lines_have_room_on_a_folder():
+    """The front of a folder is from 3 to 29 and from 12 to 27, and lines are two wide."""
+    for name, lines in vectors._lines().items():
+        if name[0] != "@" or name in ("@folder", "@page", "@circle"):
+            continue
+        x = y = 0.0
+        for command, text in re.findall(r"([A-Za-z])([^A-Za-z]*)", vectors.path(name, size=32)):
+            n = [float(part) for part in re.findall(r"-?(?:\d+\.?\d*|\.\d+)", text)]
+            step = {"h": 1, "v": 1, "a": 7}.get(command, 2)
+            for at in range(0, len(n), step):
+                part = n[at : at + step]
+                if command == "M":
+                    x, y = part
+                else:
+                    x += 0 if command == "v" else part[-1] if command == "h" else part[-2]
+                    y += 0 if command == "h" else part[-1]
+                assert 8 <= x <= 24 and 14 <= y <= 24, (name, lines, x, y)
+
+
 def test_what_is_made_larger_keeps_its_lines():
     """Of 16 pixels, 14 or 15 are used: they become 18 or 19, with lines as thin as before."""
     box = ("." * 16, *("." + row + "." for row in ("#" * 14, *["#" + "o" * 12 + "#"] * 12, "#" * 14)), "." * 16)

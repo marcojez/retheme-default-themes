@@ -769,11 +769,12 @@ def _soft(c: Canvas, w: int, h: int, pad: int, r: int, dark: float) -> None:
 
 
 def _flat(t: Theme) -> tuple[Frame, Draw, Callable]:
-    """Modern and plain: a thin line, coloured around the active window, round upper corners and a soft shadow."""
+    """Modern and plain: a thin line, coloured around the active window, round upper corners and a soft shadow. The bar
+    has the colour of the tool bar below it, and nothing between them."""
     pad, r = 18, 7
     f = Frame(top=29, side=1, bottom=1, title=20, edge=(5, 4), button=(20, 20), gap=3, align="Center", pad=pad,
               title_side=5, corner=r)  # fmt: skip
-    f = replace(f, rows=((t.title,) * 28 + (t.border,), (t.caption,) * 28 + (t.border,)))
+    f = replace(f, rows=((t.title,) * 29, (t.caption,) * 29))
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
         _soft(c, w, h, pad, r, 0.16 if active else 0.08)
@@ -781,7 +782,7 @@ def _flat(t: Theme) -> tuple[Frame, Draw, Callable]:
         line, bar = (t.accent, t.title) if active else (t.border, t.caption)
         _rows(c, x, y, fw, (line,) * f.top, r)
         c.rect(x, y + f.top, fw, fh - f.top, line)
-        _rows(c, x + 1, y + 1, fw - 2, (*(bar,) * (f.top - 2), t.border), r - 1)
+        _rows(c, x + 1, y + 1, fw - 2, (bar,) * (f.top - 1), r - 1)
         c.rect(x + 1, y + f.top, fw - 2, fh - f.top - 1, t.bg)
 
     def button(c: Canvas, name: str, state: str) -> None:
@@ -1041,15 +1042,24 @@ def _geos(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 
 def _ensemble(t: Theme) -> tuple[Frame, Draw, Callable]:
-    """GeoWorks Ensemble: wide boxes with Motif's signs, dot by dot as in its source, at both ends of a dark bar."""
-    wide, high, line = 26, 18, t.border
-    f = Frame(top=high + 3, side=3, bottom=3, title=high, edge=(2, 1), button=(wide, high), align="Center", title_side=0,
-              own=True, menu=True)  # fmt: skip
+    """GeoWorks Ensemble: wide boxes with Motif's signs, dot by dot as in its source, at both ends of a dark bar. The
+    frame has six pixels, with notches where the corners begin."""
+    wide, high, line, thick = 26, 18, t.border, 6
+    f = Frame(top=high + thick + 1, side=thick, bottom=thick, title=high, edge=(thick, 1), button=(wide, high), align="Center",
+              title_side=0, own=True, menu=True, corner=wide + 2)  # fmt: skip
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
         c.rect(0, 0, w, h, t.bg)
-        _rings(c, 0, 0, w, h, ((WHITE, BLACK), (t.bg, line)))
-        c.rect(2, 2, w - 4, high + 1, t.title if active else t.caption)
+        _rings(c, 0, 0, w, h, ((WHITE, line),))
+        _rings(c, thick - 1, thick - 1, w - 2 * thick + 2, h - 2 * thick + 2, ((line, WHITE),))
+        c.rect(thick, thick, w - 2 * thick, high + 1, t.title if active else t.caption)
+        for x in (thick + wide - 1, w - thick - wide - 1):  # those at the sides would be in a piece that is repeated
+            for y in (1, h - thick + 1):
+                c.rect(x, y, 1, thick - 2, line)
+                c.rect(x + 1, y, 1, thick - 2, WHITE)
+        for x in (1, w - thick + 1):
+            c.rect(x, thick + high - 1, thick - 2, 1, line)
+            c.rect(x, thick + high, thick - 2, 1, WHITE)
 
     def button(c: Canvas, name: str, state: str) -> None:
         down = state.startswith("pressed")

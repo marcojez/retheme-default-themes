@@ -29,9 +29,13 @@ def _hints(sheet: Sheet, margin: float, prefix: str = "") -> None:
         sheet.add(f"{p}hint-{side}-margin", w, h, lambda c: None)
 
 
+#: panels and popups that cast a shadow, by relief, and how dark it is
+SHADOWS = {"flat": 0.35}
+
+
 def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = None, shadow: bool = False,
-             east: Box | None = None) -> str:  # fmt: skip
-    """A window-like background: frame, blur mask and margins; no shadow of its own.
+             east: Box | None = None, cast: float = 0) -> str:  # fmt: skip
+    """A window-like background: frame, blur mask and margins; no shadow unless it is to ``cast`` one this dark.
 
     ``shadow``: say that it is empty, for places where the frame would be drawn once more instead.
     ``east``: another box for a panel at the right side.
@@ -48,9 +52,29 @@ def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = 
     if thick is not None:
         _hints(sheet, thick, "thick")
         sheet.add("thick-center", EDGE, EDGE, lambda c: None)
-    if shadow:
+    if shadow or cast:
         sheet.add("shadow-center", EDGE, EDGE, lambda c: None)
+    if cast:
+        _cast(sheet, cast, box.radius)
     return sheet.text()
+
+
+#: how far the shadow of a panel reaches
+REACH = 14
+
+
+def _cast(sheet: Sheet, dark: float, r: float) -> None:
+    """A soft shadow around it, which Plasma draws only at the sides that are not at the edge of the screen. It goes on for
+    the radius of the corners behind them, and fades in quarters of a circle around the same middle."""
+    n, far = REACH, REACH + r
+    fading = [(i / 6, BLACK, dark * (1 - i / 6) ** 2.2) for i in range(7)]
+    around = [(0, BLACK, dark), *(((r + n * at) / far, colour, much) for at, colour, much in fading)] if r else fading
+    for side, w, h, ends in (("top", EDGE, far, (0, n, 0, 0)), ("bottom", EDGE, far, (0, r, 0, far)),
+                             ("left", far, EDGE, (n, 0, 0, 0)), ("right", far, EDGE, (r, 0, far, 0))):  # fmt: skip
+        sheet.add(f"shadow-{side}", w, h, lambda c, w=w, h=h, ends=ends: c.rect(0, 0, w, h, c.linear(*ends, fading)))
+    for corner, x, y in (("topleft", far, far), ("topright", 0, far), ("bottomleft", far, 0), ("bottomright", 0, 0)):
+        sheet.add(f"shadow-{corner}", far, far, lambda c, x=x, y=y: c.rect(0, 0, far, far, c.radial(x, y, far, around)))
+    _hints(sheet, n, "shadow")
 
 
 def _states(boxes: dict[str, Box], margin: int, around: Container[str] = ()) -> str:
@@ -132,14 +156,14 @@ def build(t: Theme) -> dict[str, str]:
              "Authors": [{"Name": "retheme"}], "License": LICENCE, "Version": "1.0",
              "EnabledByDefault": True}  # fmt: skip
     bare = looks.get("east")
-    panel = _surface(looks["panel"], panels.MARGIN, thick=6, east=bare)
+    panel = _surface(looks["panel"], panels.MARGIN, thick=6, east=bare, cast=SHADOWS.get(t.recipe.relief, 0))
     return {
         "metadata.json": json.dumps({"KPlugin": about, "X-Plasma-API": "5.0"}, indent=4) + "\n",
         "plasmarc": "[AdaptiveTransparency]\nenabled=false\n\n[ContrastEffect]\nenabled=false\n"
                     + ("\n[BlurBehindEffect]\nenabled=false\n" if bare else ""),
         "colors": colorscheme.text(shell),
         "widgets/panel-background.svg": panel,
-        "dialogs/background.svg": _surface(looks["popup"], 6),
+        "dialogs/background.svg": _surface(looks["popup"], 6, cast=SHADOWS.get(t.recipe.relief, 0)),
         # Plasma has two kinds of tooltips. Those of the panel have the text colour of windows, whatever is behind it ...
         "widgets/tooltip.svg": _surface(looks["tooltip" if contrast(shell.text, looks["tooltip"].fill) >= 4.5 else "popup"], 5),
         # ... and those inside of popups that of tooltips. They would be Breeze's shape in the colour of windows

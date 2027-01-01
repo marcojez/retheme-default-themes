@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from default_themes.colour import BLACK, WHITE, mix
-from default_themes.icons.pixels import Grid, Picture, onto, sign
+from default_themes.icons.pixels import Grid, Picture, onto, settled, sign
 
 #: v and V are the folders' lavender, in light and shade, w the same without edges and n the signs on it; the
 #: others are VGA's, but softer
@@ -67,4 +67,4 @@ def signed(folder: Picture, name: str, size: int) -> Picture:
     left = size // 16  # where the front begins
     leaning = {(x + right, y + down - (x + right - left) // slope): {"#": "n", "o": "o"}.get(character, "w")
                for (x, y), character in sign(name, size).items()}  # fmt: skip
-    return onto(folder, leaning, around="w")
+    return onto(folder, settled(folder, leaning), around="w")

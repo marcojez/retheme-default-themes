@@ -154,6 +154,12 @@ def geos(large: dict[str, tuple[str, int, int]]) -> str:
         edge = [*dots[0], *(row[0] for row in dots), *(row[-1] for row in dots)]
         # magenta, or orange or green if there is none
         behind = max(sorted(set(edge)), key=lambda p: (nearest(p) == "m", edge.count(p)))
+        beyond = {(x, y): image.getpixel((x, y)) for x in range(x0 - 1, x0 + w + 1) for y in range(y0 - 1, y0 + h + 1)
+                  if 0 <= x < image.width and 0 <= y < image.height}  # fmt: skip
+        for side in (1, 0) if x0 != 2 else (1,):  # beside those with a frame is a part of it
+            for line in ((x0, y0)[side] - 1, (x0 + w, y0 + h)[side]):
+                if len({c for at, c in beyond.items() if at[side] == line and at[1 - side] in range((x0, y0)[1 - side], (x0 + w, y0 + h)[1 - side])}) > 1:
+                    raise SystemExit(f"{sheet}: the cut at {x0}, {y0} goes through the picture")
         rows = [["." if p == behind else nearest(p) for p in row] for row in dots]
         for y in range(1, h - 1):  # the line behind some of the larger ones
             for side in (range(w), range(w - 1, -1, -1)):
@@ -169,8 +175,16 @@ def geos(large: dict[str, tuple[str, int, int]]) -> str:
         cells = ["." * start + "".join(row[left : left + wide]) + "." * (size - wide - start) for row in rows]
         return ["." * size] * above + cells + ["." * size] * (size - h - above)
 
-    out = {(name, 48): cut(sheet, *((131, 41 * row + 1, 48, 30) if column else (2, 41 * row + 2, 61, 38)), 48)
+    def whole(row: int, column: int) -> tuple[int, int, int, int]:
+        """Where the picture of 64 by 40 is. Those that have no other one (column 0) have a frame around them."""
+        return (1, 41 * row + 1, 64, 40) if column else (2, 41 * row + 2, 61, 39)
+
+    out = {(name, 48): cut(sheet, *((131, 41 * row + 1, 48, 30) if column else whole(row, 0)), 48)
            for name, (sheet, row, column) in large.items()}  # fmt: skip
+    for name, (sheet, row, column) in large.items():  # that of the editor is a folder with a page
+        x, y, w, h = whole(row, column)
+        if name != "editor" and len(Image.open(top / sheet).convert("RGB").crop((x, y, x + w, y + h)).getcolors()) > 2:
+            out[name, 64] = cut(sheet, x, y, w, h, 64)
     out |= {(name, 16): cut(sheet, 1, 16 * row + 1, 15, 15, 16) for name, (sheet, row) in _SMALL.items()}
     blocks = ("\n".join([f"{name} {size}", *rows]) for (name, size), rows in out.items())
     return ("# Icons of PC/GEOS, Copyright (c) Berkeley Softworks, GeoWorks and Breadbox, Apache License 2.0 (LICENSE-PC-GEOS)\n\n"

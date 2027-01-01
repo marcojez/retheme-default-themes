@@ -24,11 +24,14 @@ SWITCHERS = {
 }  # fmt: skip
 
 
-#: How large Dolphin shows folders and files, by relief or by name: 32 pixels unless it is here. The old
-#: systems had 32, with capitals of 9 or 10 pixels as here; but NeXTSTEP had 48 and the Star 64, and Workbench's drawers
-#: were as wide as five of its high letters. Pictures made of pixels have to be 32 or 64, or have a drawing of their own.
-FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "grid": 48, "lcars": 48, "flat": 48, "synthwave": 48, "synthwave_sunset": 48, "synthwave_night": 48, "instrument": 48, "warroom": 48, "cells": 48, "paper": 48, "contrast": 48, "next": 48, "indigo": 48, "geos": 48, "ensemble": 48,
-           "workbench": 64, "star": 64}
+#: themes that are like no old system, by name or by relief
+MODERN = ("flat", "paper", "contrast", "grid", "lcars", "synthwave", "synthwave_sunset", "synthwave_night", "instrument", "warroom", "cells")
+
+#: How large Dolphin shows folders and files, by name or by relief: 32 pixels unless it is here. What counts is how high a
+#: folder is next to the capitals of its name (docs/themes.md): several old systems had 32 pixels with smaller letters than
+#: here. Modern themes have what Dolphin has by itself. Pictures made of pixels have to be 32 or 64, or to be made larger.
+FOLDERS = {"luna": 48, "winvista": 48, "win7": 48, "next": 48, "indigo": 48, "geos": 48, "macintosh": 48, "macos9": 48, "win31": 48,
+           "riscos": 48, "beos": 48, "workbench": 64, "star": 64, "ensemble": 64, **dict.fromkeys(MODERN, 64)}
 
 
 def splash(t: Theme) -> str:
@@ -39,7 +42,7 @@ def splash(t: Theme) -> str:
 def dolphin(t: Theme) -> dict[str, dict[str, str]]:
     """The size of its icons: in each of its views, with and without previews, and in the list of places."""
     size = FOLDERS.get(t.id) or FOLDERS.get(t.recipe.relief, 32)
-    row = 22 if size == 48 and t.recipe.relief not in ("next", "indigo", "geos", "ensemble") else 16  # in lists, where the old systems had 16
+    row = 22 if {t.id, t.recipe.relief} & {*MODERN, "luna", "winvista", "win7"} else 16  # in lists, where the old systems had 16
     sizes = {"IconsMode": size, "CompactMode": row, "DetailsMode": row}
     places = "16" if t.id == "win95" else "22"  # sets of pixels have the picture of 16 there, too
     return {**{view: {"IconSize": str(n), "PreviewSize": str(n)} for view, n in sizes.items()},

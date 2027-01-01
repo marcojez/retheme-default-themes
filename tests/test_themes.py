@@ -2,6 +2,7 @@
 
 import io
 import json
+import posixpath
 import re
 import xml.etree.ElementTree as ET
 from functools import cache
@@ -445,18 +446,63 @@ def test_global_theme_and_settings_agree(t):
 
 
 @each
-def test_folders_are_not_too_large_for_the_letters(t):
-    """The old systems showed 32 pixels with capitals of 9, but NeXTSTEP, IRIX and GEOS had 48. Pictures made of pixels have no size
-    in between, unless they are drawn for it."""
-    large = ("next", "indigo", "geos", "ensemble")
+def test_lists_have_small_icons_and_folders_a_size_that_is_drawn(t):
+    """Pictures made of pixels have no size in between, unless they are drawn or made larger for it."""
     views = package.dolphin(t)
     icons = views["IconsMode"]
+    late = {t.id, t.recipe.relief} & {*package.MODERN, "luna", "winvista", "win7"}
     for name in ("CompactMode", "DetailsMode"):  # by itself, Dolphin has 48 there
-        assert set(views[name].values()) == {"22" if icons["PreviewSize"] == "48" and t.recipe.relief not in large else "16"}
+        assert set(views[name].values()) == {"22" if late else "16"}
     size = int(icons["PreviewSize"])
     assert icons["IconSize"] == icons["PreviewSize"] and size in (32, 48, 64)
-    if t.id not in ("amiga", "xerox_star"):  # those had 64
-        assert size <= 48 and (size == 32 or not t.recipe.ui.pixels or t.id == "grid" or t.recipe.relief in large), t.id
+    if {t.id, t.recipe.relief} & {*package.MODERN}:
+        assert size == 64
+
+
+#: the height of a folder, or of the icon of a program if there was none, and of a capital in screenshots of the originals
+ORIGINALS = {"pc_geos": (30, 7), "apple2_geos": (42, 13), "apple2_mousedesk": (22, 12), "win31": (30, 9), "win95": (27, 9), "macos9": (31, 8),
+             "macintosh": (24, 7), "os2_warp": (30, 9), "riscos": (24, 9), "cde_solaris": (24, 9), "irix": (40, 9), "nextstep": (46, 9)}  # fmt: skip
+
+
+@pytest.mark.parametrize("name", ORIGINALS)
+def test_folders_are_as_large_for_the_letters_as_in_the_original(name):
+    """Not the size that Dolphin is told: what there is of it."""
+    from default_themes.icons import Link
+    from default_themes.icons.sets import SETS
+
+    t = themes()[name]
+    files, path = SETS[t.recipe.icons](), f"{package.dolphin(t)['IconsMode']['IconSize']}/places/folder.svg"
+    while isinstance(files[path], Link):
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(path), files[path]))
+    rows = {int(y) for y in re.findall(r"M\d+ (\d+)h", files[path].decode())}
+    high, letter = ORIGINALS[name]
+    assert 0.8 <= (max(rows) + 1 - min(rows)) / capital(t.recipe.ui) / (high / letter) <= 1.1
+
+
+def test_the_frame_of_pc_geos_is_as_wide_as_the_original():
+    """A white line, four grey ones and a dark one, in a screenshot of GeoWorks 1.2."""
+    frame = FAMILIES["ensemble"](themes()["pc_geos"])[0]
+    assert (frame.side, frame.bottom) == (6, 6)
+
+
+@each
+def test_panels_cast_a_shadow_if_windows_do(t):
+    """All nine pieces and the four margins, or none: with some of them missing, Plasma draws none or a torn one."""
+    from default_themes.draw import plasmastyle
+
+    wanted = {f"shadow-{side}" for side in ("top", "bottom", "left", "right", "topleft", "topright", "bottomleft", "bottomright", "center")}
+    wanted |= {f"shadow-hint-{side}-margin" for side in ("top", "bottom", "left", "right")}
+    files = plasmastyle.build(t)
+    for name in ("widgets/panel-background.svg", "dialogs/background.svg"):
+        found = {i for i in re.findall(r'id="([^"]+)"', files[name].decode() if isinstance(files[name], bytes) else files[name]) if "shadow" in i}
+        assert found == (wanted if t.recipe.relief in plasmastyle.SHADOWS else set()), name
+
+
+@each
+def test_known_palettes_have_titles_on_the_surface_of_the_tool_bar(t):
+    if t.recipe.relief == "flat":
+        assert t.title == t.caption == t.bar == skin_for(t).boxes["toolbar"]["normal"].fill
+        assert set(FAMILIES["flat"](t)[0].rows[0]) == {t.bar}
 
 
 def test_nextstep_has_files_on_grey_and_documents_on_white():

@@ -112,6 +112,11 @@ def build() -> Files:
         image = Image.open(path).convert("RGBA")
         return image if image.size == (size, size) else None
 
+    def same(name: str, size: int) -> bool:
+        """If it is no more than the folder."""
+        plain, found = picture("places/folder", size), picture(name, size)
+        return bool(plain and found) and plain.tobytes() == found.tobytes()
+
     shelf = Shelf()
     sizes = (16, 22, 24, 32, 48)
     logos = {(size, image.tobytes()) for size in sizes for name in _LOGOS if (image := picture(name, size))}
@@ -133,6 +138,8 @@ def build() -> Files:
                         continue
                     if kind not in ("actions", "status", "emblems") and name not in wanted[kind]:
                         continue
+                    if size in (22, 24) and name.startswith("folder-") and same(f"{folder}/{name}", size):
+                        continue  # only the folder, where the others have a sign
                     if image := picture(f"{folder}/{name}", size):
                         content, ending = file.read_bytes(), ".png"
                         if size != 24 and (key := picture(_KEY, size)) and image.tobytes() == key.tobytes():
@@ -148,7 +155,8 @@ def build() -> Files:
     def draw(name: str, size: int) -> bytes:
         """Their picture of it; or ours, where a folder has a sign on theirs."""
         base, pad = SIZES[size]
-        if image := picture(_SAME.get(name, ""), size):
+        theirs = _SAME.get(name, "")
+        if (image := picture(theirs, size)) and not (name.startswith("folder-") and same(theirs, size)):
             return pixels.svg(pixels.of_image(image))
         if middle := base == pixels.MIDDLE:
             base = 16
@@ -158,13 +166,14 @@ def build() -> Files:
 
         if image := picture(_SAME.get(name, ""), base):
             return file(pixels.of_image(image))
-        grid = pixels.painted(ours[name, base], pixels.VGA)
         plain = picture("places/folder", base)
         if name.startswith("folder-") and plain:
-            grid = pixels.of_image(plain)
-            for (x, y), character in pixels.sign(name, base).items():
+            grid = pixels.larger_grid(pixels.of_image(plain)) if middle else pixels.of_image(plain)
+            sign = {(x + 2 * middle, y + 2 * middle): c for (x, y), c in pixels.sign(name, base).items()}
+            for (x, y), character in pixels.settled(grid, sign).items():
                 grid[y][x] = pixels.VGA[character]
-        return file(grid)
+            return pixels.svg(grid, pad)
+        return file(pixels.painted(ours[name, base], pixels.VGA))
 
     shelf.fill(draw)
     shelf.enlarge(32, 64)
