@@ -2,6 +2,13 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.01.8
+
+- Gruvbox, Nord, Solarized and Catppuccin, light and dark, have higher title bars, with the title in the middle of the window, and larger
+  buttons and icons. All letters are larger, also in terminals and editors. Those of menus and titles are narrower (IBM Plex Sans
+  Condensed), so that lines hardly get longer.
+- `winxp` is 20 % larger than Windows XP instead of 24, and its letters are narrower, so that more text fits. They are as sharp as before.
+
 ## 2027.01.01.7
 
 - Scroll bars look like the originals', dot by dot, in Windows 3.1, XP, Vista and 7, OS/2, Macintosh, Mac OS 9, Atari ST, BeOS, NeXTSTEP,

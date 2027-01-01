@@ -24,7 +24,7 @@ from default_themes.draw.fontconfig import BLANK, LOOSE
 from default_themes.icons.sets import SETS
 from default_themes.theme import (
     APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BAY, BEAM, BEDSTEAD, CAMPUS, CAMPUS_QUAD, CAMPUS_SLIM, CGA, IBM3270, IOSEVKA,
-    KODE, MDA_TALL, MERLIN, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, PRAIRIE, SANS_BOLD, SCREEN,
+    KODE, MDA_TALL, MERLIN, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_NARROW, PLEX_SERIF, PRAIRIE, SANS_BOLD, SCREEN,
     SLANTED, SWISS, SYSTEM, VDU, VGA_TALL, WIDE_SLAB, Theme,
 )  # fmt: skip
 
@@ -221,6 +221,10 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     OPERATOR_MONO: (f"{FONTS}/RethemeOperatorMono2", _ours("operator", without="RethemeOperator2-*")),
     PLEX: (f"{FONTS}/IBMPlexSans", _styles(IBM_PLEX, "packages/plex-sans/LICENSE.txt",
                                            "packages/plex-sans/fonts/complete/ttf/IBMPlexSans")),
+    PLEX_NARROW: (f"{FONTS}/IBMPlexSansCondensed",
+                  _styles(IBM_PLEX, "packages/plex-sans-condensed/LICENSE.txt",
+                          "packages/plex-sans-condensed/fonts/complete/ttf/IBMPlexSansCondensed",
+                          ("Text", "Bold", "TextItalic", "BoldItalic"))),
     PLEX_SERIF: (f"{FONTS}/IBMPlexSerif", _styles(IBM_PLEX, "packages/plex-serif/LICENSE.txt",
                                                   "packages/plex-serif/fonts/complete/ttf/IBMPlexSerif")),
     PLEX_MONO: (f"{FONTS}/IBMPlexMono", _styles(IBM_PLEX, "packages/plex-mono/LICENSE.txt",

@@ -147,15 +147,15 @@ def luna(t: Theme) -> Skin:
     def ridges(c: Canvas, state: str) -> None:
         """Four fine grooves across the scroll bar's slider."""
         for y in range(0, 8, 2):
-            c.rect(1, y, 7, 1, mix(blue, WHITE, 0.7))
-            c.rect(2, y + 1, 7, 1, mix(blue, t.highlight, 0.4))
+            c.rect(0, y, 7, 1, mix(blue, WHITE, 0.7))
+            c.rect(1, y + 1, 7, 1, mix(blue, t.highlight, 0.4))
 
     def scroll(c: Canvas, way: str, state: str) -> None:
         box = {"focused": hot_thumb, "disabled": Box(t.bg, thumb.rings, 3, 3)}.get(state, thumb)
-        c.rect(0, 0, 21, 21, trough)
-        draw_box(c, 0, 0, 21, 21, box)
+        c.rect(0, 0, 20, 20, trough)
+        draw_box(c, 0, 0, 20, 20, box)
         rows = turned(_ANGLE, way)
-        c.bitmap(rows, (21 - len(rows[0])) // 2, (21 - len(rows)) // 2,
+        c.bitmap(rows, (20 - len(rows[0])) // 2, (20 - len(rows)) // 2,
                  grey if state == "disabled" else mix(navy, blue, 0.2))  # fmt: skip
 
     bar = t.desktop  # the task bar's blue
@@ -178,7 +178,7 @@ def luna(t: Theme) -> Skin:
         general={"scroll_arrows": True, "layout_spacing": 6,
                  "menu_separator_height": 6, "tree_branch_line": True},
         check=check, radio=radio, check_size=16, handle=handle, handle_size=(13, 25),
-        scroll_width=21, scroll_draw=scroll, grip=ridges, tab_lift=2, progress_block=(8, 2),
+        scroll_width=20, scroll_draw=scroll, grip=ridges, grip_size=(8, 8), tab_lift=2, progress_block=(8, 2),
         header_line=mix(t.bg, BLACK, 0.16), disabled=t.dim,
     )  # fmt: skip
 

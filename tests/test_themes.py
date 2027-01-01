@@ -304,6 +304,18 @@ def test_windows_stand_out_from_the_desktop(t):
     assert max(contrast(c, t.desktop) for c in (t.title, *outer[-1:])) >= 1.45
 
 
+@pytest.mark.parametrize("t", [t for t in THEMES if FAMILIES[t.recipe.relief](t)[0].middle], ids=lambda t: t.id)
+def test_titles_are_in_the_middle_of_the_window(t):
+    """Aurorae centres them between the buttons, of which there are more on one side."""
+    values = {k: int(v) for k, v in re.findall(r"(\w+)=(-?\d+)\b", aurorae.build(t)[f"{t.asset}rc"])}
+
+    def taken(buttons: str, side: str) -> int:
+        wide = [values["ButtonWidthMenu" if b == "M" else "ButtonWidth"] for b in buttons]
+        return sum(wide) + values["ButtonSpacing"] * (len(wide) - 1) + values[f"TitleBorder{side}"]
+
+    assert taken(t.recipe.buttons[0], "Left") == taken(t.recipe.buttons[1], "Right")
+
+
 @each
 def test_kwin_leaves_the_frame_as_wide_as_it_is_drawn(t):
     """It makes the borders of Aurorae's pictures 4 to 6 pixels wide, or 0 without borders; what it added would be a strip
@@ -358,7 +370,9 @@ def test_terminal_letters_go_with_the_others(t):
     def size(font):
         return font.pixels or font.points * 96 / 72
 
-    assert size(t.recipe.mono) / size(t.recipe.ui) <= 1.2
+    # dots next to outlines have only one size: test_terminal_letters_are_as_high_as_the_others compares what one sees
+    most = 4 / 3 if t.recipe.mono.pixels and not t.recipe.ui.pixels else 1.2
+    assert size(t.recipe.mono) / size(t.recipe.ui) <= most
 
 
 @each
@@ -395,14 +409,15 @@ def test_the_chosen_tab_belongs_to_its_page(t):
 
 
 def test_xp_has_the_proportions_of_the_original():
-    """All its parts are larger than in the original by as much as the text, so that they still suit each other."""
+    """All its parts are a fifth larger than in the original, so that they still suit each other, and the text, which is wider."""
     t = next(t for t in THEMES if t.id == "winxp")
-    f, skin, h, text = FAMILIES["luna"](t)[0], skin_for(t), HEIGHTS["luna"], t.recipe.ui.points * 96 / 72 / 11  # Tahoma, 8 points
+    f, skin, h = FAMILIES["luna"](t)[0], skin_for(t), HEIGHTS["luna"]
     for ours, original in (
         (f.top, 29), (f.button[0], 21), (skin.scroll_width, 17), (skin.check_size, 13), (skin.handle_size[0], 11),
         (skin.handle_size[1], 21), (h.button, 21), (h.drop, 21), (h.field, 21), (h.tab, 21), (h.menus, 22), (h.head, 21),
     ):  # fmt: skip
-        assert abs(ours / (original * text) - 1) < 0.06, (ours, original)
+        assert abs(ours - original * 1.2) < 0.7, (ours, original)
+    assert 1.05 < t.recipe.ui.points * 96 / 72 / 11 <= 1.2  # Tahoma, 8 points
 
 
 @pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief in HEIGHTS], ids=lambda t: t.id)
@@ -682,7 +697,7 @@ def test_nextstep_has_files_on_grey_and_documents_on_white():
 
 
 #: How much of a font's size a capital has, for those that are not in this repository
-CAPITALS = {"DejaVu Sans": 0.729, "DejaVu Sans Condensed": 0.729, "DejaVu Sans Mono": 0.729, "IBM Plex Sans": 0.698,             "IBM Plex Serif": 0.698, "Kode Mono": 0.7, "Archivo Narrow": 0.686, "IBM Plex Mono": 0.698,
+CAPITALS = {"DejaVu Sans": 0.729, "DejaVu Sans Condensed": 0.729, "DejaVu Sans Mono": 0.729, "IBM Plex Sans": 0.698, "IBM Plex Sans Condensed": 0.698,             "IBM Plex Serif": 0.698, "Kode Mono": 0.7, "Archivo Narrow": 0.686, "IBM Plex Mono": 0.698,
             "Atkinson Hyperlegible Next": 0.668, "Atkinson Hyperlegible Mono": 0.668, "Retheme 3270": 0.594}  # fmt: skip
 
 
@@ -703,8 +718,11 @@ def test_terminal_letters_are_as_high_as_the_others():
     for t in themes().values():
         # zx81, teletext and minitel: the characters of the original, at the size of its grid; lcars: only the narrow capitals are high
         if t.id not in ("zx81", "teletext", "minitel", "lcars"):
-            ratio = capital(t.recipe.mono) / capital(t.recipe.ui)
-            assert 0.95 <= ratio <= 1.125, (t.id, ratio)
+            mono, ui = capital(t.recipe.mono), capital(t.recipe.ui)
+            if t.recipe.mono.pixels and not t.recipe.ui.pixels:
+                ui = round(ui)  # hinting makes them whole pixels high, like the dots
+            most = 1.15 if t.recipe.relief == "flat" else 1.125  # Iosevka is as narrow as at a point less, so it does not look larger
+            assert 0.95 <= mono / ui <= most, (t.id, mono, ui)
 
 
 def test_windows_vista_and_7_have_the_size_of_segoe():

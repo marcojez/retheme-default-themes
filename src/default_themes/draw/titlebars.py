@@ -75,11 +75,12 @@ class Frame:
     rows: tuple[tuple[str, ...], tuple[str, ...]] | None = None
     lines: Lines | None = None
     corner: int = 0  # how much wider a round corner is than the sides: what is between corners is repeated
+    middle: bool = False  # Aurorae's titles in the middle of the window, not of what the buttons leave; long ones are cut earlier
     #: What follows is only for the decoration of our own (``decoration.py``), which ``lines`` also need
     own: bool = False  # to use it without them
     round: bool = False  # corners that the desktop shows at; with a ``pad`` it does anyway
     menu: bool = False  # a box for the window's menu, drawn by the button's function, instead of the window's icon
-    icon: int = 0  # the room for that icon, if not as wide as a button
+    icon: int = 0  # the room for that icon, if not as wide as a button. In Aurorae its size, which is 16 otherwise
     tab: Tab | None = None
     pill: int = 0  # how far the title's box is from the bar's edges, with a line around it; only with ``lines``
     through: bool = False  # the pattern goes on behind the title; only with ``lines``
@@ -768,13 +769,24 @@ def _soft(c: Canvas, w: int, h: int, pad: int, r: int, dark: float) -> None:
         c.rect(x, y, wide, wide, c.radial(cx, cy, wide, [(0, BLACK, dark), *fading(inner / wide, 1)] if inner else fading(0, 1)))
 
 
+#: for the modern themes' buttons: 10 dots in 24
+_LARGER = {
+    "minimize": ("..........",) * 4 + ("##########",) * 2 + ("..........",) * 4,
+    "maximize": ("##########",) * 2 + ("#........#",) * 7 + ("##########",),
+    "restore": ("..########", "..########", "..#......#", "########.#", "########.#", "#......#.#", "#......#.#", "#......###",
+                "#......#..", "########.."),
+    "close": ("##......##", ".##....##.", "..##..##..", "...####...", "....##....", "...####...", "..##..##..", ".##....##.", "##......##"),
+}
+
+
 def _flat(t: Theme) -> tuple[Frame, Draw, Callable]:
     """Modern and plain: a thin line, coloured around the active window, round upper corners and a soft shadow. The bar
-    has the colour of the tool bar below it, and nothing between them."""
+    has the colour of the tool bar below it, and nothing between them. Its sizes are those of KDE's own title bars with
+    letters of 11 points."""
     pad, r = 18, 7
-    f = Frame(top=29, side=1, bottom=1, title=20, edge=(5, 4), button=(20, 20), gap=3, align="Center", pad=pad,
-              title_side=5, corner=r)  # fmt: skip
-    f = replace(f, rows=((t.title,) * 29, (t.caption,) * 29))
+    f = Frame(top=36, side=1, bottom=1, title=24, edge=(7, 5), button=(24, 24), gap=6, align="Center", pad=pad,
+              title_side=6, corner=r, icon=22, middle=True)  # fmt: skip
+    f = replace(f, rows=((t.title,) * 36, (t.caption,) * 36))
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
         _soft(c, w, h, pad, r, 0.16 if active else 0.08)
@@ -789,11 +801,11 @@ def _flat(t: Theme) -> tuple[Frame, Draw, Callable]:
         ink = t.caption_text if "inactive" in state else t.title_text
         if state.startswith(("hover", "pressed")):
             fill = {"close": t.states["bad"], "minimize": t.states["warn"]}.get(name, t.states["good"])
-            c.circle(10, 10, 9, mix(fill, BLACK, 0.2) if state.startswith("pressed") else fill)
+            c.circle(12, 12, 11, mix(fill, BLACK, 0.2) if state.startswith("pressed") else fill)
             ink = legible(t.bg, fill)
         elif state.startswith("deact"):
             ink = mix(ink, t.caption, 0.6)
-        _centred(c, GLYPHS[name], 20, 20, ink)
+        _centred(c, _LARGER.get(name) or GLYPHS[name], 24, 24, ink)
 
     return f, draw, button
 
@@ -1363,20 +1375,21 @@ def _spectrum(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+#: 13 dots in a button of 25, as 11 in one of 21 in the original
 _LUNA = {
-    "minimize": (".............",) * 9 + ("#########....",) * 3,
-    "maximize": ("############",) * 3 + ("#..........#",) * 8 + ("############",),
-    "restore": ("...##########", "...##########", "...#........#", "...#........#", "##########..#", "##########..#", "#........#..#",
-                "#........#..#", "#........####", "#........#...", "#........#...", "##########..."),
-    "close": tuple("".join("#" if min(abs(x - y), abs(x + y - 11)) < 2 else "." for x in range(12)) for y in range(12)),
+    "minimize": (".............",) * 10 + ("#########....",) * 3,
+    "maximize": ("#############",) * 3 + ("#...........#",) * 9 + ("#############",),
+    "restore": ("....#########", "....#########", "....#.......#", "....#.......#", "#########...#", "#########...#", "#.......#...#",
+                "#.......#...#", "#.......#####", "#.......#....", "#.......#....", "#.......#....", "#########...."),
+    "close": tuple("".join("#" if min(abs(x - y), abs(x + y - 12)) < 2 else "." for x in range(13)) for y in range(13)),
 }
 
 
 def _luna(t: Theme) -> tuple[Frame, Draw, Callable]:
     """Windows XP: a glossy blue bar with round corners and a red close button. The original's has 29 pixels, with
-    buttons of 21, above text of 11 pixels. Ours is 1.2 times as large, and so is the rest (see ``heights.py``)."""
-    high, size = 36, 26
-    f = Frame(top=high, side=4, bottom=4, title=28, edge=(4, 4), button=(size, size), gap=2,
+    buttons of 21, above text of 11 pixels. Ours is 1.2 times as large, and so is the rest (see ``heights.py``): our text is 1.15 times as wide."""
+    high, size = 35, 25
+    f = Frame(top=high, side=4, bottom=4, title=27, edge=(4, 4), button=(size, size), gap=2,
               button_top=1, title_side=2, own=True, round=True, icon=20)  # fmt: skip
 
     def rows(active: bool) -> tuple[str, ...]:
