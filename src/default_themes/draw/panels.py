@@ -85,7 +85,6 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "lcars": (Bar("left", 72, "start icons gap tray clock"),),
     # the message line, with the menu at its right end
     "star": (Bar("top", 26, "tasks tray clock start"),),
-    "acme": (Bar("top", 26, "start tasks tray clock"),),  # acme's first line
     "dos": _MENU_AND_STATUS, "tab": _taskbar(30), "teletext": _taskbar(34),
     "flat": (Bar("top", 30, "start pager tasks tray clock"),), "contrast": _taskbar(48), "paper": _taskbar(34), "instrument": _STATUS,
     "warroom": _taskbar(38),  # the row of lamps and numbers below the screens

@@ -380,7 +380,7 @@ def test_titles_are_as_large_as_other_text(t):
 
 
 #: here the chosen tab is lit up like a chosen row, as in the originals or for want of other colours
-LIT_TABS = {"lcars", "screen", "cga", "dos", "workbench", "presenter", "star", "acme"}
+LIT_TABS = {"lcars", "screen", "cga", "dos", "workbench", "presenter", "star"}
 
 
 @pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief not in LIT_TABS], ids=lambda t: t.id)
@@ -432,6 +432,57 @@ def test_widgets_are_as_high_as_in_the_original(t):
     for box, section in (("button", "PanelButtonCommand"), ("field", "LineEdit"), ("header", "HeaderSection"), ("tab", "Tab")):
         # else Kvantum stretches the lines of a frame
         assert {b.thickness for b in skin_for(t).boxes[box].values()} == {int(config[section]["frame.top"])}, box
+
+
+#: pixels in screenshots of the originals: the scroll bar with its lines, and the slider in it
+SCROLL_BARS = {
+    "win31": (17, 17), "aero": (17, 15), "presenter": (14, 12), "beos": (15, 15), "mac": (16, 16), "platinum": (16, 16), "next": (19, 16),
+    "slab": (20, 14), "motif": (13, 11), "indigo": (18, 18), "ensemble": (14, 12),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief in SCROLL_BARS], ids=lambda t: t.id)
+def test_scroll_bars_are_as_wide_as_in_the_original(t):
+    skin = skin_for(t)
+    for box in skin.boxes["thumb"].values():
+        assert (skin.scroll_width, skin.scroll_width - 2 * box.inset - sum(box.aside)) == SCROLL_BARS[t.recipe.relief]
+
+
+@pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief in HEIGHTS], ids=lambda t: t.id)
+def test_a_slider_does_not_stick_out_of_its_slot(t):
+    """One with a line around it is as wide as the slot with its lines, or lies inside and leaves the slot's free."""
+    skin = skin_for(t)
+    groove = skin.boxes["groove"]["normal"]
+    for box in skin.boxes["thumb"].values():
+        room = min(box.aside) + box.inset
+        if room:
+            assert len(groove.rings) <= room
+        elif box.rings and box.rings[0][0] == box.rings[0][1]:
+            assert box.rings[0][0] in (groove.fill, *(groove.rings[0] if groove.rings else ()))
+
+
+@pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief in HEIGHTS], ids=lambda t: t.id)
+def test_lists_do_not_show_the_slot_of_a_scroll_bar(t):
+    """A narrow scroll bar's arrow, or one with the slot around it, is not the one of drop-down lists."""
+    skin = skin_for(t)
+    files = kvantum.build(t)
+    found = re.search(r"\[DropDownButton\][^\[]*?indicator\.element=([\w-]+)", files[f"{t.asset}.kvconfig"])[1]
+    picture = re.search(rf'<g id="{found}-normal">.*?</g>', files[f"{t.asset}.svg"], re.S)[0]
+    if found.startswith("scroll"):
+        assert skin.scroll_width >= 15
+        if sum(skin.boxes["thumb"]["normal"].aside):
+            assert skin.boxes["groove"]["normal"].fill not in picture
+
+
+@pytest.mark.parametrize("t", [t for t in THEMES if skin_for(t).grip], ids=lambda t: t.id)
+def test_the_mark_on_a_slider_keeps_its_shape(t):
+    """Kvantum makes it as wide as the slider inside its frame, unless it is a square and told not to."""
+    skin = skin_for(t)
+    wide, high = skin.grip_size
+    inside = skin.scroll_width - 2 * skin.boxes["thumb"]["normal"].thickness
+    config = kvantum.build(t)[f"{t.asset}.kvconfig"]
+    assert ("center_scrollbar_indicator=true" in config) == (wide == high)
+    assert inside >= wide if wide == high else inside == wide
 
 
 @pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief == "flat"], ids=lambda t: t.id)
@@ -631,8 +682,7 @@ def test_nextstep_has_files_on_grey_and_documents_on_white():
 
 
 #: How much of a font's size a capital has, for those that are not in this repository
-CAPITALS = {"DejaVu Sans": 0.729, "DejaVu Sans Condensed": 0.729, "DejaVu Sans Mono": 0.729, "IBM Plex Sans": 0.698, "Go Mono": 0.723,
-            "IBM Plex Serif": 0.698, "Kode Mono": 0.7, "Archivo Narrow": 0.686, "IBM Plex Mono": 0.698,
+CAPITALS = {"DejaVu Sans": 0.729, "DejaVu Sans Condensed": 0.729, "DejaVu Sans Mono": 0.729, "IBM Plex Sans": 0.698,             "IBM Plex Serif": 0.698, "Kode Mono": 0.7, "Archivo Narrow": 0.686, "IBM Plex Mono": 0.698,
             "Atkinson Hyperlegible Next": 0.668, "Atkinson Hyperlegible Mono": 0.668, "Retheme 3270": 0.594}  # fmt: skip
 
 
@@ -757,15 +807,6 @@ def test_the_star_has_its_titles_in_boxes():
     main = main.decode() if isinstance(main, bytes) else main
     assert "radius: 3" in main and "height: bar.height - 6" in main
     assert t.recipe.title.pixels == t.recipe.ui.pixels == 16
-
-
-def test_plan9_has_the_colours_of_its_source():
-    """draw.h, rio's wind.c and libdraw's menuhit.c."""
-    t = themes()["plan9"]
-    assert (t.view, t.bar, t.popup, t.desktop) == ("#ffffea", "#eaffff", "#eaffea", "#777777")
-    frame = aurorae.build(t)["decoration.svg"].lower()
-    assert "#55aaaa" in frame and "#9eeeee" in frame
-    assert FAMILIES["acme"](t)[0].side == 4
 
 
 @each

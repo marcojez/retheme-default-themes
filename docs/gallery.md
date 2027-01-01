@@ -34,7 +34,7 @@ keeps those that are already on the taskbar.
 ## Retro systems with a graphical desktop
 
 These systems had windows and a mouse, so there is an original to compare with. The themes follow its title bars and their buttons,
-its colours, letters and icons. What it lacked, such as a taskbar or, in Plan 9, title bars, is added in its style.
+its colours, letters and icons. What it lacked, such as a taskbar, is added in its style.
 
 ### Macintosh, Apple II, Amiga and Atari ST
 
@@ -61,7 +61,6 @@ its colours, letters and icons. What it lacked, such as a taskbar or, in Plan 9,
 | | | | |
 |---|---|---|---|
 | ![Xerox Star-inspired](../src/default_themes/data/previews/xerox_star.png)<br>`xerox_star` | ![Smalltalk-80-inspired](../src/default_themes/data/previews/smalltalk.png)<br>`smalltalk` | ![NeXTSTEP-inspired](../src/default_themes/data/previews/nextstep.png)<br>`nextstep` | ![RISC OS-inspired](../src/default_themes/data/previews/riscos.png)<br>`riscos` |
-| ![Plan 9-inspired](../src/default_themes/data/previews/plan9.png)<br>`plan9` |  |  |  |
 
 ### IRIX
 

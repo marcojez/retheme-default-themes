@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from default_themes.draw.heights import HEIGHTS
-from default_themes.draw.skins import Skin, for_dolphin, skin_for
+from default_themes.draw.skins import Skin, for_dolphin, skin_for, slot
 from default_themes.colour import BLACK, WHITE, legible, mix
-from default_themes.svg import EDGE, Box, Canvas, Sheet
+from default_themes.svg import EDGE, Box, Canvas, Sheet, draw_box
 from default_themes.theme import Theme, tooltip_colours
 
 ARROWS = {
@@ -153,6 +153,15 @@ def _indicators(sheet: Sheet, t: Theme, skin: Skin) -> None:
             for state in ("normal", "focused", "pressed", "disabled"):
 
                 def draw(c: Canvas, way=way, state=state) -> None:
+                    rows, push = skin.scroll_marks.get(way, ARROWS[way]), state == "pressed"
+                    x, y = (w - max(map(len, rows))) // 2, (w - len(rows)) // 2
+                    if any(box.aside):  # it lies in the trough, as the slider does
+                        slot(c, way, w, skin.boxes["groove"]["normal"])
+                        n, k = w - 2, min(len(box.rings), 2)
+                        rings = tuple((b, a) for a, b in box.rings) if state == "pressed" else box.rings
+                        draw_box(c, 1, 1, n, n, Box(box.fill, rings, k))
+                        c.bitmap(rows, x + push, y + push, skin.arrow[state])
+                        return
                     c.rect(0, 0, w, w, box.fill)
                     for i, (tl, br) in enumerate(box.rings):
                         if state == "pressed":
@@ -161,14 +170,15 @@ def _indicators(sheet: Sheet, t: Theme, skin: Skin) -> None:
                         c.rect(i, i, 1, w - 2 * i, tl)
                         c.rect(i, w - 1 - i, w - 2 * i, 1, br)
                         c.rect(w - 1 - i, i, 1, w - 2 * i, br)
-                    rows, push = ARROWS[way], state == "pressed"
-                    x, y = (w - max(map(len, rows))) // 2, (w - len(rows)) // 2
                     c.bitmap(rows, x + push, y + push, skin.arrow[state])
 
                 sheet.add(f"scrollarrow-{way}-{state}", w, w, draw)
+    if skin.drop_draw:
+        for state in ("normal", "focused", "pressed", "disabled"):
+            sheet.add(f"droparrow-down-{state}", 16, 16, lambda c, k=state: skin.drop_draw(c, k))
     if skin.grip:
         for state in ("normal", "focused", "pressed", "disabled"):
-            sheet.add(f"grip-{state}", 9, 9, lambda c, k=state: skin.grip(c, k))
+            sheet.add(f"grip-{state}", *skin.grip_size, lambda c, k=state: skin.grip(c, k))
     size = skin.check_size
     for state in ("normal", "focused", "pressed", "disabled"):
         for mark, infix in (("", ""), ("checked", "-checked"), ("tristate", "-tristate")):
@@ -320,6 +330,7 @@ def kvconfig(t: Theme, skin: Skin, editor: bool = False) -> str:
         "splitter_width": 1,
         "submenu_overlap": 0, "tooltip_delay": -1, "tree_branch_line": False,
         "no_window_pattern": True, "respect_DE": True, "opaque": "kaffeine,kmplayer,vlc",
+        **({"center_scrollbar_indicator": True} if skin.grip and skin.grip_size[0] == skin.grip_size[1] else {}),
         **skin.general,
     }  # fmt: skip
     colours = {
@@ -371,8 +382,8 @@ def kvconfig(t: Theme, skin: Skin, editor: bool = False) -> str:
         "GenericFrame": {**base, **_frame("common", b["common"], interior=False)},
         "LineEdit": {**base, **_frame("lineedit", b["field"]), **_margins(2, 1)},
         "ToolbarLineEdit": {**base, **_frame("lineedit", b["field"]), **_margins(2, 1)},
-        "DropDownButton": {**base, "indicator.element": f"{scroll}-down", "indicator.size":
-                           skin.scroll_width if arrows else ARROW_SIZE},
+        "DropDownButton": {**base, "indicator.element": "droparrow-down" if skin.drop_draw else f"{scroll}-down", "indicator.size":
+                           16 if skin.drop_draw else skin.scroll_width if arrows else ARROW_SIZE},
         "IndicatorArrow": {**flat_arrow},
         "ToolboxTab": {**base, **_frame("header", b["header"])},
         "Tab": {**base, **_frame("tab", b["tab"]), **_margins(6, 2), "text.margin.top":
@@ -400,7 +411,7 @@ def kvconfig(t: Theme, skin: Skin, editor: bool = False) -> str:
                       skin.scroll_width if arrows else ARROW_SIZE},
         "ScrollbarSlider": {**base, **_frame("scrollbarslider", b["thumb"]),
                             "indicator.element": "none", "focusFrame": False,
-                            **({"indicator.element": "grip", "indicator.size": 9} if skin.grip else {})},
+                            **({"indicator.element": "grip", "indicator.size": skin.grip_size[1]} if skin.grip else {})},
         "ScrollbarGroove": {**base, **_frame("scrollbargroove", b["groove"])},
         "MenuItem": {**base, **_frame("menuitem", b["menuitem"]), **_margins(5, 2),
                      "indicator.element": "flat-arrow", "min_height": 0},

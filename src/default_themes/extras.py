@@ -23,7 +23,7 @@ from default_themes import icons
 from default_themes.draw.fontconfig import BLANK, LOOSE
 from default_themes.icons.sets import SETS
 from default_themes.theme import (
-    APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BAY, BEAM, BEDSTEAD, CAMPUS, CAMPUS_QUAD, CAMPUS_SLIM, CGA, GO_MONO, IBM3270, IOSEVKA,
+    APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BAY, BEAM, BEDSTEAD, CAMPUS, CAMPUS_QUAD, CAMPUS_SLIM, CGA, IBM3270, IOSEVKA,
     KODE, MDA_TALL, MERLIN, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_SERIF, PRAIRIE, SANS_BOLD, SCREEN,
     SLANTED, SWISS, SYSTEM, VDU, VGA_TALL, WIDE_SLAB, Theme,
 )  # fmt: skip
@@ -49,7 +49,6 @@ HYPERLEGIBLE = ("https://github.com/googlefonts/atkinson-hyperlegible-next", "79
 HYPERLEGIBLE_MONO = ("https://github.com/googlefonts/atkinson-hyperlegible-next-mono", "154d50362016cc3e873eb21d242cd0772384c8f9")
 ARCHIVO_NARROW = ("https://github.com/Omnibus-Type/ArchivoNarrow", "9793ec77b6682a26bc7a6ed523ca65cc3cb90aec")
 KODE_MONO = ("https://github.com/isaozler/kode-mono", "e406ab730760dcd351f2f8d18764ab41b6eb0ab0")
-GO_FONTS = ("https://github.com/golang/image", "eae7e8f60254a10df19f06d97f8ea61e95408f32")
 
 
 def _checkout(source: tuple[str, str], *folders: str) -> Path:
@@ -176,14 +175,6 @@ def _styles(source: tuple[str, str], licence: str, fonts: str,
     return make
 
 
-def _go_mono(out: Path) -> None:
-    folder = "font/gofont/ttfs"
-    top = _checkout(GO_FONTS, "LICENSE", folder)
-    out.mkdir(parents=True)
-    for file in ("LICENSE", f"{folder}/README", f"{folder}/Go-Mono.ttf", f"{folder}/Go-Mono-Bold.ttf"):
-        shutil.copy(top / file, out)
-
-
 def _ours(name: str, without: str = "") -> Callable[[Path], None]:
     """A folder of ``data`` with fonts, most of them made by ``tools/build_fonts.py``, and their licence."""
 
@@ -226,7 +217,6 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
     SLANTED: (f"{FONTS}/RethemeSwissSlanted3", _ours("slanted")),
     BEAM: (f"{FONTS}/RethemeBeam", _ours("beam")),
     BEDSTEAD: (f"{FONTS}/RethemeBedstead", _ours("bedstead")),
-    GO_MONO: (f"{FONTS}/GoMono", _go_mono),
     OPERATOR: (f"{FONTS}/RethemeOperator2", _ours("operator", without="*Mono*")),
     OPERATOR_MONO: (f"{FONTS}/RethemeOperatorMono2", _ours("operator", without="RethemeOperator2-*")),
     PLEX: (f"{FONTS}/IBMPlexSans", _styles(IBM_PLEX, "packages/plex-sans/LICENSE.txt",

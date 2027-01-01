@@ -153,18 +153,6 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#b8ffb8", "warn": "#fff0a0", "bad": "#ffd6d6", "info": "#d6ecff"},
     },
-    "plan9": {
-        "title": "Plan 9-inspired", "group": "Retro", "after": "xerox_star", "rounding": 0.0,
-        # from its source: draw.h, and what acme, rio and libdraw's menus make of those colours
-        "palette": {
-            "bg": "#ffffff", "bar": "#eaffff", "frame": "#ffffea", "text": "#000000", "dim": "#666666",
-            "accent": "#55aaaa", "border": "#8888cc", "button": "#eaffff", "popup": "#eaffea", "desktop": "#777777",
-            "title": "#eaffff", "select": 0.3, "caption": "#eaffff", "caption_text": "#666666",
-            "highlight": "#eeee9e", "highlight_text": "#000000", "lists": "#ffffea", "section": "#9eeeee",
-            "hover": "#c4f6f6", "title_text": "#000000",
-        },
-        "states": {"good": "#006600", "warn": "#7a5a00", "bad": "#aa0000", "info": "#000099"},
-    },
     "mother": {
         "title": "Mother (Alien-inspired)", "group": "Film", "after": "grid", "rounding": 0.0,
         # measured in stills: the green of the computer's answers, the blue of the instruments, and their pale bars

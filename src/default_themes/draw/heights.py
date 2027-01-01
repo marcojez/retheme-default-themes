@@ -2,7 +2,7 @@
 
 Measured in screenshots (docs/themes.md says how), and up to 3 pixels more where our letters have higher lines or a frame
 needs them. Windows XP's letters are smaller than ours, so its numbers are 1.24 times the original's, like its title bar.
-Smalltalk, the Star and Plan 9 had no such widgets; theirs are like the Macintosh's. Themes that are not listed keep what
+Smalltalk and the Star had no such widgets; theirs are like the Macintosh's. Themes that are not listed keep what
 the drawings of their widgets need.
 
 Entries of menus are missing: Kvantum never makes them lower than a line of text and 8 pixels, which is what these
@@ -54,7 +54,6 @@ HEIGHTS = {
     "mousedesk": Heights(18, button=24, drop=24, field=26, tab=25, menus=24, head=24),
     "tab": Heights(16, button=22, drop=22, field=22, tab=22, menus=20, head=20),
     "star": Heights(16, button=22, drop=22, field=21, tab=22, menus=20, head=20),
-    "acme": Heights(17.328125, button=23, drop=23, field=23, tab=23, menus=22, head=22),
 }
 
 #: Kvantum takes a pixel off each margin of these

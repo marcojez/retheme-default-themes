@@ -29,8 +29,8 @@ def _hints(sheet: Sheet, margin: float, prefix: str = "") -> None:
         sheet.add(f"{p}hint-{side}-margin", w, h, lambda c: None)
 
 
-#: panels and popups that cast a shadow, by relief, and how dark it is
-SHADOWS = {"flat": 0.35, "housing": 0.35}
+#: shadows by relief, and how dark they are: (panels, popups). Fainter below a panel on a light picture, where it is seen most
+SHADOWS = {"flat": (0.35, 0.35), "housing": (0.15, 0.35)}
 
 
 def _surface(box: Box, margin: int, *, masked: bool = True, thick: int | None = None, shadow: bool = False,
@@ -156,14 +156,14 @@ def build(t: Theme) -> dict[str, str]:
              "Authors": [{"Name": "retheme"}], "License": LICENCE, "Version": "1.0",
              "EnabledByDefault": True}  # fmt: skip
     bare = looks.get("east")
-    panel = _surface(looks["panel"], panels.MARGIN, thick=6, east=bare, cast=SHADOWS.get(t.recipe.relief, 0))
+    panel = _surface(looks["panel"], panels.MARGIN, thick=6, east=bare, cast=SHADOWS.get(t.recipe.relief, (0, 0))[0])
     return {
         "metadata.json": json.dumps({"KPlugin": about, "X-Plasma-API": "5.0"}, indent=4) + "\n",
         "plasmarc": "[AdaptiveTransparency]\nenabled=false\n\n[ContrastEffect]\nenabled=false\n"
                     + ("\n[BlurBehindEffect]\nenabled=false\n" if bare else ""),
         "colors": colorscheme.text(shell),
         "widgets/panel-background.svg": panel,
-        "dialogs/background.svg": _surface(looks["popup"], 6, cast=SHADOWS.get(t.recipe.relief, 0)),
+        "dialogs/background.svg": _surface(looks["popup"], 6, cast=SHADOWS.get(t.recipe.relief, (0, 0))[1]),
         # Plasma has two kinds of tooltips. Those of the panel have the text colour of windows, whatever is behind it ...
         "widgets/tooltip.svg": _surface(looks["tooltip" if contrast(shell.text, looks["tooltip"].fill) >= 4.5 else "popup"], 5),
         # ... and those inside of popups that of tooltips. They would be Breeze's shape in the colour of windows

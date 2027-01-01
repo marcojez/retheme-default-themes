@@ -126,6 +126,9 @@ class Box:
 
     ``high``: lines are twice as thick above and below as at the sides, as where dots were twice as high as wide.
     ``snip``: the outer line leaves out the corners.
+
+    For scroll bars, as they stand: ``aside`` leaves (left, right) pixels free at the sides only, ``beside`` draws the
+    rings at the sides only, and ``across`` turns the shade, from left to right.
     """
 
     fill: str
@@ -139,11 +142,14 @@ class Box:
     pushed: bool = False
     high: bool = False
     snip: bool = False
+    aside: tuple[int, int] = (0, 0)
+    beside: bool = False
+    across: bool = False
 
     @property
     def thickness(self) -> int:
         depth = self.shadow[1] if self.shadow else 0
-        return max(self.size, len(self.rings) * (1 + self.high) + depth, self.radius) + self.inset
+        return max(self.size, len(self.rings) * (1 + self.high) + depth, self.radius) + self.inset + max(self.aside)
 
     @property
     def top(self) -> str:
@@ -153,10 +159,12 @@ class Box:
     def bottom(self) -> str:
         return self.shade[-1][1] if self.shade else self.fill
 
-    def paint(self, c: Canvas, height: float, y: float = 0) -> str:
-        """The fill for a shape of this height: the colour, or the whole gradient."""
+    def paint(self, c: Canvas, height: float, y: float = 0, width: float = 0, x: float = 0) -> str:
+        """The fill for a shape of this height (and width, if it is another): the colour, or the whole gradient."""
         if not self.shade:
             return self.fill
+        if self.across:
+            return c.linear(x, 0, x + (width or height), 0, [(at, colour, 1.0) for at, colour in self.shade])
         return c.linear(0, y, 0, y + height, [(at, colour, 1.0) for at, colour in self.shade])
 
     def filled(self, fill: str) -> Box:
@@ -180,9 +188,14 @@ def draw_box(c: Canvas, x: float, y: float, w: float, h: float, box: Box) -> Non
             c.rounded(x + i, y + i, w - 2 * i, h - 2 * i, max(box.radius - i, 0), mix(tl, br, 0.5))
         i = len(box.rings)
         c.rounded(x + i, y + i, w - 2 * i, h - 2 * i, max(box.radius - i, 0),
-                  box.paint(c, h - 2 * i, y + i))  # fmt: skip
+                  box.paint(c, h - 2 * i, y + i, w - 2 * i, x + i))  # fmt: skip
         return
-    c.rect(x, y, w, h, box.paint(c, h, y), box.opacity)
+    c.rect(x, y, w, h, box.paint(c, h, y, w, x), box.opacity)
+    if box.beside:
+        for i, (tl, br) in enumerate(box.rings):
+            c.rect(x + i, y, 1, h, tl)
+            c.rect(x + w - 1 - i, y, 1, h, br)
+        return
     if box.high:
         for i, (tl, br) in enumerate(box.rings):
             cut = box.snip and not i
@@ -219,20 +232,21 @@ class Clip(Canvas):
 
 
 def _cut(c: Canvas, box: Box, side: str) -> None:
-    """One piece of a box with a shadow, cut out of the whole."""
+    """One piece of a box whose sides differ, cut out of the whole."""
     s = box.thickness
     whole = 2 * s + EDGE
     x = 0 if "left" in side else s + EDGE if "right" in side else s
     y = 0 if "top" in side else s + EDGE if "bottom" in side else s
     w = s if "left" in side or "right" in side else EDGE
     h = s if "top" in side or "bottom" in side else EDGE
-    draw_box(Clip(c, x, y, w, h), 0, 0, whole, whole, box)
+    left, right = box.aside
+    draw_box(Clip(c, x, y, w, h), left, 0, whole - left - right, whole, box)
 
 
 def _corner(c: Canvas, box: Box, side: str) -> None:
     s = box.thickness
     top, left = side.startswith("top"), side.endswith("left")
-    fill = box.top if top else box.bottom
+    fill = box.top if (left if box.across else top) else box.bottom
     if box.radius:
         def point(x: float, y: float) -> tuple[float, float]:
             return (x if left else s - x, y if top else s - y)
@@ -277,7 +291,7 @@ def _edge(c: Canvas, box: Box, side: str) -> None:
         else:
             c.rect(0, pos, EDGE, width, fill, opacity)
 
-    fill = box.paint(c, EDGE) if vertical else box.top if near else box.bottom
+    fill = box.paint(c, EDGE) if vertical != box.across else box.top if near else box.bottom
     # Each lies on the one before, and the fill under them all unless it can be seen through: side by side they would
     # have gaps between them on a screen that is scaled by 120 %.
     under = 0 if box.opacity == 1 else k
@@ -342,7 +356,7 @@ class Sheet:
             corner = len(side) > 6
             w = s if corner or side in ("left", "right") else EDGE
             h = s if corner or side in ("top", "bottom") else EDGE
-            draw = _cut if box.shadow else _corner if corner else _edge
+            draw = _cut if box.shadow or box.beside or any(box.aside) else _corner if corner else _edge
             whole = replace(box, inset=0)
             dx, dy = (box.inset * (word in side) for word in ("left", "top"))
             self.add(

@@ -59,14 +59,13 @@ def _size(font: Font) -> int:
     return font.pixels or round(font.points * 96 / 72)
 
 
-def _plain(text: str, pad: int = 6, size: int = 0, down: int = 0) -> Callable[[Theme, Skin, int], Picture]:
+def _plain(text: str, down: int = 0) -> Callable[[Theme, Skin, int], Picture]:
     """Text in the panel's own colour, like the title of a menu."""
 
     def make(t: Theme, skin: Skin, height: int) -> Picture:
-        rows = pixels(text, _file(t.recipe.title), size or _size(t.recipe.title))
+        rows = pixels(text, _file(t.recipe.title), _size(t.recipe.title))
         ink = legible(shell_theme(t).text, skin.panel["panel"].fill, 4.5)
-        return len(rows[0]) + 2 * pad, lambda c: c.bitmap(
-            rows, pad, (height - len(rows)) // 2 + down, ink)  # fmt: skip
+        return len(rows[0]) + 12, lambda c: c.bitmap(rows, 6, (height - len(rows)) // 2 + down, ink)
 
     return make
 
@@ -467,7 +466,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "msdos": _plain("C:\\>"), "ibm5151": _plain("A>"), "msx": _plain("Ok"), "amstrad_cpc": _plain("Ready"), "minitel": _plain("Sommaire"),
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
-    "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "acme": _plain("New", 8, 13), "teletext": _keys,
+    "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "teletext": _keys,
     "slab": _sixteen, "synthwave": _sunset, "synthwave_sunset": _sunset, "synthwave_night": _skyline, "cga": _dots, "geos": _plain("geos", down=3), "ensemble": _menu, "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "warroom": _game, "housing": _display, "flat": _stripes, "contrast": _contrast,
 }  # fmt: skip
 

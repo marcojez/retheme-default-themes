@@ -2,6 +2,20 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.01.7
+
+- Scroll bars look like the originals', dot by dot, in Windows 3.1, XP, Vista and 7, OS/2, Macintosh, Mac OS 9, Atari ST, BeOS, NeXTSTEP,
+  RISC OS, IRIX, CDE, GEOS for PCs and MouseDesk.
+  - `nextstep`: a narrower slider inside its slot, with a round dimple.
+  - `riscos`: the slot can be seen at both sides of the slider, which is narrower.
+  - `macos9`, `win31`, `irix`: the slot has dark lines at its sides, so that the slider does not stick out.
+  - CDE, `pc_geos` and `os2_warp`: narrower scroll bars, 13 or 14 pixels.
+  - `winxp`, `winvista`, `win7`: the light falls on the slider from the left, as it did.
+  - `macintosh`, `atari_st`, `win31` and MouseDesk have the original's arrows, `beos` its three squares, and `irix` three notches.
+- `wopr_light`: a fainter shadow above the panel.
+- Removed: `plan9`, its icons and the font Go Mono. If you have it, run `retheme remove plan9` before `retheme update`.
+- Most other themes have a new version only because that font is no longer in the list they carry. They look the same.
+
 ## 2027.01.01.6
 
 - Widgets have the proportions of the originals in all themes that follow a system with windows: Windows, OS/2, Macintosh, Amiga, Atari,
