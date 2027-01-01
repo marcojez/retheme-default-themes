@@ -33,7 +33,7 @@ BLANK = "Retheme Blank"
 #: Fonts that lack them and stay as their makers published them. These take them from ``BLANK``, which is lower than any
 #: of them. From another font, they would make lines up to 7 pixels higher.
 LOOSE = frozenset({
-    "DejaVu Sans Mono", "Kode Mono", "Archivo Narrow", "IBM Plex Sans",
+    "DejaVu Sans Mono", "Kode Mono", "Archivo Narrow", "IBM Plex Sans", "IBM Plex Sans Condensed",
     "IBM Plex Serif", "IBM Plex Mono", "Atkinson Hyperlegible Next", "Atkinson Hyperlegible Mono",
 })  # fmt: skip
 

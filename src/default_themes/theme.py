@@ -235,6 +235,7 @@ BEAM = "Retheme Beam"
 BEDSTEAD = "Retheme Bedstead"
 #: For modern themes; Open Font License
 PLEX = "IBM Plex Sans"
+PLEX_NARROW = "IBM Plex Sans Condensed"
 #: Made by the Braille Institute so that no letter is taken for another; Open Font License
 ATKINSON, ATKINSON_MONO = "Atkinson Hyperlegible Next", "Atkinson Hyperlegible Mono"
 _W95 = "Retheme W95FA"
@@ -379,8 +380,9 @@ def _irix(name: str, icons: str = "IRIX", paper: str = "") -> Recipe:
 def _known(name: str, terminal: tuple[str, str], ansi: tuple[str, ...]) -> Recipe:
     """The terminal's sixteen colours are the palette's own, as its users expect. A window's title is on the same surface
     as the tool bar below it."""
-    return Recipe(name, relief="flat", ui=Font(PLEX, 10), title=Font(PLEX, 10), mono=Font(IOSEVKA, 10), icons=name,
-                  terminal=terminal, ansi=ansi, needs=(PLEX, IOSEVKA),
+    letters = Font(PLEX_NARROW, 11, 450)  # its weight for text, a little stronger than the regular one
+    return Recipe(name, relief="flat", ui=letters, title=letters, mono=Font(IOSEVKA, 12), icons=name,
+                  terminal=terminal, ansi=ansi, needs=(PLEX_NARROW, IOSEVKA),
                   refer={"title": "bar", "caption": "bar", "title_text": "text", "caption_text": "dim"})  # fmt: skip
 
 
@@ -562,8 +564,8 @@ RECIPES: dict[str, Recipe] = {
         fonts=_files("W95FA", "W95FA-Bold", "VGA"), needs=(SYSTEM,), buttons=("M", "IA"),
     ),
     "winxp": Recipe(
-        "Windows XP-inspired", relief="luna", ui=Font("DejaVu Sans Condensed", 10),
-        title=Font("DejaVu Sans Condensed", 12, 700), mono=_VGA, icons="Windows XP",
+        "Windows XP-inspired", relief="luna", ui=Font("DejaVu Sans Condensed", 9),  # 12 pixels: as wide as 13 of Tahoma
+        title=Font("DejaVu Sans Condensed", 11.25, 700), mono=_VGA, icons="Windows XP",
         cursors="KDE_Classic", terminal=("#000000", "#c0c0c0"), ansi=_VGA_COLOURS,
         tooltip=("#ffffe1", "#000000"), fonts=_files("VGA"), needs=("DejaVu Sans Condensed",),
         shell=("desktop", "caption_text"),

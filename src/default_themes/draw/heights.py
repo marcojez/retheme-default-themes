@@ -1,7 +1,7 @@
 """How high widgets were in the original systems, next to letters as large as ours.
 
 Measured in screenshots (docs/themes.md says how), and up to 3 pixels more where our letters have higher lines or a frame
-needs them. Windows XP's letters are smaller than ours, so its numbers are 1.24 times the original's, like its title bar.
+needs them. Our letters for Windows XP are wider than the original's, so its numbers are 1.2 times those, like its title bar.
 Smalltalk and the Star had no such widgets; theirs are like the Macintosh's. Themes that are not listed keep what
 the drawings of their widgets need.
 
@@ -37,7 +37,7 @@ class Heights:
 HEIGHTS = {
     "win95": Heights(16, button=23, drop=21, field=21, tab=21, menus=20, head=20),
     "win31": Heights(16, button=24, drop=21, field=21, tab=22, menus=20, head=20),
-    "luna": Heights(15.125, button=26, drop=26, field=26, tab=26, menus=27, head=26),
+    "luna": Heights(13.953125, button=25, drop=25, field=25, tab=25, menus=26, head=25),
     "aero": Heights(15.9375, button=22, drop=22, field=22, tab=22, menus=22, head=24),
     "presenter": Heights(15, button=26, drop=22, field=22, tab=24, menus=20, head=20),
     "mac": Heights(14, button=22, drop=22, field=20, tab=22, menus=20, head=18),

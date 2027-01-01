@@ -50,6 +50,8 @@ def _rc(t: Theme, f: Frame) -> str:
     p, (above, below), (bw, bh) = f.pad, f.edge, f.button
     side, bottom = (0, 0) if outside(f) else (f.side, f.bottom)
     left, foot = p + f.side - side, p + f.bottom - bottom  # the room around the window, lines included
+    wide = [sum(f.icon or 16 if b == "M" else bw for b in side) + f.gap * max(len(side) - 1, 0) for side in t.recipe.buttons]
+    more = [max(other - own, 0) if f.middle else 0 for own, other in (wide, wide[::-1])]
     general = {
         "ActiveTextColor": triple(t.title_text) + ",255",
         "InactiveTextColor": triple(t.caption_text) + ",255",
@@ -60,9 +62,9 @@ def _rc(t: Theme, f: Frame) -> str:
     layout = {
         "BorderLeft": side, "BorderRight": side, "BorderBottom": bottom,
         "TitleEdgeTop": above, "TitleEdgeBottom": below, "TitleEdgeLeft": side + f.title_side,
-        "TitleEdgeRight": side + f.title_side, "TitleBorderLeft": f.text_gap,
-        "TitleBorderRight": f.text_gap, "TitleHeight": f.title, "ButtonWidth": bw,
-        "ButtonWidthMenu": 16, "ButtonHeight": bh, "ButtonSpacing": f.gap,
+        "TitleEdgeRight": side + f.title_side, "TitleBorderLeft": f.text_gap + more[0],
+        "TitleBorderRight": f.text_gap + more[1], "TitleHeight": f.title, "ButtonWidth": bw,
+        "ButtonWidthMenu": 16 if f.own else f.icon or 16, "ButtonHeight": bh, "ButtonSpacing": f.gap,
         "ButtonMarginTop": f.button_top, "ExplicitButtonSpacer": 8, "PaddingTop": p,
         "PaddingBottom": foot, "PaddingLeft": left, "PaddingRight": left, "TitleEdgeTopMaximized": 0,
         "TitleEdgeBottomMaximized": below, "TitleEdgeLeftMaximized": max(f.title_side, 0),

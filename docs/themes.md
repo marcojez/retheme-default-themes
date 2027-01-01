@@ -45,7 +45,7 @@ fonts of the same nominal size differ too much.
 | Titles | as large as other text, at times bold | the same font and size, up to a tenth more |
 | Terminal | strokes as thin and capitals as high as in the interface; cells of 8 by 15 or 16 | the same; look for a screenshot with a terminal |
 | Lists | 16 pixels | 16, or 22 in modern themes and Windows from XP on |
-| Title bars | two to three times the capitals: 18 to 23 pixels, 30 in Windows XP and Vista | the original's height, frame included; capitals in the middle of what one sees of the bar |
+| Title bars | two to three times the capitals: 18 to 23 pixels, 30 in Windows XP and Vista | the original's height, frame included; capitals in the middle of what one sees of the bar. Modern themes: 36, as KDE's own with letters of 11 points |
 | Buttons, text fields, drop-down lists | 20 to 23 pixels with capitals of 9; 26 to 32 with letters of double height | the same, in `draw/heights.py`. A line of text has to fit between the lines of the frame |
 | Tabs, heads of columns, menu bars | 19 to 22, 16 to 21 and 18 to 24 pixels; CDE's menu bar 27 | the same, there as well |
 | Scroll bars | 13 to 18 pixels with their lines (CDE 13, GEOS for PCs and OS/2 14); 19 to 22 in NeXTSTEP, GEM, RISC OS and MouseDesk. The slider fills the bar, or leaves 1 to 3 pixels free at its sides | the same (`scroll_width`, and `aside` or `inset` of the `thumb`) |
