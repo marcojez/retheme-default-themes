@@ -44,6 +44,11 @@ others; `extras.py` fetches those.
 All pixel sets have Breeze's line icons, made into pixels, for toolbars, menus and the system tray where there is nothing
 better, and fall back to Breeze itself for the rest.
 
+Signs on folders are put on after a folder has been made larger, never before, and keep a dot of room to its lines
+(`settled` in `pixels.py`): a sign that has it stays where it was drawn, another one is moved. A folder may have a front without
+a handle or the like for that, as `folder-plain`. In `lines.txt` signs for folders (`@name`) stay within 8 to 24 from the left and
+14 to 24 from the top.
+
 Other programs keep their own icons, but for some that are on many taskbars. These have signs for what they do, drawn
 like the rest of the set. Never draw or copy a logo; CDE, NsCDE and Chicago95 have some among their pictures, which
 `_OURS` in `cde.py` and `_LOGOS` in `chicago95.py` keep out.

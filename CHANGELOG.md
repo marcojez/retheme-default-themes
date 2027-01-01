@@ -2,6 +2,20 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.01.2
+
+- Folders and files in Dolphin are larger: 64 pixels, as KDE has by itself, in Gruvbox, Nord, Solarized, Catppuccin, `epaper`, high
+  contrast, the synthwave themes except `synthwave_cga`, `grid`, `lcars`, `mother`, `magi` and `wopr`.
+- The same in old systems where they were too small for the letters, by screenshots of the originals: `pc_geos` has the pictures of 64 by 40
+  that GEOS had for large screens; `macintosh`, `macos9`, `win31`, `riscos` and `beos` have larger ones, too. A size chosen in Dolphin
+  is replaced by the theme's when it is loaded.
+- Gruvbox, Nord, Solarized and Catppuccin: title bars have the colour of the tool bar below, without a line between them, and panels and
+  popups cast a soft shadow.
+- `pc_geos`: the frame of windows has six pixels instead of three, with notches at the corners, as the original had.
+- Signs on folders (a note, an arrow, a star) no longer run into the folder's lines. In `win95`, folders for music, documents and the like
+  have theirs at 22 pixels, too.
+- `pc_geos`: the picture of the television has its lowest line again.
+
 ## 2027.01.01
 
 - Icons in panels below 42 pixels are larger: 20 or 22 pixels instead of 14 to 16. Most icon sets have pictures of their own for that size, as

@@ -112,10 +112,12 @@ def build(theme: str) -> Files:
         grid = pixels.painted(ours[name, base], pixels.VGA)
         plain = original("DtdirB", base)
         if (name.startswith("folder-") or name == "desktop") and plain:  # a sign of ours on their folder
-            down = 1 if base == 32 else 0
-            grid = [list(row) for row in plain]
-            for (x, y), character in pixels.sign("folder-desktop" if name == "desktop" else name, base).items():
-                grid[y + down][x] = pixels.VGA[character]
+            down = 1 if base == 32 else 2 if middle else 0
+            grid = pixels.larger_grid(plain) if middle else [list(row) for row in plain]
+            sign = pixels.sign("folder-desktop" if name == "desktop" else name, base)
+            for (x, y), character in pixels.settled(grid, {(x + 2 * middle, y + down): c for (x, y), c in sign.items()}).items():
+                grid[y][x] = pixels.VGA[character]
+            return pixels.svg(grid, pad)
         return file(grid)
 
     shelf.fill(draw)

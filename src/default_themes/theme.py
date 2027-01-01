@@ -378,9 +378,11 @@ def _irix(name: str, icons: str = "IRIX", paper: str = "") -> Recipe:
 
 
 def _known(name: str, terminal: tuple[str, str], ansi: tuple[str, ...]) -> Recipe:
-    """The terminal's sixteen colours are the palette's own, as its users expect."""
+    """The terminal's sixteen colours are the palette's own, as its users expect. A window's title is on the same surface
+    as the tool bar below it."""
     return Recipe(name, relief="flat", ui=Font(PLEX, 10), title=Font(PLEX, 10), mono=Font(IOSEVKA, 10), icons=name,
-                  terminal=terminal, ansi=ansi, needs=(PLEX, IOSEVKA))  # fmt: skip
+                  terminal=terminal, ansi=ansi, needs=(PLEX, IOSEVKA),
+                  refer={"title": "bar", "caption": "bar", "title_text": "text", "caption_text": "dim"})  # fmt: skip
 
 
 def _neon(name: str, back: str, text: str) -> Recipe:

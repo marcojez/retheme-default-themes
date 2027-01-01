@@ -27,8 +27,26 @@ def _lines() -> dict[str, str]:
     return {name: path for name, _, path in rows}
 
 
-def path(name: str, without: str = "") -> str:
-    """The lines of a picture, perhaps without its folder or page."""
+#: signs whose middle is at 17
+_ASIDE = ("@down", "@people", "@globe", "@star", "@clock")
+
+
+def dots(name: str, size: int) -> str:
+    """The sign on a small folder as an area, dot by dot: lines would run into each other. 32 or 40 units for it."""
+    sign = pixels.sign(name, 16)
+    rows = [y for _, y in sign]
+    room, more = (6, 12) if size == 16 else (8, 16), 0 if size == 16 else 2  # the front's rows
+    down = (sum(room) + 1 - min(rows) - max(rows)) // 2
+    dark = {(x + more, y + down) for (x, y), colour in sign.items() if colour == "#"}
+    return "".join(f"M{2 * x} {2 * y}h2v2h-2z" for x, y in sorted(dark))
+
+
+def path(name: str, without: str = "", size: int = 16) -> str:
+    """The lines of a picture, perhaps without its folder or page. ``size``: signs are in the middle from 32 on."""
+    if size >= 32 and _lines()[name].endswith(_ASIDE):
+        kind, sign = _lines()[name].split()
+        moved = re.sub(r"M(\d+)", lambda m: f"M{int(m[1]) - 1}", path(f"{sign}"))
+        return moved if kind == without else f"{path(kind)} {moved}"
 
     def whole(text: str) -> str:
         return _REFERENCE.sub(lambda m: "" if m[0] == without else whole(_lines()[m[0]]), text).strip()
@@ -113,7 +131,9 @@ def glowing(colour: str, alarm: str, name: str = "Grid", things: str = "", pages
     def draw(name: str, size: int) -> str:
         width = 2 if size < 32 else 1
         halo = ((5, 0.12), (3, 0.25)) if size >= 32 else ((2, 0.2),)
-        drawn = fitted(path(name), size) if size in _MIDDLE else path(name)
+        small = size < 32 and _lines()[name].startswith("@folder @")
+        whole = _lines()["@folder"] if small else path(name, size=size)
+        drawn = fitted(whole, size) if size in _MIDDLE else whole
         lines = "".join(f'<path d="{drawn}" stroke-width="{width * times:g}"{more}/>' for times, more in
                         (*((t, f' stroke-opacity="{o}"') for t, o in halo), (1, "")))  # fmt: skip
         files = not things or name == "folder-open" or _lines()[name].startswith(("@folder", "@page"))
@@ -122,7 +142,8 @@ def glowing(colour: str, alarm: str, name: str = "Grid", things: str = "", pages
             paint = pages
         elif devices and name in _DEVICES:
             paint = devices
-        return f'<g fill="none" stroke="{paint}" stroke-linecap="round" stroke-linejoin="round">{lines}</g>'
+        sign = f'<path d="{dots(name, size)}" fill="{paint}"/>' if small else ""
+        return f'<g fill="none" stroke="{paint}" stroke-linecap="round" stroke-linejoin="round">{lines}</g>{sign}'
 
     return _set(draw, f"{title} (retheme)", "Glowing lines")
 
@@ -148,6 +169,9 @@ def console(folder: str, page: str, device: str, program: str, alarm: str, ink: 
         paint = (folder if is_folder else page if is_page else device if name in _DEVICES
                  else alarm if name in ("error", "warning") else program)  # fmt: skip
         if size < 32:
+            if lines.startswith("@folder @"):
+                return (f'<path d="{fitted(_FOLDER, size, lines=False)}" fill="{paint}"/>'
+                        f'<path d="{dots(name, size)}" fill="{ink}"/>')  # fmt: skip
             if is_folder or is_page:
                 sign = "M5 23h22" if name == "folder-open" else path(name, "@folder" if is_folder else "@page")
                 return (f'<path d="{fitted(_FOLDER if is_folder else _PAGE, size, lines=False)}" fill="{paint}"/>'
@@ -155,7 +179,7 @@ def console(folder: str, page: str, device: str, program: str, alarm: str, ink: 
             return (f'<path d="{fitted(_BLOCK if size in _MIDDLE else _SQUARE, size, 4 / 3, lines=False)}" fill="{paint}"/>'
                     f'<path d="{path(name)}" fill="none" stroke="{ink}" stroke-width="2"{_inside(size)}/>')  # fmt: skip
         if is_folder or is_page:
-            sign = "" if name == "folder-open" else path(name, "@folder" if is_folder else "@page")
+            sign = "" if name == "folder-open" else path(name, "@folder" if is_folder else "@page", size)
             mark = f'<path d="{sign}" fill="none" stroke="{ink}" stroke-width="2"/>' if sign else ""
             if name == "folder-open":
                 mark = f'<path d="M5 23h22" stroke="{ink}" stroke-width="2"/>'
@@ -216,7 +240,10 @@ def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], 
             return f'<path d="{at(_BACK + "v8h-23z")}" fill="{folder[0]}" {line}/><path d="{at(_OPEN)}" fill="{folder[1]}" {line}/>'
         for kind, shapes in (("@folder", ((_BACK, folder[0]), (_FRONT, folder[1]))), ("@page", ((_SHEET, page[0]), (_CORNER, page[1])))):
             if text.startswith(kind):
-                return "".join(f'<path d="{at(d)}" fill="{fill}" {line}/>' for d, fill in shapes) + sign(at(path(name, kind)), ink)
+                ground = "".join(f'<path d="{at(d)}" fill="{fill}" {line}/>' for d, fill in shapes)
+                if size < 32 and text.startswith("@folder @"):
+                    return f'{ground}<path d="{dots(name, size)}" fill="{ink}"/>'
+                return ground + sign(at(path(name, kind, size)), ink)
         if middle:
             return (f'<path d="{at(_TILE, 19 / 15)}" fill="{tile[_COLOUR_OF.get(name, "grey")]}" {line}/>'
                     + sign(path(name), light, _inside(size)).replace('"2.6"', '"2"'))  # fmt: skip
@@ -242,13 +269,15 @@ def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], 
             return fitted(d, size, times, lines=False) if middle else d
 
         def on(what: str) -> str:
-            return fitted(path(name, what), size) if middle else path(name, what)
+            return fitted(path(name, what, size), size) if middle else path(name, what, size)
 
         if name == "folder-open":
             return f'<path d="{at(_BACK + "v8h-23z")}" fill="{folder[0]}"/><path d="{at(_OPEN)}" fill="{folder[1]}"/>'
         if text.startswith("@folder"):
-            return (f'<path d="{at(_BACK)}" fill="{folder[0]}"/><path d="{at(_FRONT)}" fill="{folder[1]}"/>'
-                    + sign(on("@folder"), ink))  # fmt: skip
+            ground = f'<path d="{at(_BACK)}" fill="{folder[0]}"/><path d="{at(_FRONT)}" fill="{folder[1]}"/>'
+            if size < 32 and name != "folder":
+                return f'{ground}<path d="{dots(name, size)}" fill="{ink}"/>'
+            return ground + sign(on("@folder"), ink)
         if text.startswith("@page"):
             return (f'<path d="{at(_SHEET, 1.25)}" fill="{page[0]}"/><path d="{at(_CORNER, 1.25)}" fill="{page[1]}"/>'
                     + sign(on("@page"), _seen((tile if dark else line)[colour], page[0], ink)))  # fmt: skip
@@ -284,10 +313,10 @@ def _outlined(name: str, folder: tuple[str, str] = ("#fff", "#000"), page: tuple
         return line(_STAR_FOLDER, width, fill) + line("M1 30.500l4-14h26l-3 14z", width, fill)
     if text.startswith("@folder"):
         return line(_STAR_FOLDER, width, fill) + line(_STAR_FRONT, 1) + line(
-            path(name, "@folder"), 1, more=' transform="translate(-1 1.500)"', edge=ink)  # fmt: skip
+            path(name, "@folder", 32), 1, more=' transform="translate(0 2)"', edge=ink)  # fmt: skip
     if text.startswith("@page"):
         return line(_STAR_PAGE, width, fill) + line(_STAR_FOLD, 1) + line(
-            path(name, "@page"), 1, more=' transform="translate(-1 1)"', edge=ink)  # fmt: skip
+            path(name, "@page", 32), 1, more=' transform="translate(0 1)"', edge=ink)  # fmt: skip
     if name in _DEVICES:
         return line(path(name), width, fill)
     return line(_STAR_TILE, width, fill) + line(path(name), 1.4, more=' transform="translate(4.500 4.500) scale(.72)"', edge=ink)
@@ -304,6 +333,8 @@ def _small(name: str, folder: tuple[str, str], page: tuple[str, str], other: tup
 
     for kind, paint in (("@folder", folder), ("@page", page)):
         if text.startswith(kind):
+            if text.startswith("@folder @"):
+                return f'{line(fitted(_lines()[kind], size), paint)}<path d="{dots(name, size)}" fill="{ink}"/>'
             return line(fitted(_lines()[kind], size), paint) + line(fitted(path(name, kind), size))
     if name == "folder-open" or name in _DEVICES:
         return line(fitted(path(name), size), folder if name == "folder-open" else other)
@@ -318,7 +349,11 @@ def star(title: str, comment: str) -> Files:
 
     def draw(name: str, size: int) -> bytes:
         if size < 32:
-            drawn = (small.get((name, pixels.MIDDLE)) or pixels.larger(small[name, 16])) if size in _MIDDLE else small[name, 16]
+            drawn = small[name, 16]
+            if size in _MIDDLE:
+                signed = _lines().get(name, "").startswith("@folder @")
+                drawn = (small.get((name, pixels.MIDDLE)) or (pixels.signed_middle(small["folder", 16], pixels.sign(name, 16)) if signed
+                                                              else pixels.larger(drawn)))  # fmt: skip
             return pixels.svg(pixels.painted(drawn, pixels.INK), _SIZES[size] or 0)
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 32 32">'
                 f'{_outlined(name)}</svg>\n').encode()  # fmt: skip

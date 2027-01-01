@@ -40,10 +40,10 @@ fonts of the same nominal size differ too much.
 | | In the originals | Here |
 |---|---|---|
 | Capitals | 9 or 10 pixels | the same; pixel fonts only at the size of their grid |
-| Files and folders | 32 pixels, 3.2 to 3.6 times the capitals (Workbench: 4.8; NeXTSTEP and IRIX: 48 pixels, 5.3) | 32, the default; 48 from about 2001 on, with smoothed letters (`FOLDERS` in `package.py`) |
+| Files and folders | mostly 32 pixels, but with capitals of 7 to 13: a folder is 2.5 to 4.5 times as high as a capital (GEOS for PCs, BeOS and IRIX 4.3, Mac OS 9 3.9, Windows 3.1 3.3, 95 3.0; NeXTSTEP 5.1). Measure the folder, not the square it is in | the same ratio, a tenth less at most if the picture allows it (`FOLDERS` in `package.py`, `grown` in `sets.py`); modern themes 64, which is what Dolphin has by itself |
 | Titles | as large as other text, at times bold | the same font and size, up to a tenth more |
 | Terminal | strokes as thin and capitals as high as in the interface; cells of 8 by 15 or 16 | the same; look for a screenshot with a terminal |
-| Lists | 16 pixels | 16, or 22 where folders have 48 |
+| Lists | 16 pixels | 16, or 22 in modern themes and Windows from XP on |
 | Title bars | two to three times the capitals: 18 to 23 pixels, 30 in Windows XP and Vista | the original's height, frame included |
 | Task bars | 28 to 30 pixels with icons of 16; Windows 7: 40 with 32 | 26 at least (`LOWEST` in `panels.py`); a little higher than the original's, as Plasma keeps 4 pixels free around everything |
 | Icons in a bar | 0.55 to 0.65 of its height, up to 0.8 without titles | 22 in bars of 26 to 41 pixels, which are pictures of 20 in most sets; 32 from 42 on. Plasma takes the largest of 16, 22, 32 and 48 that fits between the margins of a task's button, so low bars have narrower ones (`beside_icons`) |
