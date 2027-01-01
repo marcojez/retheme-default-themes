@@ -420,6 +420,11 @@ SETS: dict[str, Callable[[], Files]] = {
     "Mother": lambda: vectors.glowing("#5fe39c", "#ffb84a", "Mother", things="#7cc4e8"),
     # the colours of the maps: blue, white, green, amber and red
     "WOPR": lambda: vectors.glowing("#4ad2fe", "#ff5a46", "WOPR", things="#52e981", pages="#d9d9ed", devices="#ffa040"),
+    "WOPR light": lambda: vectors.tiles(
+        "WOPR light (retheme)", "Grey sheet metal, folders of brown paper, and the colours of lamps",
+        dict(zip(_NAMES, "#b03226 #b5622a #a97a14 #55784c #4b7779 #7d6077 #54718a #62686c".split(), strict=True)),
+        dict(zip(_NAMES, "#a8271c #9a4c16 #865c00 #3f6a36 #2f6567 #6d4c67 #34597a #55595c".split(), strict=True)),
+        folder=("#a8894f", "#cfb47a"), page=("#fbf8ef", "#cbc4b3"), ink="#4a4238", light="#fbf8ef", dark=False),
     "Magi": lambda: vectors.tiles(
         "Magi (retheme)", "Black and red cells with orange lines around them", dict.fromkeys(_NAMES, "#26100a"),
         dict.fromkeys(_NAMES, "#ffa24a"), folder=("#8c2616", "#e04430"), page=("#ffb468", "#ffdcb4"), ink="#120200", light="#ffa24a",

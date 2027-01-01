@@ -54,7 +54,7 @@ class Bar:
 
 
 def _taskbar(size: int, clear: bool = False) -> tuple[Bar, ...]:
-    """Icons have 22 pixels in bars of 26 to 41, with pictures of 20 in most sets, and 32 from 42 on."""
+    """Icons have 22 pixels in bars of 26 to 39, with pictures of 20 in most sets. In one of 40, those of 32 fit."""
     return (Bar("bottom", size, "start tasks tray clock", clear=clear),)
 
 
@@ -66,7 +66,7 @@ _STATUS = (Bar("bottom", 36, "start tasks tray clock"),)
 LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "win95": _taskbar(32),  # its icons have 22 pixels, which have to fit between the edges of the buttons
     "win31": (Bar("bottom", 44, "start windows minimized gap tray clock"),),
-    "luna": _taskbar(30),
+    "luna": _taskbar(38),  # 30 with icons of 16 in the originals
     "winvista": _taskbar(38, clear=True),
     "win7": (Bar("bottom", 48, "start icons tray date peek", clear=True),),
     "mac": (Bar("top", 26, "start menus gap clock tray windows"),),
@@ -89,6 +89,7 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "dos": _MENU_AND_STATUS, "tab": _taskbar(30), "teletext": _taskbar(34),
     "flat": (Bar("top", 30, "start pager tasks tray clock"),), "contrast": _taskbar(48), "paper": _taskbar(34), "instrument": _STATUS,
     "warroom": _taskbar(38),  # the row of lamps and numbers below the screens
+    "housing": _taskbar(38),
     "cells": (Bar("top", 36, "start tasks tray clock"),),
     # the menus in a box in the corner, only as wide as they are, the clock in another, and at the right side disks and the bin
     "geos": (Bar("top", 28, "start menus", align="start"), Bar("top", 28, "tray clock", align="end"), Bar("right", 64, "icons gap bin")),

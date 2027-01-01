@@ -13,6 +13,7 @@ others; `extras.py` fetches those.
 | Mother | `mother` | the same lines, green for folders and files, pale blue for the rest |
 | Magi | `magi` | the plain shapes in black and red, with orange lines around them |
 | WOPR | `wopr` | the same lines as in `grid` in the colours of the film's maps: folders blue, pages white, devices amber, warnings red, the rest green |
+| WOPR light | `wopr_light` | the plain shapes: folders like brown paper, programs in the grey of sheet metal and in muted colours |
 | Electronic paper | `epaper` | the plain shapes in greys, with thin dark lines around them |
 | High contrast, High contrast light | `high_contrast`; `high_contrast_light` | the same with a black line around every shape, light tiles or dark ones; the smallest have no line (`edge` in `vectors.tiles`) |
 | Teletext, Minitel | `teletext`; `minitel` | our pictures in teletext's eight colours, blue lines or cyan ones; the same as eight greys |

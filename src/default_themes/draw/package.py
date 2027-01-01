@@ -13,19 +13,19 @@ from default_themes.theme import Theme
 
 SPLASH = "org.kde.breeze.desktop"
 #: themes with one of their own, from ``data/splash``
-SPLASHES = {"wopr"}
+SPLASHES = {"wopr", "wopr_light"}
 #: programs with Kate's editor and its status bar, by the name they give Qt (``kvantum.build_editor``)
 EDITORS = "kate,kwrite,kdevelop,kile"
 #: how Alt+Tab shows the windows, by relief or by name: a row of icons, a list, ...
 SWITCHERS = {
     "win95": "big_icons", "win31": "big_icons", "luna": "big_icons", "winvista": "flipswitch",
     "win7": "thumbnail_grid", "beos": "big_icons", "motif": "big_icons", "next": "big_icons", "indigo": "big_icons", "lcars": "sidebar",
-    "grid": "coverswitch", "synthwave": "coverswitch", "synthwave_sunset": "coverswitch", "synthwave_night": "coverswitch", "cga": "big_icons", "screen": "big_icons", "geos": "big_icons", "ensemble": "big_icons", "mousedesk": "big_icons", "instrument": "sidebar", "warroom": "sidebar", "flat": "thumbnail_grid", "contrast": "big_icons",
+    "grid": "coverswitch", "synthwave": "coverswitch", "synthwave_sunset": "coverswitch", "synthwave_night": "coverswitch", "cga": "big_icons", "screen": "big_icons", "geos": "big_icons", "ensemble": "big_icons", "mousedesk": "big_icons", "instrument": "sidebar", "warroom": "sidebar", "housing": "sidebar", "flat": "thumbnail_grid", "contrast": "big_icons",
 }  # fmt: skip
 
 
 #: themes that are like no old system, by name or by relief
-MODERN = ("flat", "paper", "contrast", "grid", "lcars", "synthwave", "synthwave_sunset", "synthwave_night", "instrument", "warroom", "cells")
+MODERN = ("flat", "paper", "contrast", "grid", "lcars", "synthwave", "synthwave_sunset", "synthwave_night", "instrument", "warroom", "housing", "cells")
 
 #: How large Dolphin shows folders and files, by name or by relief: 32 pixels unless it is here. What counts is how high a
 #: folder is next to the capitals of its name (docs/themes.md): several old systems had 32 pixels with smaller letters than
@@ -99,7 +99,7 @@ def settings(t: Theme) -> dict[str, dict[str, dict[str, str | None]]]:
                 **decoration.choice(t),
                 "ButtonsOnLeft": t.recipe.buttons[0], "ButtonsOnRight": t.recipe.buttons[1],
                 "NoPlugin": "false",
-                "BorderSize": "Normal", "BorderSizeAuto": "false",
+                "BorderSize": decoration.borders(t), "BorderSizeAuto": "false",
             },
             # maximized windows keep their title bar, as in all of the originals; only a menu bar for all could replace it
             "Windows": {"BorderlessMaximizedWindows": "false"},

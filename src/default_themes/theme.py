@@ -622,6 +622,8 @@ RECIPES: dict[str, Recipe] = {
                    icons="Magi", buttons=("", "IAX"), terminal=("#070705", "#ffa24a"), needs=(ARCHIVO, IOSEVKA)),
     "wopr": Recipe("WOPR", relief="warroom", ui=Font(BEAM, 12), title=Font(BEAM, 12), mono=Font(BEAM, 12), icons="WOPR", buttons=("", "IAX"),
                    terminal=("#05070f", "#d9d9ed"), ansi=_WAR_ROOM, needs=(BEAM,)),
+    "wopr_light": Recipe("WOPR light", relief="housing", ui=Font(BEAM, 12), title=Font(BEAM, 12), mono=Font(BEAM, 12), icons="WOPR light",
+                         buttons=("M", "IAX"), terminal=("#171615", "#f2e6c6"), shell=("title", "title_text"), needs=(BEAM,)),
     "gruvbox": _known("Gruvbox dark", ("#282828", "#ebdbb2"), _GRUVBOX_DARK),
     "gruvbox_light": _known("Gruvbox light", ("#fbf1c7", "#3c3836"), _GRUVBOX_LIGHT),
     "nord": _known("Nord", ("#2e3440", "#d8dee9"), _NORD),

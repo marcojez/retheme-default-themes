@@ -800,7 +800,7 @@ def _flat(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 def _instrument(t: Theme) -> tuple[Frame, Draw, Callable]:
     """Two blue lines around everything, and a pale bar for the title of the active window."""
-    f = Frame(top=29, side=4, bottom=4, title=20, edge=(5, 4), button=(20, 18), gap=1, align="Center", title_side=3, button_top=1)
+    f = Frame(top=29, side=4, bottom=4, title=20, edge=(6, 3), button=(20, 18), gap=1, align="Center", title_side=3)
     f = replace(f, rows=tuple((*(bar,) * 27, t.bg, t.border) for bar in (t.title, t.caption)))
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
@@ -893,9 +893,76 @@ def _war_room(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+#: lamps at the left of the active window's bar: red, yellow or dark
+_LAMPS = ("ryo", "ory", "rro")
+
+
+def _housing(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Grey sheet metal; the round latches of the computer's doors; and lamps, which are off if the window is not active. They open the
+    window's menu."""
+    pad, r, high = 18, 8, 30
+    f = Frame(top=high, side=1, bottom=1, title=24, edge=(3, 3), button=(22, 20), button_top=2, gap=2, align="Left", pad=pad, title_side=6, text_gap=9,
+              corner=r + 2, own=True, menu=True)  # fmt: skip
+
+    def rows(active: bool) -> tuple[str, ...]:
+        metal = t.title if active else t.caption
+        return (mix(metal, WHITE, 0.45), *_blend(high - 3, (0, mix(metal, WHITE, 0.16)), (0.35, metal), (1, mix(metal, BLACK, 0.1))),
+                mix(metal, BLACK, 0.42))  # fmt: skip
+
+    f = replace(f, rows=((rows(True)[0], *rows(True)), (rows(False)[0], *rows(False))))
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        _soft(c, w, h, pad, r, 0.2 if active else 0.1)
+        x, y, fw, fh = pad, pad, w - 2 * pad, h - 2 * pad
+        line = mix(t.title, BLACK, 0.45) if active else t.border
+        _rows(c, x, y, fw, (line,) * high, r)
+        c.rect(x, y + high, fw, fh - high, line)
+        _rows(c, x + 1, y + 1, fw - 2, rows(active), r - 1)
+        c.rect(x + 1, y + high, fw - 2, fh - high - 1, t.bg)
+
+    def lamps(c: Canvas, active: bool, near: bool) -> None:
+        back = t.title if active else t.caption
+        lit = {"r": ("#ff4030", "#ffb0a0"), "y": ("#ffd23c", "#fff2b8"), "o": ("#4c4f51", "#85898b")}
+        for j, row in enumerate(_LAMPS):
+            for i, lamp in enumerate(row):
+                colour, shine = lit[lamp] if active or near else (mix(back, BLACK, 0.24), mix(back, WHITE, 0.3))
+                x, y, ring = 8 * i, 7 * j, mix(back, WHITE, 0.55) if near else mix(back, BLACK, 0.5 if active else 0.12)
+                c.rect(x + 1, y, 4, 6, ring)
+                c.rect(x, y + 1, 6, 4, ring)
+                c.rect(x + 1, y + 1, 4, 4, colour)
+                c.rect(x + 1, y + 1, 2, 1, shine)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        dull, off = "inactive" in state, state.startswith("deact")
+        back = t.caption if dull else t.title
+        if name == "menu":
+            return lamps(c, not dull, state.startswith(("hover", "pressed")))
+        plate, slot = mix(back, WHITE, 0.72 if not dull else 0.45), mix(back, BLACK, 0.62)
+        if state.startswith(("hover", "pressed")):
+            plate = {"close": "#ff5a48", "minimize": "#ffd23c"}.get(name, "#9fd08a")
+            plate, slot = mix(plate, BLACK, 0.2) if state.startswith("pressed") else plate, "#241f1a"
+        elif off:
+            plate, slot = mix(back, WHITE, 0.2), mix(back, BLACK, 0.2)
+        c.circle(11, 10.8, 9.2, mix(back, BLACK, 0.45))
+        c.circle(11, 10, 9, mix(plate, WHITE, 0.35))
+        c.circle(11, 10, 8, mix(plate, BLACK, 0.12))
+        if name == "minimize":  # the latch itself
+            c.rounded(5, 8, 12, 4, 1, slot)
+            c.rect(6, 9, 10, 1, mix(plate, WHITE, 0.5))
+            return
+        _centred(c, {"maximize": _LATCH_FULL, "restore": _LATCH_BACK, "close": _LATCH_CLOSE}.get(name, GLYPHS[name]), 22, 20, slot)
+
+    return f, draw, button
+
+
+_LATCH_FULL = ("########", "########", "##....##", "##....##", "##....##", "##....##", "########", "########")
+_LATCH_BACK = ("..######", "..######", "......##", "#####.##", "#####.##", "##.##...", "##.##...", "#####...")
+_LATCH_CLOSE = ("##....##", "###..###", ".######.", "..####..", "..####..", ".######.", "###..###", "##....##")
+
+
 def _sheet(t: Theme) -> tuple[Frame, Draw, Callable]:
     """A sheet with a thin line around it and no shadow; the active one is black, with a thick line below the title."""
-    f = Frame(top=29, side=1, bottom=1, title=20, edge=(5, 4), button=(20, 20), gap=3, align="Center", title_side=5)
+    f = Frame(top=29, side=1, bottom=1, title=20, edge=(4, 5), button=(20, 20), gap=3, align="Center", title_side=5)
     f = replace(f, rows=((*(t.title,) * 27, *(t.accent,) * 2), (*(t.caption,) * 28, t.border)))
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
@@ -1156,7 +1223,9 @@ def _cga(t: Theme) -> tuple[Frame, Draw, Callable]:
 def _screen(t: Theme) -> tuple[Frame, Draw, Callable]:
     """A line of inverted text, and a line around the window where a screen had none."""
     size = 23
-    f = Frame(top=size + 3, side=2, bottom=2, title=size, edge=(2, 1), button=(22, size), gap=0, title_side=0, text_gap=8)
+    # where the line has the bar's colour, one sees no line: the title is in the middle of both
+    title, edge = {"msdos": (24, (2, 0)), "amstrad_cpc": (23, (1, 2))}.get(t.id, (size, (2, 1)))
+    f = Frame(top=size + 3, side=2, bottom=2, title=title, edge=edge, button=(22, size), gap=0, title_side=0, text_gap=8)
 
     def draw(c: Canvas, w: int, h: int, active: bool) -> None:
         c.rect(0, 0, w, h, t.border if active else mix(t.border, t.bg, 0.45))
@@ -1258,8 +1327,8 @@ def _dos(t: Theme) -> tuple[Frame, Draw, Callable]:
 def _workbench(t: Theme) -> tuple[Frame, Draw, Callable]:
     """Amiga: a white bar with two blue lines, and gadgets of blue, white and orange. Workbench
     left out every fourth pixel of an inactive window's bar, which makes its lines wavy."""
-    f = Frame(top=28, side=4, bottom=4, title=24, edge=(2, 2), button=(24, 24), align="Left",
-              title_side=-2, text_gap=8)  # fmt: skip
+    f = Frame(top=28, side=2, bottom=2, title=24, edge=(2, 2), button=(24, 24), align="Left",
+              title_side=0, text_gap=8)  # fmt: skip
     lined = (5, 6, 7, 8, 15, 16, 17, 18)
 
     def rows(active: bool) -> tuple[str, ...]:
@@ -1304,7 +1373,7 @@ def _workbench(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 def _spectrum(t: Theme) -> tuple[Frame, Draw, Callable]:
     """A black bar over the Spectrum's four stripes."""
-    f = Frame(top=34, side=2, bottom=2, title=26, edge=(2, 6), button=(20, 20), button_top=3, gap=0,
+    f = Frame(top=34, side=2, bottom=2, title=26, edge=(1, 7), button=(20, 20), button_top=3, gap=0,
               title_side=2)  # fmt: skip
     stripes = ("#d70000", "#d7d700", "#00d700", "#00d7d7")
 
@@ -1441,7 +1510,7 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
 
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
-    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "instrument": _instrument, "cells": _cells, "warroom": _war_room, "contrast": _contrast,
+    "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "acme": _acme, "teletext": _teletext, "flat": _flat, "paper": _sheet, "instrument": _instrument, "cells": _cells, "warroom": _war_room, "housing": _housing, "contrast": _contrast,
     "geos": _geos, "ensemble": _ensemble, "mousedesk": _mousedesk, "cga": _cga, "screen": _screen, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
     "aero": _aero, "outline": _outline, "lcars": _lcars,
 }  # fmt: skip
