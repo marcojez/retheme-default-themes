@@ -1157,7 +1157,7 @@ DRAWN = {
     "cde_desert": _tiles(_DUNES, 0.09), "cde_orchid": _tiles(_PETALS, 0.08, "#ffffff"),
     "cde_grass": _tiles(_BLADES, 0.1), "norton": _plain, "turbo_pascal": _tiles(_SHADE, 0.22,
     "#ffffff"), "symantec": _tiles(_SHADE, 0.12, "#ffffff"), "dosshell": _tiles(_SHADE, 0.12),
-    "smalltalk": _tiles(_HALF, 0.42), "plan9": _plain, "riscos": _stone, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
+    "smalltalk": _tiles(_HALF, 0.42), "riscos": _stone, "irix": _plain, "irix_lavender": _speckled("#516286"), "irix_teal": _marbled,
     "irix_green": _speckled("#36866c"), "irix_plum": _wall, "os2_warp": _denim, "xerox_star": _tiles(_DASHES, 0.4, cell=4), "teletext": _index, "gruvbox": _groove, "gruvbox_light": _groove,
     "mother": _terrain, "magi": _honeycomb, "wopr_light": machine.machine, "synthwave": _sunset, "synthwave_sunset": _coast, "synthwave_night": _city, "synthwave_cga": _four_colours, "vaporwave": _pastel,
     "c64_geos": _tiles(("#.", ".#"), 0.56), "apple2_geos": _tiles(("#.", "#.", ".#", ".#"), 0.62, cell=4), "pc_geos": _dusk, "epaper": _etching,
@@ -1195,7 +1195,7 @@ LOCKED = {
     "msdos": _typed(("C:\\>",), wide=4, high=4, left=60, top=14, faint=0.3, cursor="line"),
     **dict.fromkeys(("winxp", "vaporwave", "synthwave", "synthwave_sunset"), _evening),
     **dict.fromkeys(("gruvbox_light", "nord_light", "solarized_light", "catppuccin_latte"), _night),
-    **dict.fromkeys(("macintosh", "smalltalk", "xerox_star", "atari_st", "riscos", "win31", "win95", "winvista", "win7", "nextstep", "plan9",
+    **dict.fromkeys(("macintosh", "smalltalk", "xerox_star", "atari_st", "riscos", "win31", "win95", "winvista", "win7", "nextstep",
                      "cde_broica", "cde_savannah", "cde_desert", "cde_orchid", "cde_grass", "irix_plum", "c64", "c64_geos", "apple2_geos",
                      "zx81", "zx_spectrum", "dosshell", "solarized", "catppuccin", "epaper", "synthwave_cga"), _dimmed),
 }

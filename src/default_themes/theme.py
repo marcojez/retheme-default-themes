@@ -225,7 +225,6 @@ VGA_TALL, MDA_TALL = "Retheme VGA Tall", "Retheme MDA Tall"
 MERLIN, SCREEN, SANS_BOLD = "Retheme Merlin 3", "Retheme Screen 3", "Retheme Sans 2 Bold"
 #: With a number since they changed: a font that is on a computer already is never replaced
 SWISS, SLANTED = "Retheme Swiss 4", "Retheme Swiss Slanted 3"
-GO_MONO = "Go Mono"
 OPERATOR, OPERATOR_MONO = "Retheme Operator 2", "Retheme Operator Mono 2"
 #: The letters of GEOS: thin and bold ones and those for terminals on PCs, and as they were on the C64 and the Apple II
 CAMPUS, BAY, PRAIRIE = "Retheme Campus", "Retheme Bay", "Retheme Prairie"
@@ -609,11 +608,6 @@ RECIPES: dict[str, Recipe] = {
         "Xerox Star-inspired", relief="star", ui=Font(OPERATOR, pixels=16), title=Font(OPERATOR, pixels=16),
         mono=Font(OPERATOR_MONO, pixels=16), icons="Xerox Star", terminal=("#ffffff", "#000000"),
         tooltip=("#ffffff", "#000000"), needs=(OPERATOR, OPERATOR_MONO), buttons=("X", "IA"),
-    ),
-    "plan9": Recipe(
-        "Plan 9-inspired", relief="acme", ui=Font("Retheme Go", 11), title=Font("Retheme Go", 11), mono=Font(GO_MONO, 11),
-        icons="Plan 9", terminal=("#ffffff", "#000000"), tooltip=("#eaffea", "#000000"), fonts=("Retheme-Go.ttf",),
-        needs=(GO_MONO,), buttons=("", "IAX"),
     ),
     # ---- modern
     "mother": Recipe("Mother", relief="instrument", ui=Font(WIDE_SLAB, 9.5), title=Font(WIDE_SLAB, 9.5), mono=Font(KODE, 10),

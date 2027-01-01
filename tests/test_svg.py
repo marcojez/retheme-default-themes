@@ -5,7 +5,7 @@ from default_themes.svg import Box, Sheet
 LIGHT, DARK, FACE = "#ffffff", "#000000", "#c0c0c0"
 
 
-def pixels(svg: str, name: str) -> dict[tuple[int, int], str]:
+def pixels(svg: str, name: str, holes: bool = False) -> dict[tuple[int, int], str]:
     """Rasterise an element made of whole-pixel rectangles; the first one fixes its bounds."""
     body = re.search(rf'<g id="{name}">(.*?)</g>', svg)[1]
     rects = re.findall(
@@ -20,7 +20,7 @@ def pixels(svg: str, name: str) -> dict[tuple[int, int], str]:
                 px = (int(x) - ox + i, int(y) - oy + j)
                 assert 0 <= px[0] < w and 0 <= px[1] < h, f"{name} draws outside its bounds"
                 out[px] = fill
-    assert len(out) == w * h, f"{name} has holes"
+    assert holes or len(out) == w * h, f"{name} has holes"
     return out
 
 
@@ -43,6 +43,37 @@ def test_edges():
     assert [pixels(svg, "b-bottom")[0, y] for y in range(3)] == [FACE, FACE, DARK]
     assert [pixels(svg, "b-left")[x, 0] for x in range(3)] == [LIGHT, FACE, FACE]
     assert [pixels(svg, "b-right")[x, 0] for x in range(3)] == [FACE, FACE, DARK]
+
+
+def test_a_slider_inside_its_slot():
+    sheet = Sheet()
+    sheet.frame("b", Box(FACE, ((LIGHT, DARK),), 2, inset=1, aside=(2, 0)))
+    sheet.frame("s", Box(FACE, ((LIGHT, DARK),), 2, beside=True))
+    svg = sheet.text()
+
+    def row(name: str, y: int) -> list[str | None]:
+        found = pixels(svg, name, holes=True)
+        return [found.get((x, y)) for x in range(5)]
+
+    # all pieces are as thick as the widest side, and what is left out shows the slot
+    assert row("b-left", 0) == [None, None, None, LIGHT, FACE]
+    assert row("b-right", 0) == [FACE, FACE, FACE, DARK, None]
+    assert row("b-topleft", 0) == [None] * 5
+    assert row("b-topleft", 1) == [None, None, None, LIGHT, LIGHT]
+    assert row("b-topleft", 2) == [None, None, None, LIGHT, FACE]
+    # lines at the sides only: the slot goes on behind the arrows
+    assert pixels(svg, "s-topleft") == {(0, 0): LIGHT, (1, 0): FACE, (0, 1): LIGHT, (1, 1): FACE}
+    assert set(pixels(svg, "s-top").values()) == set(pixels(svg, "s-bottom").values()) == {FACE}
+
+
+def test_shade_across():
+    box = Box(FACE, (), 2, shade=((0, LIGHT), (1, DARK)), across=True)
+    sheet = Sheet()
+    sheet.frame("b", box)
+    svg = sheet.text()
+    assert set(pixels(svg, "b-left").values()) == {LIGHT} and set(pixels(svg, "b-right").values()) == {DARK}
+    x1, y1, x2, y2 = (float(v) for v in re.search(r'<linearGradient id="\w+" x1="(.*?)" y1="(.*?)" x2="(.*?)" y2="(.*?)"', svg).groups())
+    assert x1 < x2 and y1 == y2
 
 
 def test_elements_do_not_overlap():

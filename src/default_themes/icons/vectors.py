@@ -363,12 +363,3 @@ def star(title: str, comment: str) -> Files:
     shelf.lines()
     shelf.same(64, 96, 128, 256)
     return shelf.finish(title, comment, (OURS, LINES), LICENCES)
-
-
-def pale(title: str, comment: str, **paint: tuple[str, str]) -> Files:
-    """Areas in pale colours with a line in a darker shade."""
-
-    def draw(name: str, size: int) -> str:
-        return _outlined(name, width=2, size=size, **paint)
-
-    return _set(draw, title, comment, dark=False)

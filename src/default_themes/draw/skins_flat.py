@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import replace
 
-from default_themes.draw.skins import Skin, states, text_colours
+from default_themes.draw.skins import Skin, states, text_colours, turned
 from default_themes.colour import BLACK, WHITE, contrast, legible, mix
 from default_themes.svg import Box, Canvas, draw_box
 from default_themes.theme import Theme, shell_theme, tooltip_colours
@@ -278,7 +278,8 @@ _X = ("#........#", ".#......#.", "..#....#..", "...#..#...", "....##....", "...
       "...#..#...", "..#....#..", ".#......#.", "#........#")  # fmt: skip
 
 
-def one_bit(t: Theme, *, width: int = 1, radius: int = 0, thick_focus: int = 0, scroll: int = 16) -> Skin:
+def one_bit(t: Theme, *, width: int = 1, radius: int = 0, thick_focus: int = 0, scroll: int = 16,
+            mark: tuple[str, ...] = ()) -> Skin:  # fmt: skip
     """Black lines on white, and what is chosen inverted. The only grey is behind scroll bars,
     where these computers alternated black and white pixels."""
     ink, paper = t.text, t.bg
@@ -348,6 +349,9 @@ def one_bit(t: Theme, *, width: int = 1, radius: int = 0, thick_focus: int = 0, 
         c.rect(1, 1, scroll - 2, scroll - 2, t.button)
         fill = ink if state == "pressed" else t.button
         colour = t.dim if state == "disabled" else ink
+        if mark:
+            _hollow(c, turned(mark, way), scroll, colour, state == "pressed")
+            return
         shape = [(8, 3), (13, 8), (10, 8), (10, 13), (6, 13), (6, 8), (3, 8)]
         small = [(8, 4.4), (10.6, 7), (9, 7), (9, 12), (7, 12), (7, 7), (5.4, 7)]
         turn = {
@@ -423,9 +427,7 @@ def mousedesk(t: Theme) -> Skin:
         colour = t.dim if state == "disabled" else ink
         down = state == "pressed"
         draw_box(c, 0, 0, 22, 22, Box(colour if down else pale if state == "focused" else t.button, line, 3, high=True))
-        rows = _HOLLOW["up" if way in ("up", "down") else "left"]
-        rows = rows[::-1] if way == "down" else tuple(row[::-1] for row in rows) if way == "right" else rows
-        c.bitmap(tuple(row for row in rows for _ in (0, 1)), 4, 4, paper if down else colour)
+        _hollow(c, turned(_twice(_MOUSEDESK), way), 22, paper if down else colour)
 
     panel = {name: lined(box) for name, box in skin.panel.items()}
     panel |= {"normal": Box(t.bar, (), 3, opacity=0.0), "minimized": Box(t.bar, (), 3, opacity=0.0), "hover": lined(Box(pale, line, 3)),
@@ -433,22 +435,35 @@ def mousedesk(t: Theme) -> Skin:
     return replace(skin, boxes=boxes, check=check, radio=radio, handle=handle, scroll_draw=arrow, scroll_width=22, panel=panel)
 
 
-#: hollow arrows; each row is two dots high
-_HOLLOW = {
-    "up": ("......##......", ".....#..#.....", "....#....#....", "..##......##..", "..###....###..", "....#....#....", "....######...."),
-    "left": (".....##.......", "...##.#.......", ".##...#######.", "#...........#.", ".##...#######.", "...##.#.......", ".....##......."),
-}  # fmt: skip
+#: the hollow arrows on scroll bars, upwards; GEM's and MouseDesk's lines were two dots wide and high
+_MACINTOSH = ("......#......", ".....#.#.....", "....#...#....", "...#.....#...", "..#.......#..", ".#.........#.", "####.....####",
+              "...#.....#...", "...#.....#...", "...#.....#...", "...#######...")  # fmt: skip
+_GEM = ("...##...", "..####..", ".##..##.", "##....##", "###..###", "..#..#..", "..#..#..", "..####..")
+_MOUSEDESK = ("....#....", "...#.#...", "..#...#..", ".#.....#.", "###...###", "..#...#..", "..#...#..", "..#####..")
+
+
+def _twice(rows: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple("".join(dot * 2 for dot in row) for row in rows for _ in (0, 1))
+
+
+def _hollow(c: Canvas, rows: tuple[str, ...], size: int, ink: str, full: bool = False) -> None:
+    """An arrow in the middle of a scroll bar's button; ``full``: inside too."""
+    if full:
+        rows = tuple("." * row.index("#") + "#" * (row.rindex("#") - row.index("#") + 1) for row in rows)
+    c.bitmap(rows, (size - max(map(len, rows))) // 2, (size - len(rows)) // 2, ink)
+
+
 _RING = ("....######....", "....######....", "..##......##..", "..##......##..", *(".#..........#.",) * 6, "..##......##..", "..##......##..",
          "....######....", "....######....")  # fmt: skip
 _DOT = (".####.", ".####.", "######", "######", ".####.", ".####.")
 
 
 def mac(t: Theme) -> Skin:
-    return one_bit(t, radius=4, thick_focus=1)
+    return one_bit(t, radius=4, thick_focus=1, mark=_MACINTOSH)
 
 
 def gem(t: Theme) -> Skin:
-    return one_bit(t, thick_focus=1, scroll=20)
+    return one_bit(t, thick_focus=1, scroll=20, mark=_twice(_GEM))
 
 
 def geos(t: Theme) -> Skin:
@@ -563,65 +578,6 @@ def star(t: Theme) -> Skin:
                           "normal": Box(t.bar, line, 3, 3), "hover": Box(t.hover, line, 3, 3),
                           "focus": Box(bar, line, 3, 3), "minimized": Box(t.bar, ((bar, bar),), 3, 3),
                           "attention": Box(t.hover, line * 2, 3, 3)})  # fmt: skip
-
-
-#: what draw.h calls DYellowgreen (around text), DMedgreen and DDarkgreen (around menus, and what is chosen there)
-_OLIVE, _LEAF, _FOREST = "#99994c", "#88cc88", "#448844"
-
-
-def acme(t: Theme) -> Skin:
-    """Plan 9: text on pale yellow, lines with commands on pale blue, menus on pale green, and a line around each."""
-    skin, line, hot = outline(t), t.border, t.accent
-
-    def box(fill: str, edge: str = "", width: int = 1) -> Box:
-        return Box(fill, ((edge, edge),) * width if edge else (), 2)
-
-    faint = mix(t.view, t.highlight, 0.4)
-    boxes = {
-        **skin.boxes, "button": states(box(t.button, line), box(t.hover, line), box(hot, hot), box(t.section, line)),
-        "tool": states(box(t.bar), box(t.hover), box(hot), box(t.section, line)),
-        "field": states(box(t.frame, _OLIVE), box(t.frame, hot, 2)), "common": states(box(t.bg, line)),
-        "group": states(box(t.bg, line)), "tabframe": states(box(t.bg, line)),
-        "tab": states(box(t.bar, line), box(t.hover, line), None, box(t.section, line)),
-        "item": states(box(t.view), box(faint), box(t.highlight), box(t.highlight)),
-        "menu": states(box(t.popup, _LEAF, 2)), "menuitem": states(box(_FOREST)), "menubaritem": states(box(_FOREST)),
-        "tooltip": states(box(t.popup, _LEAF)), "header": states(Box(t.bar, ((t.bar, line),), 2), Box(t.hover, ((t.hover, line),), 2)),
-        "groove": states(box(_OLIVE)), "thumb": states(box(t.view, _OLIVE), box(t.highlight, _OLIVE), box(WHITE, _OLIVE)),
-        "slider": states(box(_OLIVE)), "progress": states(box(t.frame, _OLIVE)), "bar": states(box(hot)),
-    }  # fmt: skip
-    plain, chosen = text_colours(t.text), text_colours(t.text, t.popup)
-    text = {**skin.text, "PanelButtonCommand": plain, "PanelButtonTool": plain, "ToolbarButton": plain, "Tab": plain,
-            "ItemView": plain, "HeaderSection": plain, "MenuItem": chosen, "MenuBarItem": chosen}  # fmt: skip
-
-    def shade(state: str, colour: str) -> str:
-        return mix(colour, t.bg, 0.6) if state == "disabled" else colour
-
-    def check(c: Canvas, mark: str, state: str) -> None:
-        c.rect(0, 0, 14, 14, shade(state, hot if state == "focused" else _OLIVE))
-        c.rect(1, 1, 12, 12, t.frame)
-        if mark == "checked":
-            c.rect(3, 3, 8, 8, shade(state, t.text))
-        elif mark == "tristate":
-            c.rect(3, 6, 8, 2, shade(state, t.text))
-
-    def radio(c: Canvas, on: bool, state: str) -> None:
-        c.circle(7, 7, 7, shade(state, hot if state == "focused" else _OLIVE))
-        c.circle(7, 7, 6, t.frame)
-        if on:
-            c.circle(7, 7, 3.5, shade(state, t.text))
-
-    def handle(c: Canvas, state: str) -> None:
-        c.rect(1, 1, 10, 16, shade(state, _OLIVE))
-        c.rect(2, 2, 8, 14, t.highlight if state in ("focused", "pressed") else t.frame)
-
-    marks = {"normal": t.text, "focused": t.text, "pressed": t.text, "disabled": mix(t.dim, t.bg, 0.5)}
-    panel = {
-        "panel": Box(t.bar, ((t.bar, line),), 1), "popup": box(t.popup, _LEAF, 2), "tooltip": box(t.popup, _LEAF, 1),
-        "normal": box(t.bar), "hover": box(t.hover), "focus": box(t.section), "minimized": box(t.bar),
-        "attention": box("#ffaaaa"), "progress": box(mix(t.bar, hot, 0.5)),
-    }  # fmt: skip
-    return replace(skin, boxes=boxes, tab_strip=None, text=text, check=check, radio=radio, handle=handle, arrow=marks, flat_arrow=marks,
-                   header_line=line, panel=panel, general={**skin.general, "combo_as_lineedit": False})  # fmt: skip
 
 
 # ------------------------------------------------------------------ text screens (DOS programs)
@@ -1136,6 +1092,6 @@ def clear(t: Theme) -> Skin:
 
 
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
-    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "mousedesk": mousedesk, "cga": cga, "screen": cga, "dos": dos, "tab": smalltalk, "star": star, "acme": acme, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "warroom": war_room, "housing": housing, "contrast": clear,
+    "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "mousedesk": mousedesk, "cga": cga, "screen": cga, "dos": dos, "tab": smalltalk, "star": star, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "warroom": war_room, "housing": housing, "contrast": clear,
     "workbench": workbench, "spectrum": outline,
 }  # fmt: skip

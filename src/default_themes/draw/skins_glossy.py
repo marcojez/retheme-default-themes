@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 
-from default_themes.draw.skins import Skin, states, text_colours
+from default_themes.draw.skins import Skin, states, text_colours, turned
 from default_themes.colour import BLACK, WHITE, legible, mix
 from default_themes.svg import Box, Canvas, draw_box
 from default_themes.theme import Theme, tooltip_colours
@@ -68,9 +69,11 @@ def luna(t: Theme) -> Skin:
     held = Box(shade, (line,), 4, r, shade=fade(mix(t.bg, BLACK, 0.16), t.bg))
     tool = Box(t.bg, (), 4, r)
     soft = Box(WHITE, ((grey, grey),), 4, r, shade=fade(WHITE, t.bg))
-    thumb = Box(blue, ((WHITE, WHITE), (mix(blue, t.highlight, 0.35),) * 2), 3, 2,
-                shade=fade(mix(blue, WHITE, 0.35), blue))  # fmt: skip
-    hot_thumb = Box(mix(blue, WHITE, 0.3), thumb.rings, 3, 2)
+    # on scroll bars the light comes from the left: a shade below and at the right, then white all round
+    trough = mix(t.bg, WHITE, 0.3)
+    thumb = Box(blue, ((trough, mix(blue, mix(grey, t.highlight, 0.5), 0.5)), (WHITE, WHITE), (mix(blue, t.highlight, 0.08),) * 2), 3, 3,
+                shade=fade(mix(blue, WHITE, 0.3), blue), across=True)  # fmt: skip
+    hot_thumb = Box(mix(blue, WHITE, 0.3), thumb.rings, 3, 3, shade=fade(mix(blue, WHITE, 0.6), mix(blue, WHITE, 0.25)), across=True)
     select = Box(t.highlight)
     leaf = "#3fc83c"
     boxes = {
@@ -102,8 +105,8 @@ def luna(t: Theme) -> Skin:
         "toolbar": states(Box(t.bar, (), 0)),
         "dock": states(Box(t.bg)),
         "titlebar": states(Box(t.caption), Box(t.title)),
-        "thumb": states(thumb, hot_thumb, Box(mix(blue, t.highlight, 0.25), thumb.rings, 3, 2)),
-        "groove": states(Box(mix(WHITE, t.bg, 0.35))),
+        "thumb": states(thumb, hot_thumb, replace(thumb, fill=mix(blue, t.highlight, 0.25), shade=())),
+        "groove": states(Box(trough, ((trough, trough),), 1, shade=fade(mix(trough, WHITE, 0.3), mix(trough, WHITE, 0.9)), across=True, beside=True)),
         "slider": states(Box(mix(WHITE, t.bg, 0.4), ((grey, WHITE),), 2, 2)),
         "progress": states(Box(WHITE, ((mix(t.dim, WHITE, 0.2),) * 2,), 3, r)),
         "bar": states(Box(leaf, (), 0, shade=fade(mix(leaf, WHITE, 0.75), leaf, leaf,
@@ -144,14 +147,14 @@ def luna(t: Theme) -> Skin:
     def ridges(c: Canvas, state: str) -> None:
         """Four fine grooves across the scroll bar's slider."""
         for y in range(0, 8, 2):
-            c.rect(0, y, 8, 1, mix(blue, WHITE, 0.7))
-            c.rect(1, y + 1, 8, 1, mix(blue, t.highlight, 0.4))
+            c.rect(1, y, 7, 1, mix(blue, WHITE, 0.7))
+            c.rect(2, y + 1, 7, 1, mix(blue, t.highlight, 0.4))
 
     def scroll(c: Canvas, way: str, state: str) -> None:
-        box = {"focused": hot_thumb, "disabled": Box(t.bg, thumb.rings, 3, 2)}.get(state, thumb)
+        box = {"focused": hot_thumb, "disabled": Box(t.bg, thumb.rings, 3, 3)}.get(state, thumb)
+        c.rect(0, 0, 21, 21, trough)
         draw_box(c, 0, 0, 21, 21, box)
-        rows = _ANGLE if way in ("up", "left") else _ANGLE[::-1]
-        rows = rows if way in ("up", "down") else tuple("".join(column) for column in zip(*rows))
+        rows = turned(_ANGLE, way)
         c.bitmap(rows, (21 - len(rows[0])) // 2, (21 - len(rows)) // 2,
                  grey if state == "disabled" else mix(navy, blue, 0.2))  # fmt: skip
 
@@ -231,9 +234,11 @@ def aero(t: Theme) -> Skin:
         "toolbar": states(Box(t.bar, (), 0, shade=fade(mix(t.section, WHITE, 0.55), t.section))),
         "dock": states(Box(t.bg)),
         "titlebar": states(Box(t.caption), Box(t.title)),
-        "thumb": states(Box(face, ((grey, grey), (WHITE, WHITE)), 3, 2, shade=fade(WHITE, pale)),
-                        Box(cool, blue, 3, 2, shade=glass(cool)),
-                        Box(held.fill, held.rings, 3, 2)),
+        # shaded from left to right, with a hard edge in the middle, and a little room around it
+        "thumb": states(Box(face, ((mix(grey, WHITE, 0.15),) * 2, (mix(WHITE, BLACK, 0.03), mix(WHITE, BLACK, 0.18))), 3, 2, inset=1, across=True, shade=(
+                            (0, mix(WHITE, BLACK, 0.04)), (0.48, mix(WHITE, BLACK, 0.08)), (0.5, mix(WHITE, BLACK, 0.14)), (1, mix(WHITE, BLACK, 0.24)))),
+                        Box(cool, blue, 3, 2, inset=1, across=True, shade=glass(cool)),
+                        Box(held.fill, held.rings, 3, 2, inset=1, across=True, shade=held.shade)),
         "groove": states(Box(mix(t.bg, WHITE, 0.2))),
         "slider": states(Box(mix(t.bg, BLACK, 0.06), ((grey, WHITE),), 2, 2)),
         "progress": states(Box(pale, ((grey, grey),), 3, r,
@@ -273,13 +278,19 @@ def aero(t: Theme) -> Skin:
         box = {"focused": lit, "pressed": held}.get(state, button)
         draw_box(c, 0, 0, 11, 19, Box(box.fill, box.rings, 3, 2, shade=box.shade))
 
+    def grip(c: Canvas, state: str) -> None:
+        for y in (1, 4, 7):
+            for lower, ends in ((0, (0.77, 0.3)), (1, (0.55, 0.2))):
+                c.rect(1, y + lower, 7, 1, c.linear(1, 0, 8, 0, [(0, mix(WHITE, BLACK, ends[0]), 1), (0.3, mix(WHITE, BLACK, ends[0] * 0.68), 1),
+                                                                 (1, mix(WHITE, BLACK, ends[1]), 1)]))  # fmt: skip
+
     def scroll(c: Canvas, way: str, state: str) -> None:
         from default_themes.draw.kvantum import ARROWS
 
         c.rect(0, 0, 17, 17, mix(t.bg, WHITE, 0.2))
         if state in ("focused", "pressed"):
             box = lit if state == "focused" else held
-            draw_box(c, 0, 0, 17, 17, Box(box.fill, box.rings, 3, 2, shade=box.shade))
+            draw_box(c, 1, 1, 15, 15, Box(box.fill, box.rings, 3, 2, shade=box.shade, across=way in ("up", "down")))
         rows = ARROWS[way]
         c.bitmap(rows, (17 - max(map(len, rows))) // 2, (17 - len(rows)) // 2,
                  mix(grey, WHITE, 0.4) if state == "disabled" else mix(t.text, WHITE, 0.25))  # fmt: skip
@@ -308,7 +319,7 @@ def aero(t: Theme) -> Skin:
         general={"scroll_arrows": True, "layout_spacing": 6,
                  "menu_separator_height": 6},
         check=check, radio=radio, check_size=13, handle=handle, handle_size=(11, 19),
-        scroll_width=17, scroll_draw=scroll, tab_lift=2, header_line=pale,
+        scroll_width=17, scroll_draw=scroll, grip=grip, tab_lift=2, header_line=pale,
     )  # fmt: skip
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import replace
 
-from default_themes.draw.skins import Skin, states, text_colours
+from default_themes.draw.skins import Skin, slot, states, text_colours, turned
 from default_themes.colour import BLACK, WHITE, legible, mix, rgb
 from default_themes.svg import Box, Canvas, draw_box
 from default_themes.theme import Theme, tooltip_colours
@@ -169,7 +169,7 @@ def ensemble(t: Theme) -> Skin:
         return Box(fill, ((line, WHITE),) * lines, max(size, lines))
 
     select, held = Box(t.highlight), mix(face, BLACK, 0.1)
-    skin = motif(t)
+    skin, groove = motif(t), replace(down(well, 1, 1), beside=True)
     boxes = skin.boxes | {
         "button": states(up(face), up(lit), down(held)), "tool": states(up(face, 1), up(lit, 1), down(held, 1)),
         "field": states(Box(t.frame, ((BLACK, BLACK),), 3), Box(t.frame, ((BLACK, BLACK),) * 2, 3)),
@@ -178,29 +178,29 @@ def ensemble(t: Theme) -> Skin:
         "item": states(Box(t.view, (), 2), Box(mix(t.view, face, 0.4), (), 2), Box(t.highlight, (), 2), Box(line, (), 2)),
         "menu": states(up(t.popup)), "menuitem": states(select), "menubar": states(up(t.bar, 1, 2)), "menubaritem": states(select),
         "header": states(up(t.heading, 1), up(lit, 1), down(held, 1)), "toolbar": states(Box(t.bar, (), 0)),
-        "titlebar": states(up(t.caption, 1), up(t.title, 1)), "thumb": states(up(face, 1), up(lit, 1), up(lit, 1)),
-        "groove": states(down(well, 1, 1)), "slider": states(down(well, 1)), "progress": states(down(well, 1)), "bar": states(up(t.accent, 1)),
+        "titlebar": states(up(t.caption, 1), up(t.title, 1)), "thumb": states(*(replace(up(fill, 1), aside=(1, 1)) for fill in (face, lit, lit))),
+        "groove": states(groove), "slider": states(down(well, 1)), "progress": states(down(well, 1)), "bar": states(up(t.accent, 1)),
     }  # fmt: skip
 
     def arrow(c: Canvas, way: str, state: str) -> None:
         """A raised triangle in the trough."""
-        c.rect(0, 0, 18, 18, well)
-        turn = {
-            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 18 - y), "left": lambda x, y: (y, x), "right": lambda x, y: (18 - y, x),
-        }[way]  # fmt: skip
-        tip, left, right = (turn(*at) for at in ((9, 2), (2, 16), (16, 16)))
-        c.polygon([tip, left, right], well if state == "disabled" else lit if state == "focused" else face)
-        for a, b in ((tip, left), (left, right), (right, tip)):
-            x, y = (a[0] + b[0]) / 2 - 9, (a[1] + b[1]) / 2 - 9
-            inner = [(px + (9 - px) * 0.2, py + (9 - py) * 0.2) for px, py in (b, a)]
-            c.polygon([a, b, *inner], WHITE if (x + y < 0) != (state == "pressed") else line)
+        slot(c, way, 14, groove)
+        _peak(c, way, 14, sides(state))
+
+    def sides(state: str) -> tuple[str, str, str]:
+        fill = well if state == "disabled" else lit if state == "focused" else face
+        return (fill, line, WHITE) if state == "pressed" else (fill, WHITE, line)
+
+    def drop(c: Canvas, state: str) -> None:
+        c.rect(0, 0, 16, 16, well)
+        _peak(c, "down", 16, sides(state))
 
     def handle(c: Canvas, state: str) -> None:
         draw_box(c, 0, 0, 16, 24, up(lit if state == "focused" else face))
 
     white = text_colours(t.text, t.highlight_text)
     return replace(
-        skin, boxes=boxes, scroll_draw=arrow, scroll_width=18, handle=handle,
+        skin, boxes=boxes, scroll_draw=arrow, drop_draw=drop, scroll_width=14, handle=handle,
         text={**skin.text, "ItemView": text_colours(t.text, t.text, t.highlight_text, WHITE), "MenuItem": white, "MenuBarItem": white},
         panel=skin.panel | {
             "panel": up(t.bar), "popup": up(t.popup, 2, 4), "normal": up(t.bar), "hover": up(lit), "focus": down(held),
@@ -212,6 +212,10 @@ def ensemble(t: Theme) -> Skin:
 # ------------------------------------------------------------------ OS/2
 
 
+#: on the buttons of OS/2's scroll bars, upwards
+_WEDGE = ("..##..", ".####.", "######")
+
+
 def presenter(t: Theme) -> Skin:
     """OS/2 Warp 4: thick bevels in a groove, coloured tabs, dark blue in menus and grey where something is chosen."""
     skin, face, grey = win95(t), t.button, t.border
@@ -220,7 +224,7 @@ def presenter(t: Theme) -> Skin:
     held = Box(mix(face, BLACK, 0.08), (groove, sunk, sunk), 4)
     line = (BLACK, BLACK)
     key, pressed = Box(face, (line, bevel), 3), Box(mix(face, BLACK, 0.08), (line, sunk), 3)
-    slab = Box(face, (bevel, bevel), 3)
+    slab = Box(face, (bevel, bevel), 2, aside=(1, 1))
     blue, cloth = Box(t.accent), mix(face, WHITE, 0.12)
     boxes = {
         **skin.boxes, "button": states(up, lit, held, held), "tool": states(key, Box(t.hover, (line, bevel), 3), pressed, pressed),
@@ -231,7 +235,7 @@ def presenter(t: Theme) -> Skin:
         "item": states(Box(t.view, (), 1), Box(mix(t.view, grey, 0.15), (), 1), Box(t.highlight, (), 1), Box(t.highlight, (), 1)),
         "menu": states(Box(t.popup, ((WHITE, BLACK),), 2)), "menuitem": states(blue), "menubaritem": states(blue),
         "header": states(Box(face, (bevel,), 2), Box(t.hover, (bevel,), 2), Box(face, (sunk,), 2)),
-        "thumb": states(slab), "groove": states(Box(cloth, ((grey, WHITE),), 1)), "slider": states(Box(cloth, (sunk,), 2)),
+        "thumb": states(slab), "groove": states(Box(cloth, ((grey, WHITE),), 1, beside=True)), "slider": states(Box(cloth, (sunk,), 2)),
         "progress": states(Box(face, (sunk,), 2)), "bar": states(blue), "toolbar": states(Box(t.bg)),
     }  # fmt: skip
 
@@ -246,9 +250,13 @@ def presenter(t: Theme) -> Skin:
             c.rect(4, 6, 5, 2, ink)
 
     def ridges(c: Canvas, state: str) -> None:
-        for y in range(0, 10, 2):
-            c.rect(1, y, 5, 1, BLACK)
-            c.rect(1, y + 1, 5, 1, WHITE)
+        for y in range(0, 12, 2):
+            c.rect(2, y, 4, 1, BLACK)
+            c.rect(2, y + 1, 4, 1, WHITE)
+
+    def drop(c: Canvas, state: str) -> None:
+        draw_box(c, 0, 0, 16, 16, Box(face, (sunk, sunk) if state == "pressed" else (bevel, bevel), 2))
+        c.bitmap(turned(_WEDGE, "down"), 5, 7, grey if state == "disabled" else BLACK)
 
     on_blue = text_colours(t.text, WHITE)
     down = Box(mix(face, BLACK, 0.1), ((grey, WHITE),), 3)
@@ -259,8 +267,9 @@ def presenter(t: Theme) -> Skin:
         "progress": Box(mix(face, t.accent, 0.3), ((WHITE, BLACK),), 3),
     }  # fmt: skip
     return replace(
-        skin, boxes=boxes, text={**skin.text, "MenuItem": on_blue, "MenuBarItem": on_blue}, check=check, grip=ridges,
-        scroll_button=slab, panel=panel, progress_block=None)  # fmt: skip
+        skin, boxes=boxes, text={**skin.text, "MenuItem": on_blue, "MenuBarItem": on_blue}, check=check, grip=ridges, grip_size=(8, 12),
+        scroll_width=14, scroll_button=slab, drop_draw=drop, scroll_marks={way: turned(_WEDGE, way) for way in ("up", "down", "left", "right")},
+        panel=panel, progress_block=None)  # fmt: skip
 
 
 # ------------------------------------------------------------------ RISC OS
@@ -284,8 +293,8 @@ def riscos(t: Theme) -> Skin:
         "item": states(Box(t.view, (), 1), Box(t.hover, (), 1), Box(t.highlight, (), 1), Box("#303030", (), 1)),
         "menu": states(Box(t.popup, line, 2)), "menuitem": states(chosen), "menubaritem": states(chosen),
         "header": states(up, lit, held), "toolbar": states(Box(t.bar)), "tooltip": states(Box(t.recipe.tooltip[0], line, 2)),
-        "thumb": states(slab, Box(t.hover, ((WHITE, dark),), 3), Box(t.hover, ((WHITE, dark),), 3)),
-        "groove": states(Box(dark, line, 1)), "slider": states(Box(dark, line, 1)),
+        "thumb": states(*(Box(fill, (*line, (mix(fill, WHITE, 0.6), dark)), 3, aside=(3, 3)) for fill in (grey, t.hover, t.hover))),
+        "groove": states(Box(mix(face, BLACK, 0.3), line, 1, beside=True)), "slider": states(Box(dark, line, 1)),
         "progress": states(field), "bar": states(Box("#d00000", line, 1)),
     }  # fmt: skip
 
@@ -336,6 +345,10 @@ _CROSS = ("#.......#", ".#.....#.", "..#...#..", "...#.#...", "....#....", "...#
           ".#.....#.", "#.......#")  # fmt: skip
 
 
+#: on the buttons of Windows 3.1's scroll bars, upwards
+_STEM = ("...#...", "..###..", ".#####.", "#######", "..###..", "..###..", "..###..")
+
+
 def win31(t: Theme) -> Skin:
     """White windows with black lines; only buttons and scroll bars stand out."""
     face, text = t.button, t.text
@@ -368,7 +381,7 @@ def win31(t: Theme) -> Skin:
         "dock": states(Box(t.bg)),
         "titlebar": states(Box(t.caption), Box(t.title)),
         "thumb": states(Box(face, (line, (WHITE, shadow)), 3)),
-        "groove": states(Box(mix(face, WHITE, 0.35))),
+        "groove": states(Box(face, (line,), 1, beside=True)),
         "slider": states(Box(mix(face, WHITE, 0.35), (line,), 2)),
         "progress": states(Box(t.frame, (line,), 1)),
         "bar": states(select),
@@ -412,7 +425,7 @@ def win31(t: Theme) -> Skin:
         },
         sections={"ComboBox": {"frame.element": "lineedit", "interior.element": "lineedit"}},
         check=check, radio=radio, check_size=13, handle=handle, handle_size=(13, 19),
-        scroll_width=17, scroll_button=thin, arrow=inks, flat_arrow=inks, bevelled=False,
+        scroll_width=17, scroll_button=thin, scroll_marks={way: turned(_STEM, way) for way in ("up", "down", "left", "right")}, arrow=inks, flat_arrow=inks, bevelled=False,
         header_line=None,
         panel={
             "panel": Box(face, (line, (WHITE, shadow)), 3), "popup": Box(t.popup, (line,), 4),
@@ -443,11 +456,28 @@ def sunken(fill: str, around: str, n: int = 2, size: int = 3) -> Box:
     return Box(fill, ((dark, light),) * n, size)
 
 
+def _peak(c: Canvas, way: str, size: int, colours: tuple[str, str, str]) -> None:
+    """A raised triangle as wide and as high as a scroll bar's trough inside its lines: (face, light, dark)."""
+    face, light, dark = colours
+    n = size - 2
+    rows = [[""] * n for _ in range(n)]
+    for y in range(n):
+        first = max((n - 1) // 2 - (y + n % 2) // 2, 0)
+        last = n - 1 - first
+        rows[y][first:last + 1] = ["right"] * (last + 1 - first)
+        rows[y][first] = "left"
+        rows[y][first + 1:last] = ["base" if y == n - 1 else "face"] * (last - first - 1)
+    lit = {"up": ("left",), "left": ("left",), "down": ("left", "base"), "right": ("left", "base")}[way]
+    for parts, colour in ((("left", "right", "base", "face"), face), (lit, light), (tuple({"left", "right", "base"} - set(lit)), dark)):
+        c.bitmap(turned(tuple("".join("#" if dot in parts else "." for dot in row) for row in rows), way), 1, 1, colour)
+
+
 def motif(t: Theme) -> Skin:
     face, text = t.button, t.text
     well = mix(t.bg, BLACK, 0.17)  # Motif's "select colour": troughs, buttons held down
     held = sunken(mix(face, BLACK, 0.14), face)
-    lit = raised(mix(face, t.hover, 0.4))
+    hover = mix(face, t.hover, 0.4)
+    lit, groove = raised(hover), replace(sunken(well, t.bg, 1, 1), beside=True)
     light, dark = edges(t.bg)
     select = raised(t.highlight, 2, 2)
     tip, tip_text = tooltip_colours(t)
@@ -472,8 +502,8 @@ def motif(t: Theme) -> Skin:
         "toolbar": states(raised(t.bar, 1, 2)),
         "dock": states(Box(t.bg)),
         "titlebar": states(raised(t.caption), raised(t.title)),
-        "thumb": states(raised(face), lit, lit),
-        "groove": states(sunken(well, t.bg, 1, 1)),
+        "thumb": states(*(replace(raised(fill, 1), aside=(1, 1)) for fill in (face, hover, hover))),
+        "groove": states(groove),
         "slider": states(sunken(well, t.bg)),
         "progress": states(sunken(well, t.bg)),
         "bar": states(raised(t.highlight)),
@@ -509,30 +539,16 @@ def motif(t: Theme) -> Skin:
         c.rect(2, 12, 12, 1, edges(face)[0])
 
     def arrow(c: Canvas, way: str, state: str) -> None:
-        """A bevelled triangle lying in the trough."""
+        """A raised triangle lying in the trough."""
+        slot(c, way, 13, groove)
+        _peak(c, way, 13, sides(state))
+
+    def sides(state: str) -> tuple[str, str, str]:
+        return (face if state != "disabled" else mix(face, well, 0.6), *edges(face)[:: -1 if state == "pressed" else 1])
+
+    def drop(c: Canvas, state: str) -> None:
         c.rect(0, 0, 16, 16, well)
-        fill = face if state != "disabled" else mix(face, well, 0.6)
-        hi, lo = edges(face) if state != "pressed" else edges(face)[::-1]
-        a, b, m = 2, 14, 8
-        up = {"tip": (m, a), "left": (a, b), "right": (b, b)}
-        turn = {
-            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 16 - y),
-            "left": lambda x, y: (y, x), "right": lambda x, y: (16 - y, x),
-        }[way]  # fmt: skip
-        tip_at, one, two = (turn(*up[k]) for k in ("tip", "left", "right"))
-        c.polygon([tip_at, one, two], fill)
-
-        def side(p, q, colour: str) -> None:
-            # a strip along p-q, two pixels wide, towards the middle
-            mx, my = (tip_at[0] + one[0] + two[0]) / 3, (tip_at[1] + one[1] + two[1]) / 3
-            pull = 0.36
-            inner = [(x + (mx - x) * pull, y + (my - y) * pull) for x, y in (q, p)]
-            c.polygon([p, q, *inner], colour)
-
-        # the side towards the light (top left) is bright
-        for p, q in ((tip_at, one), (tip_at, two), (one, two)):
-            x, y = (p[0] + q[0]) / 2 - 8, (p[1] + q[1]) / 2 - 8
-            side(p, q, hi if x + y < 0 or (x + y == 0 and x < 0) else lo)
+        _peak(c, "down", 16, sides(state))
 
     inks = {"normal": text, "focused": text, "pressed": text, "disabled": t.dim}
     chosen = text_colours(text, t.highlight_text)
@@ -551,7 +567,7 @@ def motif(t: Theme) -> Skin:
             "menu_separator_height": 6, "vertical_spin_indicators": True, "tree_branch_line": True,
         },
         check=check, radio=radio, check_size=14, handle=handle, handle_size=(24, 16), handle_upright=True,
-        scroll_width=16, scroll_draw=arrow, arrow=inks, flat_arrow=inks, tab_lift=2,
+        scroll_width=13, scroll_draw=arrow, drop_draw=drop, arrow=inks, flat_arrow=inks, tab_lift=2,
         bevelled=True, boxed_tree=True,
         panel={
             "panel": raised(t.bar), "popup": raised(t.popup, 2, 4),
@@ -579,7 +595,12 @@ def indigo(t: Theme) -> Skin:
     skin, face, ink = motif(t), t.button, t.text
     deep = ((mix(face, BLACK, 0.25), mix(face, WHITE, 0.75)), (mix(face, BLACK, 0.5), face), ("#2f2f2f", mix(face, BLACK, 0.25)))
     # scroll bars: darker than grey windows, in the other schemes like windows
-    slab, trough = t.caption if t.id == "irix" else face, mix(face, BLACK, 0.08)
+    slab, hollow = t.caption if t.id == "irix" else face, mix(face, BLACK, 0.08)
+    rim = (mix(slab, BLACK, 0.7),) * 2
+    trough = Box(slab, (rim, (mix(slab, WHITE, 0.5), mix(slab, BLACK, 0.25))), 2, beside=True)
+
+    def slider(fill: str) -> Box:
+        return Box(fill, (rim, *bevel(fill)), 3)
 
     def up(fill: str, size: int = 3) -> Box:
         return Box(fill, bevel(fill), size)
@@ -596,8 +617,8 @@ def indigo(t: Theme) -> Skin:
         "menu": states(up(t.popup)), "menuitem": states(up(t.hover)), "menubaritem": states(up(t.hover)),
         "menubar": states(up(t.bar, 2)), "toolbar": states(Box(t.bar)), "header": states(up(t.heading), lit),
         "tab": states(up(mix(t.bg, BLACK, 0.12), 4), up(t.hover, 4), None, up(t.bg, 4)), "tabframe": states(up(t.bg)),
-        "thumb": states(up(slab), up(mix(slab, WHITE, 0.2)), up(mix(slab, WHITE, 0.2))), "groove": states(Box(trough, ((slab, slab),), 1)),
-        "progress": states(well(trough)), "bar": states(up(t.accent)), "slider": states(well(trough)),
+        "thumb": states(slider(slab), slider(mix(slab, WHITE, 0.2)), slider(mix(slab, WHITE, 0.2))), "groove": states(trough),
+        "progress": states(well(hollow)), "bar": states(up(t.accent)), "slider": states(well(hollow)),
     }  # fmt: skip
     plain = text_colours(ink)
     text = {**skin.text, "PanelButtonCommand": plain, "PanelButtonTool": plain, "ToolbarButton": plain, "Tab": plain,
@@ -613,25 +634,24 @@ def indigo(t: Theme) -> Skin:
             c.rect(3, 6, 6, 2, t.dim if faint else "#c00000")
 
     def ridges(c: Canvas, state: str) -> None:
-        for y in (1, 4, 7):
-            c.rect(0, y, 9, 1, mix(slab, BLACK, 0.5))
-            c.rect(0, y + 1, 9, 1, mix(slab, WHITE, 0.5))
+        # three notches across the whole slider
+        for y in (0, 4, 8):
+            c.rect(0, y, 12, 1, mix(slab, WHITE, 0.7))
+            c.rect(0, y + 1, 12, 1, mix(slab, BLACK, 0.85))
 
     def arrow(c: Canvas, way: str, state: str) -> None:
-        """A dark triangle in a frame."""
-        draw_box(c, 0, 0, 18, 18, Box(slab, bevel(slab, down=state == "pressed"), 2))
-        turn = {
-            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 18 - y),
-            "left": lambda x, y: (y, x), "right": lambda x, y: (18 - y, x),
-        }[way]  # fmt: skip
-        c.polygon([turn(*p) for p in ((9, 4), (14, 14), (4, 14))], mix(slab, BLACK, 0.2 if state == "disabled" else 0.5))
+        """A dark triangle on a button as wide as the trough."""
+        draw_box(c, 0, 0, 18, 18, Box(slab, (rim, *bevel(slab, down=state == "pressed")), 3))
+        rows = tuple("." * (3 - n) + "#" * (2 * n + 2) + "." * (3 - n) for n in range(4) for _ in (0, 1))
+        c.bitmap(turned(rows, way), 5, 5, mix(slab, BLACK, 0.2 if state == "disabled" else 0.5))
 
     panel = {
         "panel": up(t.bar), "popup": up(t.popup, 4), "tooltip": skin.panel["tooltip"], "normal": up(t.bar), "hover": up(t.hover),
         "focus": well(mix(t.bar, BLACK, 0.12)), "minimized": Box(t.bar, ((mix(t.bar, BLACK, 0.2),) * 2,), 3),
         "attention": up(t.title), "progress": up(mix(t.bar, t.accent, 0.4)),
     }  # fmt: skip
-    return replace(skin, boxes=boxes, text=text, check=check, grip=ridges, scroll_draw=arrow, scroll_width=18, panel=panel)
+    return replace(skin, boxes=boxes, text=text, check=check, grip=ridges, grip_size=(12, 10), scroll_draw=arrow, drop_draw=None, scroll_width=18,
+                   panel=panel)  # fmt: skip
 
 
 # ------------------------------------------------------------------ BeOS
@@ -674,7 +694,7 @@ def beos(t: Theme) -> Skin:
         "dock": states(Box(t.bg)),
         "titlebar": states(Box(t.caption), Box(t.title)),
         "thumb": states(up(mix(face, WHITE, 0.1))),
-        "groove": states(Box(mix(t.bg, BLACK, 0.2), (((mix(t.bg, BLACK, 0.35)),) * 2,), 1)),
+        "groove": states(Box(mix(t.bg, BLACK, 0.2), (line,), 1, beside=True)),
         "slider": states(Box(mix(t.bg, BLACK, 0.2), (dip,), 2)),
         "progress": states(Box(t.frame, (dip, line), 2)),
         "bar": states(Box(mix(t.desktop, WHITE, 0.35), (), 1,
@@ -704,6 +724,10 @@ def beos(t: Theme) -> Skin:
         for y in (6, 8, 10):
             c.rect(4, y, 4, 1, t.border)
 
+    def squares(c: Canvas, state: str) -> None:
+        for y in (0, 7, 14):
+            draw_box(c, 2, y, 5, 5, Box(mix(face, WHITE, 0.3), ((WHITE, mix(face, BLACK, 0.2)),), 1))
+
     inks = {"normal": text, "focused": text, "pressed": text, "disabled": t.border}
     chosen = text_colours(text, t.highlight_text)
     return Skin(
@@ -717,7 +741,7 @@ def beos(t: Theme) -> Skin:
         general={"scroll_arrows": True, "tree_branch_line": False,
                  "layout_spacing": 6, "menu_separator_height": 6},
         check=check, radio=radio, check_size=13, handle=handle, handle_size=(12, 18),
-        scroll_width=15, scroll_button=Box(face, (line, soft), 3), arrow=inks, flat_arrow=inks,
+        scroll_width=15, grip=squares, grip_size=(9, 19), scroll_button=Box(face, (line, soft), 3), arrow=inks, flat_arrow=inks,
         bevelled=True, radius=r,
         panel={
             "panel": Box(t.bg, (line, soft), 3), "popup": Box(t.popup, (line, soft), 4),
@@ -772,7 +796,8 @@ def platinum(t: Theme) -> Skin:
         "dock": states(Box(t.bg)),
         "titlebar": states(Box(t.caption), Box(t.title)),
         "thumb": states(up(pale, 0), up(mix(pale, WHITE, 0.3), 0), up(mix(pale, t.accent, 0.3), 0)),
-        "groove": states(Box(trough, ((grey, face),), 1)),
+        # a black line at both sides, as wide as the slider, and a deep edge inside
+        "groove": states(Box(trough, (line, (mix(trough, BLACK, 0.34), mix(trough, WHITE, 0.4)), (mix(trough, BLACK, 0.2), mix(trough, WHITE, 0.2))), 3, beside=True)),
         "slider": states(Box(trough, ((shadow, WHITE), line), 2)),
         "progress": states(Box(mix(face, WHITE, 0.4), (line,), 1)),
         "bar": states(Box(deep, (), 1, shade=((0, mix(t.accent, WHITE, 0.3)), (0.35, mix(pale, WHITE, 0.3)),
@@ -819,7 +844,10 @@ def platinum(t: Theme) -> Skin:
 
     def grip(c: Canvas, state: str) -> None:
         # Kvantum turns it for bars that lie
-        ridges(c, 1, 0, 7, 4, mix(pale, t.accent, 0.3) if state == "pressed" else pale)
+        fill = mix(pale, t.accent, 0.3) if state == "pressed" else pale
+        for y in range(0, 8, 2):
+            c.rect(0, y, 7, 1, mix(fill, WHITE, 0.8))
+            c.rect(1, y + 1, 7, 1, mix(fill, t.accent, 0.6))
 
     inks = {"normal": BLACK, "focused": BLACK, "pressed": BLACK, "disabled": grey}
     chosen = text_colours(text, WHITE)
@@ -851,9 +879,9 @@ def platinum(t: Theme) -> Skin:
 _NEXT_TICK = ("........#", ".......#.", "#.....#..", "#....#...", "#...#....", "#..#.....", "#.#......", "##.......",
               "#........")  # fmt: skip
 _DIMPLE = {
-    "black": (".........", "..###....", ".##......", ".#.......", ".#......."),
-    "dark": (".........", ".....#...", "...##....", "..#......", "..#......", ".#......."),
-    "white": (".........", ".........", "......#..", ".....###.", "....####.", "...####..", "..#####..", "...##...."),
+    "black": (".........", "...###...", "..#......", ".#.......", ".#.......", ".#......."),
+    "dark": (".........", "..#......", ".#.####..", "..##.....", "..#......", "..#......", "..#......"),
+    "white": (".........", ".........", ".........", ".........", ".....##..", "....###..", "....##..."),
 }  # fmt: skip
 
 
@@ -864,6 +892,7 @@ def nextstep(t: Theme) -> Skin:
     edge = ((WHITE, BLACK), (face, dark))
     up, lit = Box(face, edge, 3), Box(t.hover, ((WHITE, BLACK), (t.hover, dark)), 3)
     white = Box(WHITE, ((WHITE, BLACK), (WHITE, dark)), 3)  # held or on
+    groove = Box(trough, ((BLACK, trough),), 1, beside=True)
     thin = Box(face, ((WHITE, dark),), 2)
     well = ((dark, WHITE), (BLACK, face))
     field = Box(t.frame, well, 3)
@@ -889,8 +918,9 @@ def nextstep(t: Theme) -> Skin:
         "toolbar": states(thin),
         "dock": states(Box(t.bg)),
         "titlebar": states(Box(t.caption), Box(t.title)),
-        "thumb": states(up, lit, lit),
-        "groove": states(Box(trough, ((dark, dark),), 1)),
+        # a slider of 16 pixels, with one of the trough around it, and a black line towards the text
+        "thumb": states(*(replace(box, inset=1, aside=(1, 0)) for box in (up, lit, lit))),
+        "groove": states(groove),
         "slider": states(Box(trough, ((dark, WHITE),), 1)),
         "progress": states(Box(trough, ((dark, WHITE),), 1)),
         "bar": states(up),
@@ -921,12 +951,17 @@ def nextstep(t: Theme) -> Skin:
         c.rect(1, 9, 11, 1, WHITE)
 
     def arrow(c: Canvas, way: str, state: str) -> None:
-        """A tall triangle, as high as wide, on a button."""
-        draw_box(c, 0, 0, 20, 20, {"focused": lit, "pressed": white}.get(state, up))
+        """A tall triangle, as high as wide, on a button in the trough."""
+        slot(c, way, 19, groove, ends=False)
+        key(c, way, state, *((2, 1) if way in ("up", "down") else (1, 2)))
+
+    def key(c: Canvas, way: str, state: str, x: int = 0, y: int = 0) -> None:
+        draw_box(c, x, y, 16, 16, {"focused": lit, "pressed": white}.get(state, up))
         turn = {
-            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 20 - y), "left": lambda x, y: (y, x), "right": lambda x, y: (20 - y, x),
+            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 15 - y), "left": lambda x, y: (y, x), "right": lambda x, y: (15 - y, x),
         }[way]  # fmt: skip
-        c.polygon([turn(*p) for p in ((9.5, 4.5), (14.5, 14), (4.5, 14))], inks[state])
+        at = [turn(*p) for p in ((7.5, 3), (11.5, 11.5), (3.5, 11.5))]
+        c.polygon([(x + px, y + py) for px, py in at], inks[state])
 
     def dimple(c: Canvas, state: str) -> None:
         for colour, ink in (("white", WHITE), ("dark", dark), ("black", BLACK)):
@@ -944,7 +979,7 @@ def nextstep(t: Theme) -> Skin:
         general={"scroll_arrows": True, "layout_spacing": 7, "layout_margin": 9, "menu_separator_height": 6,
                  "vertical_spin_indicators": True},
         check=check, radio=radio, check_size=15, handle=handle, handle_size=(19, 14), handle_upright=True,
-        grip=dimple, scroll_width=20, scroll_draw=arrow, arrow=inks, flat_arrow=inks, bevelled=True, tab_lift=2,
+        grip=dimple, scroll_width=19, scroll_draw=arrow, drop_draw=lambda c, state: key(c, "down", state), arrow=inks, flat_arrow=inks, bevelled=True, tab_lift=2,
         panel={
             "panel": Box(t.bar, ((WHITE, BLACK),), 2), "popup": Box(t.popup, edge, 4),
             "tooltip": Box(tip, ((BLACK, BLACK),), 2), "normal": up, "hover": lit, "focus": white,
