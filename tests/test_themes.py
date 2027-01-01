@@ -1,5 +1,6 @@
 """Every theme: readable colours, and no reference to a shape that is not drawn."""
 
+import configparser
 import io
 import json
 import posixpath
@@ -17,6 +18,7 @@ from default_themes.draw import (
     aurorae, colorscheme, decoration, editors, fontconfig, konsole, kvantum, lock, package, panels, plasmastyle, start,
     wallpaper,
 )  # fmt: skip
+from default_themes.draw.heights import HEIGHTS, even
 from default_themes.draw.skins import for_dolphin, skin_for
 from default_themes.draw.titlebars import FAMILIES
 from default_themes.colour import contrast, rgb
@@ -392,11 +394,44 @@ def test_the_chosen_tab_belongs_to_its_page(t):
         assert contrast(skin.text["Tab"]["normal"], skin.tab_strip) >= 4.5
 
 
-def test_xp_has_the_proportions_of_its_title_bar():
-    """In the original: a bar of 29 pixels and buttons of 21, above text of 11 pixels."""
+def test_xp_has_the_proportions_of_the_original():
+    """All its parts are larger than in the original by as much as the text, so that they still suit each other."""
     t = next(t for t in THEMES if t.id == "winxp")
-    f, text = FAMILIES["luna"](t)[0], t.recipe.ui.points * 96 / 72 / 11  # Tahoma, 8 points
-    assert abs(f.top / (29 * text) - 1) < 0.05 and abs(f.button[0] / (21 * text) - 1) < 0.05
+    f, skin, h, text = FAMILIES["luna"](t)[0], skin_for(t), HEIGHTS["luna"], t.recipe.ui.points * 96 / 72 / 11  # Tahoma, 8 points
+    for ours, original in (
+        (f.top, 29), (f.button[0], 21), (skin.scroll_width, 17), (skin.check_size, 13), (skin.handle_size[0], 11),
+        (skin.handle_size[1], 21), (h.button, 21), (h.drop, 21), (h.field, 21), (h.tab, 21), (h.menus, 22), (h.head, 21),
+    ):  # fmt: skip
+        assert abs(ours / (original * text) - 1) < 0.06, (ours, original)
+
+
+@pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief in HEIGHTS], ids=lambda t: t.id)
+def test_widgets_are_as_high_as_in_the_original(t):
+    """A widget is as high as a line of text, its frame and its margins. Kvantum takes a pixel off each margin of buttons
+    and fields. ``tools/sizes.py --check`` asks Qt itself."""
+    h, config = HEIGHTS[t.recipe.relief], configparser.RawConfigParser(strict=False, interpolation=None)
+    config.optionxform = str
+    config.read_string(kvantum.build(t)[f"{t.asset}.kvconfig"])
+
+    def height(name: str, less: int = 0, line: int = even(h.line)) -> int:
+        s = config[name]
+        assert s["min_height"] == "0"
+        margins = [max(int(s[f"text.margin.{side}"]) - less, 0) for side in ("top", "bottom")]
+        return line + sum(margins) + int(s["frame.top"]) + int(s["frame.bottom"])
+
+    bar = 2 * int(config["MenuBar"]["frame.top"])
+    assert height("PanelButtonCommand", 1) == h.button
+    assert height("ComboBox", 1) == h.drop
+    assert {height(name, 1) for name in ("LineEdit", "ToolbarLineEdit", "IndicatorSpinBox")} == {h.field}
+    assert height("HeaderSection") == h.head
+    assert height("MenuBarItem") + bar == h.menus
+    assert height("MenuItem") <= round(h.line) + 8  # the least that Kvantum allows
+    assert height("Tab", line=max(even(h.line), 16)) == h.tab
+    tab = skin_for(t).boxes["tab"]["toggled"]
+    assert int(config["Tab"]["frame.top"]) >= len(tab.rings) * (1 + tab.high) + 2  # else its focus frame is on its lines
+    for box, section in (("button", "PanelButtonCommand"), ("field", "LineEdit"), ("header", "HeaderSection"), ("tab", "Tab")):
+        # else Kvantum stretches the lines of a frame
+        assert {b.thickness for b in skin_for(t).boxes[box].values()} == {int(config[section]["frame.top"])}, box
 
 
 @pytest.mark.parametrize("t", [t for t in THEMES if t.recipe.relief == "flat"], ids=lambda t: t.id)

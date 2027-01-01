@@ -278,7 +278,7 @@ _X = ("#........#", ".#......#.", "..#....#..", "...#..#...", "....##....", "...
       "...#..#...", "..#....#..", ".#......#.", "#........#")  # fmt: skip
 
 
-def one_bit(t: Theme, *, width: int = 1, radius: int = 0, thick_focus: int = 0) -> Skin:
+def one_bit(t: Theme, *, width: int = 1, radius: int = 0, thick_focus: int = 0, scroll: int = 16) -> Skin:
     """Black lines on white, and what is chosen inverted. The only grey is behind scroll bars,
     where these computers alternated black and white pixels."""
     ink, paper = t.text, t.bg
@@ -344,8 +344,8 @@ def one_bit(t: Theme, *, width: int = 1, radius: int = 0, thick_focus: int = 0) 
 
     def arrow(c: Canvas, way: str, state: str) -> None:
         """A hollow arrow in a box."""
-        c.rect(0, 0, 16, 16, ink)
-        c.rect(1, 1, 14, 14, t.button)
+        c.rect(0, 0, scroll, scroll, ink)
+        c.rect(1, 1, scroll - 2, scroll - 2, t.button)
         fill = ink if state == "pressed" else t.button
         colour = t.dim if state == "disabled" else ink
         shape = [(8, 3), (13, 8), (10, 8), (10, 13), (6, 13), (6, 8), (3, 8)]
@@ -354,8 +354,8 @@ def one_bit(t: Theme, *, width: int = 1, radius: int = 0, thick_focus: int = 0) 
             "up": lambda x, y: (x, y), "down": lambda x, y: (x, 16 - y),
             "left": lambda x, y: (y, x), "right": lambda x, y: (16 - y, x),
         }[way]  # fmt: skip
-        c.polygon([turn(*q) for q in shape], colour)
-        c.polygon([turn(*q) for q in small], fill)
+        for points, paint in ((shape, colour), (small, fill)):
+            c.polygon([tuple(v * scroll / 16 for v in turn(*q)) for q in points], paint)
 
     inks = {"normal": ink, "focused": ink, "pressed": paper, "disabled": t.dim}
     chosen = text_colours(ink, t.highlight_text)
@@ -370,7 +370,7 @@ def one_bit(t: Theme, *, width: int = 1, radius: int = 0, thick_focus: int = 0) 
         },
         general={"scroll_arrows": True, "layout_spacing": 7,
                  "menu_separator_height": 6},
-        check=check, radio=radio, handle=handle, handle_size=(12, 18), scroll_width=16,
+        check=check, radio=radio, handle=handle, handle_size=(12, 18), scroll_width=scroll,
         scroll_draw=arrow, arrow=inks, flat_arrow=inks | {"pressed": ink}, header_line=ink,
         radius=min(r, 3),
         panel={
@@ -422,15 +422,15 @@ def mousedesk(t: Theme) -> Skin:
     def arrow(c: Canvas, way: str, state: str) -> None:
         colour = t.dim if state == "disabled" else ink
         down = state == "pressed"
-        draw_box(c, 0, 0, 18, 18, Box(colour if down else pale if state == "focused" else t.button, line, 3, high=True))
+        draw_box(c, 0, 0, 22, 22, Box(colour if down else pale if state == "focused" else t.button, line, 3, high=True))
         rows = _HOLLOW["up" if way in ("up", "down") else "left"]
         rows = rows[::-1] if way == "down" else tuple(row[::-1] for row in rows) if way == "right" else rows
-        c.bitmap(tuple(row for row in rows for _ in (0, 1)), 2, 2, paper if down else colour)
+        c.bitmap(tuple(row for row in rows for _ in (0, 1)), 4, 4, paper if down else colour)
 
     panel = {name: lined(box) for name, box in skin.panel.items()}
     panel |= {"normal": Box(t.bar, (), 3, opacity=0.0), "minimized": Box(t.bar, (), 3, opacity=0.0), "hover": lined(Box(pale, line, 3)),
               "focus": lined(Box(grey, line, 3)), "east": Box(t.bar, (), 3, opacity=0.0)}  # fmt: skip
-    return replace(skin, boxes=boxes, check=check, radio=radio, handle=handle, scroll_draw=arrow, scroll_width=18, panel=panel)
+    return replace(skin, boxes=boxes, check=check, radio=radio, handle=handle, scroll_draw=arrow, scroll_width=22, panel=panel)
 
 
 #: hollow arrows; each row is two dots high
@@ -444,11 +444,11 @@ _DOT = (".####.", ".####.", "######", "######", ".####.", ".####.")
 
 
 def mac(t: Theme) -> Skin:
-    return one_bit(t, radius=5, thick_focus=1)
+    return one_bit(t, radius=4, thick_focus=1)
 
 
 def gem(t: Theme) -> Skin:
-    return one_bit(t, thick_focus=1)
+    return one_bit(t, thick_focus=1, scroll=20)
 
 
 def geos(t: Theme) -> Skin:

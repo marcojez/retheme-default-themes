@@ -184,15 +184,15 @@ def ensemble(t: Theme) -> Skin:
 
     def arrow(c: Canvas, way: str, state: str) -> None:
         """A raised triangle in the trough."""
-        c.rect(0, 0, 16, 16, well)
+        c.rect(0, 0, 18, 18, well)
         turn = {
-            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 16 - y), "left": lambda x, y: (y, x), "right": lambda x, y: (16 - y, x),
+            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 18 - y), "left": lambda x, y: (y, x), "right": lambda x, y: (18 - y, x),
         }[way]  # fmt: skip
-        tip, left, right = (turn(*at) for at in ((8, 2), (2, 14), (14, 14)))
+        tip, left, right = (turn(*at) for at in ((9, 2), (2, 16), (16, 16)))
         c.polygon([tip, left, right], well if state == "disabled" else lit if state == "focused" else face)
         for a, b in ((tip, left), (left, right), (right, tip)):
-            x, y = (a[0] + b[0]) / 2 - 8, (a[1] + b[1]) / 2 - 8
-            inner = [(px + (8 - px) * 0.22, py + (8 - py) * 0.22) for px, py in (b, a)]
+            x, y = (a[0] + b[0]) / 2 - 9, (a[1] + b[1]) / 2 - 9
+            inner = [(px + (9 - px) * 0.2, py + (9 - py) * 0.2) for px, py in (b, a)]
             c.polygon([a, b, *inner], WHITE if (x + y < 0) != (state == "pressed") else line)
 
     def handle(c: Canvas, state: str) -> None:
@@ -200,7 +200,7 @@ def ensemble(t: Theme) -> Skin:
 
     white = text_colours(t.text, t.highlight_text)
     return replace(
-        skin, boxes=boxes, scroll_draw=arrow, handle=handle,
+        skin, boxes=boxes, scroll_draw=arrow, scroll_width=18, handle=handle,
         text={**skin.text, "ItemView": text_colours(t.text, t.text, t.highlight_text, WHITE), "MenuItem": white, "MenuBarItem": white},
         panel=skin.panel | {
             "panel": up(t.bar), "popup": up(t.popup, 2, 4), "normal": up(t.bar), "hover": up(lit), "focus": down(held),
@@ -265,8 +265,7 @@ def presenter(t: Theme) -> Skin:
 
 # ------------------------------------------------------------------ RISC OS
 
-_SLAB_RADIO = ("....####....", "..########..", ".##########.", ".##########.", *("############",) * 4, ".##########.", ".##########.",
-               "..########..", "....####....")  # fmt: skip
+_BOLD_TICK = (".........##", "........###", ".......###.", "#.....###..", "##...###...", "###.###....", ".#####.....", "..###......", "...#.......")
 
 
 def riscos(t: Theme) -> Skin:
@@ -292,34 +291,33 @@ def riscos(t: Theme) -> Skin:
 
     def check(c: Canvas, mark: str, state: str) -> None:
         down = mark == "checked" or state == "pressed"
-        draw_box(c, 0, 0, 13, 13, Box(face, sunk if down else edge, 2))
+        draw_box(c, 0, 0, 20, 20, Box(face, sunk if down else edge, 2))
         ink = dark if state == "disabled" else BLACK
         if mark == "checked":
-            c.bitmap(_TICK, 3, 3, ink)
+            c.bitmap(_BOLD_TICK, 5, 5, ink)
         elif mark == "tristate":
-            c.rect(4, 5, 5, 3, ink)
+            c.rect(5, 8, 10, 4, ink)
 
     def radio(c: Canvas, on: bool, state: str) -> None:
         low, high = (dark, light) if on or state == "pressed" else (light, dark)
-        for y, row in enumerate(_SLAB_RADIO):
-            for x, dot in enumerate(row):
-                if dot == "#":
-                    c.rect(x, y, 1, 1, low if x + y < 9 else high if x + y > 13 else face)
-        for y, row in enumerate(_SLAB_RADIO[2:-2]):
-            c.rect(2 + (len(row) - len(row.strip("."))) // 2, 2 + y, 8 - (len(row) - len(row.strip("."))), 1, face)
+        for y in range(20):  # a round slab, two pixels high
+            for x in range(20):
+                far = ((x - 9.5) ** 2 + (y - 9.5) ** 2) ** 0.5
+                if far <= 10:
+                    c.rect(x, y, 1, 1, face if far <= 7.8 else mix(low, high, 0.5) if abs(x + y - 19) < 3 else low if x + y < 19 else high)
         if on:
-            c.rect(4, 4, 4, 4, dark if state == "disabled" else BLACK)
+            c.circle(10, 10, 4, dark if state == "disabled" else BLACK)
 
     def arrow(c: Canvas, way: str, state: str) -> None:
         """A triangle engraved in a slab."""
         down = state == "pressed"
-        draw_box(c, 0, 0, 16, 16, Box(t.hover if state in ("focused", "pressed") else grey, ((dark, WHITE) if down else (WHITE, dark),), 2))
+        draw_box(c, 0, 0, 20, 20, Box(t.hover if state in ("focused", "pressed") else grey, ((dark, WHITE) if down else (WHITE, dark),), 2))
         turn = {
-            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 16 - y),
-            "left": lambda x, y: (y, x), "right": lambda x, y: (16 - y, x),
+            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 20 - y),
+            "left": lambda x, y: (y, x), "right": lambda x, y: (20 - y, x),
         }[way]  # fmt: skip
-        c.polygon([turn(*p) for p in ((8, 3), (13, 13), (3, 13))], mix(grey, BLACK, 0.2 if state == "disabled" else 0.55))
-        c.polygon([turn(*p) for p in ((8, 6), (11.5, 12), (4.5, 12))], mix(grey, WHITE, 0.25))
+        c.polygon([turn(*p) for p in ((10, 4), (16, 16), (4, 16))], mix(grey, BLACK, 0.2 if state == "disabled" else 0.55))
+        c.polygon([turn(*p) for p in ((10, 7.5), (14.3, 15), (5.7, 15))], mix(grey, WHITE, 0.25))
 
     black = text_colours(t.text, t.highlight_text)
     panel = {
@@ -329,7 +327,7 @@ def riscos(t: Theme) -> Skin:
     }  # fmt: skip
     return replace(
         skin, boxes=boxes, text={**skin.text, "MenuItem": black, "MenuBarItem": black}, check=check, radio=radio,
-        scroll_draw=arrow, panel=panel, progress_block=None)  # fmt: skip
+        check_size=20, scroll_draw=arrow, scroll_width=20, panel=panel, progress_block=None)  # fmt: skip
 
 
 # ------------------------------------------------------------------ Windows 3.1
@@ -596,7 +594,7 @@ def indigo(t: Theme) -> Skin:
         "field": states(well(t.frame)), "common": states(well(t.bg)),
         "item": states(Box(t.view, (), 2), Box(mix(t.view, WHITE, 0.15), (), 2), chosen, Box(mix(t.highlight, t.view, 0.35), (), 2)),
         "menu": states(up(t.popup)), "menuitem": states(up(t.hover)), "menubaritem": states(up(t.hover)),
-        "menubar": states(up(t.bar)), "toolbar": states(Box(t.bar)), "header": states(up(t.heading), lit),
+        "menubar": states(up(t.bar, 2)), "toolbar": states(Box(t.bar)), "header": states(up(t.heading), lit),
         "tab": states(up(mix(t.bg, BLACK, 0.12), 4), up(t.hover, 4), None, up(t.bg, 4)), "tabframe": states(up(t.bg)),
         "thumb": states(up(slab), up(mix(slab, WHITE, 0.2)), up(mix(slab, WHITE, 0.2))), "groove": states(Box(trough, ((slab, slab),), 1)),
         "progress": states(well(trough)), "bar": states(up(t.accent)), "slider": states(well(trough)),
@@ -621,19 +619,19 @@ def indigo(t: Theme) -> Skin:
 
     def arrow(c: Canvas, way: str, state: str) -> None:
         """A dark triangle in a frame."""
-        draw_box(c, 0, 0, 16, 16, Box(slab, bevel(slab, down=state == "pressed"), 2))
+        draw_box(c, 0, 0, 18, 18, Box(slab, bevel(slab, down=state == "pressed"), 2))
         turn = {
-            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 16 - y),
-            "left": lambda x, y: (y, x), "right": lambda x, y: (16 - y, x),
+            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 18 - y),
+            "left": lambda x, y: (y, x), "right": lambda x, y: (18 - y, x),
         }[way]  # fmt: skip
-        c.polygon([turn(*p) for p in ((8, 4), (12, 12), (4, 12))], mix(slab, BLACK, 0.2 if state == "disabled" else 0.5))
+        c.polygon([turn(*p) for p in ((9, 4), (14, 14), (4, 14))], mix(slab, BLACK, 0.2 if state == "disabled" else 0.5))
 
     panel = {
         "panel": up(t.bar), "popup": up(t.popup, 4), "tooltip": skin.panel["tooltip"], "normal": up(t.bar), "hover": up(t.hover),
         "focus": well(mix(t.bar, BLACK, 0.12)), "minimized": Box(t.bar, ((mix(t.bar, BLACK, 0.2),) * 2,), 3),
         "attention": up(t.title), "progress": up(mix(t.bar, t.accent, 0.4)),
     }  # fmt: skip
-    return replace(skin, boxes=boxes, text=text, check=check, grip=ridges, scroll_draw=arrow, panel=panel)
+    return replace(skin, boxes=boxes, text=text, check=check, grip=ridges, scroll_draw=arrow, scroll_width=18, panel=panel)
 
 
 # ------------------------------------------------------------------ BeOS
@@ -922,6 +920,14 @@ def nextstep(t: Theme) -> Skin:
         c.rect(1, 8, 11, 1, dark)
         c.rect(1, 9, 11, 1, WHITE)
 
+    def arrow(c: Canvas, way: str, state: str) -> None:
+        """A tall triangle, as high as wide, on a button."""
+        draw_box(c, 0, 0, 20, 20, {"focused": lit, "pressed": white}.get(state, up))
+        turn = {
+            "up": lambda x, y: (x, y), "down": lambda x, y: (x, 20 - y), "left": lambda x, y: (y, x), "right": lambda x, y: (20 - y, x),
+        }[way]  # fmt: skip
+        c.polygon([turn(*p) for p in ((9.5, 4.5), (14.5, 14), (4.5, 14))], inks[state])
+
     def dimple(c: Canvas, state: str) -> None:
         for colour, ink in (("white", WHITE), ("dark", dark), ("black", BLACK)):
             c.bitmap(_DIMPLE[colour], 0, 0, ink)
@@ -938,7 +944,7 @@ def nextstep(t: Theme) -> Skin:
         general={"scroll_arrows": True, "layout_spacing": 7, "layout_margin": 9, "menu_separator_height": 6,
                  "vertical_spin_indicators": True},
         check=check, radio=radio, check_size=15, handle=handle, handle_size=(19, 14), handle_upright=True,
-        grip=dimple, scroll_width=18, scroll_button=up, arrow=inks, flat_arrow=inks, bevelled=True, tab_lift=2,
+        grip=dimple, scroll_width=20, scroll_draw=arrow, arrow=inks, flat_arrow=inks, bevelled=True, tab_lift=2,
         panel={
             "panel": Box(t.bar, ((WHITE, BLACK),), 2), "popup": Box(t.popup, edge, 4),
             "tooltip": Box(tip, ((BLACK, BLACK),), 2), "normal": up, "hover": lit, "focus": white,

@@ -11,6 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 from default_themes.colour import BLACK, WHITE, contrast, mix
+from default_themes.draw.heights import fit
 from default_themes.svg import Box, Canvas
 from default_themes.theme import Theme
 
@@ -71,7 +72,9 @@ def skin_for(t: Theme) -> Skin:
     from default_themes.draw import skins_bevel, skins_flat, skins_glossy
 
     families = skins_bevel.FAMILIES | skins_flat.FAMILIES | skins_glossy.FAMILIES
-    return families[t.recipe.relief](t)
+    skin = families[t.recipe.relief](t)
+    boxes, sections = fit(t.recipe.relief, skin.boxes, skin.sections, skin.tab_lift)
+    return replace(skin, boxes=boxes, sections=sections)
 
 
 def for_dolphin(t: Theme, skin: Skin) -> Skin:

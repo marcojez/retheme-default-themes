@@ -1410,7 +1410,7 @@ _LUNA = {
 
 def _luna(t: Theme) -> tuple[Frame, Draw, Callable]:
     """Windows XP: a glossy blue bar with round corners and a red close button. The original's has 29 pixels, with
-    buttons of 21 and letters 10 high, above menus with letters of 8. Ours are 10 high, and the rest grows with them."""
+    buttons of 21, above text of 11 pixels. Ours is 1.2 times as large, and so is the rest (see ``heights.py``)."""
     high, size = 36, 26
     f = Frame(top=high, side=4, bottom=4, title=28, edge=(4, 4), button=(size, size), gap=2,
               button_top=1, title_side=2, own=True, round=True, icon=20)  # fmt: skip

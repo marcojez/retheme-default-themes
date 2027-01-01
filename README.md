@@ -93,7 +93,7 @@ licences:
 | Fonts [Kode Mono](https://github.com/isaozler/kode-mono) and [Archivo Narrow](https://github.com/Omnibus-Type/ArchivoNarrow) | `mother`; `magi` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
 | Font Merlin, made from [Workplace Sans](https://altsan.org/creative/fonts/workplace/) | `os2_warp` | [OFL 1.1](src/default_themes/data/merlin/LICENSE.txt) | ✅ | ✅ under another name | only together with software |
 | Fonts [DejaVu](https://dejavu-fonts.github.io) | `beos` `winxp` `macos9` `nextstep` `smalltalk`, CDE | its own free licence, in the pack | ✅ | ✅ under another name | only together with software |
-| Wallpaper of the war room, [made with AI](src/default_themes/data/wallpapers/README.md) | `wopr` | [MIT](LICENSE) | ✅ | ✅ | ✅ |
+| Wallpapers of the war room, [made with AI](src/default_themes/data/wallpapers/README.md) | `wopr` `wopr_light` | [MIT](LICENSE) | ✅ | ✅ | ✅ |
 | The outlines of the world, from [Natural Earth](https://www.naturalearthdata.com) | `wopr` | public domain | ✅ | ✅ | ✅ |
 | Icons drawn for retheme | most themes; in `win95` `vaporwave` `winxp` `winvista` `win7` `atari_st` and CDE only some | [MIT](LICENSE) | ✅ | ✅ | ✅ |
 | Icons of [File Manager](https://github.com/microsoft/winfile) | `win31` | MIT, by Microsoft | ✅ | ✅ | ✅ |
