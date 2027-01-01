@@ -104,6 +104,8 @@ def svg(t: Theme, skin: Skin) -> str:
     for state in STATES:
         lift = 0 if state == "toggled" else skin.tab_lift
         _tab(sheet, f"tab-{state}", skin.boxes["tab"][state], lift)
+    if strip := skin.tab_strip:
+        sheet.add("tabbar-normal", EDGE, EDGE, lambda c: c.rect(0, 0, EDGE, EDGE, strip))
     # where the current tab meets the pane, the pane's line ends in the tab's sides
     pane = skin.boxes["tabframe"]["normal"]
     s = pane.thickness
@@ -376,7 +378,7 @@ def kvconfig(t: Theme, skin: Skin, editor: bool = False) -> str:
                 2 + skin.tab_lift // 2, "indicator.element": "tab", "indicator.size": 10,
                 "focusFrame": False},
         "TabFrame": {**base, **_frame("tabframe", b["tabframe"])},
-        "TabBarFrame": {**base, **bare},
+        "TabBarFrame": {**base, **bare, **({"interior": True, "interior.element": "tabbar"} if skin.tab_strip else {})},
         "TreeExpander": {**base, **bare, "indicator.element": "tree",
                          "indicator.size": ARROW_SIZE},
         "HeaderSection": {**base, **_frame("header", b["header"]), **_margins(3, 1),

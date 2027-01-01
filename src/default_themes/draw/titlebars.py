@@ -1399,15 +1399,26 @@ def _spectrum(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+_LUNA = {
+    "minimize": (".............",) * 9 + ("#########....",) * 3,
+    "maximize": ("############",) * 3 + ("#..........#",) * 8 + ("############",),
+    "restore": ("...##########", "...##########", "...#........#", "...#........#", "##########..#", "##########..#", "#........#..#",
+                "#........#..#", "#........####", "#........#...", "#........#...", "##########..."),
+    "close": tuple("".join("#" if min(abs(x - y), abs(x + y - 11)) < 2 else "." for x in range(12)) for y in range(12)),
+}
+
+
 def _luna(t: Theme) -> tuple[Frame, Draw, Callable]:
-    """Windows XP: a glossy blue bar with round corners and a red close button."""
-    f = Frame(top=29, side=4, bottom=4, title=22, edge=(4, 3), button=(21, 21), gap=2,
+    """Windows XP: a glossy blue bar with round corners and a red close button. The original's has 29 pixels, with
+    buttons of 21 and letters 10 high, above menus with letters of 8. Ours are 10 high, and the rest grows with them."""
+    high, size = 36, 26
+    f = Frame(top=high, side=4, bottom=4, title=28, edge=(4, 4), button=(size, size), gap=2,
               button_top=1, title_side=2, own=True, round=True, icon=20)  # fmt: skip
 
     def rows(active: bool) -> tuple[str, ...]:
         c = t.title if active else t.caption
         deep = 0.22 if active else 0.1
-        return _blend(29, (0, mix(c, BLACK, 0.12)), (0.05, mix(c, WHITE, 0.42)),
+        return _blend(high, (0, mix(c, BLACK, 0.12)), (0.05, mix(c, WHITE, 0.42)),
                       (0.14, mix(c, WHITE, 0.12)), (0.3, mix(c, BLACK, 0.06)), (0.75, c),
                       (0.9, mix(c, WHITE, 0.06)), (1, mix(c, BLACK, deep)))  # fmt: skip
 
@@ -1417,10 +1428,10 @@ def _luna(t: Theme) -> tuple[Frame, Draw, Callable]:
         side = t.title if active else t.caption
         edge, light = mix(side, BLACK, 0.4), mix(side, WHITE, 0.2)
         _rows(c, 0, 0, w, rows(active), 6)  # no wider than the frame
-        c.rect(0, 29, w, h - 29, edge)
-        c.rect(1, 29, w - 2, h - 30, side)
-        c.rect(1, 29, 1, h - 31, light)
-        c.rect(4, 29, w - 8, h - 33, t.bg)
+        c.rect(0, high, w, h - high, edge)
+        c.rect(1, high, w - 2, h - high - 1, side)
+        c.rect(1, high, 1, h - high - 2, light)
+        c.rect(4, high, w - 8, h - high - 4, t.bg)
 
     def button(c: Canvas, name: str, state: str) -> None:
         fill = mix(t.title, WHITE, 0.12) if name != "close" else mix(t.states["bad"], "#d02010", 0.4)
@@ -1431,12 +1442,10 @@ def _luna(t: Theme) -> tuple[Frame, Draw, Callable]:
         elif state.startswith("pressed"):
             fill = mix(fill, BLACK, 0.25)
         rim = WHITE if "inactive" not in state else mix(WHITE, t.caption, 0.35)
-        draw_box(c, 0, 0, 21, 21, Box(fill, ((rim, rim),), 3, 3, shade=(
+        draw_box(c, 0, 0, size, size, Box(fill, ((rim, rim),), 4, 4, shade=(
             (0, mix(fill, WHITE, 0.45)), (0.35, fill), (0.8, fill), (1, mix(fill, WHITE, 0.25)))))
-        marks = {"minimize": ("........", *("........",) * 5, "#######.", "#######."),
-                 "maximize": ("##########",) * 3 + ("#........#",) * 6 + ("##########",)}
         ink = WHITE if not state.startswith("deact") else mix(WHITE, fill, 0.5)
-        _centred(c, marks.get(name, GLYPHS[name]), 21, 21, ink)
+        _centred(c, _LUNA.get(name, GLYPHS[name]), size, size, ink)
 
     return f, draw, button
 

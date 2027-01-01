@@ -36,6 +36,7 @@ class Skin:
     flat_arrow: dict[str, str] = field(default_factory=dict)  # on the window itself
     grip: Callable[[Canvas, str], None] | None = None  # ridges on the scroll bar's thumb, 9 by 9
     tab_lift: int = 0  # how much lower the tabs behind sit
+    tab_strip: str | None = None  # behind a row of tabs; None: the window shows
     progress_block: tuple[int, int] | None = None  # block and gap, for segmented bars
     header_line: str | None = None  # between columns; None: the header's own frame does it
     boxed_tree: bool = False  # [+] and [-] boxes in trees
