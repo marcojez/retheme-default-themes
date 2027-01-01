@@ -8,8 +8,9 @@
    `draw/titlebars.py` (give its `Frame` `Lines` if they should stop at the title; `own=True` is for what Aurorae cannot do:
    a box with the window's menu, a tab, buttons that hang from the edge, a shadow, round corners). Wallpapers
    go by theme (`DRAWN` in `draw/wallpaper.py`; a plain colour otherwise). A finished picture goes into `data/wallpapers`
-   (`FINISHED`), with a note on where it comes from, and a second one to choose from into `MORE`. A theme can also have another picture on the
-   lock screen (`LOCKED`, with nothing in the upper 28 %, where the clock is) and a start screen of its own (`SPLASHES` in
+   (`FINISHED`), with a note on where it comes from, and a second one to choose from into `MORE`. The lock
+   screen shows the wallpaper, too, with light letters on it. A test says if these are hard to read there; then the theme gets a darker
+   picture (`LOCKED`, with nothing in the upper 28 %, where the clock is). It can also have a start screen of its own (`SPLASHES` in
    `draw/package.py`, and its QML in `data/splash`).
 3. Its panels are in `draw/panels.py`, by theme or relief; a picture for the start button goes into
    `draw/start.py`.

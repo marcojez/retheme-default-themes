@@ -2,6 +2,16 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.01.5
+
+- The lock screen can be read in all themes. Clock, date, name and buttons are light in every theme, and were hard to see on light wallpapers.
+  - `nord_light`, `gruvbox_light`, `solarized_light` and `catppuccin_latte` have the picture of their dark sibling there.
+  - `winxp`, `vaporwave`, `synthwave` and `synthwave_sunset` have their wallpaper by evening.
+  - `teletext`, `minitel` and `msdos` have a page with room for the clock.
+  - 27 others have their own wallpaper, only as dark as the letters need it, such as `win31`, `win95`, `macintosh`, `epaper` and the CDE themes.
+- `win31`, `win95`, `winxp`, `c64`, `amiga`, `symantec`, `msx`, `norton`, `turbo_pascal`: the lock screen gets darker while you type, as in the
+  other themes. It became brighter, and in the three Windows themes the letters disappeared.
+
 ## 2027.01.01.4
 
 - The chosen tab has the colour of its page and belongs to it, and the tabs behind it have the colour of the tool bar. It was the other way

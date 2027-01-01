@@ -108,7 +108,7 @@ def settings(t: Theme) -> dict[str, dict[str, dict[str, str | None]]]:
         "kscreenlockerrc": {
             "Greeter": {"WallpaperPlugin": "org.kde.image"},
             "Greeter][Wallpaper][org.kde.image][General": {
-                "Image": f"file://{paths.data() / 'wallpapers' / t.asset}/{wallpaper.LOCK if t.id in wallpaper.LOCKED else ''}"},
+                "Image": f"file://{paths.data() / 'wallpapers' / t.asset}/{wallpaper.lock_file(t)}"},
         },
         "plasmarc": {"Theme": {"name": t.asset}},
         "ksplashrc": {"KSplash": {"Engine": "KSplashQML", "Theme": splash(t)}},

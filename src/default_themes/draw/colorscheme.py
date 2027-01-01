@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from default_themes.colour import BLACK, WHITE, contrast, is_dark, legible, luminance, mix, triple
+from default_themes.colour import BLACK, WHITE, contrast, is_dark, legible, luminance, mix, rgb, triple
 from default_themes.theme import Theme, tooltip_colours
 
 #: The screen for logging out: black, with a white window shining through
@@ -43,6 +43,16 @@ def _group(t: Theme, back: str, text: str, alternate: str | None = None) -> dict
     }
 
 
+def veiled(t: Theme) -> tuple[str, str]:
+    """Background and text over dimmed screens: locked, logging out, on-screen display. The one for logging out is black
+    whatever this says, so it is dark in every theme, and its text light."""
+    veil = t.bg if is_dark(t.bg) else mix(t.title, BLACK, 0.35 if luminance(t.title) > 0.02 else 0)
+    # with one channel above the middle, as in navy blue, the lock screen takes it for a light colour
+    while contrast(veil, WHITE) < 7 or max(rgb(veil)) > 127:
+        veil = mix(veil, BLACK, 0.03 if contrast(veil, WHITE) >= 7 else 0.15)
+    return veil, legible(legible(t.text if is_dark(t.bg) else t.bg, veil, 7), DIMMED, 7)
+
+
 def groups(t: Theme) -> dict[str, dict[str, str]]:
     """The scheme's colour groups, in KDE's order."""
     from default_themes.draw.skins import skin_for
@@ -50,12 +60,7 @@ def groups(t: Theme) -> dict[str, dict[str, str]]:
     skin = skin_for(t)
     face, face_text = skin.boxes["button"]["normal"].fill, skin.text["PanelButtonCommand"]["normal"]
     tip, tip_text = tooltip_colours(t)
-    # shown over dimmed screens (logging out, on-screen display). The one for logging out is black whatever this says, so
-    # it is dark in every theme, and its text light
-    veil = t.bg if is_dark(t.bg) else mix(t.title, BLACK, 0.35 if luminance(t.title) > 0.02 else 0)
-    while contrast(veil, WHITE) < 7:
-        veil = mix(veil, BLACK, 0.15)
-    light = legible(legible(t.text if is_dark(t.bg) else t.bg, veil, 7), DIMMED, 7)
+    veil, light = veiled(t)
     effects = EFFECTS
     if t.least > 4.5:  # what is disabled is still to be read
         effects = EFFECTS | {"ColorEffects:Disabled": EFFECTS["ColorEffects:Disabled"] | {"ContrastAmount": "0.3"}}
