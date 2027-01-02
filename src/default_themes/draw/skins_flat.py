@@ -1091,7 +1091,83 @@ def clear(t: Theme) -> Skin:
                    arrow=marks, flat_arrow=marks, header_line=ink, panel=panel, radius=r, disabled=t.dim)  # fmt: skip
 
 
+_SMALL_ARROW = ("...#...", "..###..", ".#####.", "#######")
+
+
+def veranda(t: Theme) -> Skin:
+    """Veranda: lines of one dot with round corners around white, blue for what is chosen, and dots behind scroll bars."""
+    skin, ink = one_bit(t, radius=3, thick_focus=1), t.text
+    line, pale = ((ink, ink),), t.hover
+    chrome, grey = t.bar, mix(t.bg, ink, 0.3)
+    tip, tip_text = tooltip_colours(t)
+
+    def box(fill: str, n: int = 3, r: int = 3) -> Box:
+        return Box(fill, line, n, r)
+
+    chosen = text_colours(ink, t.highlight_text)
+    clear = Box(chrome, (), 3, opacity=0.0)
+    boxes = skin.boxes | {
+        "button": states(box(t.button, 2, 1), Box(t.button, line * 2, 2, 1), box(ink, 2, 1), box(t.highlight, 2, 1)),
+        "tool": states(box(t.button, 2, 2), box(pale, 2, 2), box(ink, 2, 2), box(t.highlight, 2, 2)),
+        "field": states(box(t.frame, 4, 1), Box(t.frame, line * 2, 4, 1)),  # text has four dots at its sides
+        "group": states(Box(t.bg, ((grey, grey),), 4, 3)),
+        "tab": states(Box(chrome, line, 4, 3), Box(pale, line, 4, 3), None, Box(t.bg, line, 4, 3)),
+        "item": states(Box(t.view, (), 1), Box(pale, (), 1), Box(t.highlight, (), 1), Box(mix(t.view, t.highlight, 0.5), (), 1)),
+        "menuitem": states(Box(t.highlight)), "menubaritem": states(Box(t.highlight)),
+        "header": states(Box(chrome, ((chrome, ink),), 2), Box(pale, ((pale, ink),), 2), Box(t.highlight, ((t.highlight, ink),), 2)),
+        "thumb": states(box(t.button), box(pale), box(t.highlight)),
+        "groove": states(Box(mix(t.frame, t.section, 0.6), line, 1)),
+        "slider": states(box(t.frame, 2, 2)), "progress": states(box(t.frame, 2, 2)), "bar": states(box(t.highlight, 2, 2)),
+    }  # fmt: skip
+
+    def check(c: Canvas, mark: str, state: str) -> None:
+        colour = t.dim if state == "disabled" else ink
+        draw_box(c, 0, 0, 11, 11, Box(pale if state == "focused" else t.frame, ((colour, colour),) * (1 + (state == "pressed")), 2, 0))
+        if mark == "checked":
+            c.rect(3, 3, 5, 5, colour)
+        elif mark == "tristate":
+            c.rect(3, 5, 5, 1, colour)
+
+    def radio(c: Canvas, on: bool, state: str) -> None:
+        colour = t.dim if state == "disabled" else ink
+        c.circle(5.5, 5.5, 5.5, colour)
+        c.circle(5.5, 5.5, 4.5 - (state == "pressed"), pale if state == "focused" else t.frame)
+        if on:
+            c.circle(5.5, 5.5, 2.5, colour)
+
+    def handle(c: Canvas, state: str) -> None:
+        c.rect(0, 0, 8, 15, {"disabled": t.dim, "pressed": t.accent, "focused": mix(ink, t.accent, 0.5)}.get(state, ink))
+
+    def arrow(c: Canvas, way: str, state: str) -> None:
+        """A small full one in a box."""
+        c.rect(0, 0, 16, 16, ink)
+        c.rect(1, 1, 14, 14, ink if state == "pressed" else pale if state == "focused" else chrome)
+        rows = turned(_SMALL_ARROW, way)
+        c.bitmap(rows, (16 - len(rows[0])) // 2, (16 - len(rows)) // 2, {"pressed": t.frame, "disabled": t.dim}.get(state, ink))
+
+    def drop(c: Canvas, state: str) -> None:
+        """The same without a box, in a list that one can open."""
+        c.bitmap(_SMALL_ARROW[::-1], 4, 6, t.dim if state == "disabled" else ink)
+
+    def grip(c: Canvas, state: str) -> None:
+        for y in (1, 4, 7):
+            c.rect(1, y, 7, 1, ink)
+
+    return replace(
+        skin, boxes=boxes, check=check, radio=radio, check_size=11, handle=handle, handle_size=(8, 15), scroll_draw=arrow, drop_draw=drop, grip=grip, card=(t.view, ink, not t.dark), running=True,
+        text=skin.text | {
+            "PanelButtonCommand": text_colours(ink, ink, t.bg, t.highlight_text), "ItemView": text_colours(ink, ink, t.highlight_text, ink),
+            "MenuItem": chosen, "MenuBarItem": chosen, "HeaderSection": text_colours(ink, ink, t.highlight_text),
+        },
+        panel={
+            "panel": Box(chrome, line, 3, 3), "popup": box(t.popup, 4), "tooltip": box(tip, 3),
+            "normal": clear, "hover": Box(pale, (), 3, 3), "focus": Box(t.highlight, (), 3, 3), "minimized": clear,
+            "attention": Box(t.states["warn"] if t.dark else "#ffdd55", (), 3, 3), "progress": Box(t.highlight, (), 3, 3),
+        },
+    )  # fmt: skip
+
+
 FAMILIES: dict[str, Callable[[Theme], Skin]] = {
     "outline": outline, "lcars": lcars, "mac": mac, "gem": gem, "zx81": zx81, "geos": geos, "mousedesk": mousedesk, "cga": cga, "screen": cga, "dos": dos, "tab": smalltalk, "star": star, "teletext": teletext, "flat": flat, "paper": flat, "instrument": flat, "cells": flat, "warroom": war_room, "housing": housing, "contrast": clear,
-    "workbench": workbench, "spectrum": outline,
+    "workbench": workbench, "spectrum": outline, "veranda": veranda,
 }  # fmt: skip

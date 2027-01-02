@@ -113,7 +113,10 @@ def test_finished_wallpapers_are_sharp_and_say_where_they_come_from(name):
 @pytest.mark.parametrize("name", wallpaper.MORE)
 def test_other_wallpapers_are_in_the_theme_under_a_name_of_their_own(name):
     t = themes()[name]
-    (folder, files), = wallpaper.others(t).items()
-    ids = [json.loads(f["metadata.json"])["KPlugin"] for f in (wallpaper.build(t), files)]
-    assert folder == ids[1]["Id"] != ids[0]["Id"] and ids[0]["Name"] != ids[1]["Name"]
-    assert archive.OWN.match(f"data/wallpapers/{folder}") and any("3840x2160" in f for f in files)
+    others = wallpaper.others(t)
+    about = [json.loads(f["metadata.json"])["KPlugin"] for f in (wallpaper.build(t), *others.values())]
+    assert [a["Id"] for a in about[1:]] == list(others) and len(others) == len(wallpaper.MORE[name])
+    assert all("Marcin Spoczynski" in a["Description"] for a in about) or not name.startswith("veranda")  # the pictures are after those of Veranda
+    assert len({a["Id"] for a in about}) == len({a["Name"] for a in about}) == len(about)
+    for folder, files in others.items():
+        assert archive.OWN.match(f"data/wallpapers/{folder}") and any("3840x2160" in f for f in files)

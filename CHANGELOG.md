@@ -2,6 +2,13 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.02.3
+
+- New: `veranda` and `veranda_dark`, after [Veranda](https://veranda-x16.github.io/), a desktop for the Commander X16, which is a new
+  computer of the old kind. They have its letters, its icons, a menu bar at the top and a dock at the foot, with a dot under each
+  program that runs, all in its own sizes: the menu bar and title bars are 16 pixels high. Its four pictures can be chosen as wallpapers.
+- All themes with fonts of this repository have a new version, because the rule that keeps pixel fonts sharp names the new ones.
+
 ## 2027.01.02.2
 
 - Signs on small folders are one or two pixels smaller than in 2027.01.02, and keep two pixels away from the folder's edges; at 16

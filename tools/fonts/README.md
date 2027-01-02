@@ -26,6 +26,7 @@
 | `helvR12.bdf`, `helvB12.bdf` | [font-adobe-75dpi](https://gitlab.freedesktop.org/xorg/font/adobe-75dpi) 1.0.4 by Adobe and Digital Equipment, from X.org | nothing | [their own](LICENSE-Adobe-screen-fonts.txt), like MIT |
 | `helvO12.bdf`, `helvBO12.bdf` | the same, slanted | nothing | the same |
 | `Scr15.bdf`, `ScrB14.bdf` | Screen by Silicon Graphics, from [sgi-fonts](https://build.opensuse.org/package/show/openSUSE:Factory/sgi-bitmap-fonts) of its ProPack for Linux | nothing | [MIT](LICENSE-SGI-screen-fonts.txt) |
+| `gate-sans.txt`, `gate-mono.txt` | the letters of [Veranda](https://github.com/veranda-x16/veranda) 1.1.1 by Marcin Spoczynski, `tools/mkfont.py` and `tools/latin10.py` at commit d658bdf | written down as text, `¦` added | [MIT](LICENSE-Veranda.txt) |
 | `VduFontL1.txt` | RISC OS's system font, `s/vdu/vdufontl1` of its [Kernel](https://gitlab.riscosopen.org/RiscOS/Sources/Kernel) at commit 9769c7a, by Acorn | the name of the file | [Apache 2.0](LICENSE-Apache-2.0.txt) |
 | `WineSystem.ttf` | System by Huw D M Davies and Dmitry Timoshkov, `fonts/system.ttf` of [Wine](https://github.com/wine-mirror/wine/tree/master/fonts) at commit ecc050b; its source is `system.sfd` there | the name of the file | [LGPL 2.1](LICENSE-LGPL-2.1.txt) or later |
 | `KellySlab-Regular.ttf` | [Kelly Slab](https://github.com/google/fonts/tree/3b3849b44a947a1e30359f254abd983e3cdc6a10/ofl/kellyslab) by Denis Masharov | none | [OFL 1.1](LICENSE-OFL-1.1.txt) |

@@ -270,6 +270,17 @@ APPLE_II = (
         "MIT License, see LICENSE.txt", "https://opensource.org/license/mit"),
         Source(APPLE, scale=(1, 2)), 14, 2, (_narrow(_FILL_8, below=1),), columns=7, skip=_BLOCKS, room=2),
 )  # fmt: skip
+#: Veranda's letters for its windows and for text of one width. It makes the bold ones in the same way
+GATE, GATE_MONO = "gate-sans.txt", "gate-mono.txt"
+_GATE = ("by Marcin Spoczynski, from Veranda for the Commander X16: Copyright (c) 2026 Marcin Spoczynski. Changed for retheme: "
+         "outlines instead of bitmaps, letters added, another name." + _UNSCII)  # fmt: skip
+_GATE_LICENCE = ("MIT License, see LICENSE.txt", "https://github.com/veranda-x16/veranda")
+PORCH = (
+    *(Pixels(f"RethemeGateSans-{style}.ttf", "Retheme Gate Sans", Notice(f"Gate Sans {_GATE}", *_GATE_LICENCE),
+             Source(GATE, heavy=style == "Bold"), 12, 3, (_FILL,), bold=style == "Bold", skip=_BLOCKS) for style in ("Regular", "Bold")),
+    Pixels("RethemeGateMono-Regular.ttf", "Retheme Gate Mono", Notice(f"Gate Mono {_GATE}", *_GATE_LICENCE),
+           Source(GATE_MONO), 11, 3, (_narrow(_FILL_8, below=1),), columns=7, skip=_BLOCKS),
+)  # fmt: skip
 #: Strokes instead of pixels, see ``read_beams``
 BEAM = Pixels("RethemeBeam-Regular.ttf", "Retheme Beam", Notice(
         "Letters in the manner of vector displays of about 1980, drawn as strokes for retheme-default-themes." + _UNSCII,
@@ -580,6 +591,12 @@ def read(s: Source) -> dict[int, tuple[Cells, int]]:
         found = (read_dots if s.file == APPLE else read_bdf)(SOURCES / s.file)
         own(s.file, found)
         return {c: (scaled(p), w * sx) for c, (p, w) in found.items()}
+    if s.file in (GATE, GATE_MONO):
+        found = read_gate(SOURCES / s.file, one_width=s.file == GATE_MONO)
+        own(s.file, found)
+        if s.heavy:
+            found = {c: heavy(c, *char) for c, char in found.items()}
+        return found
     if s.file.endswith(".fnt"):
         found = read_geos(SOURCES / s.file, s.size)
         own(s.file, found, s.size)
@@ -774,6 +791,17 @@ def read_dots(file: Path) -> dict[int, tuple[Cells, int]]:
                 up = max(y for _, y in letter) + 1 - 5
                 letter = letter | {(x, y + up) for x, y in marks[mark]}
         out[code] = letter, 7
+    return out
+
+
+def read_gate(file: Path, *, one_width: bool) -> dict[int, tuple[Cells, int]]:
+    """Veranda's letters, which have a free column after them: see the head of the file. Of one width, they are in the middle of seven."""
+    out = {}
+    for line in file.read_text(encoding="utf-8").splitlines():
+        name, *rows = line.split(" ")
+        if rows and all(set(row) <= {"#", "."} for row in rows):
+            cells = {(x + (one_width and len(row) == 5), 8 - one_width - y) for y, row in enumerate(rows) for x, dot in enumerate(row) if dot == "#"}
+            out[0x20 if name == "U+0020" else ord(name)] = cells, 7 if one_width else len(rows[0]) + 1
     return out
 
 
@@ -974,7 +1002,7 @@ def own(file: str, chars: dict[int, tuple[Cells, int]], size: int = 0) -> None:
             top = max(y for _, y in letter)
             if min((y for _, y in cells if y > top), default=0) == top + 1:
                 chars[code] = {(x, y + (y > top)) for x, y in cells}, width
-    if above := {"W95FA-Pixel.ttf": 13, "PixelOperator.ttf": 13, "PixelOperatorMono.ttf": 13, "wpsu-15.bdf": 12, "Scr15.bdf": 12, APPLE: 8}.get(file):
+    if above := {"W95FA-Pixel.ttf": 13, "PixelOperator.ttf": 13, "PixelOperatorMono.ttf": 13, "wpsu-15.bdf": 12, "Scr15.bdf": 12, APPLE: 8, GATE: 12, GATE_MONO: 11}.get(file):
         thin(chars, above)
     elif file in (CAMPUS, PRAIRIE, BAY):
         chars[0xB7] = {(1 + x, max(y for _, y in chars[ord("x")][0]) // 2) for x in range(1 + (file == BAY))}, chars[ord(".")][1]
@@ -1355,7 +1383,7 @@ def main() -> None:
     fonts |= {f"../system/{b.out}": build(b) for b in SYSTEM}
     shutil.copyfile(SOURCES / "LICENSE-LGPL-2.1.txt", beside / "LICENSE.txt")
     for kind, made, file in (("cga", CGA, "LICENSE-CC-BY-SA-4.0.txt"), ("tall", TALL, "LICENSE-CC-BY-SA-4.0.txt"), ("msx", MSX, "LICENSE-C-BIOS.txt"),
-                             ("apple", APPLE_II, "../../LICENSE")):  # fmt: skip
+                             ("apple", APPLE_II, "../../LICENSE"), ("gate", PORCH, "LICENSE-Veranda.txt")):  # fmt: skip
         beside = OUT.parent / kind
         beside.mkdir(exist_ok=True)
         fonts |= {f"../{kind}/{b.out}": build(b) for b in made}

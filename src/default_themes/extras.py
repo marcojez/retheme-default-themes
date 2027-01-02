@@ -23,8 +23,8 @@ from default_themes import icons
 from default_themes.draw.fontconfig import BLANK, LOOSE
 from default_themes.icons.sets import SETS
 from default_themes.theme import (
-    APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BAY, BEAM, BEDSTEAD, CAMPUS, CAMPUS_QUAD, CAMPUS_SLIM, CGA, IBM3270, IOSEVKA,
-    KODE, MDA_TALL, MERLIN, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_NARROW, PLEX_SERIF, PRAIRIE, SANS_BOLD, SCREEN,
+    APPLE, ARCHIVO, ATKINSON, ATKINSON_MONO, BAY, BEAM, BEDSTEAD, CAMPUS, CAMPUS_QUAD, CAMPUS_SLIM, CGA, GATE, GATE_MONO, IBM3270,
+    IOSEVKA,    KODE, MDA_TALL, MERLIN, MSX, OPERATOR, OPERATOR_MONO, PLEX, PLEX_MONO, PLEX_NARROW, PLEX_SERIF, PRAIRIE, SANS_BOLD, SCREEN,
     SLANTED, SWISS, SYSTEM, VDU, VGA_TALL, WIDE_SLAB, Theme,
 )  # fmt: skip
 
@@ -39,6 +39,7 @@ CHICAGO95 = ("https://github.com/grassmunk/Chicago95", "5da19b8b1e2a886ebf662840
 WINFILE = ("https://github.com/microsoft/winfile", "b25c3426d88858b7612cc25fedfbe63d4649e305")
 EMUTOS = ("https://github.com/emutos/emutos", "e970bd4b847c272124e5b1cab719b0de650b5b5e")
 PCGEOS = ("https://github.com/bluewaysw/pcgeos", "83f288f8364120952a4e6cffe71bf395d1f57724")
+VERANDA = ("https://github.com/veranda-x16/veranda", "d658bdfac20e3e14b5af37120839b83ab7c72d70")
 HAIKU = ("https://github.com/darealshinji/haiku-icons", "ccf434a0cf31aae47cc8aac91934651619c1b9b2")
 CDE = ("https://github.com/cdesktopenv/cde", "d35c607e3a722201c6cd3213491a9483d40ef13e")
 NSCDE = ("https://github.com/NsCDE/NsCDE", "2d26bbece7e9c0dbee31bfe23ebfc1e1c88792bd")
@@ -121,6 +122,11 @@ def pcgeos(*sheets: str) -> Path:
     return _checkout(PCGEOS, *(f"/{sheet}" for sheet in sheets), "/LICENSE.txt")
 
 
+def veranda() -> Path:
+    """A desktop for the Commander X16, with its icons as text."""
+    return _checkout(VERANDA, "/shell/icons3.txt", "/shell/icons3s.txt", "/apps/**/icon.txt", "/LICENSE")
+
+
 def haiku() -> Path:
     """Haiku's icons as SVG."""
     return _checkout(HAIKU, "/svg/", "/LICENSE")
@@ -201,6 +207,8 @@ KINDS: dict[str, tuple[str, Callable[[Path], None]]] = {
                                                 ("Regular", "Medium", "Bold", "Italic", "BoldItalic"))),
     BLANK: (f"{FONTS}/RethemeBlank", _ours("blank")),
     APPLE: (f"{FONTS}/RethemeApple2", _ours("apple")),
+    GATE: (f"{FONTS}/RethemeGateSans", _ours("gate", without="*Mono*")),
+    GATE_MONO: (f"{FONTS}/RethemeGateMono", _ours("gate", without="*Sans*")),
     CAMPUS: (f"{FONTS}/RethemeCampus", _ours("campus")),
     CAMPUS_QUAD: (f"{FONTS}/RethemeCampusQuad", _ours("quad")),
     CAMPUS_SLIM: (f"{FONTS}/RethemeCampusSlim", _ours("slim")),

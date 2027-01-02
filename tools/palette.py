@@ -601,6 +601,29 @@ PALETTES: dict[str, dict] = {
         },
         "states": {"good": "#35583a", "warn": "#6b5118", "bad": "#7c2f2a", "info": "#2f4f6e"},
     },
+    "veranda": {
+        # its own colours: paper, ink, chrome, mist, and the blue of what is chosen
+        "title": "Veranda-inspired", "group": "Retro", "after": "pc_geos", "rounding": 3.0,
+        "palette": {
+            "bg": "#eeeeff", "bar": "#ddddee", "frame": "#ffffff", "text": "#222233", "dim": "#5f5f78",
+            "accent": "#3366aa", "border": "#222233", "button": "#ffffff", "popup": "#ffffff", "desktop": "#77aa88",
+            "title": "#eeeeff", "select": 0.4, "caption": "#eeeeff", "caption_text": "#5f5f78",
+            "highlight": "#aaccee", "highlight_text": "#222233", "lists": "#ffffff", "section": "#ddddee",
+            "hover": "#d3e2f6", "title_text": "#222233",
+        },
+        "states": {"good": "#1f6b35", "warn": "#7a4d00", "bad": "#b02a2a", "info": "#2a5590"},
+    },
+    "veranda_dark": {
+        "title": "Veranda dark-inspired", "group": "Retro", "after": "veranda", "rounding": 3.0,
+        "palette": {
+            "bg": "#222233", "bar": "#222233", "frame": "#333344", "text": "#eeeeff", "dim": "#a3a3bb",
+            "accent": "#88bbee", "border": "#eeeeff", "button": "#333344", "popup": "#333344", "desktop": "#334433",
+            "title": "#222233", "select": 0.4, "caption": "#222233", "caption_text": "#a3a3bb",
+            "highlight": "#335577", "highlight_text": "#eeeeff", "lists": "#333344", "section": "#2b2b3c",
+            "hover": "#3c4a66", "title_text": "#eeeeff",
+        },
+        "states": {"good": "#88dd99", "warn": "#ffdd55", "bad": "#ff8877", "info": "#66ccee"},
+    },
     "high_contrast": {
         "title": "High contrast", "group": "Modern", "after": "gruvbox_light", "rounding": 3.0,
         "palette": {

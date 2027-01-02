@@ -1,7 +1,7 @@
 <h1 align="center">Themes for retheme</h1>
 
 <p align="center">
-  <b>73 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
+  <b>75 looks for KDE Plasma 6: old systems, films, and modern palettes.</b>
 </p>
 
 <p align="center">
@@ -39,14 +39,14 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 73 in the gallery →](docs/gallery.md)**
+**[See all 75 in the gallery →](docs/gallery.md)**
 
 | Inspired by | Themes |
 |---|---|
 | Films and series | `grid` `digital_rain` `lcars` `mother` `magi` `wopr` `wopr_light` |
 | Modern | `gruvbox` `gruvbox_light` `nord` `nord_light` `solarized` `solarized_light` `catppuccin` `catppuccin_latte` `epaper` `high_contrast` `high_contrast_light` |
 | Synthwave | `synthwave` `synthwave_sunset` `synthwave_night` `synthwave_cga` `vaporwave` |
-| Retro systems with a graphical desktop | Macintosh, Apple II, Amiga and Atari ST: `macintosh` `macos9` `apple2_mousedesk` `apple2_mousedesk_amber` `apple2_mousedesk_inv` `apple2_mousedesk_amber_inv` `amiga` `atari_st`<br>GEOS: `c64_geos` `apple2_geos` `pc_geos`<br>Windows, OS/2 and BeOS: `win31` `win95` `winxp` `winvista` `win7` `os2_warp` `beos`<br>Workstations: `xerox_star` `smalltalk` `nextstep` `riscos`<br>IRIX: `irix` `irix_lavender` `irix_teal` `irix_green` `irix_plum`<br>CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass` |
+| Retro systems with a graphical desktop | Macintosh, Apple II, Amiga and Atari ST: `macintosh` `macos9` `apple2_mousedesk` `apple2_mousedesk_amber` `apple2_mousedesk_inv` `apple2_mousedesk_amber_inv` `amiga` `atari_st`<br>GEOS: `c64_geos` `apple2_geos` `pc_geos`<br>Windows, OS/2 and BeOS: `win31` `win95` `winxp` `winvista` `win7` `os2_warp` `beos`<br>Workstations: `xerox_star` `smalltalk` `nextstep` `riscos`<br>IRIX: `irix` `irix_lavender` `irix_teal` `irix_green` `irix_plum`<br>CDE: `cde_solaris` `cde_broica` `cde_savannah` `cde_desert` `cde_orchid` `cde_grass`<br>New computers of the old kind: `veranda` `veranda_dark` |
 | Retro systems with text only | Home computers: `c64` `zx81` `zx_spectrum` `msx` `amstrad_cpc` `apple2` `apple2_amber`<br>DOS and its programs: `msdos` `ibm5151` `dosshell` `norton` `symantec` `turbo_pascal`<br>Terminals and television: `amber` `ibm3270` `teletext` `minitel` |
 
 ## What is here
@@ -84,6 +84,7 @@ licences:
 | Fonts [Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible-next) Next and Mono | `high_contrast` `high_contrast_light` | OFL 1.1, in the pack | ✅ | ✅ under the same licence | only together with software |
 | Font Operator, from [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) | `xerox_star` | [public domain (CC0)](src/default_themes/data/operator/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Fonts Campus, Bay and Prairie, from [PC/GEOS](https://github.com/bluewaysw/pcgeos) | `c64_geos` `apple2_geos` `pc_geos` | [Apache 2.0](src/default_themes/data/campus/LICENSE.txt), by Berkeley Softworks, GeoWorks and Breadbox | ✅ | ✅ saying what was changed | ✅ |
+| Fonts Gate, icons and the drawings behind the wallpapers, from [Veranda](https://github.com/veranda-x16/veranda) | `veranda` `veranda_dark` | [MIT](src/default_themes/data/gate/LICENSE.txt), by Marcin Spoczynski | ✅ | ✅ | ✅ |
 | Font Swiss, also slanted | `nextstep` `smalltalk`, IRIX | [Adobe's and DEC's own](src/default_themes/data/swiss/LICENSE.txt), like MIT | ✅ | ✅ | ✅ |
 | Font Screen, by [SGI](https://build.opensuse.org/package/show/openSUSE:Factory/sgi-bitmap-fonts) | IRIX | [MIT](src/default_themes/data/screen/LICENSE.txt) | ✅ | ✅ | ✅ |
 | Font Vdu, from [RISC OS](https://gitlab.riscosopen.org/RiscOS/Sources/Kernel) | `riscos` | [Apache 2.0](src/default_themes/data/vdu/LICENSE.txt), by Acorn | ✅ | ✅ saying what was changed | ✅ |

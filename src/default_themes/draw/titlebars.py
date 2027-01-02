@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 from itertools import pairwise
 
 from default_themes.colour import BLACK, WHITE, legible, mix
-from default_themes.svg import Box, Canvas, draw_box
+from default_themes.svg import Box, Canvas, card, draw_box
 from default_themes.theme import Theme
 
 GLYPHS: dict[str, tuple[str, ...]] = {
@@ -84,6 +84,7 @@ class Frame:
     tab: Tab | None = None
     pill: int = 0  # how far the title's box is from the bar's edges, with a line around it; only with ``lines``
     through: bool = False  # the pattern goes on behind the title; only with ``lines``
+    raised: int = 0  # how much higher than the middle the title is
     notches: int = 0  # how far those of the bar below are from the corners; only with ``lines``
 
 
@@ -1494,9 +1495,62 @@ def _aero(t: Theme) -> tuple[Frame, Draw, Callable]:
     return f, draw, button
 
 
+#: dots across Veranda's title bars, from the eighth row on: more and more of them
+_DENSER = {7: "#...", 9: "#.#.", 10: "...#", 11: "###.", 12: ".#.#", 13: "####"}
+
+
+def _veranda(t: Theme) -> tuple[Frame, Draw, Callable]:
+    """Veranda: corners cut off, a bar that gets darker downwards in dots, three square boxes, and a hard shadow of two
+    dots and a fainter one. In the dark the bar is plain. All in its own size, as the letters are."""
+    size, pad, box, ink = 14, 3, 11, t.border
+    marks = {} if t.dark else _DENSER
+    dots = mix(t.title, ink, 0.25)
+    share = {y: row.count("#") / len(row) for y, row in marks.items()}  # for a picture that has no room for dots
+    shaded = tuple(mix(t.title, dots, share.get(y, 0)) for y in range(size))
+    f = Frame(top=size + 2, side=1, bottom=1, title=size, edge=(1, 1), button=(box + 4, size), align="Center", title_side=4, pad=pad,
+              rows=(shaded, (t.caption,) * size), round=True, corner=5, through=True,
+              own=True, raised=2,  # a low bar: the tail of a g would be on the line below
+              lines=Lines((_pattern(size, marks), _pattern(size, {})), (dots, dots), 4) if marks else None)  # fmt: skip
+
+    def draw(c: Canvas, w: int, h: int, active: bool) -> None:
+        x, y, wide, high = pad, pad, w - 2 * pad, h - 2 * pad
+        right, foot = x + wide, y + high
+        for i, dark in ((0, 0.55), (1, 0.55), (2, 0.2)):
+            c.rect(right + i, y + 3 + i, 1, high - 4 - (i == 2), BLACK, dark)
+            c.rect(x + 3 + i, foot + i, wide - 3, 1, BLACK, dark)
+        card(c, x, y, wide, high, ink, 4, 1)
+        card(c, x + 1, y + 1, wide - 2, high - 2, t.bg, 3, 0)
+        for i, colour in enumerate(f.rows[not active]):
+            cut = max(3 - i, 0)
+            c.rect(x + 1 + cut, y + 1 + i, wide - 2 - 2 * cut, size + 1 - i, colour)  # behind those below
+        c.rect(x + 1, y + 1 + size, wide - 2, 1, ink)
+
+    def button(c: Canvas, name: str, state: str) -> None:
+        active, down = "inactive" not in state, state.startswith("pressed")
+        colour = ink if active and not state.startswith("deact") else t.dim
+        paper = colour if down else t.hover if state.startswith("hover") else t.title
+        x, y = 2, (size - box) // 2
+        c.rect(x, y, box, box, colour)
+        c.rect(x + 1, y + 1, box - 2, box - 2, paper)
+        mark = t.title if down else colour
+        if name == "minimize":
+            c.rect(x + 3, y + box - 4, box - 6, 1, mark)
+        elif name in ("maximize", "restore"):
+            n = 5 if name == "maximize" else 3
+            _rings(c, x + (box - n) // 2, y + (box - n) // 2, n, n, ((mark, mark),))
+        elif name == "close":
+            for i in range(5):
+                c.rect(x + 3 + i, y + 3 + i, 1, 1, mark)
+                c.rect(x + 7 - i, y + 3 + i, 1, 1, mark)
+        else:
+            _centred(c, GLYPHS[name], box + 2, size, mark)
+
+    return f, draw, button
+
+
 FAMILIES: dict[str, Callable[[Theme], tuple[Frame, Draw, Callable]]] = {
     "win95": _win95, "presenter": _presenter, "win31": _win31, "motif": _motif, "indigo": _indigo, "beos": _beos, "mac": _mac, "gem": _gem,
     "platinum": _platinum, "next": _next, "tab": _tab, "star": _star, "slab": _slab, "teletext": _teletext, "flat": _flat, "paper": _sheet, "instrument": _instrument, "cells": _cells, "warroom": _war_room, "housing": _housing, "contrast": _contrast,
     "geos": _geos, "ensemble": _ensemble, "mousedesk": _mousedesk, "cga": _cga, "screen": _screen, "zx81": _zx81, "dos": _dos, "workbench": _workbench, "spectrum": _spectrum, "luna": _luna,
-    "aero": _aero, "outline": _outline, "lcars": _lcars,
+    "aero": _aero, "outline": _outline, "lcars": _lcars, "veranda": _veranda,
 }  # fmt: skip

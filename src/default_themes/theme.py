@@ -256,6 +256,8 @@ _WAR_ROOM = (
     "#1a2340", "#ff5a46", "#52e981", "#fadb70", "#639cf5", "#c79af8", "#4ad2fe", "#c4c8e4",
     "#7c8cba", "#ff8a78", "#8cf5ae", "#fff0a8", "#94bcff", "#dfc0ff", "#98e6ff", "#ffffff",
 )  # fmt: skip
+GATE = "Retheme Gate Sans"  # Veranda's
+GATE_MONO = "Retheme Gate Mono"
 APPLE = "Retheme Apple 2"  # drawn for retheme: ``tools/fonts/apple2.txt``
 _APPLE_II = Font(APPLE, pixels=16)
 
@@ -434,6 +436,13 @@ def _clear(name: str, terminal: tuple[str, str], ansi: tuple[str, ...], **more) 
                   icons=name.replace(",", ""), terminal=terminal, ansi=ansi, needs=(ATKINSON, ATKINSON_MONO), **more)  # fmt: skip
 
 
+def _veranda(name: str, icons: str, **more) -> Recipe:
+    """Veranda for the Commander X16: letters, icons and colours are its own."""
+    return Recipe(name, relief="veranda", ui=Font(GATE, pixels=15), title=Font(GATE, pixels=15, weight=700),
+                  mono=Font(GATE_MONO, pixels=14), icons=icons,
+                  needs=(GATE, GATE_MONO), buttons=("", "IAX"), **more)  # fmt: skip
+
+
 RECIPES: dict[str, Recipe] = {
     "grid": Recipe(
         "Grid",
@@ -533,6 +542,9 @@ RECIPES: dict[str, Recipe] = {
         mono=_SMALL_TYPEWRITER, icons="Mac OS 9", tooltip=("#ffffcc", "#000000"), terminal=("#ffffff", "#000000"),
         fonts=_files("Chicago"), needs=("DejaVu Sans Mono",), buttons=("X", "AI"),
     ),
+    # ---- new systems for new computers of the old kind
+    "veranda": _veranda("Veranda-inspired", "Veranda", tooltip=("#ffffff", "#222233"), terminal=("#ffffff", "#222233")),
+    "veranda_dark": _veranda("Veranda dark-inspired", "Veranda dark", tooltip=("#333344", "#eeeeff"), terminal=("#222233", "#eeeeff")),
     # ---- DOS programs
     "dosshell": _text_mode("DOS Shell-inspired", icons="DOS Shell", refer={"desktop": "button"}),
     "msdos": _screen("MS-DOS-inspired", _TEXT, "DOS", ("#000000", "#aaaaaa"), ansi=_VGA_COLOURS, needs=(VGA_TALL,)),

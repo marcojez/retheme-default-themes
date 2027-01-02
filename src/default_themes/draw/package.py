@@ -44,7 +44,7 @@ def dolphin(t: Theme) -> dict[str, dict[str, str]]:
     size = FOLDERS.get(t.id) or FOLDERS.get(t.recipe.relief, 32)
     row = 22 if {t.id, t.recipe.relief} & {*MODERN, "luna", "winvista", "win7"} else 16  # in lists, where the old systems had 16
     sizes = {"IconsMode": size, "CompactMode": row, "DetailsMode": row}
-    places = "16" if t.id == "win95" else "22"  # sets of pixels have the picture of 16 there, too
+    places = "16" if t.id == "win95" or t.recipe.relief == "veranda" else "22"  # sets of pixels have the picture of 16 there, too
     return {**{view: {"IconSize": str(n), "PreviewSize": str(n)} for view, n in sizes.items()},
             "PlacesPanel": {"IconSize": places}}  # fmt: skip
 

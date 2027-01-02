@@ -17,7 +17,8 @@ from default_themes.theme import Theme
 
 WIDE = 100  # a bar at the side in which there is room for words
 MARGIN = 4  # what Plasma leaves free around widgets: the hints in the style's panel background
-LOWEST = 26  # the lowest bar
+LOWEST = 26  # the lowest bar, but for a menu bar that has the original's height because everything in the theme has its size
+EXACT = ("veranda",)
 ICONS = {LOWEST: 22, 40: 32}  # from this height on, icons of programs have this size at least
 MODERN = 40  # the bar of modern themes
 FIRST = 701  # number of the first panel: high enough not to be taken by a desktop
@@ -53,6 +54,7 @@ class Bar:
     widgets: str
     align: str = ""  # a side: only as long as what is in it; else all along the edge
     clear: bool = False  # lets the desktop shine through
+    afloat: bool = False  # off the edge, until a window gets there
 
 
 def _taskbar(size: int, clear: bool = False) -> tuple[Bar, ...]:
@@ -99,6 +101,8 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     "ensemble": (Bar("bottom", 64, "start icons gap tray clock"),),
     # the menu bar, and down the right side of the desktop what is there as pictures, with the bin at its foot
     "mousedesk": (Bar("top", 26, "start menus gap tray clock"), Bar("right", 56, "icons gap bin")),
+    # the menu bar, and the dock: a card with pictures in the middle of the lower edge
+    "veranda": (Bar("top", 16, "start menus gap tray clock"), Bar("bottom", 50, "icons bin", align="centre", afloat=True)),
     "outline": _STATUS, "screen": _taskbar(30), "zx81": _STATUS, "spectrum": _STATUS,
     "grid": (Bar("bottom", 50, "start gap icons gap tray clock"),),
 }  # fmt: skip
@@ -148,26 +152,34 @@ def settings(t: Theme) -> dict[str, Layout]:
                 groups[f"{place}][{group}"] = dict(keys)
             if name in ("clock", "date") and (form == "2" or bar.size >= WIDE):
                 groups[f"{place}][{_LOOKS}"] |= _clock(t)
+                # Plasma gives the time 0.71 of the height: too little in a bar as low as the original's. It gets all of it if the
+                # date would be beside it, also when there is none; but other fonts are then drawn between the dots
+                if name == "clock" and form == "2" and round(inside(bar.size) * 0.71) < int(pixels(t)):
+                    groups[f"{place}][{_LOOKS}"]["dateDisplayFormat"] = "BesideTime"
             if name == "start":
                 groups[f"{place}][{_GENERAL}"] |= _button(t)
             order.append(str(number))
             number += 1
         groups[f"{top}][General"] = {"AppletOrder": ";".join(order)}
         view = f"{layout.VIEW}][Panel {panel}"
-        views[view] = {"floating": "0", "panelOpacity": "2" if bar.clear else "1",
+        views[view] = {"floating": str(int(bar.afloat)), "panelOpacity": "2" if bar.clear else "1",
                        "panelLengthMode": "1" if bar.align else "0",
                        "alignment": ALIGN[bar.align or "centre"]}  # fmt: skip
         views[f"{view}][Defaults"] = {"thickness": str(bar.size)}
     return {APPLETS: groups, layout.VIEWS: views}
 
 
+def pixels(t: Theme) -> float:
+    """The size of the desktop's letters."""
+    return t.recipe.ui.pixels or t.recipe.ui.points * 96 / 72
+
+
 def _clock(t: Theme) -> dict[str, str]:
     """Letters as large as elsewhere, in the desktop's font: by itself, the clock fills the bar. Its points depend on how fine
     the screen is, unlike all others, so retheme makes them from the pixels; what is here is for versions before 0.9."""
-    ui = t.recipe.ui
-    size = ui.pixels or ui.points * 96 / 72
+    size = pixels(t)
     return {"autoFontAndSize": "false", "fontSize": f"{size * 72 / 96:.0f}", "rethemePixels": f"{size:.0f}",
-            "fontWeight": str(ui.weight)}  # fmt: skip
+            "fontWeight": str(t.recipe.ui.weight)}  # fmt: skip
 
 
 def _button(t: Theme) -> dict[str, str]:

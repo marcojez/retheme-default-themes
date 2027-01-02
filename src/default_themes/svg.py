@@ -211,6 +211,18 @@ def draw_box(c: Canvas, x: float, y: float, w: float, h: float, box: Box) -> Non
         c.rect(x + w - 1 - i, y + i, 1, h - 2 * i, br)
 
 
+def card(c: Canvas, x: int, y: int, w: int, h: int, fill: str, cut: int, feet: int | None = None, opacity: float = 1.0) -> None:
+    """A surface whose corners are cut off in steps of one dot, the lower ones perhaps in another number of steps (``feet``)."""
+    feet = cut if feet is None else feet
+    over = int(opacity == 1)  # each step goes on behind the next one, or there are gaps on a screen that is scaled by 120 %
+    for i in range(cut):
+        c.rect(x + cut - i, y + i, w - 2 * (cut - i), 1 + over, fill, opacity)
+    c.rect(x, y + cut, w, h - cut - feet, fill, opacity)
+    over = over if feet > 1 else 0  # a single one is all there is of the corner, and nothing of it belongs to the sides
+    for i in range(feet):
+        c.rect(x + feet - i, y + h - 1 - i - over, w - 2 * (feet - i), 1 + over, fill, opacity)
+
+
 class Clip(Canvas):
     """A window onto a larger drawing: rectangles are cut to it, other shapes must fit."""
 
@@ -363,6 +375,18 @@ class Sheet:
                 prefix + side, w, h,
                 lambda c, d=draw, k=side, dx=dx, dy=dy: d(c.moved(dx, dy), whole, k),
             )  # fmt: skip
+
+    def pieces(self, name: str, sides: tuple[int, int, int, int], draw: Callable[[Canvas, int, int], None]) -> None:
+        """A frame's nine pieces cut from one drawing, whose sides (left, top, right, bottom) are this thick. ``draw`` gets its width
+        and height."""
+        left, top, right, bottom = sides
+        w, h = left + EDGE + right, top + EDGE + bottom
+        across = {"left": (0, left), "": (left, EDGE), "right": (left + EDGE, right)}
+        down = {"top": (0, top), "": (top, EDGE), "bottom": (top + EDGE, bottom)}
+        for row, (y, high) in down.items():
+            for column, (x, wide) in across.items():
+                self.add(f"{name}-{row + column or 'center'}", wide, high,
+                         lambda c, x=x, y=y, wide=wide, high=high: draw(Clip(c, x, y, wide, high), w, h))  # fmt: skip
 
     def single(self, w: float, h: float, draw: Callable[[Canvas], None]) -> str:
         """The file as one picture of this size; four times as large, as some programs scale the

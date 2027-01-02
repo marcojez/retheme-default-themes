@@ -1,0 +1,488 @@
+# What we drew for the icons of Veranda: small coloured things in front of its folders, and papers in its bin. A heading, the name
+# and for which size it is, and the rows. The letters are those of pixels.txt, and D is a darker grey.
+# Its own folders with a thing in front (documents, development, games, remote) have it right at the edges; here all have room around them:
+# at most 11 rows at 32 pixels, 6 at 20 and 5 at 16.
+
+folder-downloads 32
+...#####...
+...#cbb#...
+...#cbb#...
+...#cbb#...
+####cbb####
+#cbbbbbbbB#
+.#cbbbbbB#.
+..#cbbbB#..
+...#cbB#...
+....#b#....
+.....#.....
+
+folder-favorites 32
+......#......
+.....#r#.....
+.....#r#.....
+#####orr#####
+#oorrrrrrrrR#
+.##rrrrrrR##.
+...#rrrrR#...
+..#rrrrrrR#..
+..#rr###rR#..
+..###...###..
+
+folder-home 32
+......#.##...
+.....#r#D#...
+....#rrr##...
+...#rrrrr#...
+..#rrrrrrr#..
+.#rrrrrrrrr#.
+###ooooooo###
+..#o##oRR-#..
+..#o##oRR-#..
+..#ooooRR-#..
+..#########..
+
+folder-locked 32
+...#####...
+..#-===D#..
+..#-#.#D#..
+..#-#.#D#..
+###########
+#o-------=#
+#-==###==D#
+#-===#===D#
+#-===#===D#
+#=DDDDDDDD#
+###########
+
+folder-mail 32
+###############
+#o=ooooooooo=o#
+#oo=ooooooo=oo#
+#ooo=ooooo=ooo#
+#oo=o=ooo=o=oo#
+#o=ooo===ooo=o#
+#=ooooooooooo=#
+#-------------#
+###############
+
+folder-music 32
+....########
+....#BBBBBB#
+....########
+....##....##
+....##....##
+....##....##
+..####..####
+.#cb##.#cb##
+#cbbb##cbbb#
+#bbbB##bbbB#
+.####..####.
+
+folder-pictures 32
+###############
+#YYYYYYYYYYYYR#
+#Y###########R#
+#Y#cccccccyy#R#
+#Y#cccccccyy#R#
+#Y#ccGcccccc#R#
+#Y#cGGGccGGc#R#
+#Y#GGGGGGGGG#R#
+#Y###########R#
+#RRRRRRRRRRRRR#
+###############
+
+folder-public 32
+..###.....###..
+.#YYR#...#YYR#.
+.#YYR#...#YYR#.
+..###.....###..
+.#####...#####.
+#cbbbb#.#gGGGG#
+#bbbbB#.#GGGGG#
+#bbbbB#.#GGGGG#
+#bbbBB#.#GGGGG#
+#######.#######
+
+folder-recent 32
+...#####...
+.##ooooo##.
+.#ooo#ooo#.
+#oooo#oooo#
+#oooo#ooo-#
+#oooo###o-#
+#ooooooo--#
+#oooooooo-#
+.#ooooo--#.
+.##-----##.
+...#####...
+
+folder-search 32
+..####.....
+.#cccc#....
+#cocccb#...
+#cccccb#...
+#cccccb#...
+.#cbbb#....
+..####Y#...
+.....#YY#..
+......#YY#.
+.......#RY#
+........##.
+
+folder-templates 32
+#######...
+#oooo-##..
+#obob-o##.
+#oooo-####
+#boooooob#
+#oooooooo#
+#boooooob#
+#oooooooo#
+#boboobob#
+#--------#
+##########
+
+folder-videos 32
+###############
+#oDoDoDoDoDoDo#
+#DDDDrDDDDDDDD#
+#DDDDrrrDDDDDD#
+#DDDDrrrrrDDDD#
+#DDDDrrrDDDDDD#
+#DDDDrDDDDDDDD#
+#oDoDoDoDoDoDo#
+###############
+
+folder-desktop 32
+###############
+#-------------#
+#-###########D#
+#-#boobbbbbb#D#
+#-#boobbbbbb#D#
+#-#bbbbbbbbb#D#
+#-###########D#
+#=DDDDDDDDDDDD#
+###############
+.....#===#.....
+...#########...
+
+folder-documents 32
+#######...
+#oooo-##..
+#oBBo-o##.
+#oooo-####
+#oooooooo#
+#o======o#
+#oooooooo#
+#o======o#
+#oooooooo#
+#--------#
+##########
+
+folder-development 32
+###############
+#DDDDDDDDDDDDD#
+#DDgDDDDDDDDDD#
+#DDDgDDDDDDDDD#
+#DDDDgDDDDDDDD#
+#DDDgDDDDDDDDD#
+#DDgDDooooDDDD#
+#DDDDDDDDDDDDD#
+###############
+
+folder-games 32
+....#####....
+...#rrrrR#...
+...#rrrRR#...
+....#####....
+.....#=#.....
+.....#=#.....
+.###########.
+#DDD===DDrDD#
+#DDDDDDDrrrD#
+#BBBBBBBBBBB#
+#############
+
+folder-remote 32
+...#####...
+.##bGbbb##.
+.#GGbccbc#.
+#GGGbccbcc#
+#cGGbccbcc#
+#bbbbbbbbb#
+#cccbccbGG#
+#cGcbccGGG#
+.#GcbccGG#.
+.##bbbbb##.
+...#####...
+
+folder-downloads 16
+.bbb.
+.bbb.
+bbbbb
+.bbb.
+..b..
+
+folder-favorites 16
+...r...
+rrrrrrr
+.rrrrr.
+.rrrrr.
+.r...r.
+
+folder-home 16
+...r...
+..rrr..
+rrrrrrr
+.ooRoo.
+.ooRoo.
+
+folder-locked 16
+.DDD.
+.D.D.
+DDDDD
+DDoDD
+DDDDD
+
+folder-mail 16
+DDDDDDDD
+DoDooDoD
+DooDDooD
+DooooooD
+DDDDDDDD
+
+folder-music 16
+.BBBB
+.B..B
+.B..B
+BB.BB
+BB.BB
+
+folder-pictures 16
+RRRRRRRR
+RccccyyR
+RcGccGcR
+RGGGGGGR
+RRRRRRRR
+
+folder-public 16
+.R...R.
+.R...R.
+bbb.GGG
+bbb.GGG
+bbb.GGG
+
+folder-recent 16
+.DDD.
+DoDoD
+DoDDD
+DoooD
+.DDD.
+
+folder-search 16
+.BB...
+BccB..
+BccB..
+.BBR..
+....RR
+
+folder-templates 16
+bobob
+ooooo
+booob
+ooooo
+bobob
+
+folder-videos 16
+oDoDoDoD
+DDrDDDDD
+DDrrrDDD
+DDrDDDDD
+DoDoDoDo
+
+folder-desktop 16
+DDDDDDDD
+DobbbbbD
+DbbbbbbD
+DDDDDDDD
+..DDDD..
+
+folder-documents 16
+ooooo
+o===o
+ooooo
+o===o
+ooooo
+
+folder-development 16
+DDDDDDDD
+DgDDDDDD
+DDgDDDDD
+DgDooDDD
+DDDDDDDD
+
+folder-games 16
+..rrr..
+..rrr..
+...=...
+.DDDDD.
+DDDDDDD
+
+folder-remote 16
+.cGc.
+cGGcc
+cGccG
+cccGG
+.cGG.
+
+folder-downloads 20
+..bbb..
+..bbb..
+bbbbbbb
+.bbbbb.
+..bbb..
+...b...
+
+folder-favorites 20
+...r...
+...r...
+rrrrrrr
+.rrrrr.
+.rrrrr.
+.rr.rr.
+
+folder-home 20
+...r...
+..rrr..
+.rrrrr.
+rrrrrrr
+.ooRoo.
+.ooRoo.
+
+folder-locked 20
+..DDD..
+.D...D.
+DDDDDDD
+DDDoDDD
+DDDoDDD
+DDDDDDD
+
+folder-mail 20
+DDDDDDDDDD
+DoDooooDoD
+DooDooDooD
+DoooDDoooD
+DooooooooD
+DDDDDDDDDD
+
+folder-music 20
+..BBBBB
+..B...B
+..B...B
+.BB..BB
+BBB.BBB
+.B...B.
+
+folder-pictures 20
+RRRRRRRRRR
+RccccccyyR
+RcGGcccccR
+RGGGGcGGGR
+RGGGGGGGGR
+RRRRRRRRRR
+
+folder-public 20
+.RR...RR.
+.RR...RR.
+bbbb.GGGG
+bbbb.GGGG
+bbbb.GGGG
+bbbb.GGGG
+
+folder-recent 20
+.DDDD.
+DoDooD
+DoDooD
+DoDDoD
+DooooD
+.DDDD.
+
+folder-search 20
+.BBB...
+BcccB..
+BcccB..
+.BBBR..
+....RR.
+.....RR
+
+folder-templates 20
+bobbob
+oooooo
+boooob
+boooob
+oooooo
+bobbob
+
+folder-videos 20
+DoDoDoDoDo
+DDDrDDDDDD
+DDDrrrDDDD
+DDDrrrDDDD
+DDDrDDDDDD
+oDoDoDoDoD
+
+folder-desktop 20
+DDDDDDDDDD
+DobbbbbbbD
+DobbbbbbbD
+DbbbbbbbbD
+DDDDDDDDDD
+...DDDD...
+
+folder-documents 20
+oooooo
+o====o
+oooooo
+o====o
+o===oo
+oooooo
+
+folder-development 20
+DDDDDDDDDD
+DDgDDDDDDD
+DDDgDDDDDD
+DDgDoooDDD
+DDDDDDDDDD
+DDDDDDDDDD
+
+folder-games 20
+...rr...
+..rrrr..
+..rrrr..
+...==...
+.DDDDDD.
+DDDDDDDD
+
+folder-remote 20
+.cGGc.
+cGGGcc
+cGGccc
+cccGGc
+cccGGG
+.ccGG.
+
+trash-full 32
+.............##.......###.......
+......####.##oo#....##ooo##.....
+.....#oooo#ooooo#.##oooo-oo#....
+.....#o-oooo-oooo#oooo-oooo#....
+.....#oo-oo#oo-oo#oo-oooo-o#....
+......#oooo-#oo-o-#oooo-oo#.....
+.....######################.....
+....#----------------------#....
+
+trash-full 16
+...###..##.##...
+..#ooo##oo#oo#..
+.#oo-oo#oo-oo#..
+.#############..

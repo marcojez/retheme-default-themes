@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from default_themes import LICENCE
 from default_themes.colour import BLACK, WHITE, mix, rgb
-from default_themes.draw import colorscheme, lock, machine, warroom
+from default_themes.draw import colorscheme, lock, machine, sunroom, warroom
 from default_themes.theme import MDA_TALL, VGA_TALL, Theme, themes
 
 if TYPE_CHECKING:
@@ -1167,6 +1167,8 @@ DRAWN = {
     "amstrad_cpc": _typed((" BASIC 1.0", "", "Ready", ""), wide=8, high=4, left=30, top=20), "solarized": _sun, "solarized_light": _sun, "catppuccin": _waves, "catppuccin_latte": _waves,
     "high_contrast": _half, "high_contrast_light": _half,
 }  # fmt: skip
+#: pictures with dots of two by two pixels, which are single ones in the smaller picture
+DOTS = (_etching, *(draw for _, draw in sunroom.ALL))
 #: pictures without hard edges, much smaller as JPEG
 SOFT = (_tube, _rain, _hills, _aurora, _sunset, _terrain, warroom.bedroom, machine.machine)
 
@@ -1191,7 +1193,7 @@ def _night(t: Theme) -> Image.Image:
 
 #: themes whose lock screen has another picture, as text would be hard to read on the wallpaper
 LOCKED = {
-    "wopr": warroom.screen, "wopr_light": machine.night, "teletext": lambda t: _index(t, ""), "minitel": lambda t: _service(t, ""),
+    "wopr": warroom.screen, "wopr_light": machine.night, "veranda": sunroom.moon, "veranda_dark": sunroom.moon, "teletext": lambda t: _index(t, ""), "minitel": lambda t: _service(t, ""),
     "msdos": _typed(("C:\\>",), wide=4, high=4, left=60, top=14, faint=0.3, cursor="line"),
     **dict.fromkeys(("winxp", "vaporwave", "synthwave", "synthwave_sunset"), _evening),
     **dict.fromkeys(("gruvbox_light", "nord_light", "solarized_light", "catppuccin_latte"), _night),
@@ -1204,8 +1206,10 @@ FINISHED = {
     "wopr": ("warroom.jpg", "Made with AI: Google Gemini, enlarged with Real-ESRGAN"),
     "wopr_light": ("controlroom.jpg", "Made with AI: Google Gemini, enlarged with Real-ESRGAN"),
 }
-#: what else there is to choose from in Plasma's settings: a word for its name, and the drawing
-MORE = {"wopr": ("bedroom", warroom.bedroom), "wopr_light": ("machine", machine.machine)}
+#: what else there is to choose from in Plasma's settings: a word for the name of each, and the drawing
+MORE = {"wopr": (("bedroom", warroom.bedroom),), "wopr_light": (("machine", machine.machine),), "veranda": sunroom.ALL, "veranda_dark": sunroom.ALL}
+#: whose pictures ours were drawn after
+AFTER = dict.fromkeys((sunroom.moon, *(draw for _, draw in sunroom.ALL)), sunroom.ABOUT)
 
 
 def lock_file(t: Theme) -> str:
@@ -1218,10 +1222,8 @@ def lock_file(t: Theme) -> str:
 
 def others(t: Theme) -> dict[str, dict[str, bytes]]:
     """Name of another wallpaper's folder -> its files."""
-    if t.id not in MORE:
-        return {}
-    word, draw = MORE[t.id]
-    return {f"{t.asset}-{word}": _files(draw, draw(t), f"{t.asset}-{word}", f"{t.name}: {word}")}
+    return {f"{t.asset}-{word}": _files(draw, draw(t), f"{t.asset}-{word}", f"{t.name}: {word.replace('-', ' ')}", AFTER.get(draw, ""))
+            for word, draw in MORE.get(t.id, ())}  # fmt: skip
 
 
 def build(t: Theme) -> dict[str, bytes]:
@@ -1234,7 +1236,7 @@ def build(t: Theme) -> dict[str, bytes]:
         files["contents/images/3840x2160.jpg"] = content  # as it is, not packed once more
     else:
         draw = DRAWN.get(t.id, _plain)
-        files = _files(draw, draw(t), t.asset, t.name)
+        files = _files(draw, draw(t), t.asset, t.name, AFTER.get(LOCKED.get(t.id), ""))  # a lock screen's picture is in the same folder
     if t.id in LOCKED:
         out = io.BytesIO()
         file = lock_file(t)
@@ -1249,8 +1251,7 @@ def _files(draw: Callable[[Theme], Image.Image] | None, big: Image.Image, folder
 
     kind, ending = ({"format": "JPEG", "quality": 92}, "jpg") if draw in (None, *SOFT) else (
         {"format": "PNG", "optimize": False}, "png")  # fmt: skip
-    # dots of two by two pixels are single ones in the smaller picture
-    small = big.resize((1920, 1080), Image.Resampling.BOX if draw is _etching else Image.Resampling.LANCZOS)
+    small = big.resize((1920, 1080), Image.Resampling.BOX if draw in DOTS else Image.Resampling.LANCZOS)
     files = {}
     for im in (big, small):
         out = io.BytesIO()

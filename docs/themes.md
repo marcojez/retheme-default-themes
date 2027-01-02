@@ -28,8 +28,8 @@
    ```
 
 7. Hold it against pictures of the original, with the next section and the log of [corrections](corrections.md) at hand.
-8. Put it into a category in the README's table, and at the same place in the [gallery](gallery.md), with its picture. An old system
-   is under "graphical desktop" only if it had windows of its own to compare the theme with.
+8. Put it into a category in the README's table, and at the same place in the [gallery](gallery.md), with its picture. Its tables are HTML with
+   three columns of `width="33%"`: in a Markdown table GitHub makes a column, and the pictures in it, as wide as its longest name. An old system is under "graphical desktop" only if it had windows of its own to compare the theme with.
 9. `tools/record_versions.py`, to note the new version's hash; then `python3 -m pytest`. Every theme is checked for readable text, missing shapes and holes.
 
 ## Sizes
@@ -62,8 +62,11 @@ fonts of the same nominal size differ too much.
 - **Compare like with like:** the same widget in the same arrangement, such as a text with the slider in the middle of its
   scroll bar, next to each other and enlarged without smoothing. A whole dialog next to another kind of window hides
   what is different. Read small things out dot by dot: grips, arrows, the lines of a slot.
-- **If one part is larger than in the original, all of them are, by the same factor.** What looks wrong next to each other
-  is mostly one thing that was enlarged and another that was not. `tools/sizes.py NAME` prints how large Qt draws the
+- **All sizes are the original's, by one factor for the whole theme:** letters, bars, title bars and their buttons, icons, scroll
+  bars, check boxes. First decide on the letters: the original's own pixels are 1:1, a font that is larger sets the factor for all
+  else. What looks wrong next to each other is mostly one thing that was enlarged and another that was not. That goes before
+  the smallest sizes in the table above: `veranda` has a menu bar of 16 pixels (`EXACT` in `panels.py`), with symbols for the system
+  tray at that size (`tray.py`), and a clock that may fill it. `tools/sizes.py NAME` prints how large Qt draws the
   widgets; look for a screenshot of a dialog with tabs, buttons, fields and a scroll bar to compare with.
 - Measure in screenshots at their original size. Many on the web are scaled down: there, only proportions count.
   Projects that rebuild a system often have the exact numbers in their source (GNUstep and Window Maker for NeXTSTEP),

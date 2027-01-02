@@ -21,7 +21,7 @@ from xml.sax.saxutils import escape
 #: only one place for it, and whichever theme is installed or updated last puts its own there, also while another is in use.
 PIXEL_FONTS = {
     f"Retheme {name}": size for size, names in {
-        14: ("Chicago",), 15: ("Merlin 3", "Screen 3"),
+        14: ("Chicago", "Gate Mono"), 15: ("Merlin 3", "Screen 3", "Gate Sans"),
         16: ("W95FA", "VGA", "Atari", "Topaz", "C64", "C64 Narrow", "Spectrum", "Spectrum Narrow", "ZX81", "ZX81 Narrow",
              "Swiss 4", "Swiss Slanted 3", "Operator 2", "Operator Mono 2", "Vdu 3", "System 3", "CGA", "MSX 2", "Apple 2",
              "Campus", "Campus Quad", "Campus Slim", "Bay", "Prairie", "VGA Tall", "MDA Tall"),

@@ -416,6 +416,20 @@ def _three(t: Theme, skin: Skin, height: int) -> Picture:
     return 39, draw
 
 
+#: a roof on two posts, and the steps up to it
+_PORCH = (".....##.....", "...######...", ".##########.", "############", *(".##......##.",) * 4, ".##########.", "############")
+
+
+def _porch(t: Theme, skin: Skin, height: int) -> Picture:
+    """In a box with the blue of its sign for the system, which is not ours to use."""
+
+    def draw(c: Canvas) -> None:
+        c.rect(0, 0, 16, height, "#227788" if t.dark else "#66ccee")
+        c.bitmap(_PORCH, 2, (height - 1 - len(_PORCH)) // 2, t.text)
+
+    return 16, draw
+
+
 #: an open book
 _BOOK = (
     ".######...######.", "#......#.#......#", *("#.####..#..####.#", "#.......#.......#") * 3, "#.####..#..####.#", "#.......#.......#",
@@ -467,7 +481,7 @@ DRAWN: dict[str, Callable[[Theme, Skin, int], Picture]] = {
     "c64": _plain("READY."), "apple2": _plain("]"), "apple2_amber": _plain("]"),
     "amber": _glyph(_PROMPT), "ibm3270": _glyph(_PROMPT), "digital_rain": _glyph(_PROMPT),
     "grid": _glyph(_CELL), "next": _cube, "tab": _plain("System"), "star": _glyph(_MORE, 5), "teletext": _keys,
-    "slab": _sixteen, "synthwave": _sunset, "synthwave_sunset": _sunset, "synthwave_night": _skyline, "cga": _dots, "geos": _plain("geos", down=3), "ensemble": _menu, "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "warroom": _game, "housing": _display, "flat": _stripes, "contrast": _contrast,
+    "slab": _sixteen, "veranda": _porch, "synthwave": _sunset, "synthwave_sunset": _sunset, "synthwave_night": _skyline, "cga": _dots, "geos": _plain("geos", down=3), "ensemble": _menu, "paper": _glyph(_BOOK), "instrument": _glyph(_AIM), "cells": _three, "warroom": _game, "housing": _display, "flat": _stripes, "contrast": _contrast,
 }  # fmt: skip
 
 
