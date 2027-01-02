@@ -8,6 +8,10 @@
   <img alt="One desktop cut into eight slices, each in a different theme" src="docs/images/banner.png">
 </p>
 
+<p align="center">
+  <b><a href="https://marcojez.github.io/retheme-website/">Try them in your browser</a></b>
+</p>
+
 These are the default themes of [retheme](https://github.com/marcojez/retheme), which installs and switches
 them:
 
@@ -39,7 +43,7 @@ colours for Konsole, Kate and VS Code. Only the Kvantum widget style has to come
   </tr>
 </table>
 
-**[See all 75 in the gallery →](docs/gallery.md)**
+**[See all 75 in the gallery →](docs/gallery.md)**, or [pick one to try in your browser](https://marcojez.github.io/retheme-website/themes.html)
 
 | Inspired by | Themes |
 |---|---|
