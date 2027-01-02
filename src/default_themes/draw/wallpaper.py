@@ -405,6 +405,58 @@ def _aurora(t: Theme) -> Image.Image:
     return ImageChops.screen(im, tint)
 
 
+#: northern lights in the colours of Windows Vista's own picture: from dark teal above to green, yellow and a bright cyan below
+_SKY = (("#14633a", "#0b5f4e", "#056468", "#04606a", "#045058", "#0c5a66"), ("#236e3a", "#14725a", "#07807c", "#067c84", "#06686e", "#13768a"),
+        ("#4c8638", "#2a8a5c", "#118a86", "#0c8288", "#117a8c", "#2690b4"), ("#a2b436", "#74ac50", "#3c9c78", "#1f8c8e", "#2490aa", "#38a6d4"),
+        ("#e4d22e", "#d2d840", "#a6d878", "#78d2a4", "#52cadc", "#46d2f6"))  # fmt: skip
+
+
+def _northern_lights(t: Theme) -> Image.Image:
+    """Curtains of light that hang in waves across the sky, and below them the last of the sun along a wide horizon."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+    small = Image.new("RGB", (len(_SKY[0]), len(_SKY)))
+    small.putdata([rgb(c) for row in _SKY for c in row])
+    im = small.resize((W // 8, H // 8), Image.Resampling.BICUBIC).filter(ImageFilter.GaussianBlur(24)).resize((W, H), Image.Resampling.BICUBIC)
+
+    def lit(mask: Image.Image, colour: str) -> None:
+        nonlocal im
+        mask = mask if mask.size == (W, H) else mask.resize((W, H), Image.Resampling.BICUBIC)
+        im = ImageChops.screen(im, Image.merge("RGB", [mask.point(lambda v, k=k: v * k // 255) for k in rgb(colour)]))
+
+    w, h = W // 4, H // 4
+    fade = Image.new("L", (1, 256))  # a curtain is brightest at its lower edge, and ends softly there as well
+    fade.putdata([round(255 * (v / 236) ** 1.9) if v < 236 else round(255 * (256 - v) / 20) for v in range(256)])
+    for colour, light, foot, wave, turn, high in (
+        ("#3cc4f0", 80, 0.40, 0.055, 4.4, 0.50), ("#2fd6b4", 130, 0.53, 0.095, 0.4, 0.62), ("#62e27c", 105, 0.66, 0.060, 2.3, 0.52),
+    ):  # fmt: skip
+        curtain = Image.new("L", (w, h), 0)
+        for x in range(w):
+            u = x / w
+            y = h * (foot - 0.10 * u + wave * math.sin(5.2 * u + turn) + wave * 0.35 * math.sin(13 * u + 2 * turn))
+            folds = 0.62 + 0.16 * math.sin(23 * u + 3 * math.sin(6 * u + turn)) + 0.13 * math.sin(71 * u + 5 * math.sin(9 * u + turn))
+            folds += 0.09 * math.sin(190 * u + 9 * math.sin(7 * u))
+            long = round(h * high * (0.78 + 0.16 * math.sin(11 * u + turn) + 0.06 * math.sin(67 * u)))
+            strip = fade.resize((1, long), Image.Resampling.BILINEAR).point(lambda v, k=light * max(folds, 0) / 255: round(v * k))
+            curtain.paste(strip, (x, round(y) - long))
+        lit(curtain.filter(ImageFilter.GaussianBlur(3)), colour)
+
+    def horizon(u: float, k: float) -> float:
+        """Of a bundle of lines, from 0 to 1: wide at the left, close together at two thirds, and turned over to the right of that."""
+        return 0.90 - 0.07 * math.sin(3.4 * u + 0.3) + 0.34 * (k - 0.4) * (u - 0.66) * (1.25 - 0.55 * u) - 0.16 * max(u - 0.5, 0) ** 1.6
+
+    for colour, wide, blur, light, lines in (
+        ("#d8ff8c", 150, 60, 120, (0.15,)), ("#aaffe0", 44, 20, 130, (0.0, 0.62)), ("#f4ffc8", 7, 3, 150, (0.0, 0.3, 0.62, 1.0)),
+        ("#e8ffd0", 2, 1, 70, tuple(i / 22 for i in range(23))),
+    ):  # fmt: skip
+        glow = Image.new("L", (2 * W, 2 * H), 0)  # lines are drawn without half tones, which shows in those that are nearly level
+        for k in lines:
+            ImageDraw.Draw(glow).line([(2 * x, 2 * H * horizon(x / W, k)) for x in range(-40, W + 41, 10)], fill=light, width=2 * wide, joint="curve")
+        scale = 4 if blur > 10 else 1
+        lit(glow.resize((W // scale, H // scale), Image.Resampling.BOX).filter(ImageFilter.GaussianBlur(blur / scale)), colour)
+    return im
+
+
 def _embossed(t: Theme) -> Image.Image:
     """Rows of small computers, pressed into the desktop's colour."""
     from PIL import Image
@@ -1151,7 +1203,7 @@ _HALF = ("#.", ".#")  # every other pixel, as greys were made of black and white
 DRAWN = {
     "grid": _grid, "lcars": _lcars, "digital_rain": _rain, "amber": _tube, "ibm3270": _tube,
     "apple2": _tube, "apple2_amber": _tube, **dict.fromkeys(("apple2_mousedesk", "apple2_mousedesk_amber", "apple2_mousedesk_inv", "apple2_mousedesk_amber_inv"), _dotted_tube), "c64": _ready, "zx81": _keyword,
-    "zx_spectrum": _stripes, "winxp": _hills, "winvista": _aurora, "win7": _aurora,
+    "zx_spectrum": _stripes, "winxp": _hills, "winvista": _northern_lights, "win7": _aurora,
     "macos9": _embossed, "macintosh": _tiles(_CHECK, 0.07, cell=4), "cde_solaris": _tiles(_WEAVE, 0.1),
     "cde_broica": _tiles(_BRICKS, 0.09), "cde_savannah": _tiles(_DIAMONDS, 0.08),
     "cde_desert": _tiles(_DUNES, 0.09), "cde_orchid": _tiles(_PETALS, 0.08, "#ffffff"),
@@ -1170,7 +1222,7 @@ DRAWN = {
 #: pictures with dots of two by two pixels, which are single ones in the smaller picture
 DOTS = (_etching, *(draw for _, draw in sunroom.ALL))
 #: pictures without hard edges, much smaller as JPEG
-SOFT = (_tube, _rain, _hills, _aurora, _sunset, _terrain, warroom.bedroom, machine.machine)
+SOFT = (_tube, _rain, _hills, _aurora, _northern_lights, _sunset, _terrain, warroom.bedroom, machine.machine)
 
 
 def _dimmed(t: Theme) -> Image.Image:

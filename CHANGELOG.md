@@ -2,6 +2,11 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.02.5
+
+- `winvista` has a wallpaper of its own: northern lights in the colours of Vista's, from dark teal to green, yellow and cyan. The lock
+  screen has a darker one of it.
+
 ## 2027.01.02.4
 
 - Number fields in System Settings and in the settings of Plasma's widgets, such as the pointer's speed, show whole digits. In 37 themes
