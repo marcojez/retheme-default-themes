@@ -5,11 +5,11 @@ from __future__ import annotations
 import functools
 import math
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 from default_themes import icons
 from default_themes.colour import contrast, mix
-from default_themes.icons import Files, pixels
+from default_themes.icons import Files, names, pixels
 from default_themes.icons.shelf import BREEZE, LICENCES, LINES, OURS, Shelf
 
 #: sizes with a drawing of their own: how much space is around 16, 20 or 32 pixels, or None if it is enlarged
@@ -31,14 +31,13 @@ def _lines() -> dict[str, str]:
 _ASIDE = ("@down", "@people", "@globe", "@star", "@clock")
 
 
-def dots(name: str, size: int) -> str:
-    """The sign on a small folder as an area, dot by dot: lines would run into each other. 32 or 40 units for it."""
-    sign = pixels.sign(name, 16)
-    rows = [y for _, y in sign]
-    room, more = (6, 12) if size == 16 else (8, 16), 0 if size == 16 else 2  # the front's rows
-    down = (sum(room) + 1 - min(rows) - max(rows)) // 2
-    dark = {(x + more, y + down) for (x, y), colour in sign.items() if colour == "#"}
-    return "".join(f"M{2 * x} {2 * y}h2v2h-2z" for x, y in sorted(dark))
+def dots(name: str, size: int, middle: float, *, lines: bool = False) -> str:
+    """The sign on a small folder, dot by dot: one drawn with lines for 32 would be a blot. 32 or 40 units for it.
+    ``middle``: of the folder's front, in pixels from the top; ``lines``: in a set that has no areas."""
+    wide = 20 if size in _MIDDLE else 16
+    rows = pixels.signs(lines=lines)[name, wide]
+    left, top = (wide - len(rows[0])) // 2, math.ceil(middle - len(rows) / 2)
+    return "".join(f"M{2 * (x + left)} {2 * (y + top)}h2v2h-2z" for y, row in enumerate(rows) for x, dot in enumerate(row) if dot == "#")
 
 
 def path(name: str, without: str = "", size: int = 16) -> str:
@@ -54,18 +53,54 @@ def path(name: str, without: str = "", size: int = 16) -> str:
     return whole(_lines()[name])
 
 
+#: signs that are areas where a folder is one, as the small ones are: what is filled, what is a line, and lines left out
+_AREAS = {
+    "@home": ("M11 19l5-4 5 4h-2v4h-6v-4z", "", "M16 23v-2"),
+    "@star": ("M16 14.500l1.500 3.200 3.500.4-2.600 2.300.7 3.400-3.100-1.700-3.100 1.700.7-3.400-2.600-2.300 3.500-.4z", "", ""),
+    "@people": ("M14 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM12 23a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2z", "", ""),
+    "@padlock": ("M11 18h10v5h-10z", "M13 18v-3h6v3", "M16 20v1"),
+    "@pad": ("M9 15h14v8h-14z", "", "M11 19h4M13 17v4M19 19h2"),
+}
+
+
+def _marked(name: str, size: int, middle: float, ink: str, ground: str, width: float = 2, ends: str = "round") -> str:
+    """The sign on a large folder that is an area of the colour ``ground``."""
+    own = _lines()[name].split()[1:]
+    area, line, out = _AREAS.get(own[0], ("", path(name, "@folder", size), "")) if own else ("", "", "")
+    return "".join(
+        f'<path d="{enlarged(d, size, middle)}" fill="{fill}" stroke="{paint}" stroke-width="{width:g}" stroke-linecap="{ends}" '
+        f'stroke-linejoin="{"round" if ends == "round" else "miter"}"/>'
+        for d, fill, paint in ((area, ink, ink), (line, "none", ink), (out, "none", ground)) if d)  # fmt: skip
+
+
 def fitted(d: str, size: int, times: float = 1.25, *, lines: bool = True) -> str:
     """A path drawn on 32 by 32 for 16 pixels, or for 20 on 40 by 40, this many times as large around the middle. Its points
     move to the middle of pixels (``lines``), or to where they meet, so that it stays sharp."""
     old, new = 16, 20 if size in _MIDDLE else 16
     times = times if size in _MIDDLE else times / 1.25
 
-    def moved(at: float) -> float:
+    def moved(at: float, _: int) -> float:
         there = new + (at - old) * times
         if at % 2 == (1 if lines else at % 2):
             return 2 * round((there - lines) / 2 + (1e-6 if at < old else -1e-6)) + lines
         return round(there * 2) / 2
 
+    return _redrawn(d, moved, lambda at, _: new + (at - old) * times, times)
+
+
+def enlarged(d: str, size: int, middle: float) -> str:
+    """A sign for a page on a folder, whose front is larger. Its points are on whole pixels. ``middle``: of the front."""
+    times, step = (1.25, 32 / size) if size > 32 else (1.2, 1)
+
+    def free(at: float, axis: int) -> float:
+        return (16, middle)[axis] + (at - (16, 19)[axis]) * times
+
+    return _redrawn(d, lambda at, axis: round(free(at, axis) / step) * step, free, times) if d else ""
+
+
+def _redrawn(d: str, moved: Callable[[float, int], float], free: Callable[[float, int], float], times: float) -> str:
+    """A path with its points elsewhere. ``moved`` and ``free``: where a point and one that only bends a line go, from a
+    number and its axis, 0 for across."""
     out, x, y, begun = [], 0.0, 0.0, (0.0, 0.0)
     for command, text in re.findall(r"([A-Za-z])([^A-Za-z]*)", d):
         n = [float(part) for part in re.findall(r"-?(?:\d+\.?\d*|\.\d+)", text)]
@@ -83,40 +118,48 @@ def fitted(d: str, size: int, times: float = 1.25, *, lines: bool = True) -> str
                 end = (x, part[0] + top)
             else:
                 end = (part[-2] + left, part[-1] + top)
-            to, here = f"{moved(end[0]):g} {moved(end[1]):g}", (moved(x), moved(y))
+            to, here = (moved(end[0], 0), moved(end[1], 1)), (moved(x, 0), moved(y, 1))
             if kind == "m":
-                out.append(f"{'M' if not at else 'L'}{to}")
+                out.append(f"{'M' if not at else 'L'}{to[0]:g} {to[1]:g}")
                 begun = begun if at else end
             elif kind == "a":
                 long = math.dist((x, y), end)
-                radius = part[0] * times if long < 1.99 * part[0] else math.dist(here, (moved(end[0]), moved(end[1]))) / 2
-                out.append(f"A{radius:g} {radius:g} 0 {part[3]:g} {part[4]:g} {to}")
+                radius = part[0] * times if long < 1.99 * part[0] else math.dist(here, to) / 2
+                out.append(f"A{radius:g} {radius:g} 0 {part[3]:g} {part[4]:g} {to[0]:g} {to[1]:g}")
             elif kind in "cqs":
-                middle = " ".join(f"{new + (value + (top if i % 2 else left) - old) * times:g}" for i, value in enumerate(part[:-2]))
-                out.append(f"{command.upper()}{middle} {to}")
+                middle = " ".join(f"{free(value + (top if i % 2 else left), i % 2):g}" for i, value in enumerate(part[:-2]))
+                out.append(f"{command.upper()}{middle} {to[0]:g} {to[1]:g}")
             else:
-                out.append(f"L{to}")
+                out.append(f"L{to[0]:g} {to[1]:g}")
             x, y = end
     return "".join(out)
 
 
-def _file(size: int, body: str) -> bytes:
-    """Drawn on 32 by 32, or 40 by 40 for 20 pixels. Lines at odd numbers are in the middle of a pixel there and at 16, and
-    are moved there at 32."""
+def _file(size: int, body: str, *, thin: bool = False) -> bytes:
+    """Drawn on 32 by 32, or 40 by 40 for 20 pixels. Lines at odd numbers are in the middle of a pixel there and at 16.
+    ``thin``: at 32, lines of one pixel are moved there."""
     pad = _SIZES[size]
     scale = 1 if pad is None or size == 32 else 0.5
     whole = 32 / scale if pad is None else size / scale
     start = 0 if pad is None else -pad / scale
-    moved = f'<g transform="translate(-.5 -.5)">{body}</g>' if size == 32 else body
+    moved = f'<g transform="translate(-.5 -.5)">{body}</g>' if thin and size == 32 else body
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
             f'viewBox="{start:g} {start:g} {whole:g} {whole:g}">{moved}</svg>\n').encode()  # fmt: skip
 
 
-def _set(draw: Callable[[str, int], str], title: str, comment: str, dark: bool = True) -> Files:
+def _set(draw: Callable[[str, int], str], title: str, comment: str, dark: bool = True, *, thin: bool = False,
+         places: Mapping[str, str] | None = None) -> Files:  # fmt: skip
+    """``places``: for places, this picture in place of that one."""
     from default_themes import extras
 
     shelf = Shelf()
-    shelf.fill(lambda name, size: _file(size, draw(name, size)), _SIZES)
+    for size in _SIZES:
+        for picture, other in (places or {}).items():
+            first, *more = names.shown()["places"][picture]
+            shelf.put(size, "places", first, _file(size, draw(other, size), thin=thin))
+            for name in more:
+                shelf.link(size, "places", name, "places", first)
+    shelf.fill(lambda name, size: _file(size, draw(name, size), thin=thin), _SIZES)
     for size in _SIZES:
         shelf.link(size, "actions", "folder-open-recent", "places", "folder-recent")
     shelf.exact(extras.breeze())
@@ -131,9 +174,13 @@ def glowing(colour: str, alarm: str, name: str = "Grid", things: str = "", pages
     def draw(name: str, size: int) -> str:
         width = 2 if size < 32 else 1
         halo = ((5, 0.12), (3, 0.25)) if size >= 32 else ((2, 0.2),)
-        small = size < 32 and _lines()[name].startswith("@folder @")
-        whole = _lines()["@folder"] if small else path(name, size=size)
-        drawn = fitted(whole, size) if size in _MIDDLE else whole
+        folder, signed = _lines()[name].startswith("@folder"), _lines()[name].startswith("@folder @")
+        if folder and size < 32:
+            drawn = _OUTLINE[size]
+        elif signed:
+            drawn = _lines()["@folder"] + enlarged(path(name, "@folder", size), size, 18)
+        else:
+            drawn = fitted(path(name), size) if size in _MIDDLE else path(name, size=size)
         lines = "".join(f'<path d="{drawn}" stroke-width="{width * times:g}"{more}/>' for times, more in
                         (*((t, f' stroke-opacity="{o}"') for t, o in halo), (1, "")))  # fmt: skip
         files = not things or name == "folder-open" or _lines()[name].startswith(("@folder", "@page"))
@@ -142,10 +189,10 @@ def glowing(colour: str, alarm: str, name: str = "Grid", things: str = "", pages
             paint = pages
         elif devices and name in _DEVICES:
             paint = devices
-        sign = f'<path d="{dots(name, size)}" fill="{paint}"/>' if small else ""
+        sign = f'<path d="{dots(name, size, _WHOLE[size][1], lines=True)}" fill="{paint}"/>' if signed and size < 32 else ""
         return f'<g fill="none" stroke="{paint}" stroke-linecap="round" stroke-linejoin="round">{lines}</g>{sign}'
 
-    return _set(draw, f"{title} (retheme)", "Glowing lines")
+    return _set(draw, f"{title} (retheme)", "Glowing lines", thin=True)
 
 
 
@@ -158,7 +205,9 @@ def _inside(size: int) -> str:
 #: a block with a round end, and those for folders and files
 _SQUARE = "M5 1h26v30h-26a4 4 0 0 1-4-4v-22a4 4 0 0 1 4-4z"
 _BLOCK = "M12 2h19v28h-19a11 11 0 0 1-11-11v-6a11 11 0 0 1 11-11z"
-_FOLDER = "M1 27v-16a8 8 0 0 1 8-8h5a4 4 0 0 1 4 4h13v20z"
+_FOLDER = "M1 29v-17a8 8 0 0 1 8-8h5a4 4 0 0 1 4 4h13v21z"
+_FOLDER_SMALL = {16: "M0 30v-18a8 8 0 0 1 8-8h6a4 4 0 0 1 4 4h14v22z",
+                 **dict.fromkeys(_MIDDLE, "M0 36v-22a10 10 0 0 1 10-10h7a4 4 0 0 1 4 4h19v28z")}  # fmt: skip
 _PAGE = "M5 1h14a8 8 0 0 1 8 8v22h-22z"
 
 
@@ -169,20 +218,19 @@ def console(folder: str, page: str, device: str, program: str, alarm: str, ink: 
         paint = (folder if is_folder else page if is_page else device if name in _DEVICES
                  else alarm if name in ("error", "warning") else program)  # fmt: skip
         if size < 32:
-            if lines.startswith("@folder @"):
-                return (f'<path d="{fitted(_FOLDER, size, lines=False)}" fill="{paint}"/>'
-                        f'<path d="{dots(name, size)}" fill="{ink}"/>')  # fmt: skip
+            if lines.startswith("@folder"):
+                sign = f'<path d="{dots(name, size, _WHOLE[size][1])}" fill="{ink}"/>' if "@folder @" in lines else ""
+                return f'<path d="{_FOLDER_SMALL[size]}" fill="{paint}"/>{sign}'
             if is_folder or is_page:
-                sign = "M5 23h22" if name == "folder-open" else path(name, "@folder" if is_folder else "@page")
-                return (f'<path d="{fitted(_FOLDER if is_folder else _PAGE, size, lines=False)}" fill="{paint}"/>'
+                sign = "M5 23h22" if name == "folder-open" else path(name, "@page")
+                return (f'<path d="{_FOLDER_SMALL[size] if is_folder else fitted(_PAGE, size, lines=False)}" fill="{paint}"/>'
                         f'<path d="{fitted(sign, size)}" fill="none" stroke="{ink}" stroke-width="2"/>')  # fmt: skip
             return (f'<path d="{fitted(_BLOCK if size in _MIDDLE else _SQUARE, size, 4 / 3, lines=False)}" fill="{paint}"/>'
                     f'<path d="{path(name)}" fill="none" stroke="{ink}" stroke-width="2"{_inside(size)}/>')  # fmt: skip
         if is_folder or is_page:
-            sign = "" if name == "folder-open" else path(name, "@folder" if is_folder else "@page", size)
-            mark = f'<path d="{sign}" fill="none" stroke="{ink}" stroke-width="2"/>' if sign else ""
-            if name == "folder-open":
-                mark = f'<path d="M5 23h22" stroke="{ink}" stroke-width="2"/>'
+            sign = "M5 23h22" if name == "folder-open" else path(name, "@page", size)
+            mark = (_marked(name, size, 18, ink, paint, ends="butt") if lines.startswith("@folder")
+                    else f'<path d="{sign}" fill="none" stroke="{ink}" stroke-width="2"/>' if sign else "")  # fmt: skip
             return f'<path d="{_FOLDER if is_folder else _PAGE}" fill="{paint}"/>{mark}'
         return (f'<path d="{_BLOCK}" fill="{paint}"/><path d="{path(name)}" fill="none" stroke="{ink}" '
                 'stroke-width="2.6" transform="translate(5.5 5) scale(.7)"/>')  # fmt: skip
@@ -190,10 +238,25 @@ def console(folder: str, page: str, device: str, program: str, alarm: str, ink: 
     return _set(draw, "Starship console (retheme)", "Dark signs on pastel blocks")
 
 
-#: a folder's back and front, a page and its corner, and the tile that other things are on
-_BACK = "M3 8a3 3 0 0 1 3-3h6l3 3h11a3 3 0 0 1 3 3v8h-26z"
-_FRONT = "M3 12h26v12a3 3 0 0 1-3 3h-20a3 3 0 0 1-3-3z"
-_OPEN = "M8 14h23l-4 11a3 3 0 0 1-3 2h-20a1 1 0 0 1-1-1z"
+#: a folder's back and front, a page and its corner, and the tile that other things are on. **KDE puts previews of what is in
+#: a folder on its picture**, from 1/13 to 12/13 of the width and 30 to 83 % of the height, turned by up to 8 degrees: with all
+#: corners, 1.6 to 30.4 and 8 to 28.3 of 32. That has to be folder, in front or behind
+_BACK = "M1 6.500a2.500 2.500 0 0 1 2.500-2.500h7.500l3 3h14.500a2.500 2.500 0 0 1 2.500 2.500v8.500h-30z"
+_FRONT = "M1 11h30v15.500a2.500 2.500 0 0 1-2.500 2.500h-25a2.500 2.500 0 0 1-2.500-2.500z"
+_OPEN_BACK = "M1 6.500a2.500 2.500 0 0 1 2.500-2.500h7.500l3 3h11.500a2.500 2.500 0 0 1 2.500 2.500v19.500h-24.500a2.500 2.500 0 0 1-2.500-2.500z"
+_OPEN = "M8 13h22a1 1 0 0 1 1 1.300l-4 13a2.400 2.400 0 0 1-2.300 1.700h-21.700a2 2 0 0 1-2-2.500l4-12a2.300 2.300 0 0 1 3-1.500z"
+#: the same for 16 and 20 pixels, as large as the tiles: back, front and where its middle is, in pixels from the top
+_SMALL: dict[int, tuple[str, str, float]] = {
+    16: ("M0 7a3 3 0 0 1 3-3h8l4 4h14a3 3 0 0 1 3 3v9h-32z", "M0 10h32v17a3 3 0 0 1-3 3h-26a3 3 0 0 1-3-3z", 10),
+    **dict.fromkeys(_MIDDLE, ("M0 7a3 3 0 0 1 3-3h11l4 4h19a3 3 0 0 1 3 3v9h-40z",
+                              "M0 12h40v21a3 3 0 0 1-3 3h-34a3 3 0 0 1-3-3z", 12)),
+}  # fmt: skip
+#: one with a line around it, which leaves no room for a front of its own
+_WHOLE: dict[int, tuple[str, float]] = {
+    16: ("M1 7a2 2 0 0 1 2-2h7l4 4h15a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2h-26a2 2 0 0 1-2-2z", 9.5),
+    **dict.fromkeys(_MIDDLE, ("M1 7a2 2 0 0 1 2-2h10l4 4h20a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2h-34a2 2 0 0 1-2-2z", 11)),
+}
+_OUTLINE = {16: "M1 29v-24h9l4 4h17v20z", **dict.fromkeys(_MIDDLE, "M1 35v-30h12l4 4h22v26z")}
 _SHEET = "M7 2h12l7 7v19a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2v-24a2 2 0 0 1 2-2z"
 _CORNER = "M19 2l7 7h-6a1 1 0 0 1-1-1z"
 _TILE = "M7 1h18a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6h-18a6 6 0 0 1-6-6v-18a6 6 0 0 1 6-6z"
@@ -237,13 +300,17 @@ def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], 
         if middle:
             line = f'stroke="{edge}" stroke-width="2" stroke-linejoin="round"'
         if name == "folder-open":
-            return f'<path d="{at(_BACK + "v8h-23z")}" fill="{folder[0]}" {line}/><path d="{at(_OPEN)}" fill="{folder[1]}" {line}/>'
-        for kind, shapes in (("@folder", ((_BACK, folder[0]), (_FRONT, folder[1]))), ("@page", ((_SHEET, page[0]), (_CORNER, page[1])))):
-            if text.startswith(kind):
-                ground = "".join(f'<path d="{at(d)}" fill="{fill}" {line}/>' for d, fill in shapes)
-                if size < 32 and text.startswith("@folder @"):
-                    return f'{ground}<path d="{dots(name, size)}" fill="{ink}"/>'
-                return ground + sign(at(path(name, kind, size)), ink)
+            return f'<path d="{at(_OPEN_BACK)}" fill="{folder[0]}" {line}/><path d="{at(_OPEN)}" fill="{folder[1]}" {line}/>'
+        if text.startswith("@folder"):
+            if size < 32:
+                shape, half = _WHOLE[size]
+                drawn = f'<path d="{shape}" fill="{folder[1]}" {line}/>'
+                return drawn + (f'<path d="{dots(name, size, half)}" fill="{ink}"/>' if name != "folder" else "")
+            return (f'<path d="{_BACK}" fill="{folder[0]}" {line}/><path d="{_FRONT}" fill="{folder[1]}" {line}/>'
+                    + _marked(name, size, 20, ink, folder[1]))  # fmt: skip
+        if text.startswith("@page"):
+            ground = "".join(f'<path d="{at(d)}" fill="{fill}" {line}/>' for d, fill in ((_SHEET, page[0]), (_CORNER, page[1])))
+            return ground + sign(at(path(name, "@page", size)), ink)
         if middle:
             return (f'<path d="{at(_TILE, 19 / 15)}" fill="{tile[_COLOUR_OF.get(name, "grey")]}" {line}/>'
                     + sign(path(name), light, _inside(size)).replace('"2.6"', '"2"'))  # fmt: skip
@@ -253,8 +320,10 @@ def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], 
         return (f'<path d="{_TILE}" fill="{tile[_COLOUR_OF.get(name, "grey")]}" {line}/>'
                 + sign(path(name), light, ' transform="translate(5.5 5) scale(.7)"'))  # fmt: skip
 
+    # places that are folders look like folders: a tile's sign is light, a folder's dark
+    places = {"desktop": "folder-desktop", "network": "folder-network"}
     if edge:
-        return _set(bold, title, comment, dark)
+        return _set(bold, title, comment, dark, places=places)
 
     def draw(name: str, size: int) -> str:
         text, colour = _lines()[name], _COLOUR_OF.get(name, "grey")
@@ -272,12 +341,13 @@ def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], 
             return fitted(path(name, what, size), size) if middle else path(name, what, size)
 
         if name == "folder-open":
-            return f'<path d="{at(_BACK + "v8h-23z")}" fill="{folder[0]}"/><path d="{at(_OPEN)}" fill="{folder[1]}"/>'
+            return f'<path d="{at(_OPEN_BACK, 4 / 3)}" fill="{folder[0]}"/><path d="{at(_OPEN, 4 / 3)}" fill="{folder[1]}"/>'
         if text.startswith("@folder"):
-            ground = f'<path d="{at(_BACK)}" fill="{folder[0]}"/><path d="{at(_FRONT)}" fill="{folder[1]}"/>'
+            back, front, half = _SMALL.get(size, (_BACK, _FRONT, 20))
+            ground = f'<path d="{back}" fill="{folder[0]}"/><path d="{front}" fill="{folder[1]}"/>'
             if size < 32 and name != "folder":
-                return f'{ground}<path d="{dots(name, size)}" fill="{ink}"/>'
-            return ground + sign(on("@folder"), ink)
+                return f'{ground}<path d="{dots(name, size, half)}" fill="{ink}"/>'
+            return ground + _marked(name, size, half, ink, folder[1], 2 if size == 32 else 2.4)
         if text.startswith("@page"):
             return (f'<path d="{at(_SHEET, 1.25)}" fill="{page[0]}"/><path d="{at(_CORNER, 1.25)}" fill="{page[1]}"/>'
                     + sign(on("@page"), _seen((tile if dark else line)[colour], page[0], ink)))  # fmt: skip
@@ -287,7 +357,7 @@ def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], 
         return (f'<path d="{_TILE}" fill="{ground}"/>'
                 + sign(path(name), lit, 2.6, ' transform="translate(5.5 5) scale(.7)"'))  # fmt: skip
 
-    return _set(draw, title, comment, dark)
+    return _set(draw, title, comment, dark, places=places)
 
 
 #: the Star's folder and page, 64 pixels large with lines of three; and the square that programs are on
@@ -298,10 +368,8 @@ _STAR_TILE = "M3 1h26q2 0 2 2v26q0 2-2 2h-26q-2 0-2-2v-26q0-2 2-2z"
 
 
 def _outlined(name: str, folder: tuple[str, str] = ("#fff", "#000"), page: tuple[str, str] = ("#fff", "#000"),
-              other: tuple[str, str] = ("#fff", "#000"), ink: str = "#000", width: float = 1.5, size: int = 32) -> str:  # fmt: skip
+              other: tuple[str, str] = ("#fff", "#000"), ink: str = "#000", width: float = 1.5) -> str:  # fmt: skip
     """Thick lines around plain areas, and thin ones in them. ``folder``, ``page``, ``other``: area and line."""
-    if size < 32:
-        return _small(name, folder, page, other, ink, size)
     text = _lines()[name]
     fill, edge = folder if "folder" in name else page if text.startswith("@page") else other
 
@@ -322,38 +390,17 @@ def _outlined(name: str, folder: tuple[str, str] = ("#fff", "#000"), page: tuple
     return line(_STAR_TILE, width, fill) + line(path(name), 1.4, more=' transform="translate(4.500 4.500) scale(.72)"', edge=ink)
 
 
-def _small(name: str, folder: tuple[str, str], page: tuple[str, str], other: tuple[str, str], ink: str, size: int) -> str:
-    """The same for 16 and 20 pixels, with all lines one pixel wide."""
-    text = _lines()[name]
-
-    def line(d: str, paint: tuple[str, str] | None = None, more: str = "") -> str:
-        fill, edge = paint or ("none", ink)
-        return (f'<path d="{d}" fill="{fill}" stroke="{edge}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"{more}/>'
-                if d else "")  # fmt: skip
-
-    for kind, paint in (("@folder", folder), ("@page", page)):
-        if text.startswith(kind):
-            if text.startswith("@folder @"):
-                return f'{line(fitted(_lines()[kind], size), paint)}<path d="{dots(name, size)}" fill="{ink}"/>'
-            return line(fitted(_lines()[kind], size), paint) + line(fitted(path(name, kind), size))
-    if name == "folder-open" or name in _DEVICES:
-        return line(fitted(path(name), size), folder if name == "folder-open" else other)
-    if size == 16:
-        return f'<path d="M0 0h32v32h-32z" fill="{mix(*other, 0.35)}"/>' + line(path(name))
-    return line(fitted(_STAR_SQUARE, size, 19 / 15), other) + line(path(name), more=_inside(size))
-
-
 def star(title: str, comment: str) -> Files:
     """Small ones are made of pixels: on a button, a tile would be one frame in another. The large ones are drawn for 64."""
     small = pixels.pictures("pixels.txt")
 
     def draw(name: str, size: int) -> bytes:
         if size < 32:
-            drawn = small[name, 16]
+            drawn = small["folder" if (signed := _lines().get(name, "").startswith("@folder @")) else name, 16]
             if size in _MIDDLE:
-                signed = _lines().get(name, "").startswith("@folder @")
-                drawn = (small.get((name, pixels.MIDDLE)) or (pixels.signed_middle(small["folder", 16], pixels.sign(name, 16)) if signed
-                                                              else pixels.larger(drawn)))  # fmt: skip
+                drawn = small.get((name, pixels.MIDDLE)) or pixels.larger(drawn)
+            if signed:
+                drawn = pixels.onto(drawn, pixels.best(drawn, name))
             return pixels.svg(pixels.painted(drawn, pixels.INK), _SIZES[size] or 0)
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 32 32">'
                 f'{_outlined(name)}</svg>\n').encode()  # fmt: skip

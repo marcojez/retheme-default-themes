@@ -2,6 +2,18 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.02
+
+- All themes have an icon for Manjaro's "Add/Remove Software" (Pamac), which has a new name for its own since December 2026. With that,
+  all programs that Kubuntu, Fedora, Manjaro and EndeavourOS pin to the task bar and the start menu have icons in the themes' style,
+  but for Firefox in Kubuntu: as a snap it does not ask for an icon, but for a file.
+- Signs on small folders, as in Dolphin's list of places, are up to twice as large in nearly all themes.
+- Gruvbox, Nord, Solarized, Catppuccin, `wopr_light`, `epaper`, `magi` and high contrast: the desktop and the network are folders with dark
+  signs like the others, and signs are filled at all sizes.
+- Modern themes and `lcars` have larger folders: previews of what is in them no longer stick out.
+- Modern themes have panels of 40 pixels with icons of 32, where they were lower: the synthwave themes, `vaporwave`, `mother`, `magi`, `wopr`,
+  `wopr_light`, `epaper`, and Gruvbox, Nord, Solarized and Catppuccin, whose panel has moved from the top of the screen to the bottom.
+
 ## 2027.01.01.8
 
 - Gruvbox, Nord, Solarized and Catppuccin, light and dark, have higher title bars, with the title in the middle of the window, and larger

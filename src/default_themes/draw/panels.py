@@ -17,7 +17,9 @@ from default_themes.theme import Theme
 
 WIDE = 100  # a bar at the side in which there is room for words
 MARGIN = 4  # what Plasma leaves free around widgets: the hints in the style's panel background
-ICON, LOWEST = 22, 26  # the smallest icons of programs in a bar, and the lowest bar
+LOWEST = 26  # the lowest bar
+ICONS = {LOWEST: 22, 40: 32}  # from this height on, icons of programs have this size at least
+MODERN = 40  # the bar of modern themes
 FIRST = 701  # number of the first panel: high enough not to be taken by a desktop
 EDGES = {"top": ("3", "2"), "bottom": ("4", "2"), "left": ("5", "3"), "right": ("6", "3")}
 ALIGN = {"start": "1", "end": "2", "centre": "132"}  # Qt::Alignment
@@ -54,13 +56,14 @@ class Bar:
 
 
 def _taskbar(size: int, clear: bool = False) -> tuple[Bar, ...]:
-    """Icons have 22 pixels in bars of 26 to 39, with pictures of 20 in most sets. In one of 40, those of 32 fit."""
+    """Icons have 22 pixels in bars of 26 to 39, with pictures of 20 in most sets, and 32 from 40 on."""
     return (Bar("bottom", size, "start tasks tray clock", clear=clear),)
 
 
 #: the menus at the top of the screen, as where one program had it for itself
 _MENU_AND_STATUS = (Bar("top", 26, "start menus gap clock"), Bar("bottom", 34, "tasks tray"))
 _STATUS = (Bar("bottom", 36, "start tasks tray clock"),)
+_MODERN = _taskbar(MODERN)
 
 #: by the recipe's relief, or by the theme's own name
 LAYOUTS: dict[str, tuple[Bar, ...]] = {
@@ -86,17 +89,17 @@ LAYOUTS: dict[str, tuple[Bar, ...]] = {
     # the message line, with the menu at its right end
     "star": (Bar("top", 26, "tasks tray clock start"),),
     "dos": _MENU_AND_STATUS, "tab": _taskbar(30), "teletext": _taskbar(34),
-    "flat": (Bar("top", 30, "start pager tasks tray clock"),), "contrast": _taskbar(48), "paper": _taskbar(34), "instrument": _STATUS,
-    "warroom": _taskbar(38),  # the row of lamps and numbers below the screens
-    "housing": _taskbar(38),
-    "cells": (Bar("top", 36, "start tasks tray clock"),),
+    "flat": (Bar("bottom", MODERN, "start pager tasks tray clock"),), "contrast": _taskbar(48), "paper": _MODERN,
+    "instrument": _MODERN, "warroom": _MODERN, "housing": _MODERN,
+    **dict.fromkeys(("synthwave", "synthwave_sunset", "synthwave_night", "synthwave_cga", "vaporwave"), _MODERN),
+    "cells": (Bar("top", MODERN, "start tasks tray clock"),),
     # the menus in a box in the corner, only as wide as they are, the clock in another, and at the right side disks and the bin
     "geos": (Bar("top", 28, "start menus", align="start"), Bar("top", 28, "tray clock", align="end"), Bar("right", 64, "icons gap bin")),
     # the row of large buttons that programs had at their foot
     "ensemble": (Bar("bottom", 64, "start icons gap tray clock"),),
     # the menu bar, and down the right side of the desktop what is there as pictures, with the bin at its foot
     "mousedesk": (Bar("top", 26, "start menus gap tray clock"), Bar("right", 56, "icons gap bin")),
-    "outline": _STATUS, "cga": _STATUS, "screen": _taskbar(30), "zx81": _STATUS, "spectrum": _STATUS,
+    "outline": _STATUS, "screen": _taskbar(30), "zx81": _STATUS, "spectrum": _STATUS,
     "grid": (Bar("bottom", 50, "start gap icons gap tray clock"),),
 }  # fmt: skip
 
@@ -107,9 +110,11 @@ def inside(size: int) -> int:
 
 
 def beside_icons(size: int, usual: int) -> int:
-    """What is free around the icon on a task's button, also at its sides: those count for pinned programs. Plasma has icons of 16, 22 and 32 pixels, and takes the
-    largest that fits: low bars would get 16 if there were not just enough left for 22."""
-    return (size - ICON) // 2 if LOWEST <= size < ICON + 2 * usual else usual
+    """What is free around the icon on a task's button, also at its sides: those count for pinned programs. Plasma has icons
+    of 16, 22 and 32 pixels, and takes the largest that fits. With a thicker edge than others', a bar would have smaller
+    icons than others of its height, if there were not just enough left for them."""
+    icon = max((icon for low, icon in ICONS.items() if size >= low), default=0)
+    return (size - icon) // 2 if 0 < size - icon < 2 * usual else usual
 
 
 def bars(t: Theme) -> tuple[Bar, ...]:

@@ -169,8 +169,8 @@ def build() -> Files:
         plain = picture("places/folder", base)
         if name.startswith("folder-") and plain:
             grid = pixels.larger_grid(pixels.of_image(plain)) if middle else pixels.of_image(plain)
-            sign = {(x + 2 * middle, y + 2 * middle): c for (x, y), c in pixels.sign(name, base).items()}
-            for (x, y), character in pixels.settled(grid, sign).items():
+            sign = pixels.best(grid, name) if base == 16 else pixels.settled(grid, pixels.sign(name, base))
+            for (x, y), character in sign.items():
                 grid[y][x] = pixels.VGA[character]
             return pixels.svg(grid, pad)
         return file(pixels.painted(ours[name, base], pixels.VGA))

@@ -127,8 +127,8 @@ APPS: dict[str, str] = {
     "drawing": "libreoffice-draw org.libreoffice.LibreOffice.draw",
     "database": "libreoffice-base org.libreoffice.LibreOffice.base",
     "equation": "libreoffice-math org.libreoffice.LibreOffice.math",
-    "software": "plasmadiscover org.kde.discover muondiscover kubuntu-manage-software system-software-install "
-                "system-software-update",
+    "software": "plasmadiscover org.kde.discover muondiscover kubuntu-manage-software org.manjaro.pamac.manager "
+                "system-software-install system-software-update",
     "monitor": "utilities-system-monitor org.kde.plasma-systemmonitor ksysguardd utilities-energy-monitor",
     "help": "help-browser system-help khelpcenter org.kde.khelpcenter",
     "clock": "kalarm org.kde.kalarm ktimer kclock org.kde.kclock org.kde.ktimetracker ktimetracker kteatime org.kde.kteatime",

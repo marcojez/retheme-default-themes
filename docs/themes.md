@@ -50,8 +50,8 @@ fonts of the same nominal size differ too much.
 | Tabs, heads of columns, menu bars | 19 to 22, 16 to 21 and 18 to 24 pixels; CDE's menu bar 27 | the same, there as well |
 | Scroll bars | 13 to 18 pixels with their lines (CDE 13, GEOS for PCs and OS/2 14); 19 to 22 in NeXTSTEP, GEM, RISC OS and MouseDesk. The slider fills the bar, or leaves 1 to 3 pixels free at its sides | the same (`scroll_width`, and `aside` or `inset` of the `thumb`) |
 | Check boxes | 12 to 15 pixels; 22 in RISC OS | the same (`check_size`) |
-| Task bars | 28 to 30 pixels with icons of 16; Windows 7: 40 with 32 | 26 at least (`LOWEST` in `panels.py`); a little higher than the original's, as Plasma keeps 4 pixels free around everything |
-| Icons in a bar | 0.55 to 0.65 of its height, up to 0.8 without titles | 22 in bars of 26 to 39 pixels, which are pictures of 20 in most sets; 32 from 40 on (from 42 if the panel has a thicker edge). A bar with larger icons than the original's is higher in proportion. Plasma takes the largest of 16, 22, 32 and 48 that fits between the margins of a task's button, so low bars have narrower ones (`beside_icons`) |
+| Task bars | 28 to 30 pixels with icons of 16; Windows 7: 40 with 32 | 26 at least (`LOWEST` in `panels.py`); a little higher than the original's, as Plasma keeps 4 pixels free around everything. Modern themes: 40 (`MODERN`), or more |
+| Icons in a bar | 0.55 to 0.65 of its height, up to 0.8 without titles | 22 in bars of 26 to 39 pixels, which are pictures of 20 in most sets; 32 from 40 on. A bar with larger icons than the original's is higher in proportion. Plasma takes the largest of 16, 22, 32 and 48 that fits between the margins of a task's button, so bars that are just high enough for a size have narrower ones (`beside_icons`) |
 
 - Pictures made of pixels are drawn at 16, 32 and 64. At 48 they show the one of 32 with space around it, which is
   too small for a list of files: `large` in `sets.py` gives a set pictures for that size, as for NeXTSTEP.

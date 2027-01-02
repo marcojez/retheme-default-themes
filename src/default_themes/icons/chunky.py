@@ -17,7 +17,7 @@ def _small(name: str) -> Picture:
     if (name, 16) in own:
         return own[name, 16]
     if name.startswith("folder-"):
-        return pixels.onto(own["folder", 16], pixels.sign(name, 16), around="o")
+        return pixels.onto(own["folder", 16], pixels.best(own["folder", 16], name), around="o")
     return pixels.pictures("pixels.txt")[name, 16]
 
 
