@@ -15,7 +15,7 @@ others; `extras.py` fetches those.
 | WOPR | `wopr` | the same lines as in `grid` in the colours of the film's maps: folders blue, pages white, devices amber, warnings red, the rest green |
 | WOPR light | `wopr_light` | the plain shapes: folders like brown paper, programs in the grey of sheet metal and in muted colours |
 | Electronic paper | `epaper` | the plain shapes in greys, with thin dark lines around them |
-| High contrast, High contrast light | `high_contrast`; `high_contrast_light` | the same with a black line around every shape, light tiles or dark ones; the smallest have no line (`edge` in `vectors.tiles`) |
+| High contrast, High contrast light | `high_contrast`; `high_contrast_light` | the same with a black line around every shape, light tiles or dark ones; the smallest tiles have no line (`edge` in `vectors.tiles`) |
 | Teletext, Minitel | `teletext`; `minitel` | our pictures in teletext's eight colours, blue lines or cyan ones; the same as eight greys |
 | Xerox Star | `xerox_star` | the line signs in thick black lines around white, as large as the Star's own: 64 pixels (`vectors.star`) |
 | Smalltalk | `smalltalk` | our pictures in one colour, with its upright screen; the system itself had no icons |
@@ -47,7 +47,12 @@ better, and fall back to Breeze itself for the rest.
 Signs on folders are put on after a folder has been made larger, never before, and keep a dot of room to its lines
 (`settled` in `pixels.py`): a sign that has it stays where it was drawn, another one is moved. A folder may have a front without
 a handle or the like for that, as `folder-plain`. In `lines.txt` signs for folders (`@name`) stay within 8 to 24 from the left and
-14 to 24 from the top.
+14 to 24 from the top. **For folders of 16 and 20 pixels they are in `signs.txt`**, drawn by hand in up to three sizes: `best` in
+`pixels.py` takes the largest that fits. On larger folders, `_AREAS` in `vectors.py` has those that are filled.
+
+**KDE puts previews of what is in a folder on its picture**, from 1/13 to 12/13 of the width and from 30 to 83 % of the height,
+each turned by up to 8 degrees. The folder has to be there, or they stick out (`_BACK` in `vectors.py`). Those of some old systems
+were narrower, and stay so: `NARROW` in `tests/test_icons.py`.
 
 Other programs keep their own icons, but for some that are on many taskbars. These have signs for what they do, drawn
 like the rest of the set. Never draw or copy a logo; CDE, NsCDE and Chicago95 have some among their pictures, which
@@ -59,7 +64,12 @@ like the rest of the set. Never draw or copy a logo; CDE, NsCDE and Chicago95 ha
 | Firefox | a globe with a pointer (`browser-pointer`) |
 | Chrome, Chromium | a globe in a window (`browser-window`) |
 | VS Code | a window with the brackets of code (`studio`) |
+| Discover, Kubuntu's Manage Software, Manjaro's Add/Remove Software (Pamac) | the same for all: `software` |
 | LibreOffice | two pages (`office`), or what each program makes: a text, a table, slides, a drawing, a database, an equation |
+
+Kubuntu, Fedora, Manjaro and EndeavourOS each pin some programs to the task bar and the start menu. All of these have signs, and
+`PINNED` in `tests/test_icons.py` lists them. To add a distribution, look up its default panel (`launchers`), its
+`kicker-extra-favoritesrc`, and the `Icon=` of each program in the version that it ships.
 
 Browsers have three signs so that they can be told apart where there is more than one. A program that names a file instead
 of an icon, as Firefox does when it is installed as a snap, keeps that: no icon set is asked for it.

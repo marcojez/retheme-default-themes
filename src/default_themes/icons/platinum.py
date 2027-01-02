@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from default_themes.colour import BLACK, WHITE, mix
-from default_themes.icons.pixels import Grid, Picture, onto, settled, sign
+from default_themes.icons.pixels import Grid, Picture, Sign
 
 #: v and V are the folders' lavender, in light and shade, w the same without edges and n the signs on it; the
 #: others are VGA's, but softer
@@ -58,13 +58,12 @@ def painted(picture: Picture) -> Grid:
 
 
 #: the front of the folders goes up by a pixel after so many; then how far signs are moved to be in its middle
-_SLOPE = {16: (12, -1, 0), 32: (4, -2, 1)}
+_SLOPE = {16: (12, -1, 0), 20: (12, -1, 0), 32: (4, -2, 1)}
 
 
-def signed(folder: Picture, name: str, size: int) -> Picture:
-    """The folder with the sign of ``name``, which leans as its front does."""
+def leaning(sign: Sign, size: int) -> Sign:
+    """A sign that leans as the folder's front does."""
     slope, right, down = _SLOPE[size]
     left = size // 16  # where the front begins
-    leaning = {(x + right, y + down - (x + right - left) // slope): {"#": "n", "o": "o"}.get(character, "w")
-               for (x, y), character in sign(name, size).items()}  # fmt: skip
-    return onto(folder, settled(folder, leaning), around="w")
+    return {(x + right, y + down - (x + right - left) // slope): {"#": "n", "o": "o"}.get(character, "w")
+            for (x, y), character in sign.items()}  # fmt: skip

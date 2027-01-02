@@ -342,14 +342,15 @@ def test_shaded_title_bars_have_our_own_decoration(t):
 
 @each
 def test_icons_in_task_bars_have_room(t):
-    """Plasma takes the largest that fits between the margins of a button; with titles beside them, no more than two thirds
-    of the bar. Lower bars than 32 have icons of 22 all the same: those of 16 are too small."""
+    """Plasma takes the largest that fits between the margins of a button. Bars of the same height have icons of the same size,
+    however thick their edges are; there are at least three pixels between an icon and the edge of the bar, or two in low ones."""
     usual = len(skin_for(t).panel["panel"].rings) + 3
     for bar in panels.bars(t):
         if bar.edge in ("top", "bottom") and "tasks" in bar.widgets.split():
             free = bar.size - 2 * panels.beside_icons(bar.size, usual)
             icon = max(size for size in (16, 22, 32, 48) if size <= free)
-            assert icon >= 22 and (icon <= bar.size * 0.67 or bar.size < 34), (bar.size, icon)
+            assert icon == (22 if bar.size < 40 else 32 if bar.size < 56 else 48), (bar.size, icon)
+            assert bar.size - icon >= (4 if bar.size < 34 else 6), (bar.size, icon)
 
 
 @each

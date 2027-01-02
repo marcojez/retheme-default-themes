@@ -2,7 +2,7 @@
 # @name: all of that one. A sign goes on a folder or a page, from 11 to 21 and 15 to 23, so that there is room around it. Those
 # that are in the middle of 17 to be sharp at 16 pixels are moved to that of 16 where they are larger.
 
-@folder M3 27v-20h10l2 4h14v16z
+@folder M1 29v-26h10l4 4h16v22z
 @page M7 3h12l6 6v20h-18zM19 3v6h6
 @circle M13 19a4 4 0 1 0 8 0a4 4 0 1 0-8 0
 @home M11 19l5-4 5 4M13 18v5h6v-5
@@ -21,10 +21,11 @@
 @pad M9 15h14v8h-14zM11 19h4M13 17v4M19 19h2
 @letter M11 15h10v8h-10zM11 15l5 5 5-5
 @glass M11 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M17 20l3 3
-@screen M11 15h10v6h-10zM16 21v2M13 23h6
+@screen M11 14h10v5h-10zM16 19v4M13 23h6
+@net M9 15h6v4h-6zM17 19h6v4h-6zM11 19v2h6
 
 folder @folder
-folder-open M3 27v-20h10l2 4h10v4M3 27l4-12h22l-4 12z
+folder-open M1 29v-26h10l4 4h12v6M1 29l4-16h26l-4 16z
 folder-home @folder @home
 folder-music @folder @note
 folder-pictures @folder @picture
@@ -42,6 +43,7 @@ folder-games @folder @pad
 folder-mail @folder @letter
 folder-search @folder @glass
 folder-desktop @folder @screen
+folder-network @folder @net
 desktop M3 5h26v18h-26zM11 27h10M7 9h6v4h-6zM7 17h6M17 9h8v10h-8z
 trash M7 9h18M9 9l2 20h10l2-20M13 9v-4h6v4M15 13v12M19 13v12
 trash-full M7 9h18M9 9l2 20h10l2-20M9 5l4-2 2 6M17 9l2-6 4 2M15 13v12M19 13v12

@@ -76,6 +76,24 @@ def test_programs_find_what_they_ask_for(built):
             assert {f"{size}/actions/{n}" for n in ("edit-copy", "go-previous", "document-save")} <= have
 
 
+#: what is in the task bar and among the start menu's favourites after installing these, by the icons the programs ask for
+PINNED = {
+    "Plasma": "preferences-system plasmadiscover org.kde.dolphin kontact",  # where a distribution has no list of its own
+    "Kubuntu": "preferences-system kubuntu-manage-software org.kde.dolphin utilities-terminal kate libreoffice-startcenter "
+               "utilities-system-monitor",  # and Firefox, a snap: that names a file, not an icon
+    "Fedora": "org.mozilla.firefox firefox kontact preferences-system org.kde.dolphin kwrite utilities-terminal plasmadiscover",
+    "Manjaro": "org.kde.dolphin utilities-terminal firefox org.manjaro.pamac.manager",
+    "EndeavourOS": "org.kde.dolphin utilities-terminal firefox",
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("distribution", PINNED)
+def test_pinned_programs_have_icons_of_ours(distribution):
+    """That every set has them is in the test above."""
+    ours = {name for shown in names.shown()["apps"].values() for name in shown}
+    assert not set(PINNED[distribution].split()) - ours
+
+
 def test_nothing_is_taken_for_something_else(built):
     """KDE shortens audio-volume-muted until this theme has something, and only then asks Breeze."""
     _, files = built
@@ -290,10 +308,96 @@ def test_signs_do_not_touch_the_lines_of_a_folder(file, size):
     free = pixels.front(folder)
     for name, at in pixels.pictures("pixels.txt"):
         if at == base and name.startswith("folder-") and name != "folder-open":
-            sign = pixels.settled(folder, {(x + (size - base) // 2, y + (size - base) // 2): c for (x, y), c in pixels.sign(name, base).items()})
+            sign = (pixels.best(folder, name) if size < 32 else pixels.settled(
+                folder, {(x + (size - base) // 2, y + (size - base) // 2): c for (x, y), c in pixels.sign(name, base).items()}))  # fmt: skip
             beside = ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)) if size > 16 else ((0, 0),)  # some fronts of 16 have only six rows
             around = {(x + i, y + j) for x, y in sign for i, j in beside}
             assert around <= free, (name, around - free)
+
+
+def test_small_signs_are_large_enough_to_read():
+    """They had four or five dots each way: a blot, next to folders twice as high."""
+    for lines in (False, True):
+        signs = pixels.signs(lines=lines)
+        for (name, size), rows in signs.items():
+            used = [(x, y) for y, row in enumerate(rows) for x, dot in enumerate(row) if dot == "#"]
+            wide, high = (max(at[i] for at in used) - min(at[i] for at in used) + 1 for i in (0, 1))
+            most = {14: (10, 6), 16: (10, 7), 20: (12, 9)}[size]
+            assert set("".join(rows)) <= {"#", "."} and max(len(rows[0]) - wide, len(rows) - high) <= 1, (name, size)
+            assert wide <= most[0] and most[1] - 1 <= high <= most[1] and wide >= 7, (name, size, wide, high)
+        folders = {name for name, lines in vectors._lines().items() if lines.startswith("@folder @")}
+        assert {name for name, _ in signs} == folders
+        assert all((name, size) in signs for name in folders for size in (16, 20))
+    plain = pixels.pictures("pixels.txt")["folder", 16]
+    for folder, least in ((plain, 6), (pixels.larger(plain), 9)):  # where most sets have them
+        for name in folders - {"folder-network"}:  # those have a picture of a network
+            rows = [y for _, y in pixels.best(folder, name)]
+            assert max(rows) - min(rows) + 1 >= least - 1, (name, len(folder))
+
+
+#: where KDE puts previews of what is in a folder on its picture, in parts of its size: left, top, right and bottom
+PREVIEWS = (1 / 13, 0.30, 12 / 13, 5 / 6)
+#: the same with their corners, as it turns them by up to eight degrees
+TURNED = (1.7 / 32, 8 / 32, 30.3 / 32, 28.3 / 32)
+#: folders like their originals, which are not as wide or as high as that
+NARROW = {"IRIX", "IRIX dark", "BeOS", "Mac OS 9", "OS2 Warp", "Windows 7", "GeoWorks", "Workbench"}
+
+
+def _extent(picture: bytes) -> tuple[float, float, float, float]:
+    """What a drawing covers, in parts of its size: left, top, right and bottom of its paths, with the lines around them."""
+    root = ET.fromstring(picture)
+    x0, y0, wide, high = map(float, root.get("viewBox").split())
+    boxes = []
+
+    def walk(part: ET.Element, dx: float, dy: float, line: float) -> None:
+        moved = re.fullmatch(r"translate\((\S+?)[ ,](\S+)\)", part.get("transform", "translate(0 0)"))
+        dx, dy = dx + float(moved[1]), dy + float(moved[2])
+        line = float(part.get("stroke-width", line)) if float(part.get("stroke-opacity", 1)) == 1 else 0
+        x = y = 0.0
+        for command, text in re.findall(r"([A-Za-z])([^A-Za-z]*)", part.get("d", "")):
+            n = [float(v) for v in re.findall(r"-?(?:\d+\.?\d*|\.\d+)", text)]
+            own, kind = command.islower(), command.lower()
+            for at in range(0, len(n), step := {"h": 1, "v": 1, "a": 7, "c": 6, "q": 4, "s": 4}.get(kind, 2)):
+                here = n[at : at + step]
+                x = x if kind == "v" else here[-1 if kind == "h" else -2] + own * x
+                y = y if kind == "h" else here[-1] + own * y
+                boxes.append((x + dx - line / 2, y + dy - line / 2, x + dx + line / 2, y + dy + line / 2))
+        for inner in part:
+            walk(inner, dx, dy, line)
+
+    walk(root, -x0, -y0, 0)
+    return tuple(f(box[i] for box in boxes) / (high if i % 2 else wide) for i, f in enumerate((min, min, max, max)))
+
+
+def _places(files, size: str, icon: str) -> bytes:
+    path = next(p for end in ("svg", "png") if (p := f"{size}/places/{icon}.{end}") in files)
+    while isinstance(files[path], Link):
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(path), files[path]))
+    return files[path]
+
+
+def test_previews_do_not_stick_out_of_a_folder(built):
+    """Dolphin shows what is in a folder on its picture: it was wider than ours, and lower."""
+    name, files = built
+    size = files.get("128", "64")  # it takes that one, which is the same as a smaller one in most sets
+    if name in NARROW or not (picture := _places(files, size, "folder")).startswith(b"<"):
+        pytest.skip("like the original")
+    left, top, right, bottom = _extent(picture)
+    there = TURNED if b'viewBox="0 0 32 32"' in picture and b"crisp" not in picture else PREVIEWS
+    slack = 1 / 128
+    assert left <= there[0] + slack and top <= there[1] and right >= there[2] - slack and bottom >= there[3], (left, top, right, bottom)
+
+
+@pytest.mark.parametrize("name", ["Gruvbox light", "Nord", "WOPR light", "High contrast", "Electronic paper", "Magi"])
+def test_places_that_are_folders_have_signs_of_one_colour(name):
+    """The desktop and the network were tiles with a light sign among folders with dark ones."""
+    files = SETS[name]()
+
+    def colours(size: str, icon: str) -> set[bytes]:
+        return set(re.findall(rb"#[0-9a-f]{6}", _places(files, size, icon)))
+
+    for size in ("16", "22", "32", "64"):
+        assert len({frozenset(colours(size, icon)) for icon in ("folder-documents", "user-desktop", "network-workgroup", "user-home")}) == 1
 
 
 @pytest.mark.parametrize("size", [48, 64])

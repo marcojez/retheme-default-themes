@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from PIL import Image
 
 Picture = tuple[str, ...]
+#: the dots that a folder's sign has, by their place
+Sign = dict[tuple[int, int], str]
 #: what the characters are painted with
 Look = Mapping[str, "str | tuple[str, str]"]
 TEXT, BACK = "text", "back"
@@ -128,22 +130,32 @@ def settled(folder: Sequence[Sequence[Hashable]], sign: Mapping[tuple[int, int],
     return {(x + dx, y + dy): character for (x, y), character in sign.items()}
 
 
+@functools.cache
+def signs(*, lines: bool = False) -> dict[tuple[str, int], Picture]:
+    """The small signs for folders: name and for which size -> rows of dots. ``lines``: where nothing is an area."""
+    here = str.maketrans("+-", ".#" if lines else "#.")
+    blocks = (block.split("\n") for block in icons.data("signs.txt").strip().split("\n\n")[1:])
+    return {(name, int(size)): tuple(row.translate(here) for row in rows) for (name, size), rows in ((heading.split(), rows) for heading, *rows in blocks)}
+
+
+def best(folder: Sequence[Sequence[Hashable]], name: str, shaped: Callable[[Sign], Sign] = dict) -> Sign:
+    """The largest sign that has a free dot around it on this folder of 16 or 20 pixels, or else the one of ``pixels.txt``,
+    where it has most room. ``shaped``: how it looks there."""
+    size, free = len(folder), front(folder)
+    for of in (20, 16, 14) if size == MIDDLE else (16, 14):
+        rows = signs()[name, of]
+        left, top = (size - len(rows[0])) // 2, (size - len(rows)) // 2
+        drawn = {(x + left, y + top): "#" for y, row in enumerate(rows) for x, dot in enumerate(row) if dot == "#"}
+        there = settled(folder, shaped(drawn))
+        if all((x + i, y + j) in free for x, y in there for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))):
+            return there
+    by = (size - 16) // 2
+    return settled(folder, shaped({(x + by, y + by): character for (x, y), character in sign(name, 16).items()}))
+
+
 def added(folder: Picture, signed: Picture) -> dict[tuple[int, int], str]:
     """What is on the folder that it does not have without."""
     return {(x, y): character for y, row in enumerate(signed) for x, character in enumerate(row) if character != folder[y][x]}
-
-
-def moved_middle(folder: Picture, sign: Mapping[tuple[int, int], object]) -> dict[tuple[int, int], tuple[int, int]]:
-    """Where each dot of a sign for 16 pixels is on the folder made larger -> where it was."""
-    by = (MIDDLE - 16) // 2
-    start = {(x + by, y + by): "#" for x, y in sign}
-    there = settled(larger(folder), start)
-    return dict(zip(there, sign, strict=True))
-
-
-def signed_middle(folder: Picture, sign: Mapping[tuple[int, int], str], around: str = "") -> Picture:
-    """The small folder made larger, with the small sign as it is: it would become a blot."""
-    return onto(larger(folder), {at: sign[old] for at, old in moved_middle(folder, sign).items()}, around=around)
 
 
 #: rows of colours, with how opaque they are after a slash if not fully; None: nothing there
