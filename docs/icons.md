@@ -47,12 +47,13 @@ better, and fall back to Breeze itself for the rest.
 Signs on folders are put on after a folder has been made larger, never before, and keep a dot of room to its lines
 (`settled` in `pixels.py`): a sign that has it stays where it was drawn, another one is moved. A folder may have a front without
 a handle or the like for that, as `folder-plain`. In `lines.txt` signs for folders (`@name`) stay within 8 to 24 from the left and
-14 to 24 from the top. **For folders of 16 and 20 pixels they are in `signs.txt`**, drawn by hand in up to three sizes: `best` in
-`pixels.py` takes the largest that fits. On larger folders, `_AREAS` in `vectors.py` has those that are filled.
+14 to 24 from the top. **For folders of 16 and 20 pixels they are in `signs.txt`**, drawn by hand in three sizes: `best` in
+`pixels.py` takes the largest that leaves two dots free on all sides, or the smallest if there is less room. On larger folders,
+`_AREAS` in `vectors.py` has those that are filled.
 
 **KDE puts previews of what is in a folder on its picture**, from 1/13 to 12/13 of the width and from 30 to 83 % of the height,
-each turned by up to 8 degrees. The folder has to be there, or they stick out (`_BACK` in `vectors.py`). Those of some old systems
-were narrower, and stay so: `NARROW` in `tests/test_icons.py`.
+each turned by up to 8 degrees. The folder's front has to be there, or they stick out or cover the tab (`_FRONT` in
+`vectors.py`). Those of some old systems were narrower, and stay so: `NARROW` in `tests/test_icons.py`.
 
 Other programs keep their own icons, but for some that are on many taskbars. These have signs for what they do, drawn
 like the rest of the set. Never draw or copy a logo; CDE, NsCDE and Chicago95 have some among their pictures, which

@@ -35,7 +35,7 @@ def dots(name: str, size: int, middle: float, *, lines: bool = False) -> str:
     """The sign on a small folder, dot by dot: one drawn with lines for 32 would be a blot. 32 or 40 units for it.
     ``middle``: of the folder's front, in pixels from the top; ``lines``: in a set that has no areas."""
     wide = 20 if size in _MIDDLE else 16
-    rows = pixels.signs(lines=lines)[name, wide]
+    rows = pixels.signs(lines=lines)[name, 20 if size in _MIDDLE else 14]
     left, top = (wide - len(rows[0])) // 2, math.ceil(middle - len(rows) / 2)
     return "".join(f"M{2 * (x + left)} {2 * (y + top)}h2v2h-2z" for y, row in enumerate(rows) for x, dot in enumerate(row) if dot == "#")
 
@@ -240,11 +240,11 @@ def console(folder: str, page: str, device: str, program: str, alarm: str, ink: 
 
 #: a folder's back and front, a page and its corner, and the tile that other things are on. **KDE puts previews of what is in
 #: a folder on its picture**, from 1/13 to 12/13 of the width and 30 to 83 % of the height, turned by up to 8 degrees: with all
-#: corners, 1.6 to 30.4 and 8 to 28.3 of 32. That has to be folder, in front or behind
-_BACK = "M1 6.500a2.500 2.500 0 0 1 2.500-2.500h7.500l3 3h14.500a2.500 2.500 0 0 1 2.500 2.500v8.500h-30z"
-_FRONT = "M1 11h30v15.500a2.500 2.500 0 0 1-2.500 2.500h-25a2.500 2.500 0 0 1-2.500-2.500z"
-_OPEN_BACK = "M1 6.500a2.500 2.500 0 0 1 2.500-2.500h7.500l3 3h11.500a2.500 2.500 0 0 1 2.500 2.500v19.500h-24.500a2.500 2.500 0 0 1-2.500-2.500z"
-_OPEN = "M8 13h22a1 1 0 0 1 1 1.300l-4 13a2.400 2.400 0 0 1-2.300 1.700h-21.700a2 2 0 0 1-2-2.500l4-12a2.300 2.300 0 0 1 3-1.500z"
+#: corners, 1.6 to 30.4 and 8 to 28.3 of 32. That has to be the front: they are not to cover the tab
+_BACK = "M1 4.500a2.500 2.500 0 0 1 2.500-2.500h7.500l3 3h14.500a2.500 2.500 0 0 1 2.500 2.500v8.500h-30z"
+_FRONT = "M1 8h30v18.500a2.500 2.500 0 0 1-2.500 2.500h-25a2.500 2.500 0 0 1-2.500-2.500z"
+_OPEN_BACK = "M1 4.500a2.500 2.500 0 0 1 2.500-2.500h7.500l3 3h11.500a2.500 2.500 0 0 1 2.500 2.500v21.500h-24.500a2.500 2.500 0 0 1-2.500-2.500z"
+_OPEN = "M8 11h22a1 1 0 0 1 1 1.300l-4 15a2.400 2.400 0 0 1-2.300 1.700h-21.700a2 2 0 0 1-2-2.500l4-14a2.300 2.300 0 0 1 3-1.500z"
 #: the same for 16 and 20 pixels, as large as the tiles: back, front and where its middle is, in pixels from the top
 _SMALL: dict[int, tuple[str, str, float]] = {
     16: ("M0 7a3 3 0 0 1 3-3h8l4 4h14a3 3 0 0 1 3 3v9h-32z", "M0 10h32v17a3 3 0 0 1-3 3h-26a3 3 0 0 1-3-3z", 10),
@@ -253,10 +253,10 @@ _SMALL: dict[int, tuple[str, str, float]] = {
 }  # fmt: skip
 #: one with a line around it, which leaves no room for a front of its own
 _WHOLE: dict[int, tuple[str, float]] = {
-    16: ("M1 7a2 2 0 0 1 2-2h7l4 4h15a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2h-26a2 2 0 0 1-2-2z", 9.5),
+    16: ("M1 7a2 2 0 0 1 2-2h7l4 4h15a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2h-26a2 2 0 0 1-2-2z", 10),
     **dict.fromkeys(_MIDDLE, ("M1 7a2 2 0 0 1 2-2h10l4 4h20a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2h-34a2 2 0 0 1-2-2z", 11)),
 }
-_OUTLINE = {16: "M1 29v-24h9l4 4h17v20z", **dict.fromkeys(_MIDDLE, "M1 35v-30h12l4 4h22v26z")}
+_OUTLINE = {16: "M1 31v-26h9l4 4h17v22z", **dict.fromkeys(_MIDDLE, "M1 35v-30h12l4 4h22v26z")}
 _SHEET = "M7 2h12l7 7v19a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2v-24a2 2 0 0 1 2-2z"
 _CORNER = "M19 2l7 7h-6a1 1 0 0 1-1-1z"
 _TILE = "M7 1h18a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6h-18a6 6 0 0 1-6-6v-18a6 6 0 0 1 6-6z"
@@ -307,7 +307,7 @@ def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], 
                 drawn = f'<path d="{shape}" fill="{folder[1]}" {line}/>'
                 return drawn + (f'<path d="{dots(name, size, half)}" fill="{ink}"/>' if name != "folder" else "")
             return (f'<path d="{_BACK}" fill="{folder[0]}" {line}/><path d="{_FRONT}" fill="{folder[1]}" {line}/>'
-                    + _marked(name, size, 20, ink, folder[1]))  # fmt: skip
+                    + _marked(name, size, 18.5, ink, folder[1]))  # fmt: skip
         if text.startswith("@page"):
             ground = "".join(f'<path d="{at(d)}" fill="{fill}" {line}/>' for d, fill in ((_SHEET, page[0]), (_CORNER, page[1])))
             return ground + sign(at(path(name, "@page", size)), ink)
@@ -343,7 +343,7 @@ def tiles(title: str, comment: str, tile: dict[str, str], line: dict[str, str], 
         if name == "folder-open":
             return f'<path d="{at(_OPEN_BACK, 4 / 3)}" fill="{folder[0]}"/><path d="{at(_OPEN, 4 / 3)}" fill="{folder[1]}"/>'
         if text.startswith("@folder"):
-            back, front, half = _SMALL.get(size, (_BACK, _FRONT, 20))
+            back, front, half = _SMALL.get(size, (_BACK, _FRONT, 18.5))
             ground = f'<path d="{back}" fill="{folder[0]}"/><path d="{front}" fill="{folder[1]}"/>'
             if size < 32 and name != "folder":
                 return f'{ground}<path d="{dots(name, size, half)}" fill="{ink}"/>'
