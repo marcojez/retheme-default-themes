@@ -31,6 +31,7 @@ def files(t: Theme) -> dict[str, bytes]:
         (f"config/Kvantum/{t.asset}", kvantum.build(t)),
         (f"config/Kvantum/{t.dolphin}", kvantum.build_dolphin(t)),
         (f"config/Kvantum/{t.editor}", kvantum.build_editor(t)),
+        (f"config/Kvantum/{t.settings}", kvantum.build_settings(t)),
         (f"data/aurorae/themes/{t.asset}", {} if decoration.wanted(t) else aurorae.build(t)),
         (f"data/kwin/decorations/{t.asset}", decoration.build(t)),
         (f"data/plasma/desktoptheme/{t.asset}", plasmastyle.build(t) | panels.build(t)),

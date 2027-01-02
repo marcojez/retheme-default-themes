@@ -154,7 +154,22 @@ def test_kates_status_bar_shows_whole_letters(t):
     assert margin >= frame + (not t.recipe.ui.pixels)
     used = package.settings(t)["Kvantum/kvantum.kvconfig"]["Applications"]
     assert {"kate", "kwrite"} <= set(used[t.editor].split(","))
-    assert f"config/Kvantum/{t.editor}/{t.editor}.kvconfig" in make.files(t)
+    files = make.files(t)
+    assert all(f"config/Kvantum/{name}/{name}.kvconfig" in files for name in (t.editor, t.settings))
+
+
+@each
+def test_number_fields_in_the_settings_show_whole_digits(t):
+    """KDE's pages keep 12 pixels of the field free, so it needs 10 besides the line: two rows above digits are empty."""
+    config, usual = (kvantum.kvconfig(t, skin_for(t), settings=s) for s in (True, False))
+    for name in ("LineEdit", "ToolbarLineEdit"):
+        around = sum(map(sum, sizes(config, name).values())) - 2  # Kvantum takes a pixel off each margin
+        taller = "min_height=0\n" not in config.split(f"[{name}]\n")[1].split("\n[")[0] + "\n"  # by a fifth of the letters
+        assert around + taller * int((t.recipe.ui.pixels or t.recipe.ui.points * 4 / 3) / 5) >= kvantum.FREE == 10
+    sections = [dict(part.split("]\n", 1) for part in text.split("[")[1:]) for text in (config, usual)]
+    assert {k for k in sections[1] if sections[0][k] != sections[1][k]} <= {"LineEdit", "ToolbarLineEdit"}
+    used = package.settings(t)["Kvantum/kvantum.kvconfig"]["Applications"]
+    assert {"systemsettings", "plasmashell"} <= set(used[t.settings].split(","))
 
 
 @each
