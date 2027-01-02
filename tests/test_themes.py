@@ -11,7 +11,7 @@ from importlib import resources
 from pathlib import Path
 
 import pytest
-from PIL import ImageFont
+from PIL import Image, ImageFont
 
 from default_themes import make
 from default_themes.draw import (
@@ -783,6 +783,13 @@ def test_terminal_letters_are_as_high_as_the_others():
                 ui = round(ui)  # hinting makes them whole pixels high, like the dots
             most = 1.15 if t.recipe.relief == "flat" else 1.125  # Iosevka is as narrow as at a point less, so it does not look larger
             assert 0.95 <= mono / ui <= most, (t.id, mono, ui)
+
+
+def test_the_wallpaper_of_windows_vista_has_the_originals_colours():
+    """Measured in it: dark teal above, green at the left, yellow in the corner below that, cyan in the other one."""
+    small = wallpaper.DRAWN["winvista"](themes()["winvista"]).resize((12, 8), Image.Resampling.BOX)
+    for (x, y), colour in {(6, 0): "#047a83", (9, 0): "#05535a", (0, 1): "#27843d", (0, 7): "#e8d62f", (1, 6): "#d4d02f", (11, 7): "#56e6fa", (11, 4): "#3299b9"}.items():
+        assert all(abs(a - b) <= 48 for a, b in zip(small.getpixel((x, y)), rgb(colour), strict=True)), (x, y, small.getpixel((x, y)), colour)
 
 
 def test_windows_vista_and_7_have_the_size_of_segoe():
