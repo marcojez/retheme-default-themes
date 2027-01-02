@@ -224,7 +224,7 @@ def test_titles_do_not_lie_on_lines(t):
 def test_title_bars_leave_room_around_the_text(t):
     """The pixel fonts are 14 to 16 pixels high; bars copied from the originals are exempt."""
     f = FAMILIES[t.recipe.relief](t)[0]
-    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32, "presenter": 26, "slab": 20, "ensemble": 21}
+    copied = {"win95": 23, "win31": 23, "beos": 23, "mac": 21, "platinum": 22, "next": 23, "tab": 22, "indigo": 32, "presenter": 26, "slab": 20, "ensemble": 21, "veranda": 16}
     small = {"teletext": 24}  # its letters are only 14 pixels high, also in minitel
     assert f.top >= (copied | small).get(t.recipe.relief, 26)
 
@@ -250,7 +250,7 @@ def test_title_bars_do_not_cut_off_letters(t):
     scale = (font.pixels or font.points * 96 / 72) / 1000
     letters = ImageFont.truetype(io.BytesIO(file), 1000)
     above, below = letters.getmetrics()
-    line = (frame.title - (above + below) * scale) / 2 + above * scale
+    line = (frame.title - (above + below) * scale) / 2 + above * scale - frame.raised
     assert line + letters.getbbox("gjpqy", anchor="ls")[3] * scale <= frame.title + 0.5
     assert line + letters.getbbox("HTd", anchor="ls")[1] * scale >= -0.5
 
@@ -606,6 +606,12 @@ def pixels(svg: str, name: str) -> list[tuple[float, float, float, float]]:
     return [(x - x0, y - y0, w, h) for x, y, w, h in shapes]
 
 
+def whole(svg: str, name: str) -> list[tuple[float, float, float, float]]:
+    """The box that gives an element its size."""
+    element = next(e for e in ET.fromstring(svg).iter() if e.get("id") == name)
+    return [tuple(float(r.get(k)) for k in ("x", "y", "width", "height")) for r in element if r.tag.endswith("rect")][:1]
+
+
 @each
 def test_task_buttons_stay_off_the_panels_border(t):
     files = plasmastyle.build(t)
@@ -613,7 +619,7 @@ def test_task_buttons_stay_off_the_panels_border(t):
     for state in plasmastyle.TASKS:
         for side, axis in (("top", 1), ("left", 0)):
             drawn = pixels(files["widgets/tasks.svg"], f"{state}-{side}")
-            assert drawn and min(r[axis] for r in drawn) > border, (state, side)
+            assert (drawn or skin_for(t).running) and min((r[axis] for r in drawn), default=99) > border, (state, side)
 
 
 @each
@@ -645,7 +651,7 @@ def test_lists_have_small_icons_and_folders_a_size_that_is_drawn(t):
 
 #: the height of a folder, or of the icon of a program if there was none, and of a capital in screenshots of the originals
 ORIGINALS = {"pc_geos": (30, 7), "apple2_geos": (42, 13), "apple2_mousedesk": (22, 12), "win31": (30, 9), "win95": (27, 9), "macos9": (31, 8),
-             "macintosh": (24, 7), "os2_warp": (30, 9), "riscos": (24, 9), "cde_solaris": (24, 9), "irix": (40, 9), "nextstep": (46, 9)}  # fmt: skip
+             "macintosh": (24, 7), "os2_warp": (30, 9), "riscos": (24, 9), "cde_solaris": (24, 9), "irix": (40, 9), "nextstep": (46, 9), "veranda": (27, 9)}  # fmt: skip
 
 
 @pytest.mark.parametrize("name", ORIGINALS)
@@ -689,6 +695,44 @@ def test_known_palettes_have_titles_on_the_surface_of_the_tool_bar(t):
         assert set(FAMILIES["flat"](t)[0].rows[0]) == {t.bar}
 
 
+@pytest.mark.parametrize("name", ["veranda", "veranda_dark"])
+def test_veranda_has_the_sizes_of_the_original(name):
+    """Its letters and icons are the original's, dot for dot, so all else is, too: a menu bar of 26 and a title bar of 22 pixels
+    looked heavy around them. Measured in screenshots of 1.1.1."""
+    from default_themes.draw import panels
+
+    t = themes()[name]
+    frame, top, dock = FAMILIES["veranda"](t)[0], *panels.LAYOUTS["veranda"]
+    assert (frame.top, frame.button[0], top.size, skin_for(t).check_size, skin_for(t).scroll_width) == (16, 15, 16, 11, 16)
+    assert dock.size == 48 + plasmastyle.DEEP  # the card, and its shadow
+    places = package.dolphin(t)
+    assert (places["IconsMode"]["IconSize"], places["DetailsMode"]["IconSize"], places["PlacesPanel"]["IconSize"]) == ("32", "16", "16")
+    clock = next(g for g in panels.settings(t)[panels.APPLETS].values() if "autoFontAndSize" in g)
+    assert clock["dateDisplayFormat"] == "BesideTime"  # or it has 0.71 of the bar, and letters of 11 pixels
+    menus = plasmastyle.build(t)["widgets/menubaritem.svg"]  # they were left out: Plasma's own margins leave them 8 pixels
+    margins = sum(whole(menus, f"normal-hint-{side}-margin")[0][3] for side in ("top", "bottom"))
+    assert margins + t.recipe.ui.pixels <= top.size + 0.01
+
+
+@pytest.mark.parametrize("name", ["veranda", "veranda_dark"])
+def test_the_dock_of_veranda_is_a_card_with_dots_under_what_runs(name):
+    """In screenshots of 1.1.1 it has a shadow in the light and none in the dark."""
+    from default_themes.draw import panels
+
+    t, files = themes()[name], plasmastyle.build(themes()[name])
+    top, dock = panels.LAYOUTS["veranda"]
+    assert (top.edge, dock.edge, dock.afloat) == ("top", "bottom", True)
+    panel = files["widgets/panel-background.svg"]
+    assert {f"south-{side}" for side in ("top", "bottom", "left", "right", "center", "topleft", "bottomright")} <= set(re.findall(r'id="([^"]+)"', panel))
+    dots = [r for r in pixels(panel, "south-bottomright") if r[2:] == (1, 1)]
+    assert (len(dots) > 4) == (not t.dark)
+    wide = dock.size + 8  # Plasma: as wide as the panel is high, and the margins
+    for state in ("normal", "focus", "minimized", "attention", "hover"):
+        left, right = (next(float(w) for x, y, w, h in whole(files["widgets/tasks.svg"], f"{state}-{side}")) for side in ("bottomleft", "bottomright"))
+        feet = [r for r in pixels(files["widgets/tasks.svg"], f"{state}-bottom") if r[3] == 3]
+        assert bool(feet) == (state != "hover") and wide - left - right == 2, state  # and one more in each corner
+
+
 def test_nextstep_has_files_on_grey_and_documents_on_white():
     """As in its File Viewer: only text is on white, and what is chosen."""
     t = themes()["nextstep"]
@@ -717,8 +761,8 @@ def capital(font) -> float:
 
 def test_terminal_letters_are_as_high_as_the_others():
     for t in themes().values():
-        # zx81, teletext and minitel: the characters of the original, at the size of its grid; lcars: only the narrow capitals are high
-        if t.id not in ("zx81", "teletext", "minitel", "lcars"):
+        # zx81, teletext, minitel and veranda: the characters of the original, at the size of its grid; lcars: only the narrow capitals are high
+        if t.id not in ("zx81", "teletext", "minitel", "lcars", "veranda", "veranda_dark"):
             mono, ui = capital(t.recipe.mono), capital(t.recipe.ui)
             if t.recipe.mono.pixels and not t.recipe.ui.pixels:
                 ui = round(ui)  # hinting makes them whole pixels high, like the dots
@@ -778,8 +822,10 @@ def test_the_gallery_has_the_categories_of_the_readme():
     """Each theme once, with its picture, under the same heading."""
     top = Path(__file__).parents[1]
     readme, gallery = ((top / f).read_text(encoding="utf-8") for f in ("README.md", "docs/gallery.md"))
-    sections = {title: re.findall(r"previews/(\w+)\.png\)<br>`(\w+)`", text)
+    sections = {title: re.findall(r'<td width="33%"><img src="[^"]*previews/(\w+)\.png" alt="[^"]+"><br><code>(\w+)</code></td>', text)
                 for title, text in re.findall(r"^## (.+)\n((?:(?!## ).*\n?)*)", gallery, re.M)}  # fmt: skip
+    rows_of_cells = re.findall(r"<tr>\n(.*?)</tr>", gallery, re.S)
+    assert "|---" not in gallery and all(row.count('<td width="33%">') == row.count("<td") == 3 for row in rows_of_cells)  # or the pictures differ in size
     assert all(picture == name for pairs in sections.values() for picture, name in pairs)
     rows = {title: re.findall(r"`(\w+)`", names) for title, names in re.findall(r"^\| ([^|]+) \| ([^|]+) \|$", readme, re.M)
             if title in sections}  # fmt: skip

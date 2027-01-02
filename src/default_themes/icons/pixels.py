@@ -68,6 +68,20 @@ def lines() -> tuple[dict[str, Picture], dict[str, str]]:
     return drawn, same
 
 
+def closer(picture: Picture, size: int) -> Picture | None:
+    """Without the space around it, if it then fits into this size: in the middle if possible, as Breeze's of 22 pixels do."""
+    dots = [(x, y) for y, row in enumerate(picture) for x, character in enumerate(row) if character != "."]
+    usual, starts = (len(picture) - size) // 2, []
+    for ends in zip(*dots, strict=True):
+        if not ends or max(ends) - min(ends) >= size:
+            return None
+        starts.append(min(max(usual, max(ends) - size + 1), min(ends)))
+    if not starts:
+        return None
+    x, y = starts
+    return tuple(row[x : x + size] for row in picture[y : y + size])
+
+
 @functools.cache
 def sign(name: str, size: int) -> dict[tuple[int, int], str]:
     """Only what is on our usual folder, to put it on others."""

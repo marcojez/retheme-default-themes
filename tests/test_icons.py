@@ -11,7 +11,7 @@ from PIL import Image
 
 from default_themes import extras, icons
 from default_themes.colour import contrast
-from default_themes.icons import Link, greys, names, pixels, platinum, spectrum, vectors
+from default_themes.icons import Link, greys, names, pixels, platinum, spectrum, tray, vectors, veranda
 from default_themes.icons.sets import SETS
 from default_themes.icons.shelf import ANY, LINES
 from default_themes.theme import themes
@@ -430,6 +430,38 @@ def test_places_that_are_folders_have_signs_of_one_colour(name):
 
     for size in ("16", "22", "32", "64"):
         assert len({frozenset(colours(size, icon)) for icon in ("folder-documents", "user-desktop", "network-workgroup", "user-home")}) == 1
+
+
+@pytest.mark.parametrize(("size", "front", "middle", "room"), [(32, (12, 27), (2, 29), 2), (20, (8, 17), (1, 18), 2), (16, (7, 13), (1, 14), 1)])
+def test_signs_on_the_folders_of_veranda_have_room(size, front, middle, room):
+    """Some of its own touched the lines, and so did ours: a dot is free, or two where there is room, between a sign and the front's
+    edges. The shade and the light at its sides are not counted."""
+    drawn = veranda.pictures()
+    plain = drawn["folder", size]
+    for name in {name for name, _ in drawn if name.startswith("folder-")} - {"folder-open"}:
+        sign = pixels.added(plain, drawn[name, size])
+        rows, columns = {y for _, y in sign}, {x for x, _ in sign}
+        assert front[0] + room <= min(rows) and max(rows) <= front[1] - room, (name, min(rows), max(rows))
+        assert middle[0] + room <= min(columns) and max(columns) <= middle[1] - room, (name, min(columns), max(columns))
+
+
+def test_veranda_has_its_own_colours_in_the_dark():
+    """It halves each part of a colour, of which it has sixteen; its lines are pale."""
+    assert veranda.DARK["y"] == "#777722" and veranda.DARK["b"] == "#224466" and veranda.DARK["o"] == "#777777"
+    assert veranda.DARK["#"] == "#eeeeff" and set(veranda.DARK) == set(veranda.COLOURS)
+
+
+def test_a_bar_of_16_pixels_has_sharp_symbols():
+    """Breeze has wireless networks, notifications and more at 22 only: scaled down, their lines were grey."""
+    for name in ("Veranda", "Veranda dark"):
+        files = SETS[name]()
+        for symbol in ("network-wireless-80-locked", "network-wired-activated", "network-bluetooth-activated", "notification-inactive-symbolic",
+                       "klipper-symbolic", "network-unavailable", "network-offline", "update-none", "network-wireless-connected-75"):  # fmt: skip
+            assert any(f"16/{kind}/{symbol}.svg" in files for kind in ("status", "apps", "actions")), (name, symbol)
+    for picture in tray.pictures().values():
+        assert len(picture) == 16 and {len(row) for row in picture} == {16} and any("#" in row for row in picture)
+    shut, open_ = tray.pictures()["status/network-wireless-60-locked"], tray.pictures()["status/network-wireless-60"]
+    assert shut[:9] == open_[:9] and shut[10:] != open_[10:]
 
 
 @pytest.mark.parametrize("size", [48, 64])

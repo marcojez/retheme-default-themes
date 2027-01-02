@@ -52,6 +52,14 @@ def _pilled(code: str, inside: int) -> str:
     return code.replace(old, new)
 
 
+def _raised(code: str, by: int) -> str:
+    """The title above the middle of the bar. (Nor is this.)"""
+    old = "letters.above(caption, parent.height)"
+    if code.count(old) != 1:
+        raise ValueError("main.qml has changed")
+    return code.replace(old, f"{old} - {by}")
+
+
 def wanted(t: Theme) -> bool:
     f = FAMILIES[t.recipe.relief](t)[0]
     return f.own or f.lines is not None
@@ -105,6 +113,8 @@ def _code(name: str, f: Frame) -> str:
     if name == "main.qml" and f.tab:
         name = "tab.qml"
     text = folder.joinpath(name).read_text("utf-8")
+    if name == "main.qml" and f.raised:
+        text = _raised(text, f.raised)
     if name == "main.qml" and f.pill:
         return _pilled(text, f.pill)
     return text.rstrip().removesuffix("}") + NOTCHES if name == "main.qml" and f.notches else text

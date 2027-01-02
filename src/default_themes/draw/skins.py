@@ -52,6 +52,8 @@ class Skin:
     #: focus, minimized, attention, progress); ``east``: the panel at the right side, if it is another
     dots: bool = False  # dotted lines between the menus of a menu bar, and in menus
     panel: dict[str, Box] = field(default_factory=dict)
+    card: tuple[str, str, bool] | None = None  # (fill, line, whether it has a shadow of dots) of a panel at the lower edge that lies there like a card
+    running: bool = False  # a dot under what runs, instead of a box around it
 
 
 def slot(c: Canvas, way: str, size: int, box: Box, ends: bool = True) -> None:

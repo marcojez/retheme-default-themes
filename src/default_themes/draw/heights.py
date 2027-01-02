@@ -53,6 +53,7 @@ HEIGHTS = {
     "geos": Heights(22, button=32, drop=28, field=28, tab=30, menus=28, head=28),
     "mousedesk": Heights(18, button=24, drop=24, field=26, tab=25, menus=24, head=24),
     "tab": Heights(16, button=22, drop=22, field=22, tab=22, menus=20, head=20),
+    "veranda": Heights(15, button=20, drop=20, field=20, tab=20, menus=16, head=19),
     "star": Heights(16, button=22, drop=22, field=21, tab=22, menus=20, head=20),
 }
 

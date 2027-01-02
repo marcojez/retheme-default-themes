@@ -191,7 +191,40 @@ def geos(large: dict[str, tuple[str, int, int]]) -> str:
             + "\n\n".join(blocks) + "\n")  # fmt: skip
 
 
+#: Veranda's pictures, which are as large and as small as ours. Not those with its mark, but for the computer, whose screen is emptied
+VERANDA = {
+    "archive": "Archive", "book": "Wikipedia", "browser": "Veranda Web", "calculator": "Calculator", "calendar": "Calendar", "card": "SD card",
+    "chat": "Veranda Chat", "computer": "About this X16", "contact": "Dex", "editor": "Note Pad", "font": "Font Editor", "help": "Veranda Ask",
+    "image": "Colour Paint picture", "letter": "Veranda Write", "music": "MOD Player", "paint": "Paint", "player": "VIDKIT Player",
+    "printer": "Printer", "reader": "Veranda PDF", "script": "VeraBASIC Run", "settings": "Preferences", "sheet": "Veranda Calc",
+    "software": "Veranda Shop", "sound": "Music document", "studio": "Veranda Edit", "terminal": "Term", "text": "Document", "trash": "Trash",
+    "usage": "Disk Tools", "video": "Video document", "viewer": "View", "web": "Web page", "folder": "Folder", "folder-documents": "Office folder",
+    "folder-remote": "Internet folder", "folder-games": "Games folder", "folder-development": "Programming folder",
+}  # fmt: skip
+#: its letters for colours -> ours, in which D is a darker grey
+_ITS = str.maketrans("Kabcdefghijklmno", "#o-=DcbByYRrgGmM")
+
+
+def veranda() -> str:
+    """The pictures of Veranda, which are text already: a heading, perhaps what they are for, and the rows."""
+    top = extras.veranda()
+    files = {32: [top / "shell/icons3.txt", *sorted(top.glob("apps/**/icon.txt"))], 16: [top / "shell/icons3s.txt"]}
+    out = {}
+    for size, found in files.items():
+        its = {}
+        for file in found:
+            rows = rf"^icon (.+)\n(?:for .+\n)*((?:[.Ka-o]{{{size}}}\n){{{size}}})"
+            for picture in re.finditer(rows, file.read_text(encoding="utf-8") + "\n", re.MULTILINE):
+                its.setdefault(picture[1], picture[2].translate(_ITS).split())
+        for name, whose in VERANDA.items():
+            out[name, size] = [re.sub("(?<=#)b[bo]+b(?=#)", lambda row: "b" * len(row[0]), row) for row in its[whose]] if name == "computer" else its[whose]
+    blocks = ("\n".join([f"{name} {size}", *rows]) for (name, size), rows in out.items())
+    return ("# Icons of Veranda, Copyright (c) 2026 Marcin Spoczynski, MIT License (LICENSE-Veranda)\n\n" + "\n\n".join(blocks) + "\n")
+
+
 def main() -> None:
+    (OUT / "veranda.txt").write_text(veranda(), encoding="utf-8")
+    (OUT / "LICENSE-Veranda").write_bytes((extras.veranda() / "LICENSE").read_bytes())
     (OUT / "geoworks.txt").write_text(geos(GEOWORKS), encoding="utf-8")
     (OUT / "LICENSE-PC-GEOS").write_bytes((extras.pcgeos() / "LICENSE.txt").read_bytes())
     (OUT / "gem.txt").write_text(gem(), encoding="utf-8")

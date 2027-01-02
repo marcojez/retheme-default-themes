@@ -6,7 +6,7 @@ import io
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 
-from default_themes.icons import Files, Link, data, names, pixels
+from default_themes.icons import Files, Link, data, names, pixels, tray
 
 #: sizes, and what they are made of: a picture of 16, 20 or 32 pixels, with space around it. That of 20 is the one of 16,
 #: made larger (``pixels.larger``)
@@ -70,8 +70,9 @@ class Shelf:
                         for other in others:
                             self.link(size, kind, other, kind, first)
 
-    def lines(self) -> None:
-        """The line icons for what has no picture."""
+    def lines(self, *, low: bool = False) -> None:
+        """The line icons for what has no picture. ``low``: also at 16 pixels those that Breeze has at 22 only, for a theme with a
+        bar that is so low."""
         for size in SIZES:  # Dolphin shows it among the places
             self.link(size, "actions", "folder-open-recent", "places", "folder-recent")
         drawn, same = pixels.lines()
@@ -84,6 +85,9 @@ class Shelf:
                 (kind, own, file), (other, theirs, target) = name.split("/"), end.split("/")
                 if own == theirs == str(base):
                     self.link(size, kind, file, other, target)
+        for name, picture in tray.pictures().items() if low else ():
+            kind, file = name.split("/")
+            self.put(16, kind, file, pixels.svg(pixels.painted(picture, {"#": pixels.TEXT})))
 
     def exact(self, breeze: Path) -> None:
         """Breeze's own icons, for names that KDE would otherwise shorten to those of something else here."""

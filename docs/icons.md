@@ -37,6 +37,7 @@ others; `extras.py` fetches those.
 | MouseDesk, MouseDesk inverted | `apple2_mousedesk` `apple2_mousedesk_amber`; `apple2_mousedesk_inv` `apple2_mousedesk_amber_inv` | our pictures in one colour, on the light of the screen or on black, with folders, disks, computers and a bin whose lines are twice as thick across as down (`mousedesk.txt`) |
 | GEOS | `c64_geos` `apple2_geos` | our pictures in one colour, with its folders, disks, printer and waste basket (`geos.txt`). At 48 pixels those of 24, with every dot four times, on white paper with a line around it (`chunky.py`) |
 | GeoWorks | `pc_geos` | GEOS's own pictures for PCs, from its source (`geoworks.txt`, `ensemble.py`), without the logos; our pictures in EGA's sixteen colours for the rest |
+| Veranda, Veranda dark | `veranda`; `veranda_dark` | [Veranda's own](https://github.com/veranda-x16/veranda) (`veranda.txt`, `veranda.py`), without its V; signs on folders and the rest are ours in its sixteen colours, with its edges and shadows, and smaller than its own, which touched the folder's lines. In the dark each colour has half the light, as there. Symbols of the system tray at 16 pixels, for its low menu bar (`tray.py`) |
 | ZX Spectrum | `zx_spectrum` | our pictures, with two colours for each block of 8 by 8 (`spectrum.py`) |
 | Grid, Starship | `grid`; `lcars` | our pictures made of lines (`lines.txt`, `vectors.py`): glowing, or on blocks |
 | Windows XP, Windows 7 | `winxp`; `winvista` `win7` | KDE's Oxygen, without the logos, and our own folders, drives and bin (`windows.py`) |
@@ -95,7 +96,7 @@ of an icon, as Firefox does when it is installed as a snap, keeps that: no icon 
   its name, from `data/icons/versions.json`, and a changed set is a new version of its themes.
   `tools/record_versions.py` notes both.
 
-`tools/build_icons.py` makes `breeze.txt`, `names.txt`, `windows31.txt`, `gem.txt` and `geoworks.txt`. Breeze's icons are drawn on whole pixels
+`tools/build_icons.py` makes `breeze.txt`, `names.txt`, `windows31.txt`, `gem.txt`, `geoworks.txt` and `veranda.txt`. Breeze's icons are drawn on whole pixels
 at 16 and 22, so little is lost; what is faint in them gets every other pixel.
 
 ## Adding a set

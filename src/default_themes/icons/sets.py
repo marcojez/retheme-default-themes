@@ -6,7 +6,7 @@ import functools
 from collections.abc import Callable, Iterator, Mapping, Sequence
 
 from default_themes.colour import contrast
-from default_themes.icons import Files, cde, chicago95, chunky, data, ensemble, greys, haiku, pixels, platinum, spectrum, tilted, vectors, windows
+from default_themes.icons import Files, cde, chicago95, chunky, data, ensemble, greys, haiku, pixels, platinum, spectrum, tilted, vectors, veranda, windows
 from default_themes.icons.pixels import Grid, Look, Picture, Sign
 from default_themes.icons.shelf import LICENCES, LINES, OURS, SIZES, Shelf
 
@@ -240,6 +240,7 @@ def pixel(
     folders: str = "", down: Mapping[int, int] | None = None, shaped: Callable[[Sign, int], Sign] = lambda sign, size: sign,
     dark: bool = False, others: Mapping[str, bytes] | None = None, large: Callable[[str, Look, int], Grid | None] | None = None,
     first: bool | None = None, grown: Mapping[int, int] | None = None, around: str = "o",
+    finished: Mapping[tuple[str, int], Picture] | None = None, low: bool = False,
 ) -> Files:  # fmt: skip
     """A set made of our pictures, in the colours of ``look``, and of line icons in that of the text.
 
@@ -250,7 +251,8 @@ def pixel(
     Pictures of 20 are those of 16 made larger. ``first``: painted before that, as a look that depends on what is next to
     a dot would see other things in the larger one; never: False; also if there is a drawing of 20: True.
     ``grown``: how large pictures of 32 are made for a size of 48 or 64; otherwise there is space around them at 48, and at
-    64 their dots are twice as large.
+    64 their dots are twice as large. ``finished``: pictures of their own like those in the files, with folders that have their signs.
+    ``low``: with the system tray's symbols at 16 pixels, see ``Shelf.lines``.
     """
     drawn: dict[tuple[str, int], Picture] = dict(pixels.pictures("pixels.txt"))
     signs = [name for name, size in drawn if name.startswith("folder-") and name != "folder-open" and size == 32]
@@ -271,6 +273,7 @@ def pixel(
     theirs: dict[tuple[str, int], Picture] = {}
     for file in own:
         theirs |= pixels.pictures(file)
+    theirs |= finished or {}
     bare = drawn["folder", 16]  # what the signs are on
     for size in (16, 32):
         if plain := theirs.pop(("folder-plain", size), theirs.get(("folder", size))):
@@ -285,7 +288,7 @@ def pixel(
         if size == 16:
             drawn.pop((name, pixels.MIDDLE), None)
     drawn |= theirs
-    for name in signs:  # a folder with a sign of their own, unless that is beside it
+    for name in () if finished else signs:  # a folder with a sign of their own, unless that is beside it
         if (name, 16) in theirs and {*(sign := pixels.added(bare, theirs[name, 16]))} <= pixels.front(bare):
             drawn[name, 16] = pixels.onto(bare, pixels.settled(bare, sign))
             drawn[name, pixels.MIDDLE] = pixels.onto(pixels.larger(bare), pixels.best(pixels.larger(bare), name))
@@ -335,7 +338,7 @@ def pixel(
         shelf.same(48, 96)
     if 64 in grown:
         shelf.same(64, 128)
-    shelf.lines()
+    shelf.lines(low=low)
     return shelf.finish(title, comment, credits, LICENCES, others, dark)
 
 
@@ -351,6 +354,13 @@ def _ensemble() -> Files:
     return pixel("GeoWorks (retheme)", "The sixteen colours of EGA: icons of GEOS for PCs, as GeoWorks had them", pixels.EGA, "geoworks.txt",
                  credits=(OURS, ensemble.CREDITS, LINES), others={"LICENSE-PC-GEOS": data("LICENSE-PC-GEOS").encode()},
                  large=ensemble.large("geoworks.txt"), grown={48: 38, 64: 52})  # fmt: skip
+
+
+def _veranda(*, dark: bool) -> Files:
+    title, look = ("Veranda dark (retheme)", veranda.DARK) if dark else ("Veranda (retheme)", veranda.COLOURS)
+    return pixel(title, "Bright colours with dark lines, those of Veranda for the Commander X16" if not dark else
+                 "Colours with pale lines, those of Veranda for the Commander X16", look, finished=veranda.pictures(), dark=dark, low=True,
+                 credits=(veranda.CREDITS, OURS, LINES), others={"LICENSE-Veranda": data("LICENSE-Veranda").encode()})  # fmt: skip
 
 
 def _gem() -> Files:
@@ -422,6 +432,8 @@ SETS: dict[str, Callable[[], Files]] = {
         "MouseDesk inverted (retheme)", "One colour on black, in the manner of MouseDesk", pixels.INK, "mousedesk.txt", dark=True),
     "GEOS": lambda: pixel("GEOS (retheme)", "One colour and large dots, in the manner of GEOS", pixels.INK, "geos.txt", large=chunky.painted),
     "GeoWorks": _ensemble,
+    "Veranda": lambda: _veranda(dark=False),
+    "Veranda dark": lambda: _veranda(dark=True),
     "Mother": lambda: vectors.glowing("#5fe39c", "#ffb84a", "Mother", things="#7cc4e8"),
     # the colours of the maps: blue, white, green, amber and red
     "WOPR": lambda: vectors.glowing("#4ad2fe", "#ff5a46", "WOPR", things="#52e981", pages="#d9d9ed", devices="#ffa040"),

@@ -62,6 +62,8 @@ def test_icons_in_bars_are_not_the_smallest():
     """Plasma shows the largest of 16, 22 and 32 pixels that fits between the margins of a task's button."""
     for t in themes().values():
         bars = [b for b in panels.bars(t) if b.edge in ("top", "bottom")]
+        if t.recipe.relief in panels.EXACT:  # with all symbols at 16 pixels, see test_icons
+            bars = [b for b in bars if b.size != 16]
         assert min((b.size for b in bars), default=99) >= panels.LOWEST, t.id
         sheet = ET.fromstring(plasmastyle.build(t)["widgets/tasks.svg"])
         high = {e.get("id"): float(next(iter(e)).get("height", 0)) for e in sheet.iter() if "hint-" in e.get("id", "") and len(e)}
