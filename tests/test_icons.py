@@ -322,17 +322,37 @@ def test_small_signs_are_large_enough_to_read():
         for (name, size), rows in signs.items():
             used = [(x, y) for y, row in enumerate(rows) for x, dot in enumerate(row) if dot == "#"]
             wide, high = (max(at[i] for at in used) - min(at[i] for at in used) + 1 for i in (0, 1))
-            most = {14: (10, 6), 16: (10, 7), 20: (12, 9)}[size]
+            most = {14: (10, 6), 16: (10, 7), 20: (10, 8)}[size]
             assert set("".join(rows)) <= {"#", "."} and max(len(rows[0]) - wide, len(rows) - high) <= 1, (name, size)
-            assert wide <= most[0] and most[1] - 1 <= high <= most[1] and wide >= 7, (name, size, wide, high)
+            assert wide <= most[0] and most[1] - 1 <= high <= most[1] and wide >= 6, (name, size, wide, high)
         folders = {name for name, lines in vectors._lines().items() if lines.startswith("@folder @")}
         assert {name for name, _ in signs} == folders
-        assert all((name, size) in signs for name in folders for size in (16, 20))
+        assert all((name, size) in signs for name in folders for size in (14, 16, 20))
     plain = pixels.pictures("pixels.txt")["folder", 16]
-    for folder, least in ((plain, 6), (pixels.larger(plain), 9)):  # where most sets have them
+    for folder, least in ((plain, 6), (pixels.larger(plain), 8)):  # where most sets have them
         for name in folders - {"folder-network"}:  # those have a picture of a network
             rows = [y for _, y in pixels.best(folder, name)]
             assert max(rows) - min(rows) + 1 >= least - 1, (name, len(folder))
+
+
+def test_small_signs_keep_away_from_the_edges_of_a_folder():
+    """The frame of a picture was one pixel from the folder's edge, and looked like a part of it."""
+    plain = pixels.pictures("pixels.txt")["folder", 16]
+    for folder, room in ((plain, 1), (pixels.larger(plain), 2)):  # the front of the small one has eight rows
+        free = pixels.front(folder)
+        for name in {name for name, _ in pixels.signs()}:
+            around = {(x + i, y + j) for x, y in pixels.best(folder, name) for i, j in ((room, 0), (-room, 0), (0, room), (0, -room))}
+            assert around <= free, (name, len(folder))
+
+
+@pytest.mark.parametrize(("size", "front", "middle"), [  # where it is free, in pixels from the top
+    (16, (5, 15), vectors._SMALL[16][2]), (22, (6, 18), vectors._SMALL[22][2]),
+    (16, (5, 15), vectors._WHOLE[16][1]), (22, (5, 17), vectors._WHOLE[22][1]),
+])  # fmt: skip
+def test_small_signs_keep_away_from_the_edges_of_a_shape(size, front, middle):
+    for name in {name for name, _ in pixels.signs()}:
+        rows = [int(y) // 2 for y in re.findall(r"M\d+ (\d+)h2", vectors.dots(name, size, middle))]
+        assert front[0] + 2 <= min(rows) and max(rows) + 2 < front[1], (name, min(rows), max(rows))
 
 
 #: where KDE puts previews of what is in a folder on its picture, in parts of its size: left, top, right and bottom
@@ -388,7 +408,19 @@ def test_previews_do_not_stick_out_of_a_folder(built):
     assert left <= there[0] + slack and top <= there[1] and right >= there[2] - slack and bottom >= there[3], (left, top, right, bottom)
 
 
-@pytest.mark.parametrize("name", ["Gruvbox light", "Nord", "WOPR light", "High contrast", "Electronic paper", "Magi"])
+TILES = ["Gruvbox light", "Nord", "WOPR light", "High contrast", "Electronic paper", "Magi"]
+
+
+@pytest.mark.parametrize("name", TILES)
+def test_previews_do_not_cover_a_folders_tab(name):
+    """It has another colour than the front, and a picture that begins on it seems to be in the wrong place."""
+    back, front = re.findall(rb"<path [^>]*/>", _places(SETS[name](), "64", "folder"))
+    left, top, right, bottom = _extent(b'<svg viewBox="0 0 32 32">' + front + b"</svg>")
+    assert left <= TURNED[0] and top <= TURNED[1] and right >= TURNED[2] and bottom >= TURNED[3], (left, top, right, bottom)
+    assert _extent(b'<svg viewBox="0 0 32 32">' + back + b"</svg>")[1] <= top - 4 / 32, "the tab is still there"
+
+
+@pytest.mark.parametrize("name", TILES)
 def test_places_that_are_folders_have_signs_of_one_colour(name):
     """The desktop and the network were tiles with a light sign among folders with dark ones."""
     files = SETS[name]()

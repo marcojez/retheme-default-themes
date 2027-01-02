@@ -107,8 +107,8 @@ def front(folder: Sequence[Sequence[Hashable]]) -> set[tuple[int, int]]:
     return free
 
 
-def settled(folder: Sequence[Sequence[Hashable]], sign: Mapping[tuple[int, int], str]) -> dict[tuple[int, int], str]:
-    """The sign where it touches none of the folder's lines: where it is if that is so, or else where it has most room."""
+def settled(folder: Sequence[Sequence[Hashable]], sign: Mapping[tuple[int, int], str], least: int = 1) -> dict[tuple[int, int], str]:
+    """The sign where it has so many dots free around it: where it is if that is so, or else where it has most room."""
     free = front(folder)
 
     def room(dx: int, dy: int) -> tuple[int, int]:
@@ -123,7 +123,7 @@ def settled(folder: Sequence[Sequence[Hashable]], sign: Mapping[tuple[int, int],
         near = min(sides) if there <= free else -1
         return min(near, 2), -abs(sides[0] - sides[1]) - abs(sides[2] - sides[3])
 
-    if room(0, 0)[0] >= 1:
+    if room(0, 0)[0] >= least:
         return dict(sign)
     moves = [(dx, dy) for dx in range(-4, 5) for dy in range(-4, 5)]
     dx, dy = max(moves, key=lambda move: (*room(*move), -abs(move[0]) - abs(move[1])))
@@ -139,15 +139,23 @@ def signs(*, lines: bool = False) -> dict[tuple[str, int], Picture]:
 
 
 def best(folder: Sequence[Sequence[Hashable]], name: str, shaped: Callable[[Sign], Sign] = dict) -> Sign:
-    """The largest sign that has a free dot around it on this folder of 16 or 20 pixels, or else the one of ``pixels.txt``,
-    where it has most room. ``shaped``: how it looks there."""
+    """The largest sign that has two dots free around it on this folder of 16 or 20 pixels. If there is none, the smallest
+    with one, or else that of ``pixels.txt``, where it has most room. Never one that has room only at a side, as in the tab.
+    ``shaped``: how it looks there."""
     size, free = len(folder), front(folder)
-    for of in (20, 16, 14) if size == MIDDLE else (16, 14):
+    sizes = (20, 16, 14) if size == MIDDLE else (16, 14)
+
+    def middle(dots: Iterable[tuple[int, int]]) -> float:
+        across = [x for x, _ in dots]
+        return (min(across) + max(across)) / 2
+
+    for least, of in (*((2, of) for of in sizes), *((1, of) for of in reversed(sizes))):
         rows = signs()[name, of]
         left, top = (size - len(rows[0])) // 2, (size - len(rows)) // 2
         drawn = {(x + left, y + top): "#" for y, row in enumerate(rows) for x, dot in enumerate(row) if dot == "#"}
-        there = settled(folder, shaped(drawn))
-        if all((x + i, y + j) in free for x, y in there for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))):
+        there = settled(folder, shaped(drawn), 2)
+        beside = [(i * far, j * far) for far in range(least + 1) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        if all((x + i, y + j) in free for x, y in there for i, j in beside) and abs(middle(there) - middle(free)) <= 1.5:
             return there
     by = (size - 16) // 2
     return settled(folder, shaped({(x + by, y + by): character for (x, y), character in sign(name, 16).items()}))

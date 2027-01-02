@@ -2,6 +2,13 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.02.2
+
+- Signs on small folders are one or two pixels smaller than in 2027.01.02, and keep two pixels away from the folder's edges; at 16
+  pixels, one in most retro themes. Frames, as on Pictures and Videos, were so close that they looked like a part of it.
+- Gruvbox, Nord, Solarized, Catppuccin, `wopr_light`, `epaper`, `magi` and high contrast: the front of folders is higher, so that previews of
+  what is in them no longer cover the darker tab.
+
 ## 2027.01.02
 
 - All themes have an icon for Manjaro's "Add/Remove Software" (Pamac), which has a new name for its own since December 2026. With that,
