@@ -45,6 +45,10 @@ some icons. All those are not part of a theme's version, but our icon sets have 
   to Dolphin alone. Other file lists do use the selected colour.
 - The buttons in Kate's status bar are as high as a line and twice the margin of list rows, whatever frame buttons have. A third
   Kvantum theme, `Retheme-…-editor`, has a margin that is large enough, for the programs in `package.EDITORS`.
+- The pages of System Settings are not made of Qt's widgets. A number field there is as high as a text field of Qt's, keeps 12 pixels of
+  that free, and cuts off the digits that do not fit into the rest. A fourth Kvantum theme, `Retheme-…-settings`, has higher fields for the
+  programs in `package.SETTINGS`; `tools/number_fields.py --check` measures them. Up to version 1.1.9, Kvantum also lets the number begin at
+  the field's very edge, which no theme can change.
 - Dolphin's small status bar leaves room for its text only if splitters are about 1 px wide; Qt
   gives those a 5 px grab area by itself.
 - Aurorae repeats the middle piece of a title bar: an upright line or a corner that reaches into

@@ -118,6 +118,11 @@ class Theme:
         return f"{self.asset}-editor"
 
     @property
+    def settings(self) -> str:
+        """The Kvantum theme of the programs in ``package.SETTINGS``."""
+        return f"{self.asset}-settings"
+
+    @property
     def families(self) -> list[str]:
         """The fonts it uses, each once."""
         r = self.recipe

@@ -301,7 +301,12 @@ def _margins(x: int, y: int) -> dict[str, object]:
             "text.margin.bottom": y}  # fmt: skip
 
 
-def kvconfig(t: Theme, skin: Skin, editor: bool = False) -> str:
+#: What a number field in KDE's pages needs besides a line of text. They keep 12 pixels of it free whatever its height, and cut
+#: off what does not fit at the top, where a line has two rows or more above its digits.
+FREE = 10
+
+
+def kvconfig(t: Theme, skin: Skin, editor: bool = False, settings: bool = False) -> str:
     b = {k: v["normal"] for k, v in skin.boxes.items()}
     tip, tip_text = tooltip_colours(t)
     link = legible(t.colours["text_link"], t.bg)
@@ -458,6 +463,16 @@ def kvconfig(t: Theme, skin: Skin, editor: bool = False) -> str:
         for side in ("top", "bottom"):
             has = int(str(row[f"text.margin.{side}"]))
             row[f"text.margin.{side}"] = max(has, need - int(str(row[f"frame.{side}"])))
+    if settings:
+        # a number field is as high as a text field of Qt's
+        px = t.recipe.ui.pixels or t.recipe.ui.points * 4 / 3
+        for name in ("LineEdit", "ToolbarLineEdit"):
+            field = sections[name]
+            n, above, below = (int(str(field[k])) for k in ("frame.top", "text.margin.top", "text.margin.bottom"))
+            has = 2 * n + above + below - 2  # Kvantum takes a pixel off each margin
+            if has + (0 if "min_height" in field else int(px / 5)) < FREE:
+                rest = FREE + 2 - 2 * n
+                field |= {"min_height": 0, "text.margin.top": rest // 2, "text.margin.bottom": rest - rest // 2}
 
     def value(v: object) -> str:
         return str(v).lower() if isinstance(v, bool) else str(v)
@@ -484,5 +499,10 @@ def build_editor(t: Theme) -> dict[str, str]:
     return _files(t, t.editor, skin_for(t), editor=True)
 
 
-def _files(t: Theme, name: str, skin: Skin, editor: bool = False) -> dict[str, str]:
-    return {f"{name}.svg": svg(t, skin), f"{name}.kvconfig": kvconfig(t, skin, editor)}
+def build_settings(t: Theme) -> dict[str, str]:
+    """The same for programs made of KDE's own pages, whose number fields have to be higher (``kvconfig``)."""
+    return _files(t, t.settings, skin_for(t), settings=True)
+
+
+def _files(t: Theme, name: str, skin: Skin, editor: bool = False, settings: bool = False) -> dict[str, str]:
+    return {f"{name}.svg": svg(t, skin), f"{name}.kvconfig": kvconfig(t, skin, editor, settings)}

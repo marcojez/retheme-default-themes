@@ -16,6 +16,8 @@ SPLASH = "org.kde.breeze.desktop"
 SPLASHES = {"wopr", "wopr_light"}
 #: programs with Kate's editor and its status bar, by the name they give Qt (``kvantum.build_editor``)
 EDITORS = "kate,kwrite,kdevelop,kile"
+#: programs made of KDE's own pages instead of Qt's widgets (``kvantum.build_settings``)
+SETTINGS = "systemsettings,kcmshell6,kinfocenter,plasmashell,plasmawindowed,plasma-discover,plasma-systemmonitor"
 #: how Alt+Tab shows the windows, by relief or by name: a row of icons, a list, ...
 SWITCHERS = {
     "win95": "big_icons", "win31": "big_icons", "luna": "big_icons", "winvista": "flipswitch",
@@ -113,7 +115,7 @@ def settings(t: Theme) -> dict[str, dict[str, dict[str, str | None]]]:
         "plasmarc": {"Theme": {"name": t.asset}},
         "ksplashrc": {"KSplash": {"Engine": "KSplashQML", "Theme": splash(t)}},
         "Kvantum/kvantum.kvconfig": {
-            "General": {"theme": t.asset}, "Applications": {t.dolphin: "dolphin", t.editor: EDITORS},
+            "General": {"theme": t.asset}, "Applications": {t.dolphin: "dolphin", t.editor: EDITORS, t.settings: SETTINGS},
         },
         "konsolerc": {"Desktop Entry": {"DefaultProfile": f"{t.terminal}.profile"}},
         "katerc": editors.kate_settings(t), "kwriterc": editors.kate_settings(t),

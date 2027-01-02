@@ -2,6 +2,11 @@
 
 What is new in the themes, newest first. `retheme update` gets it.
 
+## 2027.01.02.4
+
+- Number fields in System Settings and in the settings of Plasma's widgets, such as the pointer's speed, show whole digits. In 37 themes
+  their tops were cut off. Fields in other programs stay as they are.
+
 ## 2027.01.02.3
 
 - New: `veranda` and `veranda_dark`, after [Veranda](https://veranda-x16.github.io/), a desktop for the Commander X16, which is a new
